@@ -1,0 +1,25 @@
+# Progress
+
+_Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
+
+## Current state (2026-11-27, repository set up; no Lean code yet)
+
+- Upstream snapshots vendored (`upstream/`, pinned in `upstream/PINS.toml`).
+- `corpus/minirust/` exported and verified: 141/141 translated, `minirun` agrees on 141/141.
+- `lean-toolchain` pinned to `leanprover/lean4:v4.36.0`; no Lake project yet.
+
+## Plan step: 1 (thin slice, end to end): not started
+
+## Next
+
+- Write the step-1 plan here (see PROMPT.md) and get Javier's go.
+
+## Open questions for Javier
+
+- (none yet)
+
+## Pass rates
+
+| Corpus | Translation coverage | Agreement |
+| --- | --- | --- |
+| minirust | 141/141 | — |
