@@ -62,6 +62,30 @@ commit = "b19123a56e3e3703f91eaf1537bda8d6f4775c16"
 from = "."
 to = "tests/miri-test-libstd/upstream/harness"
 
+# The Rust toolchain that produces the MIR. Not vendored: rustup installs this exact,
+# immutable build (static.rust-lang.org keeps every nightly). minimize links against its rustc
+# internals (rustc-dev), and builds its MIR-encoded std sysroot from its rust-src (= the rust
+# library/ at [rust].commit, vendored in tests/miri-test-libstd/upstream/library). Install and
+# verify with `python3 -I scripts/setup_toolchain.py`. The xz hashes come from the channel manifest
+# for x86_64-unknown-linux-gnu; rustup checks downloads against them, and the setup script checks
+# that the installed toolchain was built from this manifest.
+[rust_toolchain]
+channel = "nightly-2026-05-01"          # must equal upstream/minirust/rust-toolchain.toml
+rustc = "1.97.0-nightly (f53b654a8 2026-04-30)"
+commit = "f53b654a8882fd5fc036c4ca7a4ff41ce32497a6"   # = [rust].commit
+host = "x86_64-unknown-linux-gnu"
+# rust-src, rustc-dev, llvm-tools, rustfmt: required by minimize (see rust-toolchain.toml);
+# miri: oracle for tests/miri and tests/miri-test-libstd.
+components = ["rust-src", "rustc-dev", "llvm-tools-preview", "rustfmt", "miri"]
+[rust_toolchain.xz_hash]
+rustc = "c75233c80c83715553cc891d2fba9201d851fe359e2213897bf298f68aad5346"
+rust-std = "991864e6b26bd5877695b25bd9fdfef55af007b3606509cee90e0e6f7d51837e"
+rustc-dev = "7d0be88c39b0aedb0674cc8902e85c8a23541ed00709364e30a63ec0ab3ff4a2"
+rust-src = "83446faa40923c3fcb49333180136d5f776d7b52e062d7c819bb4a575eeebc0d"
+llvm-tools-preview = "66b6116164b21e5975077b43ed7c008d07e7988fd7c245e351798c471bae176c"
+cargo = "d5d4cdcb7377830bc1333ca978d7fc5dd26064cff465b8554767f6dd9295819d"
+miri-preview = "1db212bd7ce8cb1e38b1c96ff590d6e5b25fa1431e203930963a0acf08566093"
+
 [lean]
 toolchain = "leanprover/lean4:v4.36.0"
 mathlib = "v4.36.0"   # tag in leanprover-community/mathlib4 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)

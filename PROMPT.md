@@ -22,7 +22,8 @@ pick up.
    `upstream/minirust/tooling/minirust-rs` if it exists; run `scripts/export_minirust_tests.py
    --skip-build` to regenerate it).
 4. Check that the environment works: `elan`/`lake` (the `lean-toolchain` is
-   `leanprover/lean4:v4.36.0`) and `python3 -I scripts/export_minirust_tests.py --verify`
+   `leanprover/lean4:v4.36.0`), `python3 -I scripts/setup_toolchain.py` (the pinned Rust nightly)
+   and `python3 -I scripts/export_minirust_tests.py --verify`
    (rebuilds `minimize`/`minirun` into `build/`).
 5. Write `docs/PROGRESS.md` with your plan for **plan step 1 (thin slice, end to end)** of the
    brief: the Lake project skeleton (Mathlib pinned to `v4.36.0`), the module layout mirroring

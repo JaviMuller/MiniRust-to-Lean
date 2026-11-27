@@ -86,6 +86,9 @@ def run(cmd, **kw) -> subprocess.CompletedProcess:
 
 def build() -> tuple[Path, Path, list[str]]:
     BUILD.mkdir(exist_ok=True)
+    # Install/verify the pinned nightly with rustc-dev etc. (RUSTUP_TOOLCHAIN below bypasses the
+    # component list in rust-toolchain.toml, so this must happen explicitly).
+    run([sys.executable, "-I", REPO / "scripts" / "setup_toolchain.py"])
     env = env_base()
 
     specr = SPECR_ROOT / "bin" / "specr-transpile"
