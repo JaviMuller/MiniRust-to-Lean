@@ -9,8 +9,8 @@
     pass it as `MIRI_LIB_SRC`. The tests are `coretests/` (~1.4k `#[test]`), `alloctests/`
     (~0.8k), unit tests in `alloc/` and `std/`, and doctests.
 - **Oracle:** run under Miri with `upstream/harness/run-test.sh` (e.g.
-  `MIRI_LIB_SRC=$PWD/upstream/library ./upstream/harness/run-test.sh core`). Miri needs
-  `rustup +nightly-2026-05-01 component add miri`. The tests check themselves with `assert!`, so
+  `MIRI_LIB_SRC=$PWD/upstream/library ./upstream/harness/run-test.sh core`). Miri comes with the
+  pinned nightly (`scripts/setup_toolchain.py`). The tests check themselves with `assert!`, so
   the expected outcome is "stop" unless Miri says otherwise.
 - **Export: to do, and last** (heavy; see the brief). These are `#[test]` functions run by the
   libtest harness, which minimize is unlikely to translate. A likely route is to generate one
