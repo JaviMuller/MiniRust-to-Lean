@@ -40,6 +40,11 @@ milestone is the end of step 3 (see "Definition of done"). At every step:
 - No `sorry`, `partial def`, `native_decide` or extra axioms anywhere `interp` or a theorem
   depends on. One `interp`, used by both tests and proofs.
 - A construct is finished when its tests pass and it has its step lemma.
+- Make every suite in `tests/` runnable by your `lake exe` runner, as described in CLAUDE.md
+  ("Making the test suites runnable in Lean"). You decide how to normalise the suites; log the
+  choice in `docs/DECISIONS.md`. The goal is to agree with `minirun` on everything `minimize`
+  translates, not to pass whole suites, since MiniRust itself is missing features. Report,
+  side by side, how `minirun` and your interpreter do against each suite's expectations.
 - Once the harness exists, report pass rates (translation coverage and agreement) after each
   significant change, and keep `docs/COVERAGE.md` up to date.
 - Never edit `upstream/minirust/` or any `tests/*/upstream/`. Test adaptations go through

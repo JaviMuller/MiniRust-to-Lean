@@ -239,4 +239,7 @@ Javier's guidance on the rustc UI suite: it may need adaptation to remove implem
 details. Do that adaptation in an exporter script that writes to `tests/rustc-ui/`, never by
 editing `tests/rustc-ui/upstream/`. Record a reason for every test you exclude or adapt.
 
-The full deliverable's coverage and agreement numbers cover all six suites in `tests/`.
+The full deliverable's coverage and agreement numbers cover all six suites in `tests/`. Every
+suite must be runnable by the Lean runner. Agreement is measured against `minirun` on the
+programs `minimize` translates, and reported next to how `minirun` itself does against the
+suite's expectations. How to normalise the suites is the agent's decision (see CLAUDE.md).

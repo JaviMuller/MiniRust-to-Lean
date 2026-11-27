@@ -126,16 +126,56 @@ Details and status: `tests/README.md` and each `tests/<suite>/README.md`.
 | 5 | `tests/rustc-mir-opt`: rustc MIR tests (270 of 390 have `fn main`; 65 `custom_mir`) | native binary, `minirun`, Miri | **you**: `scripts/export_mir_opt_tests.py` |
 | 6 | `tests/miri-test-libstd`: coretests/alloctests/std tests (heavy, use last) | Miri | **you**: ask Javier about the approach first |
 
-Rules for all exporters and reports:
+## Making the test suites runnable in Lean
 
-- Same manifest schema as `tests/minirust/manifest.json`, plus per-test `oracle` and, when a
-  test is skipped or adapted, the reason. Commit manifests. Commit `json/` too, unless a suite's
-  exported JSON gets large (more than about 50 MB). Then commit only the manifest and make the
-  export reproducible.
-- **Report two numbers per suite** (see brief): *translation coverage* (the share `minimize`
-  accepts; this measures MiniRust, not you) and *agreement* (among translated tests, the share
-  where `interp` matches the oracle on outcome, stdout and UB message). The runner generates
-  `docs/COVERAGE.md` with these numbers.
+Every suite in `tests/` must end up runnable by the Lean interpreter through one `lake exe`
+runner. **Nobody expects the suites to pass in full.** MiniRust itself lacks features: `minimize`
+rejects some programs, and `minirun` gets some upstream expectations wrong. Some tests are out of
+scope (FFI, processes, …). **Your target is MiniRust, not the suite:** on every test that
+`minimize` translates, `interp` should give the same result as `minirun`. Report how far
+both are from the suite's own expectations, side by side.
+
+How you get there is **your decision**: whether to normalise all suites into one common format
+before running them (a shared exporter library, one manifest schema, pre-filtered and adapted
+tests), or to keep per-suite formats and let the runner handle them. Record the choice and its
+reason in `docs/DECISIONS.md`. Whatever you choose, the pipeline must provide:
+
+1. **Export** (Python under `scripts/`, outside Lean): for each test case (per revision), the
+   source, flags, machine flags, whether `minimize` translated it (with the error if not), the
+   translated program in `tests/<suite>/json/`, and the suite's own expected result with its
+   oracle (`.stdout`/`.stderr`, Miri, native run, minitest assertion). Record skipped and adapted
+   tests with a reason. Commit manifests. Commit `json/` too, unless a suite's exported JSON gets
+   large (more than about 50 MB). Then commit only the manifest and make the export reproducible.
+2. **Reference run:** `minirun`'s result on every translated program: outcome, UB message,
+   stdout, and wall time, stored with the test. This is what `interp` is compared against.
+   For `tests/minirust` it already equals the expected result (verified 141/141).
+3. **Lean run:** the `lake exe` runner loads each program through the Lean JSON importer, runs
+   the one `interp` with the test's machine flags, a fixed oracle/seed and a fuel bound, and
+   compares with the reference. Each test lands in exactly one category:
+   - `not-translated`: `minimize` failed, a MiniRust gap, not counted against you;
+   - `skipped`: out of scope, or excluded by adaptation, with its reason;
+   - `import-error`: the Lean JSON importer rejected the program, always your bug;
+   - `unsupported`: `interp` hit a feature you have not ported yet, with the feature named;
+   - `agree` / `disagree`: compared with `minirun` on outcome, UB message and stdout;
+     `disagree` is a bug in your interpreter until shown otherwise;
+   - `out-of-fuel` / `timeout`.
+   Record separately whether `minirun` matches the suite's own expectation. A mismatch there is a
+   MiniRust gap or a model difference (see Miri below), not your bug.
+4. **Report:** the runner writes `docs/COVERAGE.md` (and a machine-readable copy) with one row
+   per suite. Columns: total cases; *translation coverage* (the share `minimize` accepts, which
+   measures MiniRust, not you); the share where `minirun` matches the suite's expectation; the
+   share where `interp` agrees with `minirun` (the brief's *agreement* number, your main
+   metric); the share where `interp` matches the suite's expectation; the counts per category;
+   and total wall time of `interp` against `minirun`, to check that the interpreter is fast
+   enough to run every suite. List every `disagree` and the most common `unsupported` features.
+   Update `docs/PROGRESS.md` from it.
+
+Keep running the runner as features land, on every suite exported so far, and treat a drop in
+agreement as a regression. Wire in a suite as soon as its exporter exists, even when most of it
+lands in `unsupported`. The report then shows what to port next.
+
+Further rules for the suites:
+
 - **`minirun` is the primary oracle.** Miri's `fail/` tests use Stacked Borrows; `minirun` uses
   the basic model, or Tree Borrows with `--minirust-tree-borrows`. When Miri and `minirun`
   disagree, that is a model difference, not your bug: log it separately.

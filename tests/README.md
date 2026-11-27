@@ -26,9 +26,12 @@ Never write them by hand.
 | [`rustc-mir-opt/`](rustc-mir-opt/README.md) | rust-lang/rust `tests/mir-opt` | 390 files; 270 with `fn main` | native rustc binary, `minirun`, Miri | no |
 | [`miri-test-libstd/`](miri-test-libstd/README.md) | rust-lang/miri-test-libstd + rust-lang/rust `library` | coretests ~1.4k, alloctests ~0.8k `#[test]`s, plus alloc/std unit tests and doctests | Miri (the tests' own asserts) | no |
 
-## Manifest schema
+## Manifest format
 
-`tests/minirust/manifest.json` is the reference. Every exporter writes the same shape:
+How the suites get normalised and run in Lean is the agent's decision. CLAUDE.md, "Making the
+test suites runnable in Lean", lists what every suite must provide: the translated program, the
+suite's own expected result, `minirun`'s reference result, and a skip/adapt reason where one
+applies. `tests/minirust/manifest.json` is the existing example; its shape is:
 
 ```jsonc
 {

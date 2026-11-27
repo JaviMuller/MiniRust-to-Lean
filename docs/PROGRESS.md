@@ -21,11 +21,13 @@ _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file
 
 ## Pass rates
 
-| Corpus | Translation coverage | Agreement |
-| --- | --- | --- |
-| minirust | 141/141 | — |
-| minitest | — | — |
-| miri | — | — |
-| rustc-ui | — | — |
-| rustc-mir-opt | — | — |
-| miri-test-libstd | — | — |
+_Generated from `docs/COVERAGE.md` once the runner exists._
+
+| Suite | Translated by minimize | minirun = suite expectation | interp = minirun (agreement) | interp = suite expectation |
+| --- | --- | --- | --- | --- |
+| minirust | 141/141 | 141/141 | — | — |
+| minitest | — | — | — | — |
+| miri | — | — | — | — |
+| rustc-ui | — | — | — | — |
+| rustc-mir-opt | — | — | — | — |
+| miri-test-libstd | — | — | — | — |
