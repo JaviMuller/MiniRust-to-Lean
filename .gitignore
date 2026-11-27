@@ -1,0 +1,16 @@
+# Lean / Lake
+/.lake/
+/lake-packages/
+*.olean
+
+# Local build outputs (minimize/minirun builds, sysroots, scratch outputs)
+/build/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors / OS
+.vscode/
+*.swp
+.DS_Store

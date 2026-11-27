@@ -1,0 +1,2604 @@
+{
+  "corpus": "minirust",
+  "generated_at": "2026-11-27T18:45:58+00:00",
+  "repo_commit": "1cd29065352445c3962cef7f54c6b8cfc31c5a8a",
+  "minirust_commit": "d55ab41f2988e481ccbd331cd187544f1c9b60ef",
+  "rust_toolchain": "nightly-2026-05-01",
+  "base_rustc_flags": [
+    "--edition=2021",
+    "--crate-type=bin"
+  ],
+  "notes": "MiniRust exits 101 for both UB and abort: compare `expected.outcome`, not exit codes.",
+  "filter": null,
+  "tests": [
+    {
+      "id": "pass/align",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/align.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "0\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/align.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/align_of_val",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/align_of_val.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/align_of_val.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/array",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/array.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "0\n1\n2\n3\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/array.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/atomic",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/atomic.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "1\n2\n3\n2\n3\n3\n6\n3\n2\n6\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/atomic.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/bool",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/bool.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/bool.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/calls",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/calls.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n42\ntrue\n3628800\n11\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/calls.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/casts",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/casts.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "0\n42\n0\n-1\n255\n24\n1\n0\n0\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/casts.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/catch_unwind",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/catch_unwind.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "0\n1\n2\n3\n4\n5\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/catch_unwind.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/closure",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/closure.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/closure.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/closure_iterator_combinator",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/closure_iterator_combinator.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/closure_iterator_combinator.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/const",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/const.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/const.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/const_gap",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/const_gap.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n3\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/const_gap.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/drop",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/drop.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "42\n42\n42\n42\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/drop.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/enum_direct_tag",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/enum_direct_tag.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/enum_direct_tag.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/enum_niche_tag",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/enum_niche_tag.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/enum_niche_tag.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/enums",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/enums.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/enums.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/exit",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/exit.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/exit.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/fn_def",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/fn_def.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/fn_def.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/fn_ptr",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/fn_ptr.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/fn_ptr.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/generic_promoted",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/generic_promoted.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "1\n2\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/generic_promoted.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/generics",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/generics.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "21\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/generics.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/i64",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/i64.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "52\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/i64.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/if",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/if.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "1\n10\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/if.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/intrinsic_alloc_dealloc",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/intrinsic_alloc_dealloc.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "24\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/intrinsic_alloc_dealloc.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/iter",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/iter.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/iter.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/let_underscore_place_mention",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/let_underscore_place_mention.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/let_underscore_place_mention.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/locks",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/locks.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "0\n1\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/locks.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/match",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/match.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "1\n10\n111\n1110\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/match.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/mut_static",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/mut_static.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/mut_static.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/never",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/never.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/never.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/no_provenance_zero_sized",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/no_provenance_zero_sized.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/no_provenance_zero_sized.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/nullary_op.ub_check",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/nullary_op.rs",
+      "revision": "ub_check",
+      "rustc_flags": [
+        "-Zub-checks=yes",
+        "--cfg=ub_check"
+      ],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/nullary_op.ub_check.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/nullary_op.no_ub_check",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/nullary_op.rs",
+      "revision": "no_ub_check",
+      "rustc_flags": [
+        "-Zub-checks=no",
+        "--cfg=no_ub_check"
+      ],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/nullary_op.no_ub_check.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/ops",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/ops.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/ops.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/overflow",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/overflow.rs",
+      "revision": null,
+      "rustc_flags": [
+        "-Coverflow-checks=no"
+      ],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "0\n0\n255\n-2147483648\n-2147483648\n2147483647\n2147483647\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/overflow.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/packed",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/packed.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/packed.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/ptr.basic",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/ptr.rs",
+      "revision": "basic",
+      "rustc_flags": [
+        "--cfg=basic"
+      ],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/ptr.basic.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/ptr.tree",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/ptr.rs",
+      "revision": "tree",
+      "rustc_flags": [
+        "--cfg=tree"
+      ],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/ptr.tree.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/ref",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/ref.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/ref.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/ref_mut",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/ref_mut.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "3\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/ref_mut.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/relocation",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/relocation.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n3\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/relocation.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/relocation2",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/relocation2.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n3\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/relocation2.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/repeat",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/repeat.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n2\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/repeat.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/scalar_tuple",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/scalar_tuple.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n2\n2\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/scalar_tuple.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/size_of_val",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/size_of_val.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/size_of_val.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/slice",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/slice.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/slice.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/small_arrays",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/small_arrays.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "2\n2\n2\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/small_arrays.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/spawn",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/spawn.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "1\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/spawn.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/static",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/static.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/static.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/stderr",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/stderr.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "42\n",
+        "exit_code": 0
+      },
+      "json": "json/pass/stderr.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/stdlib_mir",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/stdlib_mir.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/stdlib_mir.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/stdout",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/stdout.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/stdout.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/str",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/str.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/str.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/struct",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/struct.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "21\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/struct.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/trait",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/trait.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/trait.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/trait_object",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/trait_object.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/trait_object.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/box-non-unpin",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/box-non-unpin.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/box-non-unpin.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/cell_inside_slice",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/cell_inside_slice.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/cell_inside_slice.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/cell_inside_slice_lazy_write_to_surrounding",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/cell_inside_slice_lazy_write_to_surrounding.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/cell_inside_slice_lazy_write_to_surrounding.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/cell_inside_struct",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/cell_inside_struct.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/cell_inside_struct.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/cell_lazy_write_to_surrounding",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/cell_lazy_write_to_surrounding.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/cell_lazy_write_to_surrounding.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/deallocate_interior_mut_protector",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/deallocate_interior_mut_protector.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/deallocate_interior_mut_protector.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/deallocate_zero_sized_protector",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/deallocate_zero_sized_protector.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/deallocate_zero_sized_protector.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/end_of_protector",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/end_of_protector.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/end_of_protector.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/no_implicit_writes",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/no_implicit_writes.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/no_implicit_writes.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/non_accessed_protector",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/non_accessed_protector.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/non_accessed_protector.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/protector_end_access_special_cases",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/protector_end_access_special_cases.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/protector_end_access_special_cases.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/rustc_no_writable_on_as_mut_ptr",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/rustc_no_writable_on_as_mut_ptr.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows",
+        "--minirust-tree-borrows-implicit-writes"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/rustc_no_writable_on_as_mut_ptr.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/sb_fails",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/sb_fails.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/sb_fails.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/spurious_read",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/spurious_read.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/spurious_read.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/transmute_unsafecell",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/transmute_unsafecell.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/transmute_unsafecell.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/tree_borrows",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/tree_borrows.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/tree_borrows.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/two_phase_interior_mut",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/two_phase_interior_mut.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/two_phase_interior_mut.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tree_borrows/zero_sized_cell_lazy_write_to_surrounding",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tree_borrows/zero_sized_cell_lazy_write_to_surrounding.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tree_borrows/zero_sized_cell_lazy_write_to_surrounding.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/trivial_generic",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/trivial_generic.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/trivial_generic.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/tuples",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/tuples.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "18\n20\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/tuples.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/union",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/union.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "20\n",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/union.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/zero_size_access.basic",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/zero_size_access.rs",
+      "revision": "basic",
+      "rustc_flags": [
+        "--cfg=basic"
+      ],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/zero_size_access.basic.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/zero_size_access.tree",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/zero_size_access.rs",
+      "revision": "tree",
+      "rustc_flags": [
+        "--cfg=tree"
+      ],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/zero_size_access.tree.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "pass/zst",
+      "suite": "pass",
+      "source": "tests/minirust/upstream/pass/zst.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0
+      },
+      "json": "json/pass/zst.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/assume",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/assume.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "`Assume` intrinsic called on condition that is violated",
+        "stdout": "",
+        "stderr": "fatal error: UB: `Assume` intrinsic called on condition that is violated\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/assume.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/catch_unwind",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/catch_unwind.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "unwinding from a function where the caller did not specify an unwind_block",
+        "stdout": "",
+        "stderr": "fatal error: UB: unwinding from a function where the caller did not specify an unwind_block\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/catch_unwind.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/dangling_vtable",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/dangling_vtable.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "invalid pointer for vtable lookup",
+        "stdout": "",
+        "stderr": "fatal error: UB: invalid pointer for vtable lookup\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/dangling_vtable.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/deref_dangling_ref",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/deref_dangling_ref.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: non-dereferenceable safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/deref_dangling_ref.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/deref_null_ref",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/deref_null_ref.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: null safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: null safe pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/deref_null_ref.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/deref_unaligned_ref",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/deref_unaligned_ref.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: unaligned safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/deref_unaligned_ref.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/destroy_prov",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/destroy_prov.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer without provenance",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/destroy_prov.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/div_by_zero",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/div_by_zero.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "division by zero",
+        "stdout": "",
+        "stderr": "fatal error: UB: division by zero\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/div_by_zero.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/enum_mark_used_bytes",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/enum_mark_used_bytes.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "transmuted value is not valid at new type",
+        "stdout": "",
+        "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/enum_mark_used_bytes.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/enum_niche_discriminant",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/enum_niche_discriminant.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "ValueExpr::GetDiscriminant encountered invalid discriminant.",
+        "stdout": "",
+        "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/enum_niche_discriminant.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/enum_ub_discriminant",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/enum_ub_discriminant.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "ValueExpr::GetDiscriminant encountered invalid discriminant.",
+        "stdout": "",
+        "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/enum_ub_discriminant.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/inv_bool",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/inv_bool.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "transmuted value is not valid at new type",
+        "stdout": "",
+        "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/inv_bool.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/let_underscore_place_mention",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/let_underscore_place_mention.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer to dead allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer to dead allocation\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/let_underscore_place_mention.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/null_fn_ptr",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/null_fn_ptr.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: null function pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: null function pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/null_fn_ptr.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/nullptr",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/nullptr.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer without provenance",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/nullptr.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/ptr_add_overflow",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/ptr_add_overflow.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer outside the bounds of its allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer outside the bounds of its allocation\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/ptr_add_overflow.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/ptr_byte_order_matters",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/ptr_byte_order_matters.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer without provenance",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/ptr_byte_order_matters.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/ptr_offset_from_unsigned",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/ptr_offset_from_unsigned.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "PtrOffsetFrom: negative result with `nonneg` flag set",
+        "stdout": "",
+        "stderr": "fatal error: UB: PtrOffsetFrom: negative result with `nonneg` flag set\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/ptr_offset_from_unsigned.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/ptr_offset_not_multiple",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/ptr_offset_not_multiple.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "non-zero remainder in exact division",
+        "stdout": "",
+        "stderr": "fatal error: UB: non-zero remainder in exact division\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/ptr_offset_not_multiple.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/return_ref_to_local",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/return_ref_to_local.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer to dead allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer to dead allocation\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/return_ref_to_local.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/slice_dangling",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/slice_dangling.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: non-dereferenceable safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/slice_dangling.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/cell_inside_slice",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/cell_inside_slice.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/cell_inside_slice.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/cell_inside_struct",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/cell_inside_struct.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/cell_inside_struct.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/lazy_write_to_surrounding",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/lazy_write_to_surrounding.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/lazy_write_to_surrounding.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/mutable_ref_child_read_disabled",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/mutable_ref_child_read_disabled.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/mutable_ref_child_read_disabled.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/mutable_ref_child_write_disabled",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/mutable_ref_child_write_disabled.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/mutable_ref_child_write_disabled.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/mutable_ref_child_write_frozen",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/mutable_ref_child_write_frozen.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/mutable_ref_child_write_frozen.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/no_provenance_non_zero_sized",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/no_provenance_non_zero_sized.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: non-dereferenceable safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/no_provenance_non_zero_sized.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/offset_access_child_read_disabled",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/offset_access_child_read_disabled.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/offset_access_child_read_disabled.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/offset_access_child_write_disabled",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/offset_access_child_write_disabled.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/offset_access_child_write_disabled.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/offset_access_child_write_frozen",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/offset_access_child_write_frozen.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/offset_access_child_write_frozen.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/overlap_access_child_read_disabled",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/overlap_access_child_read_disabled.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/overlap_access_child_read_disabled.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/overlap_access_child_write_disabled",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/overlap_access_child_write_disabled.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/overlap_access_child_write_disabled.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/core/shared_ref_child_read_disabled",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/core/shared_ref_child_read_disabled.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/core/shared_ref_child_read_disabled.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/implicit_writes/as_mut_ptr",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/implicit_writes/as_mut_ptr.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows",
+        "--minirust-tree-borrows-implicit-writes"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/implicit_writes/as_mut_ptr.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/implicit_writes/fnentry_invalidation",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/implicit_writes/fnentry_invalidation.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows",
+        "--minirust-tree-borrows-implicit-writes"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/implicit_writes/fnentry_invalidation.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/implicit_writes/ptr_write",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/implicit_writes/ptr_write.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows",
+        "--minirust-tree-borrows-implicit-writes"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/implicit_writes/ptr_write.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/implicit_writes/ptr_write_box",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/implicit_writes/ptr_write_box.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows",
+        "--minirust-tree-borrows-implicit-writes"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/implicit_writes/ptr_write_box.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/implicit_writes/ptr_write_unsafe_cell",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/implicit_writes/ptr_write_unsafe_cell.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows",
+        "--minirust-tree-borrows-implicit-writes"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/implicit_writes/ptr_write_unsafe_cell.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/implicit_writes/static_memory_modification",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/implicit_writes/static_memory_modification.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows",
+        "--minirust-tree-borrows-implicit-writes"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/implicit_writes/static_memory_modification.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/child_write_conflicted_reserved",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/child_write_conflicted_reserved.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write to protected Reserved reference that had a foreign read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/child_write_conflicted_reserved.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/deallocate_strong_protector",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/deallocate_strong_protector.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: deallocating strongly protected allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: deallocating strongly protected allocation\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/deallocate_strong_protector.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/foreign_read_active",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/foreign_read_active.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/foreign_read_active.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/foreign_write_active",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/foreign_write_active.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/foreign_write_active.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/foreign_write_frozen",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/foreign_write_frozen.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign write of protected Frozen reference which had a local read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Frozen reference which had a local read\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/foreign_write_frozen.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/foreign_write_reserved",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/foreign_write_reserved.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign write of protected Reserved reference which had a local read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Reserved reference which had a local read\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/foreign_write_reserved.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/non_accessed_conflicted_reserved",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/non_accessed_conflicted_reserved.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write to protected Reserved reference that had a foreign read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/non_accessed_conflicted_reserved.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/protector_end_read",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/protector_end_read.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write to protected Reserved reference that had a foreign read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/protector_end_read.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/protector_end_write",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/protector_end_write.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/protector_end_write.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/reservedim_spurious_write.without",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/reservedim_spurious_write.rs",
+      "revision": "without",
+      "rustc_flags": [
+        "--cfg=without"
+      ],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/reservedim_spurious_write.without.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/reservedim_spurious_write.with",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/reservedim_spurious_write.rs",
+      "revision": "with",
+      "rustc_flags": [
+        "--cfg=with"
+      ],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/reservedim_spurious_write.with.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/tree_borrows/protector/zero_size",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/tree_borrows/protector/zero_size.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [
+        "--minirust-tree-borrows"
+      ],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/tree_borrows/protector/zero_size.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/unaligned",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/unaligned.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "loading from a place based on a misaligned pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/unaligned.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/unaligned_zst",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/unaligned_zst.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "loading from a place based on a misaligned pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/unaligned_zst.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "ub/wrong_vtable",
+      "suite": "ub",
+      "source": "tests/minirust/upstream/ub/wrong_vtable.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: invalid vtable in metadata",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: invalid vtable in metadata\n",
+        "exit_code": 101
+      },
+      "json": "json/ub/wrong_vtable.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "panic/array_out_of_bounds",
+      "suite": "panic",
+      "source": "tests/minirust/upstream/panic/array_out_of_bounds.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "abort",
+        "stdout": "",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101
+      },
+      "json": "json/panic/array_out_of_bounds.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "panic/assert",
+      "suite": "panic",
+      "source": "tests/minirust/upstream/panic/assert.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "abort",
+        "stdout": "",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101
+      },
+      "json": "json/panic/assert.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "panic/catch_unwind_abort",
+      "suite": "panic",
+      "source": "tests/minirust/upstream/panic/catch_unwind_abort.rs",
+      "revision": null,
+      "rustc_flags": [
+        "-C",
+        "panic=abort"
+      ],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "abort",
+        "stdout": "0\n1\n",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101
+      },
+      "json": "json/panic/catch_unwind_abort.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "panic/slice_out_of_bounds",
+      "suite": "panic",
+      "source": "tests/minirust/upstream/panic/slice_out_of_bounds.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "abort",
+        "stdout": "",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101
+      },
+      "json": "json/panic/slice_out_of_bounds.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "panic/struct_abort",
+      "suite": "panic",
+      "source": "tests/minirust/upstream/panic/struct_abort.rs",
+      "revision": null,
+      "rustc_flags": [
+        "-C",
+        "panic=abort"
+      ],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "abort",
+        "stdout": "20\n25\n33\n50\n100\n",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101
+      },
+      "json": "json/panic/struct_abort.json",
+      "translation": "ok",
+      "minirun_verified": true
+    },
+    {
+      "id": "panic/struct_unwind",
+      "suite": "panic",
+      "source": "tests/minirust/upstream/panic/struct_unwind.rs",
+      "revision": null,
+      "rustc_flags": [],
+      "machine_flags": [],
+      "expected": {
+        "outcome": "abort",
+        "stdout": "20\n25\n33\n50\n100\n0\n1\n2\n3\n4\n5\n",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101
+      },
+      "json": "json/panic/struct_unwind.json",
+      "translation": "ok",
+      "minirun_verified": true
+    }
+  ]
+}
