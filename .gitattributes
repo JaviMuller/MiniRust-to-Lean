@@ -1,0 +1,5 @@
+# Vendored upstream snapshots are stored byte-for-byte (some rustc tests depend on CRLF/BOMs)
+# and excluded from GitHub's language statistics.
+upstream/** -text linguist-vendored
+# Generated test corpora.
+corpus/** linguist-generated

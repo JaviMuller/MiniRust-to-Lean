@@ -1,0 +1,31 @@
+# Exact upstream versions snapshotted into upstream/. Regenerate with scripts/vendor_upstream.sh.
+# Never edit files under upstream/ by hand: adaptations live outside it (see CLAUDE.md).
+
+[minirust]
+repo = "https://github.com/minirust/minirust"
+commit = "d55ab41f2988e481ccbd331cd187544f1c9b60ef"   # 2026-11-26 "make PtrKind variant names more consistent with each other"
+dest = "upstream/minirust"
+paths = ["."]                                          # whole repository
+specr_transpile = "0.1.41"                             # from upstream/minirust/mini
+rust_toolchain = "nightly-2026-05-01"                  # from upstream/minirust/rust-toolchain.toml
+
+[rust]
+repo = "https://github.com/rust-lang/rust"
+# The commit that nightly-2026-05-01 was built from (`rustc +nightly-2026-05-01 -vV` reports
+# f53b654a8 2026-04-30), so the test suites match the compiler minimize links against.
+commit = "f53b654a8882fd5fc036c4ca7a4ff41ce32497a6"
+dest = "upstream/rust"
+paths = [
+  "LICENSE-APACHE",
+  "LICENSE-MIT",
+  "COPYRIGHT",
+  "tests/ui",              # rustc UI tests (run-pass subset is the useful part)
+  "tests/mir-opt",         # rustc MIR tests (includes custom_mir tests)
+  "tests/auxiliary",       # shared helpers some tests reference
+  "src/tools/miri/tests",  # Miri's test suite (pass, pass-dep, fail, fail-dep, panic, ...)
+  "src/tools/miri/README.md",
+]
+
+[lean]
+toolchain = "leanprover/lean4:v4.36.0"
+mathlib = "v4.36.0"   # tag in leanprover-community/mathlib4 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
