@@ -1,0 +1,67 @@
+# Exact upstream versions of everything vendored into this repository.
+# Re-create the vendored copies with `python3 -I scripts/vendor_upstream.py [name ...]`.
+# Vendored directories (upstream/minirust and every tests/<suite>/upstream) are byte-exact and
+# read-only: never edit them by hand (see CLAUDE.md).
+#
+# Each [[<name>.copy]] entry copies the tree at `from` (path inside the upstream repo, "." = the
+# whole repo) to `to` (path in this repo), replacing whatever is there.
+
+[minirust]
+repo = "https://github.com/minirust/minirust"
+commit = "d55ab41f2988e481ccbd331cd187544f1c9b60ef"   # 2026-11-26 "make PtrKind variant names more consistent with each other"
+specr_transpile = "0.1.41"                             # from upstream/minirust/mini
+rust_toolchain = "nightly-2026-05-01"                  # from upstream/minirust/rust-toolchain.toml
+# MiniRust's own test suites are not copied again: tests/minirust/upstream and
+# tests/minitest/upstream are symlinks into this snapshot.
+[[minirust.copy]]
+from = "."
+to = "upstream/minirust"
+
+[rust]
+repo = "https://github.com/rust-lang/rust"
+# The commit nightly-2026-05-01 was built from (`rustc +nightly-2026-05-01 -vV` reports
+# f53b654a8 2026-04-30), so the test suites match the compiler minimize links against.
+commit = "f53b654a8882fd5fc036c4ca7a4ff41ce32497a6"
+[[rust.copy]]
+from = "src/tools/miri/tests"     # Miri's test suite
+to = "tests/miri/upstream"
+[[rust.copy]]
+from = "tests/ui"                 # rustc UI tests
+to = "tests/rustc-ui/upstream"
+[[rust.copy]]
+from = "tests/mir-opt"            # rustc MIR tests
+to = "tests/rustc-mir-opt/upstream"
+[[rust.copy]]
+from = "library"                  # std/core/alloc + coretests/alloctests: what miri-test-libstd runs
+to = "tests/miri-test-libstd/upstream/library"   # (identical to the nightly's rust-src component)
+[[rust.copy]]
+from = "LICENSE-APACHE"
+to = "LICENSES/rust-lang-rust/LICENSE-APACHE"
+[[rust.copy]]
+from = "LICENSE-MIT"
+to = "LICENSES/rust-lang-rust/LICENSE-MIT"
+[[rust.copy]]
+from = "COPYRIGHT"
+to = "LICENSES/rust-lang-rust/COPYRIGHT"
+
+# library/backtrace is a git submodule of rust-lang/rust (git archive skips submodules), so it is
+# vendored separately at the commit rust-lang/rust f53b654a8 points to. Must run after [rust].
+[backtrace]
+repo = "https://github.com/rust-lang/backtrace-rs"
+commit = "28ec93b503bf0410745bc3d571bf3dc1caac3019"
+[[backtrace.copy]]
+from = "."
+to = "tests/miri-test-libstd/upstream/library/backtrace"
+
+[miri-test-libstd]
+repo = "https://github.com/rust-lang/miri-test-libstd"
+# Newest commit whose `rust-version` is still nightly-2026-05-01 (2026-05-09, "Merge pull request
+# #119 from RalfJung/nextest"); the next rustup moved it to a later nightly.
+commit = "b19123a56e3e3703f91eaf1537bda8d6f4775c16"
+[[miri-test-libstd.copy]]
+from = "."
+to = "tests/miri-test-libstd/upstream/harness"
+
+[lean]
+toolchain = "leanprover/lean4:v4.36.0"
+mathlib = "v4.36.0"   # tag in leanprover-community/mathlib4 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842)

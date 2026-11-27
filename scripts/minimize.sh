@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Run the minimize built by scripts/export_minirust_tests.py with the right environment
+# (pinned nightly, its librustc_driver, and the repo-local sysroot). Any Rust file -> MiniRust:
+#   scripts/minimize.sh --minimize-dump=json file.rs > file.json   # dump MiniRust JSON
+#   scripts/minimize.sh [--minirust-tree-borrows] file.rs          # or run it directly
+# The `intrinsics` helper crate of MiniRust's tests is linked automatically once built.
+set -euo pipefail
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TOOLCHAIN="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$REPO/upstream/minirust/rust-toolchain.toml")"
+export RUSTUP_TOOLCHAIN="$TOOLCHAIN"
+export MINIRUST_SYSROOT="$REPO/build/minirust-sysroot"
+export LD_LIBRARY_PATH="$(rustc --print sysroot)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+BIN="$REPO/build/minirust-target/release/minimize"
+[ -x "$BIN" ] || { echo "minimize not built; run: python3 -I scripts/export_minirust_tests.py" >&2; exit 1; }
+OUT="$REPO/build/minimize-out/adhoc"; mkdir -p "$OUT"
+DEPS="$REPO/build/minirust-deps-target/debug/deps"
+EXTRA=()
+LIB="$(ls "$DEPS"/libintrinsics-*.rmeta 2>/dev/null | head -n1 || true)"
+[ -n "$LIB" ] && EXTRA=(--extern "intrinsics=$LIB" -L "dependency=$DEPS")
+exec "$BIN" --edition=2021 --out-dir "$OUT" "${EXTRA[@]}" "$@"

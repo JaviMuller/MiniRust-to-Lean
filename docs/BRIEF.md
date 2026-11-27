@@ -219,21 +219,24 @@ References:
 
 ## Repository addendum
 
-Where the brief's pieces live in this repository (all upstream code is vendored read-only under
-`upstream/`, pinned in `upstream/PINS.toml`):
+Where the brief's pieces live in this repository. Everything upstream is vendored read-only and
+pinned in `PINS.toml`; the test suites are in `tests/`, one directory per suite (see
+`tests/README.md`).
 
 | Brief item | In this repo |
 | --- | --- |
 | MiniRust spec at d55ab41 | `upstream/minirust/spec/` |
 | `minimize`, `minirun`, `minitest`, `miniutil` | `upstream/minirust/tooling/` |
-| MiniRust Rust-level tests | `upstream/minirust/tooling/minimize/tests/{pass,ub,panic}`, exported to `corpus/minirust/` |
-| MiniRust spec-level tests | `upstream/minirust/tooling/minitest/src/tests/` (52 test modules incl. `main.rs`/`mod.rs`) |
-| Miri tests | `upstream/rust/src/tools/miri/tests/`, rust-lang/rust @ f53b654a8, the commit of `nightly-2026-05-01` |
-| rustc UI tests | `upstream/rust/tests/ui/` (same commit) |
-| **rustc MIR tests** (added by Javier) | `upstream/rust/tests/mir-opt/` (same commit): run the tests with a `fn main` as programs; the `custom_mir` tests exercise MIR constructs directly |
-| miri-test-libstd | not vendored yet; use last, and ask Javier before adding it |
-| `export_minirust_tests.py` | `scripts/export_minirust_tests.py` (has been run; see `corpus/minirust/manifest.json`) |
+| MiniRust Rust-level tests | `tests/minirust/` (exported and verified: 141 cases incl. revisions, `minirun` agrees 141/141) |
+| MiniRust spec-level tests | `tests/minitest/` (50 test modules; the brief's "53 files" counts helper files) |
+| Miri tests | `tests/miri/`, rust-lang/rust @ f53b654a8, the commit of `nightly-2026-05-01` |
+| rustc UI tests, run-pass subset | `tests/rustc-ui/` (same commit) |
+| **rustc MIR tests** (added by Javier) | `tests/rustc-mir-opt/` (same commit): run the tests with a `fn main` as programs; the `custom_mir` tests exercise MIR constructs directly |
+| Standard library tests under Miri | `tests/miri-test-libstd/`: the harness (miri-test-libstd @ b19123a, on the same nightly) and rust-lang/rust `library/` @ f53b654a8 |
+| `export_minirust_tests.py` | `scripts/export_minirust_tests.py` (has been run; see `tests/minirust/manifest.json`) |
 
 Javier's guidance on the rustc UI suite: it may need adaptation to remove implementation-specific
-details. Do that adaptation in an exporter script that writes to `corpus/rustc-ui/`, never by
-editing `upstream/`. Record a reason for every test you exclude or adapt.
+details. Do that adaptation in an exporter script that writes to `tests/rustc-ui/`, never by
+editing `tests/rustc-ui/upstream/`. Record a reason for every test you exclude or adapt.
+
+The full deliverable's coverage and agreement numbers cover all six suites in `tests/`.

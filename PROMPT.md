@@ -13,10 +13,11 @@ pick up.
 
 1. Read `CLAUDE.md` (operational rules, layout, commands) and `docs/BRIEF.md` (the full
    implementation brief) completely. The brief's "Decisions" section is authoritative.
-2. Skim `upstream/README.md`, `upstream/PINS.toml` and `corpus/minirust/manifest.json`, then
+2. Skim `PINS.toml`, `tests/README.md` (one directory per test suite) and
+   `tests/minirust/manifest.json`, then
    `upstream/minirust/README.md` and the spec under `upstream/minirust/spec/`. Start with
    `prelude/`, `lang/syntax.md`, `lang/machine.md` and `mem/interface.md`.
-3. Look at the real input format: a few files in `corpus/minirust/json/pass/` and
+3. Look at the real input format: a few files in `tests/minirust/json/pass/` and
    `upstream/minirust/tooling/miniutil/src/json.rs` (plus the serde derives in the generated
    `upstream/minirust/tooling/minirust-rs` if it exists; run `scripts/export_minirust_tests.py
    --skip-build` to regenerate it).
@@ -41,7 +42,8 @@ milestone is the end of step 3 (see "Definition of done"). At every step:
 - A construct is finished when its tests pass and it has its step lemma.
 - Once the harness exists, report pass rates (translation coverage and agreement) after each
   significant change, and keep `docs/COVERAGE.md` up to date.
-- Never edit `upstream/`. Test adaptations go through exporter scripts into `corpus/`.
+- Never edit `upstream/minirust/` or any `tests/*/upstream/`. Test adaptations go through
+  exporter scripts into `tests/<suite>/`.
 - Commit locally in small, coherent steps. Do not push or pull: I do that myself.
 - Update `docs/PROGRESS.md` before you stop, whether you finished or got blocked.
 

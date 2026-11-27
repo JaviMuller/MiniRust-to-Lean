@@ -2,9 +2,9 @@
 """Export MiniRust's Rust-level test suite to a JSON corpus for the Lean interpreter.
 
 Builds `minimize` and `minirun` from the vendored MiniRust snapshot
-(upstream/minirust), dumps every test under upstream/minirust/tooling/minimize/tests/
-{pass,ub,panic} to MiniRust JSON with `--minimize-dump=json`, and writes
-`manifest.json`, which records each test's expected outcome, stdout, stderr, UB
+(upstream/minirust), dumps every test under tests/minirust/upstream/{pass,ub,panic} (a symlink to
+upstream/minirust/tooling/minimize/tests) to tests/minirust/json/ as MiniRust JSON with `--minimize-dump=json`, and writes
+`tests/minirust/manifest.json`, which records each test's expected outcome, stdout, stderr, UB
 message and machine flags.
 
 With `--verify`, it also runs `minirun` (the reference interpreter) on every
@@ -23,7 +23,7 @@ ui_test) runs the tests:
   * every test can use the `intrinsics` crate from tests/deps (built with minimize).
 
 Usage:
-  scripts/export_minirust_tests.py                 # build + export to corpus/minirust
+  scripts/export_minirust_tests.py                 # build + export to tests/minirust
   scripts/export_minirust_tests.py --verify        # ... and check with minirun
   scripts/export_minirust_tests.py --skip-build --verify --filter ub/
 """
@@ -48,13 +48,14 @@ REPO = Path(__file__).resolve().parent.parent
 MINIRUST = REPO / "upstream" / "minirust"
 TOOLING = MINIRUST / "tooling"
 TESTS = TOOLING / "minimize" / "tests"
+TESTS_LINK = REPO / "tests" / "minirust" / "upstream"  # symlink to TESTS; used in manifest paths
 BUILD = REPO / "build"
 TARGET = BUILD / "minirust-target"
 SPECR_ROOT = BUILD / "tools"
 SYSROOT = BUILD / "minirust-sysroot"
 DEPS_TARGET = BUILD / "minirust-deps-target"
 
-SPECR_VERSION = "0.1.41"  # keep in sync with upstream/minirust/mini and upstream/PINS.toml
+SPECR_VERSION = "0.1.41"  # keep in sync with upstream/minirust/mini and PINS.toml
 SUITES = {"pass": ("stop", 0), "ub": (None, 101), "panic": (None, 101)}
 
 
@@ -232,7 +233,7 @@ def export_one(c: Case, minimize: Path, deps_flags: list[str], out_dir: Path,
     entry = {
         "id": c.id,
         "suite": c.suite,
-        "source": str((TESTS / c.source).relative_to(REPO)),
+        "source": str((TESTS_LINK / c.source).relative_to(REPO)),
         "revision": c.revision,
         "rustc_flags": c.rustc_flags,
         "machine_flags": c.machine_flags,
@@ -277,7 +278,7 @@ def verify_one(entry: dict, minirun: Path, out_dir: Path, env: dict[str, str]) -
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=REPO / "corpus" / "minirust")
+    ap.add_argument("--out", type=Path, default=REPO / "tests" / "minirust")
     ap.add_argument("--verify", action="store_true", help="check every exported test with minirun")
     ap.add_argument("--skip-build", action="store_true", help="reuse binaries from a previous run")
     ap.add_argument("--filter", help="only tests whose id contains this substring")
@@ -320,7 +321,7 @@ def main() -> None:
         print(f"minirun agrees on {len(entries) - mismatches}/{len(entries)}", file=sys.stderr)
 
     rev = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True)
-    pins = tomllib.loads((REPO / "upstream" / "PINS.toml").read_text())
+    pins = tomllib.loads((REPO / "PINS.toml").read_text())
     manifest = {
         "corpus": "minirust",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
