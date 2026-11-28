@@ -115,10 +115,14 @@ def runTest (manifestDir : System.FilePath) (t : Json) (fuel : Nat) : IO TestRes
     | none =>
       if getBool t "minirun_verified" == some true then pure exp
       else pure Json.null
+  let minirunSuite := if exp.isNull || reference.isNull then none
+    else some (getStr exp "outcome" == getStr reference "outcome" &&
+      getStr exp "ub_message" == getStr reference "ub_message" &&
+      getStr exp "stdout" == getStr reference "stdout")
   let flags := ((t.getObjValAs? (List String) "machine_flags").toOption).getD []
   if let some f := unsupportedFlag? flags then
     return { id, category := "unsupported", detail := s!"machine flag {f}",
-             refOutcome := (getStr reference "outcome").getD "" }
+             refOutcome := (getStr reference "outcome").getD "", minirunMatchesSuite := minirunSuite }
   let some jsonPath := getStr t "json" | return { id, category := "import-error", detail := "no json" }
   let t0 ← IO.monoMsNow
   match ← loadProgram (manifestDir / jsonPath) with
@@ -134,10 +138,6 @@ def runTest (manifestDir : System.FilePath) (t : Json) (fuel : Nat) : IO TestRes
       { id := id, category := "", outcome := name, ubMessage := ubMessageOf o,
         refOutcome := refOutcome, timeMs := t1 - t0 }
     let suiteMatch := if exp.isNull then none else some (resultMatches exp o stdout)
-    let minirunSuite := if exp.isNull || reference.isNull then none
-      else some (getStr exp "outcome" == getStr reference "outcome" &&
-        getStr exp "ub_message" == getStr reference "ub_message" &&
-        getStr exp "stdout" == getStr reference "stdout")
     let base := { base with interpMatchesSuite := suiteMatch, minirunMatchesSuite := minirunSuite }
     match o with
     | .unsupported f => return { base with category := "unsupported", detail := f }

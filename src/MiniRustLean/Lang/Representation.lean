@@ -32,9 +32,28 @@ def writeSubsliceAtIndex {α : Type} (l : List α) (start : Nat) (src : List α)
 
 variable {P : Type} [DecidableEq P]
 
-/-- Stand-in for Rust's `{:?}` rendering of a type in UB messages. The text differs from
-`minirun`'s Debug output (logged in `docs/DEVIATIONS.md`); no exported test depends on it. -/
-def Ty.debug (t : Ty) : String := toString (repr t)
+/-- Rust `{:?}` of a `Size` (libspecr: `Size(n bytes)`). -/
+def Size.debug (s : Size) : String := s!"Size({s} bytes)"
+
+/-- Rust `{:?}` of an `IntType`. -/
+def IntType.debug (it : IntType) : String :=
+  let sg := match it.signed with | .Signed => "Signed" | .Unsigned => "Unsigned"
+  s!"IntType \{ signed: {sg}, size: {it.size.debug} }"
+
+/-- An approximation of Rust's `{:?}` rendering of a type, used in the UB message of
+`typed_load`. It follows the Debug format for integers, booleans and the outer shape of the
+other types, but abbreviates their contents, so the message can differ from `minirun`'s
+(logged in `docs/DEVIATIONS.md`; no exported test has this message). -/
+def Ty.debug : Ty → String
+  | .Int it => s!"Int({it.debug})"
+  | .Bool => "Bool"
+  | .Ptr _ => "Ptr(..)"
+  | .Tuple fields _ _ => s!"Tuple \{ sized_fields: [{fields.length} fields], .. }"
+  | .Array elem count => s!"Array \{ elem: {elem.debug}, count: {count} }"
+  | .Slice elem => s!"Slice \{ elem: {elem.debug} }"
+  | .Union .. => "Union { .. }"
+  | .Enum .. => "Enum { .. }"
+  | .TraitObject n => s!"TraitObject(TraitName({n.id}))"
 
 /-! ## Integers and thin pointers -/
 

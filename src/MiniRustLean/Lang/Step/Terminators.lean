@@ -5,35 +5,11 @@ import MiniRustLean.Lang.Step.Intrinsics
 
 Port of `upstream/minirust/spec/lang/step/terminators.md`.
 
-Map equality: libspecr's `Map` equality ignores order. Where the spec compares maps
-(`tagger`, the `children` of a `Discriminator`), this module compares them as unordered maps.
+Map equality: libspecr's `Map` equality ignores order, so `tagger`s are compared with
+`Map.beqUnordered` (and `Discriminator`s with `Discriminator.beq`, spec/lang/types.md).
 -/
 
 namespace MiniRust
-
-/-- libspecr `Map` equality (order-independent), for maps with unique keys. -/
-def Map.beqUnordered {K V : Type} [BEq K] [BEq V] (a b : Map K V) : Bool :=
-  a.length == b.length && a.all (fun (k, v) => match Map.get? b k with
-    | some v' => v == v'
-    | none => false)
-
-/-- libspecr equality on `Discriminator` (its `children` map compared without order). -/
-def Discriminator.specEq : Discriminator → Discriminator → Bool
-  | .Known a, .Known b => a == b
-  | .Invalid, .Invalid => true
-  | .Branch o1 t1 f1 c1, .Branch o2 t2 f2 c2 =>
-    o1 == o2 && t1 == t2 && specEq f1 f2 && c1.length == c2.length &&
-      c1.attach.all (fun ⟨(r, d), _⟩ => match List.lookup r c2 with
-        | some d' => specEq d d'
-        | none => false)
-  | _, _ => false
-termination_by d => sizeOf d
-decreasing_by
-  all_goals simp_wf
-  · omega
-  · have := List.sizeOf_lt_of_mem ‹_ ∈ c1›
-    simp at this
-    omega
 
 /-- `check_abi_compatibility` (spec/lang/step/terminators.md). -/
 def check_abi_compatibility : Ty → Ty → Bool
@@ -64,7 +40,7 @@ def check_abi_compatibility : Ty → Ty → Bool
           check_abi_compatibility caller_ty callee_variant.ty &&
             Map.beqUnordered caller_tagger callee_variant.tagger
         | none => false) &&
-      caller_discriminator.specEq callee_discriminator &&
+      caller_discriminator == callee_discriminator &&
       caller_discriminant_ty == callee_discriminant_ty &&
       caller_size == callee_size && caller_align == callee_align
   | _, _ => false
