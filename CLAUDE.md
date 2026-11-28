@@ -49,19 +49,22 @@ that toolchain for anything that produces MIR or an oracle result: minimize, nat
 tests, and Miri. The std MIR comes from minimize compiling the toolchain's `rust-src`, which is
 identical to `tests/miri-test-libstd/upstream/library`.
 
-You will create the Lake project at the repo root (`lakefile.toml` or `lakefile.lean`,
-`lake-manifest.json`, the Lean sources, the `lake exe` test runner). Recommended layout, mirroring
-the spec file by file:
+The Lake project is at the repo root (`lakefile.toml`, `lake-manifest.json`, `lean-toolchain`);
+**all Lean sources are in `src/`** (José's request, `docs/DECISIONS.md`). Layout, mirroring the
+spec file by file:
 
 ```
-MiniRustLean/Prelude/{Main,Target}.lean          ← spec/prelude/*.md
-MiniRustLean/Mem/{Interface,Pointer,Basic,...}.lean  ← spec/mem/*.md (TreeBorrows/ later)
-MiniRustLean/Lang/{Syntax,Types,Values,Representation,WellFormed,Machine,...}.lean ← spec/lang/*.md
-MiniRustLean/Lang/Step/{Expressions,Statements,Terminators,Operators,Intrinsics,Locks}.lean
-MiniRustLean/Frontend/Json.lean                  ← mirrors miniutil's serde JSON format
-MiniRustLean/Proof/...                           step lemmas, WP instance, loop rule, soundness
-Examples/...                                     worked proofs (one with a loop)
-Harness/Main.lean                                `lake exe` test runner over tests/*/manifest.json
+src/MiniRustLean/Prelude/{Main,Target}.lean          ← spec/prelude/*.md (+ the libspecr parts used)
+src/MiniRustLean/Mem/{Interface,Pointer,Basic,Concurrent,IntPtrCast}.lean  ← spec/mem/*.md (TreeBorrows/ later)
+src/MiniRustLean/Lang/{Types,Syntax,Values,Representation,Machine,Run}.lean ← spec/lang/*.md (WellFormed later)
+src/MiniRustLean/Lang/Step/{Operators,Expressions,Statements,Intrinsics,Terminators}.lean ← spec/lang/step/*.md
+src/MiniRustLean/Interp.lean                         the one `interp` (fuel loop over Machine.step)
+src/MiniRustLean/Frontend/Json.lean                  ← mirrors miniutil's serde JSON format
+src/MiniRustLean/Frontend/Elab.lean                  `minirust_program s from "f.json"` → `s : Program`
+src/MiniRustLean/Proof/...                           run' equations, minirust_unfold simp set, triples, fuel monotonicity (WP, loop rule: step 2)
+src/Examples/...                                     example programs (rust/*.rs + minimize JSON) and proofs
+src/Harness/Main.lean                                `lake exe minirust-lean` test runner over tests/*/manifest.json
+scripts/check_trusted.sh                             trusted-base check (axioms, opaque constants, sorry)
 ```
 
 ## Hard rules
@@ -101,7 +104,9 @@ Harness/Main.lean                                `lake exe` test runner over tes
 lake update                       # first time only, after you write the lakefile (pins Mathlib v4.36.0)
 lake exe cache get                # fetch Mathlib build cache
 lake build
-lake exe <runner> tests/minirust/manifest.json   # your test runner (you write it)
+lake exe minirust-lean test tests/minirust/manifest.json      # run a suite, compare with minirun
+lake exe minirust-lean run tests/minirust/json/pass/bool.json # run one program
+scripts/check_trusted.sh                                      # no sorry/partial/native_decide/axioms under interp + theorems
 
 # Rust toolchain: pinned in PINS.toml [rust_toolchain], installed by rustup (not vendored)
 python3 -I scripts/setup_toolchain.py                         # install nightly-2026-05-01 + rustc-dev, rust-src, miri…; verify commit & hashes

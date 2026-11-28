@@ -30,7 +30,35 @@ inductive Discriminator where
   ranges to sub-discriminators. -/
   | Branch (offset : Offset) (value_type : IntType) (fallback : Discriminator)
       (children : List ((Int × Int) × Discriminator))
-  deriving BEq, Repr, Inhabited
+  deriving Repr, Inhabited
+
+/-- libspecr `Map` equality (order-independent), for maps with unique keys. -/
+def Map.beqUnordered {K V : Type} [BEq K] [BEq V] (a b : Map K V) : Bool :=
+  a.length == b.length && a.all (fun (k, v) => match Map.get? b k with
+    | some v' => v == v'
+    | none => false)
+
+/-- Equality on `Discriminator` (derived `PartialEq` in the spec; the `children` map is a
+libspecr `Map`, compared without regard to order). Written by hand because Lean derives an
+opaque `BEq` for nested inductives, which proofs cannot unfold. -/
+def Discriminator.beq : Discriminator → Discriminator → Bool
+  | .Known a, .Known b => a == b
+  | .Invalid, .Invalid => true
+  | .Branch o1 t1 f1 c1, .Branch o2 t2 f2 c2 =>
+    o1 == o2 && t1 == t2 && Discriminator.beq f1 f2 && c1.length == c2.length &&
+      c1.attach.all (fun ⟨(r, d), _⟩ => match List.lookup r c2 with
+        | some d' => Discriminator.beq d d'
+        | none => false)
+  | _, _ => false
+termination_by d => sizeOf d
+decreasing_by
+  all_goals simp_wf
+  · omega
+  · have := List.sizeOf_lt_of_mem ‹_ ∈ c1›
+    simp at this
+    omega
+
+instance : BEq Discriminator := ⟨Discriminator.beq⟩
 
 -- Note: inside inductive declarations, `Map K V` is spelled out as `List (K × V)`, because the
 -- kernel does not unfold `abbrev`s in nested occurrences.
@@ -60,7 +88,43 @@ inductive Variant where
   | mk (ty : Ty) (tagger : List (Offset × (IntType × Int)))
 end
 
-deriving instance BEq for Ty
+/-- Equality on types (derived `PartialEq` in the spec; maps compared without regard to
+order). Written by hand because Lean derives an opaque `BEq` for nested inductives. -/
+def Ty.beq : Ty → Ty → _root_.Bool
+  | .Int a, .Int b => a == b
+  | .Bool, .Bool => true
+  | .Ptr a, .Ptr b => a == b
+  | .Tuple f1 h1 u1, .Tuple f2 h2 u2 =>
+    f1.length == f2.length &&
+      (f1.attach.zip f2).all (fun (⟨(o1, t1), _⟩, (o2, t2)) => o1 == o2 && Ty.beq t1 t2) &&
+      h1 == h2 &&
+      (match u1, u2 with
+        | none, none => true
+        | some a, some b => Ty.beq a b
+        | _, _ => false)
+  | .Array e1 c1, .Array e2 c2 => Ty.beq e1 e2 && c1 == c2
+  | .Slice e1, .Slice e2 => Ty.beq e1 e2
+  | .Union f1 c1 s1 a1, .Union f2 c2 s2 a2 =>
+    f1.length == f2.length &&
+      (f1.attach.zip f2).all (fun (⟨(o1, t1), _⟩, (o2, t2)) => o1 == o2 && Ty.beq t1 t2) &&
+      c1 == c2 && s1 == s2 && a1 == a2
+  | .Enum v1 d1 di1 s1 a1, .Enum v2 d2 di2 s2 a2 =>
+    v1.length == v2.length &&
+      v1.attach.all (fun ⟨(k, .mk t g), _⟩ => match List.lookup k v2 with
+        | some (.mk t' g') => Ty.beq t t' && Map.beqUnordered g g'
+        | none => false) &&
+      d1 == d2 && di1 == di2 && s1 == s2 && a1 == a2
+  | .TraitObject a, .TraitObject b => a == b
+  | _, _ => false
+termination_by t => sizeOf t
+decreasing_by
+  all_goals simp_wf
+  all_goals first
+    | omega
+    | (have := List.sizeOf_lt_of_mem ‹_ ∈ f1›; simp at this; omega)
+    | (have := List.sizeOf_lt_of_mem ‹_ ∈ v1›; simp at this; omega)
+
+instance : BEq Ty := ⟨Ty.beq⟩
 deriving instance Repr for Ty
 instance : Inhabited Ty := ⟨.Bool⟩
 instance : Inhabited Variant := ⟨.mk .Bool []⟩

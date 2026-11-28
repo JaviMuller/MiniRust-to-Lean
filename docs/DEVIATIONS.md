@@ -4,5 +4,43 @@ Every place where the Lean interpreter differs from `upstream/minirust/spec/` (p
 `d55ab41`), including proof-friendly reformulations, plus the status of any equivalence proof.
 If it isn't listed here, the Lean code is meant to match the spec exactly.
 
-| Spec file / item | Lean definition | Difference | Why | Equivalence proved? |
+The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the module docstrings).
+
+## Semantic gaps (not ported yet)
+
+| Spec file / item | Lean definition | Difference | Why | Plan |
 | --- | --- | --- | --- | --- |
+| `lang/well-formed.md` (`Program::check_wf`, all of it) | `Machine.init` (`Lang/Run.lean`) | `Machine::new` does not check well-formedness, so `IllFormed` is never produced. Where the spec would `panic!` on an ill-formed program, the interpreter returns `Outcome.specPanic`. | Not needed for `minimize` output (well-formed by construction); 935 lines | Port in plan step 4 |
+| `lang/step/intrinsics.md`: `Spawn`, `Join`, `AtomicStore`, `AtomicLoad`, `AtomicCompareExchange`, `AtomicFetchAndOp`; `lang/step/locks.md` (`Lock`) | `eval_intrinsic` | `Outcome.unsupported` | Concurrency comes after the single-thread core | Plan step 4 (3 tests in `tests/minirust`) |
+| `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
+| `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 6 | Plan step 6 |
+| `mem/interface.md`: `Memory` trait | `Mem/Basic.lean`, `Mem/Concurrent.lean` | The machine is fixed to `BasicMemory<x86_64>`; there is no `Memory` typeclass yet. `retag_ptr` and `end_call` are the identity / no-op (the trait's default methods, as in the basic model). | One memory model so far | Introduce the abstraction with Tree Borrows (step 6) |
+
+## Representation choices (no semantic difference intended)
+
+| Spec item | Lean | Note |
+| --- | --- | --- |
+| libspecr `Size`, `Align` | `Nat` (bytes) | `Size::from_bytes` (fails on negatives) is `Size.fromBytes?`; `Align::from_bytes` is `Align.fromBytes?`. The importer checks that alignments are powers of two. |
+| libspecr `Map<K, V>` | association list `List (K × V)` | Lookups take the first binding; the importer rejects duplicate keys in the program's maps. **Iteration order** is the order of the JSON (libspecr's `Map` iterates in hash order). This affects which `AllocId` a global/function gets and the order locals are deallocated at `Return`, neither of which is observable except through addresses (which are non-deterministic anyway). |
+| libspecr `Map` equality | `Map.beqUnordered`, `Ty.beq`, `Discriminator.beq` | Order-independent, like libspecr. Hand-written because Lean derives an `opaque` `BEq` for nested inductives, which proofs cannot unfold. |
+| `Type` | `Ty` | `Type` is a Lean keyword. `Variant` is an inductive with one constructor (accessors `Variant.ty`, `Variant.tagger`) because it is mutually defined with `Ty`. |
+| `Thread::stack`, `Thread::unwind_payloads` | `List`, top element **first** | The spec uses the last element as the top. |
+| `Machine::stdout` / `stderr` (`DynWrite`) | `String` | What has been written so far. |
+| `Machine` | extra field `choices : Nat` | Counts the `pick`s made so far; it indexes the oracle. Not observable by the program. |
+| `Machine::new` | `Machine.init`, run on `Machine.empty prog` inside the monad | So that every run has a machine state, even when `new` fails. |
+| `StackFrame::extra` (`M::FrameExtra`) | omitted | `()` for the basic memory model. |
+| `ThreadId`, `LockId` | `Nat` | List indices. |
+| `ProvenanceFrag::position` | `Int` | As in the spec. |
+| `BigInt` `&`, `|`, `^` | `Int.land'`, `Int.lor'`, `Int.xor'` | Two's complement in a finite width large enough for both operands (`Int.bitwiseWidth`); equal to `BigInt`'s infinite two's complement. |
+| `BigInt` `/`, `%` | `Int.rdiv` (= `Int.tdiv`), `Int.rrem` (= `Int.tmod`) | Rust rounds towards zero; Lean's `/` on `Int` is Euclidean. |
+| Wide pointer `decode`/`encode` | `decodePtr`, `encodePtr` | The spec recurses on `PtrType::as_wide_pair` (a pair type that is not a subterm of the pointer type). The Lean code unfolds that recursion by hand into the same two field decodes/encodes, so `decode`/`encode` stay structurally terminating. |
+| `Type::layout` on an array of unsized elements | size 0 | The spec's `expect_size` panics; well-formedness rules this case out. |
+| `pick(distr, pred)` (libspecr) | `MachineM.pick`: answer from the `Oracle`, checked against the distribution and the predicate; an invalid answer ends the run with `Outcome.noBehavior` | `minirun` samples randomly (`rand::thread_rng`, 50 tries). Quantifying over all oracles covers exactly the executions the spec allows. The oracle also receives a *hint* computed by the interpreter, for the deterministic test oracle; it has no semantic meaning. |
+| `panic!`, `unwrap`, `assert!`, `expect` in the spec | `Outcome.specPanic` | A spec bug for well-formed programs. |
+
+## Message texts
+
+| Spec item | Difference |
+| --- | --- |
+| `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | `{ty:?}` is rendered by `Ty.debug`, which follows Rust's `Debug` format only for integers and booleans and abbreviates other types. No exported test has this message. |
+| `deallocate`: `"deallocating {:?} memory with {:?} deallocation operation"` | Same text (`AllocationKind.debug` renders the Rust `Debug` names). |

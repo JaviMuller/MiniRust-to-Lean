@@ -10,8 +10,10 @@ Rust ──rustc──► MIR ──minimize──► MiniRust JSON ──import
                                          tests vs. minirun / Miri / native ◄──────┴──────► proofs of {P} s {Q}
 ```
 
-**Status:** repository and test suites set up; Lean implementation not started. See
-[`docs/PROGRESS.md`](docs/PROGRESS.md).
+**Status:** plan step 1 (thin slice) done and more: the single-thread spec with the basic memory
+model is ported to `src/`; on `tests/minirust` the interpreter agrees with `minirun` on 86/141
+tests and disagrees on none (the other 55 use Tree Borrows or threads, not ported yet). Four
+triples are proved about `interp`. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Layout
 
@@ -23,6 +25,8 @@ Rust ──rustc──► MIR ──minimize──► MiniRust JSON ──import
 | [`PINS.toml`](PINS.toml) | Exact upstream commits and toolchain versions |
 | [`upstream/minirust/`](upstream/README.md) | MiniRust (spec + tooling), vendored read-only |
 | [`tests/`](tests/README.md) | One directory per test suite: vendored sources (`upstream/`), exported MiniRust programs (`json/`), expected results (`manifest.json`) |
+| [`src/`](src/) | The Lean implementation: `MiniRustLean/` (spec port, `interp`, JSON importer, proof layer), `Examples/` (programs and proofs), `Harness/` (`lake exe minirust-lean`) |
+| `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | The Lake project (Mathlib pinned to `v4.36.0`) |
 | `scripts/` | `setup_toolchain.py` (install + verify the pinned nightly), `vendor_upstream.py` (re-vendor from pins), `export_minirust_tests.py` (build minimize/minirun, export + verify), `minimize.sh` (run minimize on any file) |
 | `docs/DECISIONS.md`, `docs/DEVIATIONS.md` | Design decision log; deviations from the spec |
 | `LICENSES/` | Upstream license files not already inside a vendored tree |
@@ -57,10 +61,35 @@ Rust ──rustc──► MIR ──minimize──► MiniRust JSON ──import
 python3 -I scripts/setup_toolchain.py                  # install + verify the pinned Rust nightly
 python3 -I scripts/export_minirust_tests.py --verify   # build minimize + minirun, re-export, check
 scripts/minimize.sh tests/minirust/upstream/pass/calls.rs   # run any Rust file through MiniRust
+
+# Lean (elan picks up lean-toolchain)
+lake exe cache get                                      # Mathlib build cache
+lake build                                              # interpreter, examples, runner
+lake exe minirust-lean test tests/minirust/manifest.json  # compare with minirun
+scripts/check_trusted.sh                                # trusted-base check
 ```
 
-Dependencies of the Lean project will be listed here with a one-line reason each, as they are
-added.
+Lean dependencies:
+
+| Package | Why |
+| --- | --- |
+| Mathlib `v4.36.0` (brings Batteries) | Required by the brief for the proof layer; the executable core does not import it |
+
+## Lean modules and the spec
+
+| Lean module (`src/MiniRustLean/`) | Spec file (`upstream/minirust/spec/`) |
+| --- | --- |
+| `Prelude/Main.lean` | `prelude/main.md` (+ the libspecr items the spec uses) |
+| `Prelude/Target.lean` | `prelude/target.md` |
+| `Mem/Interface.lean`, `Mem/Pointer.lean` | `mem/interface.md`, `mem/pointer.md` |
+| `Mem/Basic.lean`, `Mem/Concurrent.lean`, `Mem/IntPtrCast.lean` | `mem/basic.md`, `mem/concurrent.md`, `mem/intptrcast.md` |
+| `Lang/Types.lean`, `Lang/Syntax.lean`, `Lang/Values.lean` | `lang/types.md`, `lang/syntax.md`, `lang/values.md` |
+| `Lang/Representation.lean` | `lang/representation.md` |
+| `Lang/Machine.lean`, `Lang/Run.lean` | `lang/machine.md` (state and helpers; `new` and `step`) |
+| `Lang/Step/{Operators,Expressions,Statements,Intrinsics,Terminators}.lean` | `lang/step/*.md` |
+| not yet | `lang/well-formed.md`, `lang/step/locks.md`, `mem/tree_borrows/` |
+
+Every deviation from the spec is listed in [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md).
 
 ## Licenses
 

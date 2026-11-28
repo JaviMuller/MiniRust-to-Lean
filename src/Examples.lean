@@ -1,1 +1,2 @@
--- Worked examples (see src/Examples/README.md).
+import Examples.Programs
+import Examples.Triples
