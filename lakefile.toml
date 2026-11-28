@@ -1,0 +1,26 @@
+name = "MiniRustLean"
+version = "0.1.0"
+defaultTargets = ["MiniRustLean", "Examples", "minirust-lean"]
+
+# Mathlib is pinned to its v4.36.0 tag (PINS.toml [lean]); lake-manifest.json records the commit.
+# Only the proof layer and the examples import it, module by module. The executable core
+# (MiniRustLean.Prelude/Mem/Lang/Interp/Frontend) uses Lean core and Std only.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# All Lean sources live in src/ (docs/DECISIONS.md, 2026-11-28).
+[[lean_lib]]
+name = "MiniRustLean"
+srcDir = "src"
+
+[[lean_lib]]
+name = "Examples"
+srcDir = "src"
+
+[[lean_exe]]
+name = "minirust-lean"
+srcDir = "src"
+root = "Harness.Main"
+supportInterpreter = false
