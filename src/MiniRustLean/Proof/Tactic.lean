@@ -57,27 +57,59 @@ def genOnePick (g : MVarId) : MetaM (Option MVarId) := g.withContext do
   g.withContext do
     let t ← instantiateMVars (← g.getType)
     let name ← pickName p
-    let newType ← withLocalDeclD name (mkConst ``Int) fun x =>
-      mkForallFVars #[x] (t.replace fun e => if e == p then some x else none)
+    let newType ← withLocalDeclD name (mkConst ``Int) fun x => do
+      let t' := t.replace fun e => if e == p then some x else none
+      if (t'.find? (· == p)).isSome || !(t'.containsFVar x.fvarId!) then
+        throwError "minirust_gen_picks: could not abstract the oracle answer{indentExpr p}"
+      mkForallFVars #[x] t'
     let ng ← mkFreshExprSyntheticOpaqueMVar newType (← g.getTag)
     g.assign (mkApp ng p)
     let (_, g') ← ng.mvarId!.introNP (deps.size + 1)
     return some g'
 
 /-- Generalise every oracle answer, innermost first. -/
-partial def genPicks (g : MVarId) : MetaM MVarId := do
-  match ← genOnePick g with
-  | some g' => genPicks g'
-  | none => return g
+def genPicks (g : MVarId) (fuel : Nat := 10000) : MetaM MVarId := do
+  match fuel with
+  | 0 => throwError "minirust_gen_picks: too many oracle answers"
+  | fuel + 1 =>
+    match ← genOnePick g with
+    | some g' => genPicks g' fuel
+    | none => return g
 
 /-- Replace every oracle answer `o.pick k …` by a fresh variable `a_k`. -/
 elab "minirust_gen_picks" : tactic => do
   let g ← getMainGoal
   replaceMainGoal [← genPicks g]
 
+/-- Clear every hypothesis `x = e` in which `e` contains `x`: as a `simp` lemma (the symbolic
+executor passes the hypotheses with `*`) it would rewrite forever. -/
+elab "minirust_clear_loops" : tactic => withMainContext do
+  let mut g ← getMainGoal
+  for h in (← getLCtx).getFVarIds do
+    let decl ← h.getDecl
+    if decl.isImplementationDetail then continue
+    let ty ← instantiateMVars decl.type
+    let some (_, lhs, rhs) := ty.eq? | continue
+    if (rhs.find? (· == lhs)).isSome then
+      try g ← g.clear h catch _ => pure ()
+  replaceMainGoal [g]
+
+/-- Symbolic execution of the goal (`minirust_simp`), with the goal's hypotheses available to
+the `omega`-backed simprocs (`MiniRust.Simprocs.omegaFacts`). -/
+elab "minirust_exec" : tactic => withMainContext do
+  let hyps ← getLocalHyps
+  MiniRust.Simprocs.omegaFacts.set (hyps.map (·.fvarId!))
+  try evalTactic (← `(tactic| minirust_simp))
+  finally MiniRust.Simprocs.omegaFacts.set #[]
+
 end MiniRust.Tactic
 
 namespace MiniRust
+
+/-- Tidy the hypotheses about oracle answers: clear the self-referential equations
+(`minirust_clear_loops`). Bounds facts `x = x % m` never get here: `eq_emod_self_iff` turns them
+into linear bounds during symbolic execution. -/
+macro "minirust_clean" : tactic => `(tactic| minirust_clear_loops)
 
 /-- After `minirust_exec`: split the `if` tree of a step into one goal per branch, with the
 branch conditions as hypotheses; generalise oracle answers; then simplify every branch again
@@ -85,13 +117,14 @@ with its hypotheses, which closes the impossible ones (e.g. a misaligned freshly
 local, when the allocation's validity condition says it is aligned). -/
 macro "minirust_branches" : tactic =>
   `(tactic| (all_goals (repeat (first | intro _ | refine ⟨?_, ?_⟩));
-             all_goals (minirust_gen_picks; try minirust_exec)))
+             all_goals (minirust_gen_picks; minirust_clean; try minirust_exec);
+             all_goals (try (first | omega | (intros; exfalso; omega)))))
 
 /-- Symbolically execute `Machine.init` in a `partialCorrect_of_init` goal and move to the
 `Leads` goal of the initial machine (straight-line form, `Exec.of_leads_false`). -/
 macro "minirust_init" : tactic =>
-  `(tactic| (minirust_exec; intros; minirust_gen_picks; refine Exec.of_leads_false ?_;
-             intro m hm; subst hm))
+  `(tactic| (minirust_exec; intros; minirust_gen_picks; minirust_clean;
+             refine Exec.of_leads_false ?_; intro m hm; subst hm))
 
 /-- One `Machine.step` of a `Leads` goal. Closes the goal when the step ends the run. -/
 macro "minirust_step" : tactic =>

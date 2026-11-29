@@ -48,13 +48,14 @@ theorem partialCorrect_interp (Q : Outcome → Machine → Prop) (fuel : Nat) (p
     ({ start := 0, «end» := 1, divisor := 1 } : IntDistribution).contains x = decide (x = 0) := by
   by_cases h : x = 0 <;> simp [IntDistribution.contains, h] <;> omega
 
-/-- Symbolic execution of a concrete program: unfold the interpreter with `minirust_unfold`,
+/-- The `simp` call behind `minirust_exec` (`MiniRustLean.Proof.Tactic`). Symbolic execution of
+a concrete program: unfold the interpreter with `minirust_unfold`,
 decide concrete facts, and turn `pick` validity conditions into hypotheses.
 
 Unfolding and the `run'` equations are applied top-down (`↓`), and `bindK_congr` stops `simp`
 from entering continuations, so only the code that actually runs is unfolded. Hypotheses (`*`)
 supply the facts about oracle answers, e.g. the alignment of an allocation's address. -/
-macro "minirust_exec" : tactic =>
+macro "minirust_simp" : tactic =>
   `(tactic| simp (config := { maxSteps := 50000000, decide := true })
       [↓minirust_unfold, ↓MachineM.run'_bind, ↓MachineM.run'_pure, ↓MachineM.run'_seqRight,
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
