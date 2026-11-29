@@ -76,3 +76,35 @@ Template:
 - Why: deterministic results; `minirun`'s own tests are designed to pass for every choice.
 - Consequence: a test whose outcome depends on the choice is a known source of disagreement;
   none so far.
+
+## 2026-11-29: Proof layer: a step logic over `runSteps`, lazy `simp`, oracle answers as variables
+- Context: plan step 2 asks for a WP layer (`Std.Do`), per-construct lemmas and a loop rule.
+  Raw unfolding of `interp` grew superlinearly (a 25-step program did not finish in 78 min).
+  Two causes: (1) each `pick` mentions the memory, which mentions the earlier answers, so the
+  terms grow exponentially as trees (`simp` does not keep sharing); (2) `simp` simplifies
+  subterms first, so it unfolded the continuation of every `bind`, i.e. the whole interpreter in
+  branches the program never reaches.
+- Decision:
+  - `Std.Do`: the `WP` instance of `MachineM` is the one inferred from the transformer instances
+    (`ReaderT`/`ExceptT`/`StateT`/`Id`); `MachineM.wp_apply` proves it adequate (`wp⟦x⟧ Q o m` is
+    `Q` of the result of `x.run' o m`), and `Leads.of_triple` states the step rule with a
+    `Std.Do` triple about `Machine.step` as premise (`Proof/WP.lean`).
+  - Programs are reasoned about at the level of machine steps (`Proof/Exec.lean`): `Exec o P Q`
+    (all runs from `P` are partially correct for `Q`, for every fuel), `Leads o I Q m` (a
+    finite symbolic execution, one constructor per step, ending in `I` or an outcome), and
+    the loop rule `Exec.of_cycle`, proved once by strong induction on fuel. The fuel never
+    appears in user proofs.
+  - Symbolic execution is lazy: unfolding and the `run'` equations are pre-lemmas (`↓`), and
+    `@[congr] bindK_congr`/`catchK_congr` stop `simp` from entering continuations. The
+    per-construct equations are the definitional equations of `eval_statement`,
+    `eval_terminator`, `eval_value`, `eval_place`, … (constructor-guarded), registered in
+    `minirust_unfold`.
+  - `minirust_gen_picks` replaces every oracle answer by a variable `a_k`, keeping its validity
+    condition as a hypothesis (implemented with `Expr.replace`, which keeps sharing; Lean's
+    `generalize` uses `kabstract`, which does not).
+- Why: linear cost per step (about 10–16 s of CPU per step on the examples; `max_spec`, 25
+  steps, in 416 s). Proofs stay faithful: they are about the one `interp`, and every rule is
+  proved, nothing is axiomatised.
+- Open: the cost per step is still high for agents. Next lever: a proved lemma for the fixed part
+  of `Machine.step` (deadlock check, thread pick, race check) in single-threaded states, and
+  avoiding re-simplification of the unchanged parts of the state.

@@ -117,3 +117,30 @@ end ExceptLemmas
 attribute [minirust_unfold] List.lookup List.find? List.findSome? List.filter
 
 end MiniRust
+
+/-! ## Evaluation of ground list and array constructors
+
+`Endianness.encode` and `BasicMemory.store` iterate over `List.range n` and start from
+`Array.replicate n x`; with a literal `n` these are evaluated to literals so that `simp` can run
+the iteration. -/
+
+namespace MiniRust.Simprocs
+open Lean Meta
+
+/-- `List.range n` for a literal `n`, as a list literal. -/
+dsimproc [minirust_unfold] reduceListRange (List.range _) := fun e => do
+  let_expr List.range n ← e | return .continue
+  let some n ← Nat.fromExpr? n | return .continue
+  if n > 4096 then return .continue
+  let l ← mkListLit (mkConst ``Nat) ((List.range n).map mkNatLit)
+  return .done l
+
+/-- `Array.replicate n x` for a literal `n`, as an array literal. -/
+dsimproc [minirust_unfold] reduceArrayReplicate (Array.replicate _ _) := fun e => do
+  let_expr Array.replicate α n x ← e | return .continue
+  let some n ← Nat.fromExpr? n | return .continue
+  if n > 4096 then return .continue
+  let l ← mkListLit α (List.replicate n x)
+  return .done (← mkAppM ``List.toArray #[l])
+
+end MiniRust.Simprocs
