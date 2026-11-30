@@ -72,6 +72,17 @@ def AfterStep (R : Machine → Prop) (Q : Outcome → Machine → Prop) :
     OutcomeOk Q (.term t) m' ↔ Q (.term t) m' := by
   simp [OutcomeOk]
 
+/-- `simp` only rewrites the machine of a `Leads` goal, never the target predicate or the
+postcondition (which do not change during symbolic execution). -/
+@[congr] theorem Leads.congr_machine {o : Oracle} {I : Machine → Prop}
+    {Q : Outcome → Machine → Prop} {m m' : Machine} (h : m = m') :
+    Leads o I Q m = Leads o I Q m' := h ▸ rfl
+
+/-- `simp` only rewrites the step result of an `AfterStep` goal. -/
+@[congr] theorem AfterStep.congr_result {R : Machine → Prop} {Q : Outcome → Machine → Prop}
+    {r r' : Except Outcome Unit × Machine} (h : r = r') :
+    AfterStep R Q r = AfterStep R Q r' := h ▸ rfl
+
 /-- Take one step: `Leads` from `m` follows from the step's result. -/
 theorem Leads.step {o : Oracle} {I : Machine → Prop} {Q : Outcome → Machine → Prop} {m : Machine}
     (h : AfterStep (Leads o I Q) Q (Machine.step.run' o m)) : Leads o I Q m := by
@@ -138,6 +149,24 @@ theorem Exec.of_leads {o : Oracle} {P I : Machine → Prop} {Q : Outcome → Mac
 theorem Exec.of_leads_false {o : Oracle} {P : Machine → Prop} {Q : Outcome → Machine → Prop}
     (h : ∀ m, P m → Leads o (fun _ => False) Q m) : Exec o P Q :=
   Exec.of_leads (fun _ _ h => h.elim) h
+
+/-- One step at the level of `Exec` (used to run a prefix of the program before choosing a loop
+invariant that mentions the addresses allocated in that prefix). -/
+theorem Exec.step {o : Oracle} {Q : Outcome → Machine → Prop} {m : Machine}
+    (h : AfterStep (fun m' => Exec o (· = m') Q) Q (Machine.step.run' o m)) :
+    Exec o (· = m) Q := by
+  intro n m' hm
+  subst hm
+  cases n with
+  | zero => exact Or.inl rfl
+  | succ n =>
+    simp only [runSteps, run'_bind]
+    rcases hs : Machine.step.run' o m' with ⟨⟨⟩ | ⟨⟩, m''⟩ <;> rw [hs] at h
+    · rcases h with h | h | h
+      · exact Or.inl (by simp [toOutcome, h])
+      · exact Or.inr (Or.inl (by simpa [toOutcome] using h))
+      · exact Or.inr (Or.inr (by simpa [toOutcome] using h))
+    · exact h n m'' rfl
 
 /-- Entry point: a triple about `interp` follows from the result of `Machine.init` and an `Exec`
 for the initial state. -/

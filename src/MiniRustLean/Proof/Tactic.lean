@@ -94,13 +94,24 @@ elab "minirust_clear_loops" : tactic => withMainContext do
       try g ← g.clear h catch _ => pure ()
   replaceMainGoal [g]
 
+/-- `intro` only when the goal is syntactically a `∀`/`→` (plain `intro` unfolds definitions
+such as `Exec`, whose body is a `∀`). Fails otherwise. -/
+elab "minirust_intro1" : tactic => withMainContext do
+  let tgt ← instantiateMVars (← getMainTarget)
+  unless tgt.isForall do throwError "minirust_intro1: not a ∀"
+  let (_, g) ← (← getMainGoal).intro1
+  replaceMainGoal [g]
+
 /-- Symbolic execution of the goal (`minirust_simp`), with the goal's hypotheses available to
 the `omega`-backed simprocs (`MiniRust.Simprocs.omegaFacts`). -/
 elab "minirust_exec" : tactic => withMainContext do
   let hyps ← getLocalHyps
   MiniRust.Simprocs.omegaFacts.set (hyps.map (·.fvarId!))
+  MiniRust.Simprocs.omegaCache.set {}
   try evalTactic (← `(tactic| minirust_simp))
-  finally MiniRust.Simprocs.omegaFacts.set #[]
+  finally
+    MiniRust.Simprocs.omegaFacts.set #[]
+    MiniRust.Simprocs.omegaCache.set {}
 
 end MiniRust.Tactic
 
@@ -116,15 +127,24 @@ branch conditions as hypotheses; generalise oracle answers; then simplify every 
 with its hypotheses, which closes the impossible ones (e.g. a misaligned freshly allocated
 local, when the allocation's validity condition says it is aligned). -/
 macro "minirust_branches" : tactic =>
-  `(tactic| (all_goals (repeat (first | intro _ | refine ⟨?_, ?_⟩));
+  `(tactic| (all_goals (repeat (first | minirust_intro1 | refine ⟨?_, ?_⟩));
              all_goals (minirust_gen_picks; minirust_clean; try minirust_exec);
-             all_goals (try (first | omega | (intros; exfalso; omega)))))
+             all_goals (try (first | omega | ((repeat minirust_intro1); exfalso; omega)))))
 
 /-- Symbolically execute `Machine.init` in a `partialCorrect_of_init` goal and move to the
 `Leads` goal of the initial machine (straight-line form, `Exec.of_leads_false`). -/
 macro "minirust_init" : tactic =>
-  `(tactic| (minirust_exec; intros; minirust_gen_picks; minirust_clean;
+  `(tactic| (minirust_exec; repeat minirust_intro1; minirust_gen_picks; minirust_clean;
              refine Exec.of_leads_false ?_; intro m hm; subst hm))
+
+/-- `Machine.init` without committing to straight-line code: leaves `Exec o (· = m) Q` for the
+initial machine (continue with `minirust_xstep`, then a loop invariant). -/
+macro "minirust_init_exec" : tactic =>
+  `(tactic| (minirust_exec; repeat minirust_intro1; minirust_gen_picks; minirust_clean))
+
+/-- One `Machine.step` of an `Exec o (· = m) Q` goal (`Exec.step`). -/
+macro "minirust_xstep" : tactic =>
+  `(tactic| (refine Exec.step ?_; minirust_exec; minirust_branches))
 
 /-- One `Machine.step` of a `Leads` goal. Closes the goal when the step ends the run. -/
 macro "minirust_step" : tactic =>
