@@ -2,6 +2,7 @@ import Examples.Triples.Print42
 import Examples.Triples.Max
 import Examples.Triples.UncheckedAdd
 import Examples.Triples.CheckedAdd
+import Examples.Triples.Count
 
 /-!
 # Example triples (plan steps 1–2)
