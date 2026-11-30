@@ -5,9 +5,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 lake build MiniRustLean Examples >/dev/null
 # Textual check of the trusted sources (the frontend and the harness are not trusted: they may use
-# `partial`, see docs/DECISIONS.md).
+# `partial`, see docs/DECISIONS.md). `Proof/Tactic.lean` is tactic code (metaprograms): it builds
+# proof terms that the kernel checks, so it may use `partial` too; `sorry`/`native_decide` are
+# still forbidden there.
 if grep -rnE '\bsorry\b|native_decide|^\s*(private |protected )?partial def|^\s*axiom ' \
-    src/MiniRustLean/{Prelude,Mem,Lang,Proof} src/MiniRustLean/Interp.lean src/Examples 2>/dev/null; then
+    src/MiniRustLean/{Prelude,Mem,Lang} src/MiniRustLean/Interp.lean src/Examples \
+    $(ls src/MiniRustLean/Proof/*.lean | grep -v '/Tactic.lean$') 2>/dev/null \
+  || grep -nE '\bsorry\b|native_decide|^\s*axiom ' src/MiniRustLean/Proof/Tactic.lean; then
   echo "trusted-base check FAILED: forbidden construct in a trusted source" >&2
   exit 1
 fi

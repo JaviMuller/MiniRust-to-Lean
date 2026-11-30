@@ -41,7 +41,7 @@ attribute [minirust_unfold]
   memDeallocate memStore memLoad memDeinit fn_from_ptr compute_size compute_align
   compute_size_and_align
   -- representation
-  Ty.encode Ty.decode encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
+  Ty.encode Ty.decode decodeBool encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
   check_value check_ptr check_ptr_metadata typed_store typed_load transmute
   writeSubsliceAtIndex subsliceWithLength
   -- operators, expressions, statements, intrinsics, terminators
@@ -117,3 +117,229 @@ end ExceptLemmas
 attribute [minirust_unfold] List.lookup List.find? List.findSome? List.filter
 
 end MiniRust
+
+/-! ## Evaluation of ground list and array constructors
+
+`Endianness.encode` and `BasicMemory.store` iterate over `List.range n` and start from
+`Array.replicate n x`; with a literal `n` these are evaluated to literals so that `simp` can run
+the iteration. -/
+
+namespace MiniRust.Simprocs
+open Lean Meta
+
+/-- `List.range n` for a literal `n`, as a list literal. -/
+dsimproc [minirust_unfold] reduceListRange (List.range _) := fun e => do
+  let_expr List.range n ← e | return .continue
+  let some n ← Nat.fromExpr? n | return .continue
+  if n > 4096 then return .continue
+  let l ← mkListLit (mkConst ``Nat) ((List.range n).map mkNatLit)
+  return .done l
+
+/-- `Array.replicate n x` for a literal `n`, as an array literal. -/
+dsimproc [minirust_unfold] reduceArrayReplicate (Array.replicate _ _) := fun e => do
+  let_expr Array.replicate α n x ← e | return .continue
+  let some n ← Nat.fromExpr? n | return .continue
+  if n > 4096 then return .continue
+  let l ← mkListLit α (List.replicate n x)
+  return .done (← mkAppM ``List.toArray #[l])
+
+end MiniRust.Simprocs
+
+/-! ## Facts about oracle answers
+
+The validity condition of an allocation address (`BasicMemory.allocPred`) is opened into
+arithmetic facts, so that the hypotheses produced by symbolic execution can be used by `omega`
+(for instance, to show that `addr + offset` does not wrap around). -/
+
+namespace MiniRust
+
+/-- Offsets of a pointer into its allocation: `ptr.addr - alloc.addr` with `ptr.addr =
+alloc.addr + k`. -/
+@[minirust_unfold] theorem int_add_sub_cancel_left (a b : Int) : a + b - a = b := by omega
+@[minirust_unfold] theorem int_add_sub_add_left (a b c : Int) : a + b - (a + c) = b - c := by omega
+@[minirust_unfold] theorem int_sub_add_cancel_left (a b : Int) : a - (a + b) = -b := by omega
+
+/-- Byte-level arithmetic of integer encode/decode (`Endianness.encode`/`decode`) on symbolic
+values: shifts as divisions (then decided by the `omega` simprocs below), `compare` as `<`,
+`UInt8` round trips. -/
+theorem uint8_toNat_ofNat (n : Nat) : (UInt8.ofNat n).toNat = n % 256 := by
+  simp [UInt8.toNat, UInt8.ofNat]
+
+attribute [minirust_unfold] uint8_toNat_ofNat Nat.shiftRight_eq_div_pow Int.shiftRight_eq_div_pow
+  Int.compare_eq_lt Int.compare_eq_gt Int.compare_eq_eq Int.toNat_of_nonneg
+
+/-- `Int.inBounds x .Unsigned sz` is `x == x % 2 ^ bits`: state it as linear bounds, which
+`omega` (and the `x % n` simproc below) can use. -/
+@[minirust_unfold] theorem eq_emod_self_iff (x m : Int) (hm : 0 < m) :
+    (x = x % m) ↔ 0 ≤ x ∧ x < m := by
+  constructor
+  · intro h
+    have h1 := Int.emod_nonneg x (Int.ne_of_gt hm)
+    have h2 := Int.emod_lt_of_pos x hm
+    omega
+  · intro ⟨h1, h2⟩
+    exact (Int.emod_eq_of_lt h1 h2).symm
+
+@[minirust_unfold] theorem emod_eq_self_iff (x m : Int) (hm : 0 < m) :
+    (x % m = x) ↔ 0 ≤ x ∧ x < m := by
+  rw [eq_comm]; exact eq_emod_self_iff x m hm
+
+/-- The new allocation does not overlap a live one (kept folded: proofs about addresses only
+need the arithmetic facts of `allocPred_eq_true`, and unfolding this costs a case split per
+allocation). -/
+def noOverlap (mem : BasicMemory) (a : Int) (size : Size) : Bool :=
+  !mem.allocations.any (fun x => x.live && x.overlaps a size)
+
+@[minirust_unfold] theorem allocPred_eq_true (T : Target) (mem : BasicMemory) (size : Size)
+    (align : Align) (a : Int) :
+    BasicMemory.allocPred T mem size align a = true ↔
+      0 < a ∧ Align.isAligned align a = true ∧ Int.inBounds (a + size) .Unsigned T.PTR_SIZE = true ∧
+        noOverlap mem a size = true := by
+  unfold BasicMemory.allocPred noOverlap
+  by_cases h1 : a ≤ 0
+  · simp only [h1, ite_true, Bool.false_eq_true, false_iff, not_and]; intro h; omega
+  · have h1' : 0 < a := by omega
+    simp only [h1, ite_false, h1', true_and]
+    cases Align.isAligned align a <;> cases Int.inBounds (a + size) .Unsigned T.PTR_SIZE <;>
+      cases mem.allocations.any (fun x => x.live && x.overlaps a size) <;> simp
+
+end MiniRust
+
+namespace MiniRust.Simprocs
+open Lean Meta
+
+/-- The hypotheses the `omega`-backed simprocs may use: the top-level hypotheses of the goal,
+set by `minirust_exec` for the duration of its `simp` call. Restricting the facts to these (and
+not the local context at the simproc's position) keeps the simprocs' results independent of the
+position, which `simp`'s cache assumes; with local binders as facts, a cached proof could mention
+a variable that is out of scope where the result is reused. -/
+initialize omegaFacts : IO.Ref (Array FVarId) ← IO.mkRef #[]
+
+/-- Results of `proveByOmega` during one `minirust_exec` (cleared with `omegaFacts`): the same
+comparison is met many times during one symbolic step. -/
+initialize omegaCache : IO.Ref (Std.HashMap Expr (Option Expr)) ← IO.mkRef {}
+
+/-- Whether `omega` may say something about `e`: it mentions a variable of type `Int` or `Nat`
+(an oracle answer, a loop counter) or the length of a list variable. Other terms with free
+variables (e.g. lists of allocations that mention addresses) are skipped: `omega` would fail on
+them, twice per comparison. -/
+def omegaRelevant (e : Expr) : MetaM Bool := do
+  let lctx ← getLCtx
+  return (e.find? fun s =>
+    match s with
+    | .fvar id => match lctx.find? id with
+      | some d => d.type.isConstOf ``Int || d.type.isConstOf ``Nat
+      | none => false
+    | _ => s.isAppOfArity ``List.length 2 && s.appArg!.isFVar).isSome
+
+/-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails. -/
+def proveByOmega (p : Expr) : MetaM (Option Expr) := do
+  let lctx ← getLCtx
+  let facts := (← omegaFacts.get).filter lctx.contains |>.map mkFVar
+  if facts.isEmpty then return none
+  unless ← omegaRelevant p do return none
+  if let some r := (← omegaCache.get).get? p then return r
+  let g ← mkFreshExprSyntheticOpaqueMVar p
+  let r ← try
+    let some g' ← g.mvarId!.falseOrByContra | pure none
+    g'.withContext do
+      -- `falseOrByContra` may add the negated goal as a hypothesis: use it too.
+      let extra := (← getLocalHyps).filter fun h => !lctx.contains h.fvarId!
+      Lean.Elab.Tactic.Omega.omega (facts ++ extra).toList g'
+    -- As the `omega` tactic does: the proof may mention `let` variables created by `omega`, so
+    -- close it into an auxiliary theorem with `zetaDelta`.
+    pure (some (← mkAuxTheorem p (← instantiateMVars g) (zetaDelta := true)))
+  catch _ => pure none
+  omegaCache.modify (·.insert p r)
+  return r
+
+/-- `x % n = x` for an integer literal `n > 0` when `0 ≤ x < n` follows from the hypotheses by
+`omega` (pointer arithmetic modulo `2 ^ 64` on addresses that are known to be in range). -/
+simproc [minirust_unfold] reduceIntEmodBounded ((_ : Int) % _) := fun e => do
+  let_expr HMod.hMod _ _ _ _ x n ← e | return .continue
+  let some nv := n.int? | return .continue
+  if nv ≤ 0 || x.int?.isSome then return .continue
+  let zero := mkIntLit 0
+  let some h1 ← proveByOmega (← mkAppM ``LE.le #[zero, x]) | return .continue
+  let some h2 ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
+  return .done { expr := x, proof? := some (← mkAppM ``Int.emod_eq_of_lt #[h1, h2]) }
+
+/-- Decide the proposition `p` with `omega` from the local hypotheses: `some (true, proof of p)`,
+`some (false, proof of ¬p)`, or `none`. -/
+def decideByOmega (p : Expr) : MetaM (Option (Bool × Expr)) := do
+  if let some h ← proveByOmega p then return some (true, h)
+  if let some h ← proveByOmega (mkNot p) then return some (false, h)
+  return none
+
+/-- Rewrite a comparison to `True`/`False` when `omega` decides it from the hypotheses. -/
+def omegaCmpStep (e : Expr) : MetaM Simp.Step := do
+  unless e.hasFVar do return .continue
+  match ← decideByOmega e with
+  | some (true, h) => return .done { expr := mkConst ``True, proof? := some (← mkAppM ``eq_true #[h]) }
+  | some (false, h) => return .done { expr := mkConst ``False, proof? := some (← mkAppM ``eq_false #[h]) }
+  | none => return .continue
+
+/-- Integer `≤` between terms with variables (addresses, offsets), decided by `omega` from the
+hypotheses about oracle answers. -/
+simproc [minirust_unfold] reduceIntLeByOmega ((_ : Int) ≤ _) := fun e => omegaCmpStep e
+
+/-- Integer `<`, as `reduceIntLeByOmega`. -/
+simproc [minirust_unfold] reduceIntLtByOmega ((_ : Int) < _) := fun e => omegaCmpStep e
+
+/-- Natural-number `≤` with variables, decided by `omega`. -/
+simproc [minirust_unfold] reduceNatLeByOmega ((_ : Nat) ≤ _) := fun e => omegaCmpStep e
+
+/-- Natural-number `<` with variables, decided by `omega`. -/
+simproc [minirust_unfold] reduceNatLtByOmega ((_ : Nat) < _) := fun e => omegaCmpStep e
+
+/-- `max a b` / `min a b` when `omega` decides `a ≤ b` or `b ≤ a`. -/
+def maxMinStep (ns : Name) (isMax : Bool) (a b : Expr) : MetaM Simp.Step := do
+  unless a.hasFVar || b.hasFVar do return .continue
+  if let some h ← proveByOmega (← mkAppM ``LE.le #[b, a]) then
+    -- `b ≤ a`: `max a b = a`, `min a b = b`
+    let thm := ns ++ (if isMax then `max_eq_left else `min_eq_right)
+    return .done { expr := if isMax then a else b, proof? := some (← mkAppM thm #[h]) }
+  if let some h ← proveByOmega (← mkAppM ``LE.le #[a, b]) then
+    let thm := ns ++ (if isMax then `max_eq_right else `min_eq_left)
+    return .done { expr := if isMax then b else a, proof? := some (← mkAppM thm #[h]) }
+  return .continue
+
+simproc [minirust_unfold] reduceIntMaxByOmega (max (_ : Int) _) := fun e => do
+  let_expr Max.max _ _ a b ← e | return .continue
+  maxMinStep `Int true a b
+
+simproc [minirust_unfold] reduceIntMinByOmega (min (_ : Int) _) := fun e => do
+  let_expr Min.min _ _ a b ← e | return .continue
+  maxMinStep `Int false a b
+
+simproc [minirust_unfold] reduceNatMaxByOmega (max (_ : Nat) _) := fun e => do
+  let_expr Max.max _ _ a b ← e | return .continue
+  maxMinStep `Nat true a b
+
+simproc [minirust_unfold] reduceNatMinByOmega (min (_ : Nat) _) := fun e => do
+  let_expr Min.min _ _ a b ← e | return .continue
+  maxMinStep `Nat false a b
+
+/-- `x % n = x` (natural numbers) when `omega` proves `x < n`. -/
+simproc [minirust_unfold] reduceNatModByOmega ((_ : Nat) % _) := fun e => do
+  let_expr HMod.hMod _ _ _ _ x n ← e | return .continue
+  unless x.hasFVar do return .continue
+  let some h ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
+  return .done { expr := x, proof? := some (← mkAppM ``Nat.mod_eq_of_lt #[h]) }
+
+/-- `x / n = 0` (natural numbers) when `omega` proves `x < n`. -/
+simproc [minirust_unfold] reduceNatDivByOmega ((_ : Nat) / _) := fun e => do
+  let_expr HDiv.hDiv _ _ _ _ x n ← e | return .continue
+  unless x.hasFVar do return .continue
+  let some h ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
+  return .done { expr := mkNatLit 0, proof? := some (← mkAppM ``Nat.div_eq_of_lt #[h]) }
+
+/-- `x / n = 0` (integers) when `omega` proves `0 ≤ x < n`. -/
+simproc [minirust_unfold] reduceIntDivByOmega ((_ : Int) / _) := fun e => do
+  let_expr HDiv.hDiv _ _ _ _ x n ← e | return .continue
+  unless x.hasFVar do return .continue
+  let some h1 ← proveByOmega (← mkAppM ``LE.le #[mkIntLit 0, x]) | return .continue
+  let some h2 ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
+  return .done { expr := mkIntLit 0, proof? := some (← mkAppM ``Int.ediv_eq_zero_of_lt #[h1, h2]) }
+
+end MiniRust.Simprocs

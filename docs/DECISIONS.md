@@ -76,3 +76,64 @@ Template:
 - Why: deterministic results; `minirun`'s own tests are designed to pass for every choice.
 - Consequence: a test whose outcome depends on the choice is a known source of disagreement;
   none so far.
+
+## 2026-11-29: Proof layer: a step logic over `runSteps`, lazy `simp`, oracle answers as variables
+- Context: plan step 2 asks for a WP layer (`Std.Do`), per-construct lemmas and a loop rule.
+  Raw unfolding of `interp` grew superlinearly (a 25-step program did not finish in 78 min).
+  Two causes: (1) each `pick` mentions the memory, which mentions the earlier answers, so the
+  terms grow exponentially as trees (`simp` does not keep sharing); (2) `simp` simplifies
+  subterms first, so it unfolded the continuation of every `bind`, i.e. the whole interpreter in
+  branches the program never reaches.
+- Decision:
+  - `Std.Do`: the `WP` instance of `MachineM` is the one inferred from the transformer instances
+    (`ReaderT`/`ExceptT`/`StateT`/`Id`); `MachineM.wp_apply` proves it adequate (`wp⟦x⟧ Q o m` is
+    `Q` of the result of `x.run' o m`), and `Leads.of_triple` states the step rule with a
+    `Std.Do` triple about `Machine.step` as premise (`Proof/WP.lean`).
+  - Programs are reasoned about at the level of machine steps (`Proof/Exec.lean`): `Exec o P Q`
+    (all runs from `P` are partially correct for `Q`, for every fuel), `Leads o I Q m` (a
+    finite symbolic execution, one constructor per step, ending in `I` or an outcome), and
+    the loop rule `Exec.of_cycle`, proved once by strong induction on fuel. The fuel never
+    appears in user proofs.
+  - Symbolic execution is lazy: unfolding and the `run'` equations are pre-lemmas (`↓`), and
+    `@[congr] bindK_congr`/`catchK_congr` stop `simp` from entering continuations. The
+    per-construct equations are the definitional equations of `eval_statement`,
+    `eval_terminator`, `eval_value`, `eval_place`, … (constructor-guarded), registered in
+    `minirust_unfold`.
+  - `minirust_gen_picks` replaces every oracle answer by a variable `a_k`, keeping its validity
+    condition as a hypothesis (implemented with `Expr.replace`, which keeps sharing; Lean's
+    `generalize` uses `kabstract`, which does not).
+- Why: linear cost per step (about 10–16 s of CPU per step on the examples; `max_spec`, 25
+  steps, in 416 s). Proofs stay faithful: they are about the one `interp`, and every rule is
+  proved, nothing is axiomatised.
+- Open: the cost per step is still high for agents. Next lever: a proved lemma for the fixed part
+  of `Machine.step` (deadlock check, thread pick, race check) in single-threaded states, and
+  avoiding re-simplification of the unchanged parts of the state.
+
+## 2026-11-30: Arithmetic on symbolic values inside `simp`, via `omega`
+- Context: after oracle answers became variables, symbolic execution got stuck on arithmetic
+  about them: pointer offsets (`(a + 1) % 2^64`), bounds checks (`a ≤ a + 1`), and the byte
+  arithmetic of integer encode/decode on a symbolic loop counter (`(k >>> 8) % 256`,
+  `max k 0`). Using the hypotheses with `simp [*]` also made some of them loop
+  (`a = a % 2^64`, from `Int.inBounds`).
+- Decision: simprocs in `minirust_unfold` decide `≤`/`<` on `Int` and `Nat`, and simplify `%`,
+  `/`, `max`, `min` by calling `omega` on the goal's top-level hypotheses
+  (`Simprocs.omegaFacts`, set by `minirust_exec`, never the binders `simp` is under, so that
+  `simp`'s cache stays sound). Calls are filtered (only terms with an `Int`/`Nat` variable or the
+  length of a list variable) and cached per `simp` call. `allocPred_eq_true` opens an address's
+  validity condition into arithmetic facts (the no-overlap part stays folded in `noOverlap`);
+  `eq_emod_self_iff` turns `x = x % m` into bounds; `minirust_clear_loops` drops any remaining
+  self-referential equation.
+- Why: generic, and proofs stay kernel-checked (`omega` proofs are closed with `mkAuxTheorem`,
+  as the `omega` tactic does). The filter and cache cut `count_spec` from about 2300 s to about
+  650–780 s of CPU.
+
+## 2026-11-30: Loops: `Exec.step` for the prefix, a named invariant, `by_cases` on the guard
+- Decision: a loop proof runs the code before the loop with `minirust_xstep` (`Exec.step`), so
+  that the addresses allocated there are variables in context, then applies `Exec.of_leads` with
+  a loop invariant written as a *named definition* (e.g. `CountInv`): `simp` does not rewrite
+  inside it, and `Leads.here ⟨k + 1, _, …, rfl⟩` closes the back edge by unification. The body
+  is split on the loop guard (`by_cases hlt : k < 10`) before stepping, so that the guard is
+  decided everywhere instead of being stored in a byte as `if k < 10 then 1 else 0`.
+- Why: see `src/Examples/Triples/Count.lean`; with an inline lambda, `simp` normalised the
+  invariant (moving conjuncts across existentials) and the anonymous constructor no longer
+  matched it.

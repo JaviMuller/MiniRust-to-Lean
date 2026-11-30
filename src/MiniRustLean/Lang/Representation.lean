@@ -63,6 +63,17 @@ def decodeInt (it : IntType) (bytes : List (AbstractByte P)) : Result (Option (V
   -- Fails if any byte is `Uninit`.
   pure ((bytes.mapM AbstractByte.data).map fun data => .Int (T.ENDIANNESS.decode it.signed data))
 
+/-- `Type::decode` for `Type::Bool` (spec/lang/representation.md). A separate function so that
+`Ty.decode .Bool bytes` has one unconditional equation; inlined, Lean's equation generator splits
+the inner `match bytes` into one equation per byte pattern, which `simp` cannot use when `bytes`
+is not a literal list. -/
+def decodeBool (bytes : List (AbstractByte P)) : Result (Option (Value P)) := do
+  if bytes.length != 1 then specPanic "decode of Type::Bool with invalid length"
+  pure (match bytes with
+    | [.Init 0 _] => some (.Bool false)
+    | [.Init 1 _] => some (.Bool true)
+    | _ => none)
+
 /-- `Type::encode` for `Type::Int`. -/
 def encodeInt (it : IntType) (i : Int) : Result (List (AbstractByte P)) := do
   -- `Endianness::encode` will do the integer's bound check.
@@ -220,12 +231,7 @@ theorem sizeOf_field_lt {fields : List (Offset × Ty)} {o : Offset} {ty : Ty}
 /-- `Type::decode` (spec/lang/representation.md): decode a list of bytes into a value, or
 `none` if the bytes are not a valid encoding. -/
 def Ty.decode : Ty → List (AbstractByte P) → Result (Option (Value P))
-  | .Bool, bytes => do
-    if bytes.length != 1 then specPanic "decode of Type::Bool with invalid length"
-    pure (match bytes with
-      | [.Init 0 _] => some (.Bool false)
-      | [.Init 1 _] => some (.Bool true)
-      | _ => none)
+  | .Bool, bytes => decodeBool bytes
   | .Int it, bytes => decodeInt it bytes
   | .Ptr ptr_type, bytes => decodePtr ptr_type bytes
   | .Tuple sized_fields sized_head_layout unsized_field, bytes => do

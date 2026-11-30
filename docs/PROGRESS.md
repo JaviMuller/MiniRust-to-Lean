@@ -2,68 +2,65 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-11-28, end of session 1)
+## Current state (2026-11-30, session 2)
 
-**Plan step 1 (thin slice, end to end): done, and the port goes well beyond the slice.**
-José asked for the implementation in `src/` and gave the go to implement (the step-1 plan was
-written first; see git history `2b39dbe5`).
+**Plan step 1: done. Plan step 2 (proof layer): done**, except speed (below).
 
-- Lake project at the root, Lean sources in `src/` (`docs/DECISIONS.md`). Mathlib pinned to
-  `v4.36.0` (`fc4f59e`), not imported by the executable core.
-- **Spec port** (`src/MiniRustLean/`), one module per spec file, with the basic memory model:
-  prelude + libspecr helpers, `mem/{interface,pointer,basic,concurrent,intptrcast}`,
-  `lang/{types,syntax,values,representation,machine}`, `lang/step/{operators,expressions,
-  statements,intrinsics,terminators}`. Everything single-threaded is ported, including enums,
-  unions, wide pointers/slices/trait objects, unwinding and the heap intrinsics.
-  Not ported: `check_wf` (well-formed.md), threads/locks/atomics, `int2ptr`, Tree Borrows.
-  All in `docs/DEVIATIONS.md`.
-- **One `interp`** (`Interp.lean`): `interp fuel prog oracle : Outcome × Machine`, monad
-  `ReaderT Oracle (ExceptT Outcome (StateM Machine))`, explicit oracle for every `pick`,
-  `Outcome` = spec `TerminationInfo` + `outOfFuel` / `noBehavior` / `unsupported` / `specPanic`.
-- **JSON importer** (`Frontend/Json.lean`): imports 141/141 of `tests/minirust/json`.
-  **`minirust_program s from "f.json"`** (`Frontend/Elab.lean`) embeds a program as a Lean term,
-  one constant per function and per block, with field lemmas for proofs.
-- **Runner** (`lake exe minirust-lean run|test`) and `scripts/coverage_report.py` →
-  `docs/COVERAGE.md`. On `tests/minirust`: **86 agree, 0 disagree, 55 unsupported**
-  (52 Tree Borrows, 3 threads/locks/atomics), 0.6 s for the whole suite.
-- **Proof layer (first version)** (`Proof/`): `MachineM.run'` equations, the simp set
-  `minirust_unfold` (every interpreter definition), `PartialCorrect` triples, **fuel
-  monotonicity** (`interp_mono`, `PartialCorrect.of_add`), the `minirust_exec` tactic.
-- **Triples proved** (`src/Examples/Triples.lean`, for all fuel and all oracles):
-  `print42_spec` (straight line, 8 steps) and `uncheckedAdd_spec` (UB with the spec's message,
-  never abort, 11 steps). `max_spec` (call + `Switch`, 25 steps) and `checkedAdd_spec` (abort,
-  17 steps) are written but too slow by raw unfolding: a build with all four ran 78 min without
-  finishing. They move to step 2. _Build times: see "Proof performance" below._
-- `scripts/check_trusted.sh`: `interp` and all theorems use only `propext`, `Quot.sound`,
-  `Classical.choice`, and reach no opaque `MiniRust` constant; no `sorry`/`native_decide`.
+Step 1 in brief (unchanged): spec port in `src/MiniRustLean/` (everything single-threaded with the
+basic memory model; not ported: `check_wf`, threads/locks/atomics, `int2ptr`, Tree Borrows, see
+`docs/DEVIATIONS.md`); one `interp` (fuel, explicit oracle, `Outcome` = `TerminationInfo` +
+`outOfFuel`/`noBehavior`/`unsupported`/`specPanic`); JSON importer (141/141) and the
+`minirust_program` elaborator; runner + `docs/COVERAGE.md`: on `tests/minirust` **86 agree,
+0 disagree, 55 unsupported** (52 Tree Borrows, 3 threads/locks/atomics).
 
-## Plan step: 2 (proof layer for the slice) — next
+### Step 2 (design in `docs/DECISIONS.md`, 2026-11-29 and 2026-11-30)
 
-### Proof performance (what step 2 must fix)
+- `Proof/Exec.lean`: a program logic over machine steps. `Exec o P Q`, `Leads o I Q m`, the
+  **loop rule `Exec.of_cycle`** (proved once, strong induction on fuel), `Exec.step`,
+  `Exec.of_leads`, `partialCorrect_of_init`. User proofs never mention the fuel.
+- `Proof/WP.lean`: the `Std.Do` `WP` instance of `MachineM` (inferred from the transformers) is
+  proved adequate (`MachineM.wp_apply`, `triple_iff`); `Leads.of_triple` is the step rule with a
+  `Std.Do` triple as premise.
+- Lazy symbolic execution (`Proof/Tactic.lean`, `Proof/Unfold.lean`): `↓` unfolding and
+  `@[congr]` lemmas so that `simp` never enters a continuation, the loop invariant or the
+  postcondition; oracle answers become variables (`minirust_gen_picks`); arithmetic on them is
+  decided by `omega`-backed simprocs. Tactics: `minirust_init`, `minirust_init_exec`,
+  `minirust_step` (`Leads`), `minirust_xstep` (`Exec`).
+- Per-construct equations: the definitional equations of `eval_statement`, `eval_terminator`,
+  `eval_value`, `eval_place`, … (constructor-guarded) in `minirust_unfold`.
+- **Five triples, all through the step logic** (`src/Examples/Triples/`, for all fuel and all
+  oracles), CPU time of `lake build`:
 
-The step-1 proofs are raw symbolic execution with `simp`: about 2 s per program step on these
-examples, superlinear in the number of steps (the machine state and the oracle terms grow).
-Measured: `lake build Examples` with `print42_spec` + `uncheckedAdd_spec` takes about 1 min of
-CPU; with `max_spec` and `checkedAdd_spec` added it did not finish in 78 min.
-The loop example `rust/count.rs` (151 steps) is not attempted this way. Step 2 replaces this by:
+  | Theorem | Program | Steps | CPU |
+  | --- | --- | --- | --- |
+  | `print42_spec` | `print(42)`: stop, prints `42` | 8 | 107 s |
+  | `uncheckedAdd_spec` | UB `"overflow in unchecked add"`, never abort | 11 | 173 s |
+  | `checkedAdd_spec` | overflow check panics: `Abort`, never UB | 17 | 289 s |
+  | `max_spec` | call + `Switch`: prints `7` | 25 | 456 s |
+  | `count_spec` | **`while i < 10 { i += 1 }`**: loop rule, prints `10` | loop | 790 s |
 
-1. a `WP` instance for `MachineM` (`Std.Do`, it is `ReaderT`/`ExceptT`/`StateM`),
-2. one named `@[spec]` lemma per statement / terminator / expression form, stated on an
-   abstract machine state (not on `interp` of a whole program),
-3. a back-edge rule with an invariant for CFG loops, proved once,
-4. re-proving `print42_spec`/`uncheckedAdd_spec`, proving `max_spec`, `checkedAdd_spec` and
-   `count_spec` (the loop example) through them. Bar: each example builds in under a minute.
+- `scripts/check_trusted.sh`: 778 roots (every theorem in `Examples` and `MiniRustLean.Proof`),
+  only `propext`, `Quot.sound`, `Classical.choice`; no `sorry`, `native_decide`, opaque constants.
 
-Ideas recorded from step 1: generalise oracle answers to variables after each `pick`
-(they are nested in later hints/predicates); keep thread picks literal (`run'_pick_zero`).
+Open (step 2 leftovers, not blocking step 3):
+
+1. **Speed**: 10–20 s of CPU per step; `count_spec` takes 13 min. Too slow for agents on bigger
+   programs. Levers: a proved lemma for the fixed part of `Machine.step` in single-threaded
+   states; fewer re-simplifications of the unchanged machine state; profiling `simp`.
+2. Named `@[spec]` triples per construct on abstract states (today: definitional equations).
+3. Loop invariants are written by hand as a full machine template (`CountInv`). A tactic could
+   build the template from two symbolic iterations (anti-unification).
+
+Environment note: José's Mac suspends while builds run (lid closed?), even under `caffeinate`;
+CPU time is the reliable measure.
 
 ## Next (in order)
 
-1. Step 2 as above.
-2. Step 3 (harness) is mostly in place already: add `minirun` reference results with wall time
-   to the exporters (`reference` field), and a timeout category.
-3. Step 4: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
-4. Export the other suites (minitest first).
+1. Step 3 (harness) is mostly in place already: add `minirun` reference results with wall time
+   to the exporters (`reference` field), and a timeout category. Then the first milestone
+   checklist (`docs/BRIEF.md`, Definition of done). Step-2 speed work in parallel.
+2. Step 4: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
+3. Export the other suites (minitest first).
 
 ## Open questions for Javier
 

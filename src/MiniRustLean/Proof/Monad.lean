@@ -80,19 +80,50 @@ def bindK {β : Type} (r : Except Outcome α × Machine) (k : α → Machine →
 @[simp] theorem run'_read : (read : MachineM Oracle).run' o m = (.ok o, m) := rfl
 
 @[simp] theorem run'_liftResult (r : Result α) :
-    (liftResult r : MachineM α).run' o m =
-      match r with
-      | .ok a => (.ok a, m)
-      | .error e => (.error e, m) := by
+    (liftResult r : MachineM α).run' o m = (r, m) := by
   cases r <;> rfl
 
+/-- A pair whose first component is an `if`: push the `if` out (so `bindK_ite` applies). -/
+@[simp] theorem pair_ite {γ δ : Type} (c : Prop) [Decidable c] (a b : γ) (d : δ) :
+    ((if c then a else b), d) = if c then (a, d) else (b, d) := by split <;> rfl
+
+/-- Continue a run result with an exception handler (`tryCatch`), as a named function so that
+`simp` can push it through `if`s and leave the handler alone until it is needed. -/
+def catchK (r : Except Outcome α × Machine) (h : Outcome → Machine → Except Outcome α × Machine) :
+    Except Outcome α × Machine :=
+  match r with
+  | (.ok a, m') => (.ok a, m')
+  | (.error e, m') => h e m'
+
+@[simp] theorem catchK_ok (a : α) (m' : Machine) (h : Outcome → Machine → Except Outcome α × Machine) :
+    catchK (.ok a, m') h = (.ok a, m') := rfl
+
+@[simp] theorem catchK_error (e : Outcome) (m' : Machine)
+    (h : Outcome → Machine → Except Outcome α × Machine) : catchK (.error e, m') h = h e m' := rfl
+
+@[simp] theorem catchK_ite (c : Prop) [Decidable c] (r₁ r₂ : Except Outcome α × Machine)
+    (h : Outcome → Machine → Except Outcome α × Machine) :
+    catchK (if c then r₁ else r₂) h = if c then catchK r₁ h else catchK r₂ h := by
+  split <;> rfl
+
+/-- `simp` rewrites only the computation that runs first, never the continuation: the
+continuation is simplified once the first computation has produced a result (`bindK_ok`).
+This makes symbolic execution lazy, like the interpreter. -/
+@[congr] theorem bindK_congr {r r' : Except Outcome α × Machine} (h : r = r')
+    (k : α → Machine → Except Outcome β × Machine) : bindK r k = bindK r' k := h ▸ rfl
+
+/-- Like `bindK_congr`, for exception handlers. -/
+@[congr] theorem catchK_congr {r r' : Except Outcome α × Machine} (h : r = r')
+    (k : Outcome → Machine → Except Outcome α × Machine) : catchK r k = catchK r' k := h ▸ rfl
+
+@[simp] theorem run'_ite (c : Prop) [Decidable c] (a b : MachineM α) :
+    (if c then a else b).run' o m = if c then a.run' o m else b.run' o m := by
+  split <;> rfl
+
 @[simp] theorem run'_tryCatch (x : MachineM α) (h : Outcome → MachineM α) :
-    (tryCatch x h : MachineM α).run' o m =
-      match x.run' o m with
-      | (.ok a, m') => (.ok a, m')
-      | (.error e, m') => (h e).run' o m' := by
+    (tryCatch x h : MachineM α).run' o m = catchK (x.run' o m) (fun e m' => (h e).run' o m') := by
   simp only [run', tryCatch, MonadExcept.tryCatch, tryCatchThe, MonadExceptOf.tryCatch,
-    ExceptT.tryCatch, ExceptT.mk, bind, StateT.bind, ReaderT.run, ExceptT.run]
+    ExceptT.tryCatch, ExceptT.mk, bind, StateT.bind, ReaderT.run, ExceptT.run, catchK]
   rcases (x o m) with ⟨⟨⟩ | ⟨⟩, _⟩ <;> rfl
 
 /-- The oracle's `pick`: either the answer is valid and the run continues with it, or the run
