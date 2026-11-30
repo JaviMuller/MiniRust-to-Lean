@@ -108,3 +108,32 @@ Template:
 - Open: the cost per step is still high for agents. Next lever: a proved lemma for the fixed part
   of `Machine.step` (deadlock check, thread pick, race check) in single-threaded states, and
   avoiding re-simplification of the unchanged parts of the state.
+
+## 2026-11-30: Arithmetic on symbolic values inside `simp`, via `omega`
+- Context: after oracle answers became variables, symbolic execution got stuck on arithmetic
+  about them: pointer offsets (`(a + 1) % 2^64`), bounds checks (`a ≤ a + 1`), and the byte
+  arithmetic of integer encode/decode on a symbolic loop counter (`(k >>> 8) % 256`,
+  `max k 0`). Using the hypotheses with `simp [*]` also made some of them loop
+  (`a = a % 2^64`, from `Int.inBounds`).
+- Decision: simprocs in `minirust_unfold` decide `≤`/`<` on `Int` and `Nat`, and simplify `%`,
+  `/`, `max`, `min` by calling `omega` on the goal's top-level hypotheses
+  (`Simprocs.omegaFacts`, set by `minirust_exec`, never the binders `simp` is under, so that
+  `simp`'s cache stays sound). Calls are filtered (only terms with an `Int`/`Nat` variable or the
+  length of a list variable) and cached per `simp` call. `allocPred_eq_true` opens an address's
+  validity condition into arithmetic facts (the no-overlap part stays folded in `noOverlap`);
+  `eq_emod_self_iff` turns `x = x % m` into bounds; `minirust_clear_loops` drops any remaining
+  self-referential equation.
+- Why: generic, and proofs stay kernel-checked (`omega` proofs are closed with `mkAuxTheorem`,
+  as the `omega` tactic does). The filter and cache cut `count_spec` from about 2300 s to about
+  650–780 s of CPU.
+
+## 2026-11-30: Loops: `Exec.step` for the prefix, a named invariant, `by_cases` on the guard
+- Decision: a loop proof runs the code before the loop with `minirust_xstep` (`Exec.step`), so
+  that the addresses allocated there are variables in context, then applies `Exec.of_leads` with
+  a loop invariant written as a *named definition* (e.g. `CountInv`): `simp` does not rewrite
+  inside it, and `Leads.here ⟨k + 1, _, …, rfl⟩` closes the back edge by unification. The body
+  is split on the loop guard (`by_cases hlt : k < 10`) before stepping, so that the guard is
+  decided everywhere instead of being stored in a byte as `if k < 10 then 1 else 0`.
+- Why: see `src/Examples/Triples/Count.lean`; with an inline lambda, `simp` normalised the
+  invariant (moving conjuncts across existentials) and the anonymous constructor no longer
+  matched it.

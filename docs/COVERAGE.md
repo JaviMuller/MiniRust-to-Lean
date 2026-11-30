@@ -6,7 +6,7 @@ Agreement = `interp` matches `minirun` on outcome, UB message and stdout, among 
 
 | Suite | Cases | Translated by minimize | minirun = suite | interp = minirun (agreement) | interp = suite | agree | disagree | unsupported | out-of-fuel | timeout | import-error | skipped | not-translated | interp time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 86/141 (61.0%) | 86/141 (61.0%) | 86 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | 0.6 s |
+| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 86/141 (61.0%) | 86/141 (61.0%) | 86 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | 0.4 s |
 
 minirun's wall time is not recorded by the exporters yet.
 

@@ -2,9 +2,9 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-11-29, session 2)
+## Current state (2026-11-30, session 2)
 
-**Plan step 1: done** (session 1, see git history). **Plan step 2 (proof layer): in progress.**
+**Plan step 1: done. Plan step 2 (proof layer): done**, except speed (below).
 
 Step 1 in brief (unchanged): spec port in `src/MiniRustLean/` (everything single-threaded with the
 basic memory model; not ported: `check_wf`, threads/locks/atomics, `int2ptr`, Tree Borrows, see
@@ -13,52 +13,54 @@ basic memory model; not ported: `check_wf`, threads/locks/atomics, `int2ptr`, Tr
 `minirust_program` elaborator; runner + `docs/COVERAGE.md`: on `tests/minirust` **86 agree,
 0 disagree, 55 unsupported** (52 Tree Borrows, 3 threads/locks/atomics).
 
-### Step 2 status
-
-Done and committed (design in `docs/DECISIONS.md`, 2026-11-29):
+### Step 2 (design in `docs/DECISIONS.md`, 2026-11-29 and 2026-11-30)
 
 - `Proof/Exec.lean`: a program logic over machine steps. `Exec o P Q`, `Leads o I Q m`, the
-  **loop rule `Exec.of_cycle`** (proved once, strong induction on fuel),
-  `partialCorrect_of_init`. User proofs never mention the fuel.
+  **loop rule `Exec.of_cycle`** (proved once, strong induction on fuel), `Exec.step`,
+  `Exec.of_leads`, `partialCorrect_of_init`. User proofs never mention the fuel.
 - `Proof/WP.lean`: the `Std.Do` `WP` instance of `MachineM` (inferred from the transformers) is
   proved adequate (`MachineM.wp_apply`, `triple_iff`); `Leads.of_triple` is the step rule with a
   `Std.Do` triple as premise.
-- Lazy symbolic execution: `↓` unfolding + `@[congr] bindK_congr`/`catchK_congr` (simp never
-  enters a continuation), `minirust_gen_picks` (oracle answers become variables `a_k` with their
-  validity conditions as hypotheses), tactics `minirust_init` / `minirust_step` /
-  `minirust_branches` (`Proof/Tactic.lean`).
-- **Triples through the step logic** (`src/Examples/Triples/`): `print42_spec`, `max_spec`
-  (25 steps; never finished by raw unfolding), `uncheckedAdd_spec`.
-- `scripts/check_trusted.sh`: roots chosen by module; 765 roots, only the three standard axioms.
+- Lazy symbolic execution (`Proof/Tactic.lean`, `Proof/Unfold.lean`): `↓` unfolding and
+  `@[congr]` lemmas so that `simp` never enters a continuation, the loop invariant or the
+  postcondition; oracle answers become variables (`minirust_gen_picks`); arithmetic on them is
+  decided by `omega`-backed simprocs. Tactics: `minirust_init`, `minirust_init_exec`,
+  `minirust_step` (`Leads`), `minirust_xstep` (`Exec`).
+- Per-construct equations: the definitional equations of `eval_statement`, `eval_terminator`,
+  `eval_value`, `eval_place`, … (constructor-guarded) in `minirust_unfold`.
+- **Five triples, all through the step logic** (`src/Examples/Triples/`, for all fuel and all
+  oracles), CPU time of `lake build`:
 
-Open:
+  | Theorem | Program | Steps | CPU |
+  | --- | --- | --- | --- |
+  | `print42_spec` | `print(42)`: stop, prints `42` | 8 | 107 s |
+  | `uncheckedAdd_spec` | UB `"overflow in unchecked add"`, never abort | 11 | 173 s |
+  | `checkedAdd_spec` | overflow check panics: `Abort`, never UB | 17 | 289 s |
+  | `max_spec` | call + `Switch`: prints `7` | 25 | 456 s |
+  | `count_spec` | **`while i < 10 { i += 1 }`**: loop rule, prints `10` | loop | 790 s |
 
-1. `checkedAdd_spec` (`src/Examples/Triples/CheckedAdd.lean`, not imported yet): step 13, a
-   `Switch` on `transmute<u8>(transmute<bool>(1u8 - transmute<u8>(local5.1)))`, makes `simp` hit
-   the recursion limit. `count` has the same `Switch` in its loop body. Being diagnosed.
-2. `count_spec` (the loop example, needed for the step-3 milestone): the loop header (block 1,
-   statement 0) is reached after 10 steps. Plan: invariant `∃ k …, k ≤ 10 ∧ m = T k …`, where the
-   template `T` abstracts what changes between iterations: the bytes of `i` and of local 6, the
-   `choices` counter, the access list, and the tail of the allocation array (each iteration
-   allocates and kills locals 4 and 5). Needs `getElem?` lemmas on `prefix ++ tail` with symbolic
-   indices and `decode (encode k) = k` for `u32`.
-3. Speed: about 10–16 s of CPU per step (`max_spec`: 416 s). Too slow for agents. Next lever: a
-   proved lemma for the fixed part of `Machine.step` in single-threaded states (deadlock check,
-   thread pick, race check).
-4. Per-construct lemmas: currently the definitional equations of `eval_statement`,
-   `eval_terminator`, `eval_value`, `eval_place` (constructor-guarded, in `minirust_unfold`).
-   Named `@[spec]` triples per construct on abstract states are still to do.
+- `scripts/check_trusted.sh`: 778 roots (every theorem in `Examples` and `MiniRustLean.Proof`),
+  only `propext`, `Quot.sound`, `Classical.choice`; no `sorry`, `native_decide`, opaque constants.
+
+Open (step 2 leftovers, not blocking step 3):
+
+1. **Speed**: 10–20 s of CPU per step; `count_spec` takes 13 min. Too slow for agents on bigger
+   programs. Levers: a proved lemma for the fixed part of `Machine.step` in single-threaded
+   states; fewer re-simplifications of the unchanged machine state; profiling `simp`.
+2. Named `@[spec]` triples per construct on abstract states (today: definitional equations).
+3. Loop invariants are written by hand as a full machine template (`CountInv`). A tactic could
+   build the template from two symbolic iterations (anti-unification).
 
 Environment note: José's Mac suspends while builds run (lid closed?), even under `caffeinate`;
-a 7-minute CPU build took 3.5 h of wall time. Measure proofs by CPU time.
+CPU time is the reliable measure.
 
 ## Next (in order)
 
-1. Step 2: the open items above (checkedAdd, count_spec, speed).
-2. Step 3 (harness) is mostly in place already: add `minirun` reference results with wall time
-   to the exporters (`reference` field), and a timeout category.
-3. Step 4: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
-4. Export the other suites (minitest first).
+1. Step 3 (harness) is mostly in place already: add `minirun` reference results with wall time
+   to the exporters (`reference` field), and a timeout category. Then the first milestone
+   checklist (`docs/BRIEF.md`, Definition of done). Step-2 speed work in parallel.
+2. Step 4: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
+3. Export the other suites (minitest first).
 
 ## Open questions for Javier
 
