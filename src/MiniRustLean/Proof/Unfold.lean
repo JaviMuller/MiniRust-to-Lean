@@ -239,13 +239,53 @@ def omegaRelevant (e : Expr) : MetaM Bool := do
       | none => false
     | _ => s.isAppOfArity ``List.length 2 && s.appArg!.isFVar).isSome
 
+/-- Is `ty` a fact `omega` can use: `=`, `≠`, `≤`, `<`, `≥`, `>` over `Int` or `Nat`, possibly
+negated. (Other hypotheses, e.g. `noOverlap … = true` about allocation arrays, only cost `omega`
+preprocessing time.) -/
+def isArithFact (ty : Expr) : Bool :=
+  let ty := ty.consumeMData
+  let ty := if ty.isAppOfArity ``Not 1 then ty.appArg!.consumeMData else ty
+  let numTy (t : Expr) : Bool := t.isConstOf ``Int || t.isConstOf ``Nat
+  if ty.isAppOfArity ``Eq 3 || ty.isAppOfArity ``Ne 3 then numTy ty.getAppArgs[0]!
+  else if ty.isAppOfArity ``LE.le 4 || ty.isAppOfArity ``LT.lt 4 || ty.isAppOfArity ``GE.ge 4 ||
+      ty.isAppOfArity ``GT.gt 4 then numTy ty.getAppArgs[0]!
+  else false
+
+/-- The facts `omega` gets for `p` (step 4): the arithmetic facts among `omegaFacts`, restricted to
+those connected to `p` through shared free variables (closure: a fact is taken if it mentions a
+variable of `p` or of a fact already taken). Giving `omega` fewer facts can only make it prove
+less, never something false; the facts left out mention none of the variables involved. In loop
+states with ~130 hypotheses this was ~58% of a symbolic step. -/
+def omegaFactsFor (p : Expr) : MetaM (Array Expr) := do
+  let lctx ← getLCtx
+  let mut cands : Array (FVarId × Std.HashSet FVarId) := #[]
+  for h in (← omegaFacts.get) do
+    let some d := lctx.find? h | continue
+    let ty ← instantiateMVars d.type
+    unless isArithFact ty do continue
+    let vs := (collectFVars {} ty).fvarSet
+    cands := cands.push (h, vs.toList.foldl (init := {}) fun acc v => acc.insert v)
+  let mut seen : Std.HashSet FVarId :=
+    (collectFVars {} (← instantiateMVars p)).fvarSet.toList.foldl (init := {}) fun acc v => acc.insert v
+  let mut taken : Std.HashSet FVarId := {}
+  let mut changed := true
+  while changed do
+    changed := false
+    for (h, vs) in cands do
+      if taken.contains h then continue
+      if vs.toList.any seen.contains then
+        taken := taken.insert h
+        for v in vs.toList do seen := seen.insert v
+        changed := true
+  return cands.filterMap fun (h, _) => if taken.contains h then some (mkFVar h) else none
+
 /-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails. -/
 def proveByOmega (p : Expr) : MetaM (Option Expr) := do
   let lctx ← getLCtx
-  let facts := (← omegaFacts.get).filter lctx.contains |>.map mkFVar
-  if facts.isEmpty then return none
+  if (← omegaFacts.get).isEmpty then return none
   unless ← omegaRelevant p do return none
   if let some r := (← omegaCache.get).get? p then return r
+  let facts ← omegaFactsFor p
   let g ← mkFreshExprSyntheticOpaqueMVar p
   let r ← try
     let some g' ← g.mvarId!.falseOrByContra | pure none
