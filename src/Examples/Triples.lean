@@ -3,6 +3,8 @@ import Examples.Triples.Max
 import Examples.Triples.UncheckedAdd
 import Examples.Triples.CheckedAdd
 import Examples.Triples.Count
+import Examples.Triples.Factorial
+import Examples.Triples.Fibonacci
 
 /-!
 # Example triples (plan steps 1–2)
