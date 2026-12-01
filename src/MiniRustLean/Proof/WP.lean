@@ -1,67 +1,111 @@
 import MiniRustLean.Proof.Exec
+import Std.WP
+import Std.Tactic.Do
 
 /-!
-# `Std.Do` weakest preconditions for `MachineM`
+# `Std.WP` weakest preconditions for `MachineM`
 
-`MachineM = ReaderT Oracle (ExceptT Outcome (StateM Machine))` gets its `WP` instance from the
-`Std.Do` instances of the transformers; nothing is axiomatised. Its post-condition shape is
-`MachinePS`: a success post-condition sees the result, the oracle and the final machine; an
-exception post-condition sees the outcome and the final machine.
+`MachineM = ReaderT Oracle (ExceptT Outcome (StateM Machine))` gets its `WPMonad` instance from
+the `Std.WP` instances of the transformers; nothing is axiomatised:
+`WPMonad MachineM (Oracle → Machine → Prop) EStack⟨Outcome → Machine → Prop⟩`. A normal
+postcondition sees the result, the oracle and the final machine; the exception postcondition
+sees the outcome and the final machine. (`Std.WP` and `vcgen` replace `Std.Do` and `mvcgen`,
+which Lean deprecated in 2026-08/09; `docs/DECISIONS.md`.)
 
-* `MachineM.wp_apply`: **adequacy**, `wp⟦x⟧ Q o m` is exactly `Q` of the result of
-  `x.run' o m`. So every `Std.Do` triple (proved by hand or with `vcgen`) is a statement about
+* `MachineM.wp_eq`: **adequacy**, `wp x post epost o m` is exactly `post`/`epost` of the result
+  of `x.run' o m`. So every `Std.WP` triple (proved by hand or with `vcgen`) is a statement about
   the interpreter's actual runs.
 * `MachineM.triple_iff`: a triple as a statement about `run'`.
-* `Leads.of_triple`: the step rule of `MiniRustLean.Proof.Exec` with its premise stated as a
-  `Std.Do` triple about `Machine.step`.
+* `Leads.of_triple`, `Leads.of_wp`: the step rule of `MiniRustLean.Proof.Exec` with its premise
+  stated as a `Std.WP` triple about `Machine.step`, or as its weakest precondition at the concrete
+  state (the form in which `vcgen` computes on the machine).
+* `@[spec]` lemmas for the primitives `vcgen` cannot unfold usefully: the oracle's `pick` (its
+  answer generalised to a variable, as `minirust_gen_picks` does) and `liftResult`.
 -/
 
 namespace MiniRust
-open Std.Do
-
-/-- The `Std.Do` post-condition shape of `MachineM`. -/
-abbrev MachinePS : PostShape := .arg Oracle (.except Outcome (.arg Machine .pure))
+open Std.WP Lean.Order
 
 namespace MachineM
 
-/-- Adequacy of the `Std.Do` weakest precondition of `MachineM`. -/
-theorem wp_apply {α : Type} (x : MachineM α) (Q : PostCond α MachinePS) (o : Oracle)
-    (m : Machine) :
-    wp⟦x⟧ Q o m = (match x.run' o m with
-      | (.ok a, m') => Q.1 a o m'
-      | (.error e, m') => Q.2.1 e m') := by
+/-- Adequacy of the `Std.WP` weakest precondition of `MachineM`. -/
+theorem wp_eq {α : Type} (x : MachineM α) (post : α → Oracle → Machine → Prop)
+    (epost : EStack⟨Outcome → Machine → Prop⟩) (o : Oracle) (m : Machine) :
+    WP.wp x post epost o m = (match x.run' o m with
+      | (.ok a, m') => post a o m'
+      | (.error e, m') => epost.1 e m') := by
   simp only [MachineM.run', ReaderT.run, ExceptT.run, Id.run]
   rcases h : x o m with ⟨⟨⟩ | ⟨⟩, _⟩ <;>
-    simp [h, WP.wp, PredTrans.pushArg, PredTrans.pushExcept, PredTrans.apply, PredTrans.bind,
-      PredTrans.pure, Functor.map, ExceptT.run, ReaderT.run, StateT.run, Id.run] <;> rfl
+    simp [h, WP.wp, WP.trans, PredTrans.pushArg, PredTrans.pushExceptT, ExceptT.run,
+      ReaderT.run, StateT.run, Id.run]
 
-/-- A `Std.Do` triple about `MachineM` is a statement about its runs. -/
-theorem triple_iff {α : Type} (x : MachineM α) (P : Assertion MachinePS)
-    (Q : PostCond α MachinePS) :
-    Triple x P Q ↔ ∀ o m, (P o m).down → (match x.run' o m with
-      | (.ok a, m') => Q.1 a o m'
-      | (.error e, m') => Q.2.1 e m').down := by
+/-- A `Std.WP` triple about `MachineM` is a statement about its runs. -/
+theorem triple_iff {α : Type} (x : MachineM α) (P : Oracle → Machine → Prop)
+    (post : α → Oracle → Machine → Prop) (epost : EStack⟨Outcome → Machine → Prop⟩) :
+    ⦃P⦄ x ⦃post; epost⦄ ↔ ∀ o m, P o m → (match x.run' o m with
+      | (.ok a, m') => post a o m'
+      | (.error e, m') => epost.1 e m') := by
   constructor
   · intro h o m hp
-    have := h o m hp
-    rwa [wp_apply] at this
-  · intro h o m hp
-    show (wp⟦x⟧ Q o m).down
-    rw [wp_apply]
+    have := h.le_wp o m hp
+    rwa [wp_eq] at this
+  · intro h
+    constructor
+    intro o m hp
+    rw [wp_eq]
     exact h o m hp
+
+/-- Auto-framing spec of the oracle's `pick`, with the answer generalised: for the answer `x`
+(whatever the oracle says), a valid `x` continues with `Q x`, an invalid one ends the run with
+`noBehavior`; the choice counter advances. -/
+@[spec] theorem pick_spec (d : IntDistribution) (hint : Int) (pred : Int → Bool)
+    {Q : Int → Oracle → Machine → Prop} {E : EStack⟨Outcome → Machine → Prop⟩} :
+    ⦃fun o m => ∀ x, x = o.pick m.choices d hint pred →
+        ((d.contains x && pred x) = true → Q x o { m with choices := m.choices + 1 }) ∧
+        ((d.contains x && pred x) = false →
+          E.1 (.noBehavior s!"oracle answer {x} is not a valid choice")
+            { m with choices := m.choices + 1 })⦄
+      (MonadPick.pick d hint pred : MachineM Int) ⦃Q; E⦄ := by
+  constructor
+  intro o m h
+  obtain ⟨h1, h2⟩ := h _ rfl
+  rw [wp_eq, run'_pick]
+  dsimp only
+  by_cases hc : (d.contains (o.pick m.choices d hint pred) && pred (o.pick m.choices d hint pred)) = true
+  · rw [if_pos hc]; exact h1 hc
+  · rw [if_neg hc]; exact h2 (by simpa using hc)
+
+/-- Spec of `liftResult`: a pure `Result` lifted into `MachineM`. -/
+@[spec] theorem liftResult_spec {α : Type} (r : Result α)
+    {Q : α → Oracle → Machine → Prop} {E : EStack⟨Outcome → Machine → Prop⟩} :
+    ⦃fun o m => match r with | .ok a => Q a o m | .error e => E.1 e m⦄
+      (liftResult r : MachineM α) ⦃Q; E⦄ := by
+  constructor
+  intro o m h
+  rw [wp_eq, run'_liftResult]
+  cases r <;> exact h
 
 end MachineM
 
-/-- The step rule with a `Std.Do` premise: if, from `m`, `Machine.step` either succeeds into a
+/-- The step rule with a `Std.WP` premise: if, from `m`, `Machine.step` either succeeds into a
 machine from which the execution `Leads` on, or ends with an accepted outcome, then `Leads`
 from `m`. -/
 theorem Leads.of_triple {o : Oracle} {I : Machine → Prop} {Q : Outcome → Machine → Prop}
     {m : Machine}
-    (h : ⦃fun o' m' => ⌜o' = o ∧ m' = m⌝⦄ Machine.step
-          ⦃post⟨fun _ _ m' => ⌜Leads o I Q m'⌝, fun e m' => ⌜OutcomeOk Q e m'⌝⟩⦄) :
+    (h : ⦃fun o' m' => o' = o ∧ m' = m⦄ Machine.step
+          ⦃fun _ _ m' => Leads o I Q m'; estack⟨fun e m' => OutcomeOk Q e m'⟩⦄) :
     Leads o I Q m := by
-  have h' := (MachineM.triple_iff _ _ _).mp h o m ⟨rfl, rfl⟩
+  have h' := (MachineM.triple_iff _ _ _ _).mp h o m ⟨rfl, rfl⟩
   refine Leads.step ?_
   rcases hs : Machine.step.run' o m with ⟨⟨⟩ | ⟨⟩, m'⟩ <;> rw [hs] at h' <;> exact h'
+
+/-- The step rule with its premise as the weakest precondition of `Machine.step` at the concrete
+state (the reference's pattern for state monads): `vcgen` then computes on the machine itself. -/
+theorem Leads.of_wp {o : Oracle} {I : Machine → Prop} {Q : Outcome → Machine → Prop} {m : Machine}
+    (h : WP.wp Machine.step (fun _ _ m' => Leads o I Q m') estack⟨fun e m' => OutcomeOk Q e m'⟩ o m) :
+    Leads o I Q m := by
+  rw [MachineM.wp_eq] at h
+  refine Leads.step ?_
+  rcases hs : Machine.step.run' o m with ⟨⟨⟩ | ⟨⟩, m'⟩ <;> rw [hs] at h <;> exact h
 
 end MiniRust
