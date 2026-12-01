@@ -77,10 +77,17 @@ def allocPred (T : Target) (mem : BasicMemory) (size : Size) (align : Align) (ad
   else true
 
 /-- A hint for the test oracle (no semantic meaning): the first suitably aligned address after
-every allocation made so far, live or dead (a bump allocator). Allocations keep a gap of 16
-bytes so that no two allocations are adjacent. -/
+the most recent allocation (a bump allocator; with the test oracle, which follows the hint, that is
+after every allocation made so far). Allocations keep a gap of 16 bytes so that no two
+allocations are adjacent. -/
 def allocHint (mem : BasicMemory) (align : Align) : Int :=
-  let top : Int := mem.allocations.foldl (fun acc a => max acc (a.addr + (a.size : Int))) 0
+  -- The end of the most recent allocation (O(1)). With the test oracle every allocation is placed
+  -- at the hint, so this is the highest address in use; for any other oracle the hint is only
+  -- advice and does not affect the semantics (plan step 4.4; it used to be a fold over all
+  -- allocations, O(N) per allocation).
+  let top : Int := match mem.allocations.back? with
+    | some a => a.addr + (a.size : Int)
+    | none => 0
   let base : Nat := (top + 16).toNat
   (Size.alignTo base align : Int)
 
