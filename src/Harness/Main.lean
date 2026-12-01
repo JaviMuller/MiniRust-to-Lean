@@ -27,7 +27,7 @@ open MiniRust Lean
 
 namespace Harness
 
-/-- Machine flags we support: none yet. Tree Borrows is plan step 6. -/
+/-- Machine flags we support: none yet. Tree Borrows is plan step 7. -/
 def unsupportedFlag? (flags : List String) : Option String :=
   flags.find? (fun f => f != "")
 

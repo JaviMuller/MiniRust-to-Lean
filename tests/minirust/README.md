@@ -12,5 +12,5 @@
   refreshes `reference` without re-exporting.
 - **Status:** 141/141 translated; `minirun` agrees on 141/141 (80 stop, 55 ub, 6 abort).
   52 cases run with `--minirust-tree-borrows` (7 of them also with `--minirust-tree-borrows-implicit-writes`).
-  These belong to plan step 6.
+  These belong to plan step 7.
 - **Primary target** for the first milestone (brief, "Definition of done").

@@ -131,9 +131,10 @@ Out of scope for now: concurrency beyond what MiniRust's single-thread tests nee
 1. **Thin slice, end to end.** Hand-write a Lean interpreter for a MiniRust core: integers, booleans, locals, assignments, `goto` and `switch`, calls, return. Get the JSON importer working on a few `minimize` outputs. Prove two or three small triples, ideally with an agent, to check that the proof story works before scaling up.
 2. **Proof layer for the slice.** Add the `WP` instance, the per-construct spec lemmas and the loop rule. Re-prove the step-1 examples through them instead of raw unfolding.
 3. **Test harness.** Build the `lake exe` runner and the comparison against expected outcomes on MiniRust's own test corpus (see Testing). From here on, every change is measured by pass rate.
-4. **Faithful spec coverage.** Grow towards the full spec: memory model and pointers, places, ADTs and enums, casts, unsized types and wide pointers, intrinsics, unwinding. Keep porting by hand against the spec, one spec file at a time.
-5. **Wider corpora.** Run Miri's test suite and the rustc `run-pass` subset through `minimize`, and report coverage.
-6. **Tree Borrows.** Add MiniRust's aliasing model behind the same flag MiniRust uses, `--minirust-tree-borrows`.
+4. **Performance.** Make symbolic execution in proofs and the interpreter at run time fast, guided by profiling, without changing semantics: proof-side changes (simp sets, step lemmas, tactics) leave `interp` alone, and run-time changes go through proved `@[csimp]` equations. No test that agrees with `minirun` may stop agreeing, and no example theorem may change its statement. Plan, profile and bar: `docs/PERFORMANCE.md`.
+5. **Faithful spec coverage.** Grow towards the full spec: memory model and pointers, places, ADTs and enums, casts, unsized types and wide pointers, intrinsics, unwinding. Keep porting by hand against the spec, one spec file at a time.
+6. **Wider corpora.** Run Miri's test suite and the rustc `run-pass` subset through `minimize`, and report coverage.
+7. **Tree Borrows.** Add MiniRust's aliasing model behind the same flag MiniRust uses, `--minirust-tree-borrows`.
 
 Keep the proof layer passing at every step. A new construct is not done until it has its spec lemma.
 
@@ -202,7 +203,7 @@ Decisions (these replace earlier "Recommended" wording where they differ):
 - **Mathlib:** allowed, pinned to Mathlib's `v4.36.0` tag in `lakefile` and `lake-manifest.json`. Use it with the rules in Design requirements so it does not cost runtime performance.
 - **Spec port:** by hand, mirroring the spec file by file. No transpiler.
 - **WP layer:** Lean's built-in `Std.Do` and `mvcgen` by default.
-- **Memory model:** the basic model first; Tree Borrows in phase 6, behind `--minirust-tree-borrows`.
+- **Memory model:** the basic model first; Tree Borrows in phase 7, behind `--minirust-tree-borrows`.
 - **Other languages:** out of scope for this agent.
 
 References:

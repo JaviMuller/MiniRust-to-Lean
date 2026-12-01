@@ -1,0 +1,217 @@
+# Performance (plan step 4)
+
+Plan step 4 makes the two things agents depend on fast: **symbolic execution in proofs** (today
+10–20 s of CPU per machine step) and the **interpreter at run time** (today fine on
+`tests/minirust`, not yet measured on large programs). It comes after the harness (step 3), so
+every change is measured, and before the spec coverage work (step 5), which adds many constructs:
+each new construct should get the fast proof path from the start.
+
+## Diagnosis: the way proofs are written, or the implementation and tactics?
+
+**The implementation and the tactics.** The straight-line proofs are three lines
+(`refine partialCorrect_of_init ?_ fuel; minirust_init; repeat minirust_step`); there is nothing
+to write differently. All the CPU time is spent inside one `minirust_step`:
+
+| Where the time of one symbolic step goes (profile below) | Share | Whose |
+| --- | --- | --- |
+| `simp` searching the default `@[simp]` set (all of Mathlib) at every subterm | ~75% | tactic configuration (`minirust_simp`) |
+| unfolding the whole `Machine.step` (deadlock check, thread pick, data-race reset, dispatch through `eval_terminator`/`eval_statement`/`eval_intrinsic`) | ~20% | interpreter structure + the absence of per-construct lemmas |
+| `omega` simprocs | ~9% (overlaps the above) | tactic |
+| kernel checking of the final proof term | < 1% | — |
+
+A proof writer can only influence two things, and neither is the main cost:
+
+- **How much is re-executed per development iteration**: every edit of a proof re-runs all
+  steps before it. Split long proofs into lemmas (prefix up to a loop header, one loop
+  iteration, exit), so that an edit re-runs one piece. This costs nothing at check time.
+- **Loop invariants:** today an invariant spells out the whole machine (`CountInv`, about 50 lines).
+  That is costly to write, not to check. Plan item 4.2 adds lemmas so that an invariant can
+  name only what the loop changes.
+
+Instructions for proof writers, valid today and after this step:
+
+1. Use the tactics (`minirust_init`, `minirust_step`, `minirust_xstep`, `minirust_exec` +
+   `minirust_branches`). Never call `simp`/`simp [*]` with the default set on a machine goal, and
+   never `unfold`/`decide` the interpreter by hand: that is exactly the 75%.
+2. Write loop invariants as named `def`s (so `simp` does not rewrite them), and split on the loop
+   guard (`by_cases`) before stepping into the body (`docs/DECISIONS.md`, 2026-11-30).
+3. Split a proof with loops into lemmas: prefix to the loop header, invariant preserved by one
+   iteration, exit. Each is checked separately and re-run only when it changes.
+4. When `simp` gets stuck on arithmetic about oracle answers or loop counters, add the facts as
+   hypotheses (the `omega` simprocs use them). Do not add `simp` lemmas locally; report the
+   missing lemma so that it goes into the shared set.
+
+## Rules
+
+1. **Semantics are preserved, by proof wherever the definition changes.** There is still exactly one
+   `interp` (CLAUDE.md rule 4), and it keeps the spec's structure (rule 5). Proof-side speed-ups
+   (simp sets, lemmas, tactics) do not touch it. A run-time speed-up that changes what the
+   compiled code does goes through `@[csimp]`: a faster definition `f_fast` plus a proved
+   theorem `f = f_fast`. The compiler then uses `f_fast`, while proofs and the kernel still see
+   the spec-shaped `f`. Never use `@[implemented_by]` or `@[extern]`: their equality is
+   unchecked, so they would add to the trusted base. If a data structure itself has to change
+   (e.g. `Map` from `List` to `Std.TreeMap`), that is a refinement: prove it equivalent to the
+   old definition, and log it in `docs/DEVIATIONS.md` if the spec-shaped version goes away.
+2. **No test regresses.** Before the step starts, the runner's per-test results for every
+   exported suite are saved as a baseline (`docs/perf/baseline-<suite>.json`).
+   `scripts/compare_results.py` fails if a test that was `agree` is anything else, or if a test
+   becomes `disagree`, `timeout` or `import-error`. That is a set inclusion test per test id, not
+   only a comparison of totals. Every change in this step runs it.
+3. **No proof regresses.** The statements of all example theorems stay as they are; only proof
+   scripts may change. `lake build` and `scripts/check_trusted.sh` pass at every commit.
+4. **Measure before and after every change.** Use the benchmarks below, on an otherwise idle
+   machine (concurrent builds distort CPU times by 1.5–2×). Each commit records its numbers in
+   `docs/perf/HISTORY.md`.
+
+## Profile today (2026-12-01, x86_64, Lean 4.36.0)
+
+### Proofs
+
+`print42_spec` (8 steps) with `set_option profiler true`: 157 s elaboration, of which:
+
+| Phase | Time |
+| --- | --- |
+| `simp` (one call per step, 6–20 s each) | **148 s** |
+| typeclass inference | 5.1 s |
+| kernel type checking | 0.9 s |
+| everything else (tactic code, `omega` proof terms, sharing) | ~2 s |
+
+The kernel is not the problem; `simp` is. Then the same `simp` call on one step (step 3 of
+`print42`, a goal of about 700 nodes with 34 hypotheses), one ingredient removed at a time:
+
+| Variant of the `minirust_simp` call | Time |
+| --- | --- |
+| as today: default simp set + `minirust_unfold` + hypotheses (`*`) + `decide := true` | 16.1 s |
+| without `decide` | 16.5 s |
+| without the hypotheses | 15.9 s |
+| without the 12 `omega` simprocs | 14.8 s |
+| **`simp only`: no default simp set** | **3.9 s** |
+| only the `↓` unfoldings and `run'` equations | 3.1 s |
+
+Reading:
+
+- **About 75% of every step is spent searching the default `@[simp]` set**, which includes all of
+  Mathlib's lemmas, at every subterm. `simp?` shows that the step uses only about 80 lemmas from
+  it: logic (`and_true`, `imp_self`, `forall_eq`, …), `Bool`, `List`/`Option`/`Except`, and the
+  monad laws.
+- The remaining ~3.5 s is the unfolding of the **whole `Machine.step` on every step**: deadlock
+  check, thread pick, data-race reset (`List.any` over the threads), then dispatch through
+  `eval_terminator`/`eval_statement`/`eval_intrinsic` (`Terminator.rec`, `Statement.rec`,
+  `IntrinsicOp.rec`, `_sparseCasesOn`: hundreds of iota reductions). Defeq checks during matching
+  account for most of the 35k unfoldings of `AllocId.id`, 19k of `MachineM` and 14k of
+  `Machine.active_thread`.
+- The hypotheses are tried as rewrite rules at every subterm (13 of them, 2,663 failed attempts
+  each), but that costs little (0.2 s). The `omega` simprocs cost about 9% (1.3 s).
+- The goal is small (73 distinct subterms before the step, 75 after), so term blow-up is not
+  the issue for straight-line code. It still has to be checked on `count_spec`, whose
+  invariant holds the whole machine.
+
+### Interpreter
+
+`tests/minirust`, 89 tests run by both interpreters, 16 parallel jobs:
+
+| | Total | Median per test |
+| --- | --- | --- |
+| `minirun` (process wall time) | 3.6 s | 11 ms |
+| `interp`, import + run (inside the child) | 0.8 s | 1 ms |
+| `interp`, process wall time | 5.2 s | 52 ms |
+
+The interpreter itself is about 5× faster than `minirun` on this suite. The gap in the other
+direction is process start-up: the runner binary is 124 MB and takes about 20 ms to start
+(68 MB RSS, initialising the `Lean` modules the JSON importer pulls in), against about 1 ms for
+`minirun`. The heaviest tests are small (`ub/ptr_byte_order_matters`: 349 ms against 842 ms
+for `minirun`). There is no data yet on long-running programs (loops of 10^6 steps, large
+allocations, the std-heavy Miri and rustc tests), which is where asymptotic costs would show:
+`Map` is an association list, every `pick` searches the allocation array for overlaps, and
+values are encoded byte by byte.
+
+## Plan
+
+### 4.0 Benchmarks and the regression gate (first)
+
+1. `scripts/compare_results.py <base.json> <new.json>`: the per-test gate of rule 2. Save the
+   baselines `docs/perf/baseline-<suite>.json`.
+2. `scripts/bench_proofs.py`: builds each example theorem on its own, sequentially, with
+   `profiler true`, and writes CPU time per theorem, `simp` vs kernel vs typeclass time, and
+   **time per symbolic step**. For per-step times, a `minirust.profileSteps` option makes
+   `minirust_step`/`minirust_xstep` log the step number, time and goal size. Output in
+   `docs/perf/proofs.json`, plus a summary table in `HISTORY.md`.
+3. The proof benchmark: the five example triples plus `factorial_spec`
+   (`src/Examples/Triples/Factorial.lean`: arrays, symbolic indices, overflow checks, a loop of
+   ~42 steps per iteration), the most demanding example.
+4. A run-time benchmark set `tests/bench/` (exported like the other suites, with `minirun` as
+   the reference): long loops (10^5–10^7 steps), many and large allocations, deep recursion, big
+   arrays and slices, string formatting through std, plus the slowest tests of each exported
+   suite. `run-one` also reports the number of machine steps, which gives time per step.
+5. A native profiler for the compiled interpreter (`perf` on Linux; it needs
+   `linux-tools` in WSL, to be installed by Javier). Use it only on the benchmark set, to
+   find the hot functions before changing any of them.
+
+### 4.1 Proofs: a curated simp set (biggest measured win)
+
+Replace the default simp set in `minirust_simp` by a named set `minirust_simps`: the
+`minirust_unfold` definitions and simprocs, plus the general lemmas symbolic execution needs. To
+get the lemma list, run `simp?` on every step of every example (a `minirust_step?` variant that
+prints the used lemmas) and take the union. Then add the obvious neighbours of each family
+(e.g. the whole `Bool.*_eq_true` group), so that new programs do not get stuck. Keep a fallback
+`minirust_step!`, which uses the default set for a single step, for when the curated set is not
+enough; log every case that needs it as a missing lemma.
+**Expected:** about 4× per step (16.1 s → 3.9 s measured for `simp only`).
+
+### 4.2 Proofs: lemmas for the fixed part of a step and for each construct
+
+1. **Single-threaded step lemma:** for a machine with one thread, enabled and without locks,
+   `Machine.step` equals the data-race reset followed by the evaluation of the active frame's
+   next statement or terminator. Proved once; it removes the deadlock check, the thread pick
+   and the `List.any` from every step.
+2. **Per-construct step lemmas** (`@[minirust_step]`): one per statement, terminator and intrinsic
+   (`step_assign`, `step_storageLive`, `step_goto`, `step_switchInt`, `step_call`,
+   `step_return`, `step_print`, …). Each is stated on an abstract frame whose next statement is
+   that construct (a hypothesis found by a `simp` discharger or a simproc on the program). `simp`
+   then rewrites a step straight to its effect, without dispatching through
+   `eval_statement`/`Statement.rec`. These are the brief's "spec lemma per construct" (a step-2
+   leftover and a full-deliverable item). Adding them now also gives step 5 the template for
+   every construct it ports.
+3. Make the large helpers `@[irreducible]` (layout, encode/decode, `check_ptr`) wherever an
+   equation lemma covers what proofs need, so that defeq checks during matching stop unfolding
+   them (the `AllocId.id`, `MachineM` and `Machine.active_thread` counts above).
+
+**Target after 4.1 + 4.2:** ≤ 2 s of CPU per step on the examples, `count_spec` ≤ 3 min
+(today 790 s), measured with `bench_proofs.py`.
+
+### 4.3 Proofs: only if the measurements still show it
+
+- **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a
+  100-step program), keep the machine as a variable with field equations, so that a step only
+  rewrites the fields it changes.
+- **Hypotheses:** pass `simp` only the hypotheses that can rewrite (equations about oracle
+  answers); bounds and `noOverlap` facts go to the `omega` simprocs only.
+- **`omega` simprocs:** keep their cache across the steps of one proof, and filter the calls more
+  tightly.
+- **Typeclass inference** (5 s): cache instances or pre-elaborate the monad instances in the
+  `run'` equations.
+
+### 4.4 Interpreter: only where the profile points, only through `@[csimp]`
+
+Driven by `tests/bench` and `perf`, not by guesses. Likely candidates, to be confirmed:
+
+- `Map` lookups (association lists for locals, function pointers, globals): a `@[csimp]`
+  replacement can only make the list operations themselves faster. If a different structure is
+  needed, that is a refinement as in rule 1.
+- Allocation (`pick` with the overlap check over all allocations) and byte-wise encode/decode
+  of integers: `@[csimp]` versions over `ByteArray`/`BitVec`, with proved equations.
+- Harness start-up (20 ms per test, ~75 s for the 3,697 rustc-ui tests): if it matters, run a
+  batch of tests per child process and restart the batch after a timeout. This is harness-only
+  and does not affect `interp`.
+
+**Target:** on every exported suite, `interp`'s import + run total ≤ `minirun`'s, and no single
+test slower than 2× `minirun`.
+
+### Bar for the step
+
+- `compare_results.py` passes against the baselines on every exported suite, and `lake build`
+  and `check_trusted.sh` pass.
+- The proof targets of 4.2 are met, and every statement, terminator and intrinsic in the
+  examples has its step lemma.
+- The run-time target of 4.4 is met on `tests/minirust` and `tests/bench`.
+- `docs/perf/HISTORY.md` records the numbers before and after each change.

@@ -204,7 +204,8 @@ Further rules for the suites:
 
 ## How to work
 
-- Follow the plan in `docs/BRIEF.md` ("Implementation plan", steps 1–6) in order. Don't start
+- Follow the plan in `docs/BRIEF.md` ("Implementation plan", steps 1–7; step 4, performance, is
+  detailed in `docs/PERFORMANCE.md`) in order. Don't start
   step N+1 until step N meets its bar. The first milestone is the end of step 3, checklist in
   "Definition of done".
 - Keep `docs/PROGRESS.md` current: the step you're on, pass rates, what's next, blockers. Update

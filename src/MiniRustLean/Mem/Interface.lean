@@ -5,7 +5,7 @@ import MiniRustLean.Prelude.Target
 
 Port of the data types of `upstream/minirust/spec/mem/interface.md`. The `Memory` trait
 itself is not a Lean typeclass yet: the machine is fixed to the basic memory model
-(`MiniRustLean.Mem.Basic`), and Tree Borrows (plan step 6) will introduce the abstraction.
+(`MiniRustLean.Mem.Basic`), and Tree Borrows (plan step 7) will introduce the abstraction.
 See `docs/DEVIATIONS.md`.
 -/
 
