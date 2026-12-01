@@ -137,3 +137,23 @@ Template:
 - Why: see `src/Examples/Triples/Count.lean`; with an inline lambda, `simp` normalised the
   invariant (moving conjuncts across existentials) and the anonymous constructor no longer
   matched it.
+
+## 2026-12-01: Harness: one child process per test, minirun's result stored as `reference`
+- Context: step 3 needs a `timeout` category, `minirun`'s result and wall time stored with each
+  test, and a wall-time comparison of `interp` against `minirun`. `interp` is pure Lean code, so
+  an in-process run cannot be interrupted (cancellation is only checked in `IO`).
+- Decision:
+  - The exporter runs `minirun` on every translated program and stores its result (outcome, UB
+    message, stdout, stderr, exit code, process wall time) as `reference`; `minirun_verified`
+    says whether it equals `expected`. `--reference-only` refreshes it without re-exporting
+    (re-exports renumber blocks), and the manifest records the `reference_jobs` used.
+  - `lake exe minirust-lean test` runs each test in a child process (`minirust-lean run-one`,
+    which prints one JSON result), up to `--jobs` at a time, and kills it after `--timeout`
+    seconds (category `timeout`). The comparison is still against `reference`.
+  - `coverage_report.py` runs each suite with the manifest's `reference_jobs`, so both wall times
+    (process start to exit, JSON import included) are measured the same way.
+- Why: a real wall-clock timeout, isolation of crashes and memory blow-ups, and parallelism for
+  the large suites, all outside the trusted code (the harness is not trusted). Process start-up
+  costs a few milliseconds per test.
+- Keeps open: the comparison logic is unchanged, so a suite whose exporter has no `reference`
+  yet still falls back to `expected` when `minirun_verified`.

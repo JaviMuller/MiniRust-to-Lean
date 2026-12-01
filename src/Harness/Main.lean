@@ -5,15 +5,22 @@ import MiniRustLean.Frontend.Json
 # Test runner (`lake exe minirust-lean`)
 
 ```
-lake exe minirust-lean run <program.json> [machine flags]       # run one program, minirun-style
-lake exe minirust-lean test <manifest.json> [--filter S] [--fuel N] [--out results.json]
+lake exe minirust-lean run <program.json> [machine flags] [--fuel N]   # run one program, minirun-style
+lake exe minirust-lean test <manifest.json> [--filter S] [--fuel N] [--timeout S] [--jobs N] [--out F]
 ```
 
 `test` runs the one `interp` on every translated test of a manifest (with the deterministic
 test oracle `Oracle.test` and a fuel bound) and compares outcome, UB message and stdout with
-the reference result: the manifest's `reference` (minirun) if present, otherwise `expected`
-when `minirun_verified` is true. Each test lands in one category: `not-translated`, `skipped`,
-`import-error`, `unsupported`, `agree`, `disagree`, `out-of-fuel`.
+the reference result: the manifest's `reference` (minirun's result, recorded by the exporter)
+if present, otherwise `expected` when `minirun_verified` is true. Each test lands in one
+category: `not-translated`, `skipped`, `import-error`, `unsupported`, `agree`, `disagree`,
+`out-of-fuel`, `timeout`.
+
+Each test runs in its own child process (`minirust-lean run-one`, which prints its result as one
+JSON object), so that a wall-clock timeout can stop it (pure Lean code cannot be interrupted
+in-process) and so that up to `--jobs` tests run in parallel. The child's wall time (process
+start to exit, like the `minirun` wall time the exporter records) is the test's `wall_ms`;
+`time_ms` is the time of import + `interp` measured inside the child.
 -/
 
 open MiniRust Lean
@@ -76,6 +83,26 @@ def cmdRun (path : String) (flags : List String) (fuel : Nat) : IO UInt32 := do
     | .term .MachineStop => return 0
     | o => IO.eprintln (renderOutcome o); return 101
 
+/-- `run-one`: run one program and print the result as a JSON object (for `test`). With
+`--import-only`, only import it (for tests whose machine flags are not supported yet, so that
+the importer is still checked on them). -/
+def cmdRunOne (path : String) (fuel : Nat) (importOnly : Bool) : IO UInt32 := do
+  let t0 ← IO.monoMsNow
+  let r ← match ← loadProgram path with
+    | .error e => pure (Json.mkObj [("import_error", e)])
+    | .ok prog =>
+      if importOnly then pure (Json.mkObj [("imported", true)]) else
+      let (o, m) := interp fuel prog (Oracle.test)
+      let msg : Option String := match o with
+        | .unsupported f | .noBehavior f | .specPanic f | .term (.IllFormed f) => some f
+        | _ => none
+      pure (Json.mkObj [("outcome", outcomeName o), ("ub_message", Lean.toJson (ubMessageOf o)),
+        ("message", Lean.toJson msg), ("stdout", m.stdout), ("stderr", m.stderr)])
+  -- `interp` is pure: the JSON above is only built once its result has been computed.
+  let r := r.setObjVal! "time_ms" (Lean.toJson ((← IO.monoMsNow) - t0))
+  IO.println r.compress
+  pure 0
+
 structure TestResult where
   id : String
   category : String
@@ -84,108 +111,196 @@ structure TestResult where
   ubMessage : Option String := none
   refOutcome : String := ""
   timeMs : Nat := 0
+  wallMs : Nat := 0
+  refTimeMs : Option Nat := none
   minirunMatchesSuite : Option Bool := none
   interpMatchesSuite : Option Bool := none
 
 def TestResult.json (r : TestResult) : Json :=
   Json.mkObj [("id", r.id), ("category", r.category), ("detail", r.detail),
     ("outcome", r.outcome), ("ub_message", Lean.toJson r.ubMessage), ("reference_outcome", r.refOutcome),
-    ("time_ms", r.timeMs), ("minirun_matches_suite", Lean.toJson r.minirunMatchesSuite),
+    ("time_ms", r.timeMs), ("wall_ms", r.wallMs), ("reference_time_ms", Lean.toJson r.refTimeMs),
+    ("minirun_matches_suite", Lean.toJson r.minirunMatchesSuite),
     ("interp_matches_suite", Lean.toJson r.interpMatchesSuite)]
 
 def getStr (j : Json) (k : String) : Option String := (j.getObjValAs? String k).toOption
 def getBool (j : Json) (k : String) : Option Bool := (j.getObjValAs? Bool k).toOption
+def getNat (j : Json) (k : String) : Option Nat := (j.getObjValAs? Nat k).toOption
 
-/-- Does a result match an expected-result object (`{outcome, ub_message, stdout}`)? -/
-def resultMatches (exp : Json) (o : Outcome) (stdout : String) : Bool :=
-  getStr exp "outcome" == some (outcomeName o) &&
-    (getStr exp "ub_message" == ubMessageOf o) &&
-    (getStr exp "stdout").getD "" == stdout
+/-- Does a result (`{outcome, ub_message, stdout}`, as `run-one` prints it) match an
+expected-result object of the manifest? -/
+def resultMatches (exp got : Json) : Bool :=
+  getStr exp "outcome" == getStr got "outcome" &&
+    getStr exp "ub_message" == getStr got "ub_message" &&
+    (getStr exp "stdout").getD "" == (getStr got "stdout").getD ""
 
-def runTest (manifestDir : System.FilePath) (t : Json) (fuel : Nat) : IO TestResult := do
+/-- What a test needs before its child process runs: either its final result (skipped,
+not translated, unsupported flag, no JSON) or the program to run and what to compare with. -/
+inductive Prepared where
+  | done (r : TestResult)
+  /-- Run the program in a child process. `unsupportedFlag`: only import it, then report
+  the test as `unsupported` for that machine flag. -/
+  | run (base : TestResult) (json : System.FilePath) (expected reference : Json)
+      (unsupportedFlag : Option String)
+
+def prepare (manifestDir : System.FilePath) (t : Json) : Prepared :=
   let id := (getStr t "id").getD "?"
   if getBool t "skipped" == some true then
-    return { id, category := "skipped", detail := (getStr t "reason").getD "" }
-  if getStr t "translation" != some "ok" then
-    return { id, category := "not-translated", detail := (getStr t "translation_error").getD "" }
-  -- The reference result: minirun's.
-  let exp := (t.getObjVal? "expected").toOption.getD Json.null
-  let reference ← match (t.getObjVal? "reference").toOption with
-    | some r => pure r
-    | none =>
-      if getBool t "minirun_verified" == some true then pure exp
-      else pure Json.null
-  let minirunSuite := if exp.isNull || reference.isNull then none
-    else some (getStr exp "outcome" == getStr reference "outcome" &&
-      getStr exp "ub_message" == getStr reference "ub_message" &&
-      getStr exp "stdout" == getStr reference "stdout")
-  let flags := ((t.getObjValAs? (List String) "machine_flags").toOption).getD []
-  if let some f := unsupportedFlag? flags then
-    return { id, category := "unsupported", detail := s!"machine flag {f}",
-             refOutcome := (getStr reference "outcome").getD "", minirunMatchesSuite := minirunSuite }
-  let some jsonPath := getStr t "json" | return { id, category := "import-error", detail := "no json" }
-  let t0 ← IO.monoMsNow
-  match ← loadProgram (manifestDir / jsonPath) with
-  | .error e => return { id, category := "import-error", detail := e }
-  | .ok prog =>
-    let (o, m) := interp fuel prog (Oracle.test)
-    -- Force evaluation before taking the time.
-    let name := outcomeName o
-    let stdout := m.stdout
-    let t1 ← IO.monoMsNow
-    let refOutcome := (getStr reference "outcome").getD ""
+    .done { id, category := "skipped", detail := (getStr t "reason").getD "" }
+  else if getStr t "translation" != some "ok" then
+    .done { id, category := "not-translated", detail := (getStr t "translation_error").getD "" }
+  else
+    let exp := (t.getObjVal? "expected").toOption.getD Json.null
+    -- The reference result: minirun's.
+    let reference := match (t.getObjVal? "reference").toOption with
+      | some r => r
+      | none => if getBool t "minirun_verified" == some true then exp else Json.null
+    let minirunSuite := if exp.isNull || reference.isNull then none
+      else some (resultMatches exp reference)
     let base : TestResult :=
-      { id := id, category := "", outcome := name, ubMessage := ubMessageOf o,
-        refOutcome := refOutcome, timeMs := t1 - t0 }
-    let suiteMatch := if exp.isNull then none else some (resultMatches exp o stdout)
-    let base := { base with interpMatchesSuite := suiteMatch, minirunMatchesSuite := minirunSuite }
-    match o with
-    | .unsupported f => return { base with category := "unsupported", detail := f }
-    | .outOfFuel => return { base with category := "out-of-fuel" }
-    | _ =>
-      if reference.isNull then
-        return { base with category := "disagree", detail := "no reference result" }
-      if resultMatches reference o stdout then
-        return { base with category := "agree" }
-      let detail := match o with
-        | .specPanic msg => s!"spec panic: {msg}"
-        | .noBehavior msg => s!"no behavior: {msg}"
-        | _ => s!"got {renderOutcome o} / stdout {repr stdout}, reference {reference.compress.take 300}"
-      return { base with category := "disagree", detail }
+      { id, category := "", refOutcome := (getStr reference "outcome").getD "",
+        refTimeMs := getNat reference "time_ms", minirunMatchesSuite := minirunSuite }
+    let flags := ((t.getObjValAs? (List String) "machine_flags").toOption).getD []
+    match getStr t "json" with
+    | none => .done { base with category := "import-error", detail := "no json" }
+    | some j => .run base (manifestDir / j) exp reference (unsupportedFlag? flags)
 
-def cmdTest (manifest : String) (filter : Option String) (fuel : Nat) (out : Option String) :
-    IO UInt32 := do
+/-- Classify the result `got` that `run-one` printed. -/
+def classify (base : TestResult) (exp reference got : Json) (unsupportedFlag : Option String) :
+    TestResult :=
+  let base := { base with
+    outcome := (getStr got "outcome").getD "", ubMessage := getStr got "ub_message",
+    timeMs := (getNat got "time_ms").getD 0,
+    interpMatchesSuite := if exp.isNull then none else some (resultMatches exp got) }
+  let msg := (getStr got "message").getD ""
+  if let some e := getStr got "import_error" then
+    { base with category := "import-error", detail := e }
+  else if let some f := unsupportedFlag then
+    -- Imported but not run: not timed (`wallMs` 0), so not part of the time comparison.
+    { base with category := "unsupported", detail := s!"machine flag {f}", wallMs := 0, timeMs := 0 }
+  else match base.outcome with
+    | "unsupported" => { base with category := "unsupported", detail := msg }
+    | "out_of_fuel" => { base with category := "out-of-fuel" }
+    | o =>
+      if reference.isNull then { base with category := "disagree", detail := "no reference result" }
+      else if resultMatches reference got then { base with category := "agree" }
+      else
+        let detail := match o with
+          | "spec_panic" => s!"spec panic: {msg}"
+          | "no_behavior" => s!"no behavior: {msg}"
+          | _ => s!"got {o} {repr base.ubMessage} / stdout {repr ((getStr got "stdout").getD "")}, \
+              reference {reference.compress.take 300}"
+        { base with category := "disagree", detail }
+
+/-- A test whose child process is running. -/
+structure Running where
+  idx : Nat
+  base : TestResult
+  exp : Json
+  reference : Json
+  unsupportedFlag : Option String
+  child : IO.Process.Child { stdout := .piped, stderr := .null, stdin := .null }
+  /-- The child's stdout, read to the end, then its exit code. -/
+  out : Task (Except IO.Error (String × UInt32))
+  start : Nat
+
+def spawnTest (exe : System.FilePath) (fuel : Nat) (idx : Nat) (base : TestResult)
+    (json : System.FilePath) (exp reference : Json) (unsupportedFlag : Option String) :
+    IO Running := do
+  let importOnly := if unsupportedFlag.isSome then #["--import-only"] else #[]
+  let child ← IO.Process.spawn
+    { cmd := exe.toString, args := #["run-one", json.toString, "--fuel", toString fuel] ++ importOnly,
+      stdout := .piped, stderr := .null, stdin := .null }
+  let start ← IO.monoMsNow
+  let out ← IO.asTask (prio := .dedicated) do
+    let s ← child.stdout.readToEnd
+    let code ← child.wait
+    pure (s, code)
+  pure { idx, base, exp, reference, unsupportedFlag, child, out, start }
+
+def finish (r : Running) (now : Nat) : TestResult :=
+  let base := { r.base with wallMs := now - r.start }
+  match r.out.get with
+  | .error e => { base with category := "disagree", detail := s!"runner: {e}" }
+  | .ok (s, code) =>
+    match Json.parse s with
+    | .ok got => classify base r.exp r.reference got r.unsupportedFlag
+    | .error _ =>
+      { base with category := "disagree",
+                  detail := s!"run-one exited with {code} without a result (crash?): {s.take 200}" }
+
+def cmdTest (manifest : String) (filter : Option String) (fuel : Nat) (out : Option String)
+    (timeoutS : Nat) (jobs : Nat) : IO UInt32 := do
   let j ← match Json.parse (← IO.FS.readFile manifest) with
     | .ok j => pure j
     | .error e => throw (IO.userError e)
   let tests := ((j.getObjValAs? (Array Json) "tests").toOption).getD #[]
+  let tests := tests.filter fun t => match filter with
+    | some f => ((getStr t "id").getD "?").startsWith f
+    | none => true
   let dir := (System.FilePath.mk manifest).parent.getD "."
-  let mut results : Array TestResult := #[]
-  for t in tests do
-    let id := (getStr t "id").getD "?"
-    if let some f := filter then
-      if !(id.startsWith f) then continue
-    let r ← runTest dir t fuel
-    results := results.push r
-    IO.println s!"{r.category}\t{r.id}\t{r.timeMs}ms\t{r.detail.take 160}"
-  let cats := ["agree", "disagree", "unsupported", "out-of-fuel", "import-error", "skipped",
-    "not-translated"]
+  let exe ← IO.appPath
+  let report (r : TestResult) : IO Unit :=
+    IO.println s!"{r.category}\t{r.id}\t{r.wallMs}ms\t{r.detail.take 160}"
+  let mut results : Array (Option TestResult) := Array.replicate tests.size none
+  let mut pending : List (Nat × TestResult × System.FilePath × Json × Json × Option String) := []
+  for h : i in [0:tests.size] do
+    match prepare dir tests[i] with
+    | .done r => results := results.set! i (some r); report r
+    | .run base json exp reference f => pending := pending ++ [(i, base, json, exp, reference, f)]
+  let mut running : Array Running := #[]
+  while !pending.isEmpty || !running.isEmpty do
+    while running.size < max jobs 1 do
+      match pending with
+      | [] => break
+      | (i, base, json, exp, reference, f) :: rest =>
+        pending := rest
+        running := running.push (← spawnTest exe fuel i base json exp reference f)
+    IO.sleep 2
+    let now ← IO.monoMsNow
+    let mut still : Array Running := #[]
+    for r in running do
+      if ← IO.hasFinished r.out then
+        let res := finish r now
+        results := results.set! r.idx (some res); report res
+      else if now - r.start > timeoutS * 1000 then
+        r.child.kill
+        let res := { r.base with category := "timeout", wallMs := now - r.start,
+                                 detail := s!"no result after {timeoutS} s" }
+        results := results.set! r.idx (some res); report res
+      else
+        still := still.push r
+    running := still
+  let all := results.filterMap id
+  let cats := ["agree", "disagree", "unsupported", "out-of-fuel", "timeout", "import-error",
+    "skipped", "not-translated"]
   IO.println "---"
   for c in cats do
-    IO.println s!"{c}: {(results.filter (·.category == c)).size}"
-  IO.println s!"total: {results.size}"
+    IO.println s!"{c}: {(all.filter (·.category == c)).size}"
+  IO.println s!"total: {all.size}"
   if let some o := out then
-    IO.FS.writeFile o (Json.arr (results.map TestResult.json)).pretty
+    IO.FS.writeFile o (Json.arr (all.map TestResult.json)).pretty
   pure 0
 
-partial def parseFlags (args : List String) (filter : Option String) (fuel : Nat)
-    (out : Option String) (rest : List String) : Option String × Nat × Option String × List String :=
+structure Opts where
+  filter : Option String := none
+  fuel : Nat := defaultFuel
+  out : Option String := none
+  timeout : Nat := 120
+  jobs : Nat := 1
+  importOnly : Bool := false
+  rest : List String := []
+
+partial def parseFlags (args : List String) (o : Opts) : Opts :=
   match args with
-  | "--filter" :: f :: more => parseFlags more (some f) fuel out rest
-  | "--fuel" :: n :: more => parseFlags more filter (n.toNat?.getD fuel) out rest
-  | "--out" :: o :: more => parseFlags more filter fuel (some o) rest
-  | a :: more => parseFlags more filter fuel out (rest ++ [a])
-  | [] => (filter, fuel, out, rest)
+  | "--filter" :: f :: more => parseFlags more { o with filter := some f }
+  | "--fuel" :: n :: more => parseFlags more { o with fuel := n.toNat?.getD o.fuel }
+  | "--out" :: f :: more => parseFlags more { o with out := some f }
+  | "--timeout" :: n :: more => parseFlags more { o with timeout := n.toNat?.getD o.timeout }
+  | "--jobs" :: n :: more => parseFlags more { o with jobs := n.toNat?.getD o.jobs }
+  | "--import-only" :: more => parseFlags more { o with importOnly := true }
+  | a :: more => parseFlags more { o with rest := o.rest ++ [a] }
+  | [] => o
 
 end Harness
 
@@ -193,15 +308,22 @@ open Harness in
 def main (args : List String) : IO UInt32 := do
   match args with
   | "run" :: rest =>
-    let (_, fuel, _, rest) := parseFlags rest none defaultFuel none []
-    match rest with
-    | path :: flags => cmdRun path flags fuel
+    let o := parseFlags rest {}
+    match o.rest with
+    | path :: flags => cmdRun path flags o.fuel
     | [] => IO.eprintln "usage: minirust-lean run <program.json> [flags]"; return 2
+  | "run-one" :: rest =>
+    let o := parseFlags rest {}
+    match o.rest with
+    | [path] => cmdRunOne path o.fuel o.importOnly
+    | _ => IO.eprintln "usage: minirust-lean run-one <program.json> [--fuel N] [--import-only]"; return 2
   | "test" :: rest =>
-    let (filter, fuel, out, rest) := parseFlags rest none defaultFuel none []
-    match rest with
-    | [manifest] => cmdTest manifest filter fuel out
-    | _ => IO.eprintln "usage: minirust-lean test <manifest.json> [--filter S] [--fuel N] [--out F]"; return 2
+    let o := parseFlags rest {}
+    match o.rest with
+    | [manifest] => cmdTest manifest o.filter o.fuel o.out o.timeout o.jobs
+    | _ =>
+      IO.eprintln "usage: minirust-lean test <manifest.json> [--filter S] [--fuel N] [--timeout S] [--jobs N] [--out F]"
+      return 2
   | _ =>
     IO.eprintln "usage: minirust-lean (run <program.json> [flags] | test <manifest.json> [options])"
     return 2

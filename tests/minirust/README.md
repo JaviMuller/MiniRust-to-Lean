@@ -7,7 +7,9 @@
   `pass/` must exit 0; `ub/` and `panic/` exit 101 and print `fatal error: UB: …` or
   `fatal error: program aborted`.
 - **Export:** `python3 -I scripts/export_minirust_tests.py --verify` builds minimize and minirun,
-  writes `json/` and `manifest.json`, and checks every case with `minirun`.
+  writes `json/` and `manifest.json`, runs `minirun` on every case and stores its result and wall
+  time as `reference`, and fails if it differs from the expected result. `--reference-only`
+  refreshes `reference` without re-exporting.
 - **Status:** 141/141 translated; `minirun` agrees on 141/141 (80 stop, 55 ub, 6 abort).
   52 cases run with `--minirust-tree-borrows` (7 of them also with `--minirust-tree-borrows-implicit-writes`).
   These belong to plan step 6.

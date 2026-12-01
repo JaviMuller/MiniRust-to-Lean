@@ -7,9 +7,12 @@ upstream/minirust/tooling/minimize/tests) to tests/minirust/json/ as MiniRust JS
 `tests/minirust/manifest.json`, which records each test's expected outcome, stdout, stderr, UB
 message and machine flags.
 
-With `--verify`, it also runs `minirun` (the reference interpreter) on every
-exported JSON file and checks that it reproduces the expected outcome. This
-checks the corpus itself before the Lean interpreter is compared against it.
+Every exported program is then run with `minirun` (the reference interpreter), and its result
+(outcome, UB message, stdout, stderr, exit code, wall time) is stored as the test's `reference`:
+this is what the Lean interpreter is compared against. `minirun_verified` records whether the
+reference equals the suite's expectation (`expected`). With `--verify`, any mismatch makes the
+script fail. `--reference-only` re-runs only `minirun` on the JSON already in the manifest (no
+build, no re-export: re-exporting renumbers locals and blocks, see tests/README.md).
 
 MiniRust exits with code 101 for UB and for abort alike, so compare outcomes,
 not exit codes.
@@ -26,6 +29,7 @@ Usage:
   scripts/export_minirust_tests.py                 # build + export to tests/minirust
   scripts/export_minirust_tests.py --verify        # ... and check with minirun
   scripts/export_minirust_tests.py --skip-build --verify --filter ub/
+  scripts/export_minirust_tests.py --reference-only --jobs 1   # refresh `reference` only
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -258,35 +263,92 @@ def export_one(c: Case, minimize: Path, deps_flags: list[str], out_dir: Path,
     return entry
 
 
-def verify_one(entry: dict, minirun: Path, out_dir: Path, env: dict[str, str]) -> str | None:
+def reference_one(entry: dict, minirun: Path, out_dir: Path, env: dict[str, str],
+                  timeout: float) -> dict | None:
+    """Run minirun on one exported program: its result, as the test's `reference`."""
     if entry["translation"] != "ok":
+        return None
+    cmd = [str(minirun), *entry["machine_flags"], str(out_dir / entry["json"])]
+    t0 = time.monotonic()
+    try:
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"outcome": "timeout", "time_ms": round((time.monotonic() - t0) * 1000)}
+    ms = round((time.monotonic() - t0) * 1000)
+    return {**parse_outcome(p.stderr, entry["suite"]), "stdout": p.stdout, "stderr": p.stderr,
+            "exit_code": p.returncode, "time_ms": ms}
+
+
+def compare_reference(entry: dict) -> str | None:
+    """Why minirun's result differs from the suite's expectation (None if it does not)."""
+    ref, exp = entry.get("reference"), entry["expected"]
+    if ref is None:
         return "not translated"
-    p = subprocess.run([str(minirun), *entry["machine_flags"], str(out_dir / entry["json"])],
-                       env=env, capture_output=True, text=True, timeout=600)
-    exp = entry["expected"]
-    got = parse_outcome(p.stderr, entry["suite"])
     problems = []
-    if got.get("outcome") != exp.get("outcome"):
-        problems.append(f"outcome {got.get('outcome')} != expected {exp.get('outcome')}")
-    if got.get("ub_message") != exp.get("ub_message"):
-        problems.append(f"UB message {got.get('ub_message')!r} != {exp.get('ub_message')!r}")
-    if p.stdout != exp["stdout"]:
+    if ref.get("outcome") != exp.get("outcome"):
+        problems.append(f"outcome {ref.get('outcome')} != expected {exp.get('outcome')}")
+    if ref.get("ub_message") != exp.get("ub_message"):
+        problems.append(f"UB message {ref.get('ub_message')!r} != {exp.get('ub_message')!r}")
+    if ref.get("stdout") != exp["stdout"]:
         problems.append("stdout differs")
-    if p.stderr != exp["stderr"]:
+    if ref.get("stderr") != exp["stderr"]:
         problems.append("stderr differs")
-    if p.returncode != exp["exit_code"]:
-        problems.append(f"exit code {p.returncode} != {exp['exit_code']}")
+    if ref.get("exit_code") != exp["exit_code"]:
+        problems.append(f"exit code {ref.get('exit_code')} != {exp['exit_code']}")
     return "; ".join(problems) or None
+
+
+def add_references(entries: list[dict], minirun: Path, out_dir: Path, env: dict[str, str],
+                   jobs: int, timeout: float) -> int:
+    """Store minirun's result in every entry; return the number of mismatches with `expected`."""
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        refs = list(ex.map(lambda e: reference_one(e, minirun, out_dir, env, timeout), entries))
+    mismatches = 0
+    for e, ref in zip(entries, refs):
+        e["reference"] = ref
+        e.pop("minirun_mismatch", None)
+        r = compare_reference(e)
+        e["minirun_verified"] = r is None
+        if r is not None:
+            mismatches += 1
+            e["minirun_mismatch"] = r
+            print(f"  MISMATCH {e['id']}: {r}", file=sys.stderr)
+    print(f"minirun agrees on {len(entries) - mismatches}/{len(entries)}", file=sys.stderr)
+    return mismatches
+
+
+def reference_only(args) -> None:
+    out_dir: Path = args.out.resolve()
+    path = out_dir / "manifest.json"
+    manifest = json.loads(path.read_text())
+    entries = [e for e in manifest["tests"] if not args.filter or args.filter in e["id"]]
+    mismatches = add_references(entries, TARGET / "release" / "minirun", out_dir, env_base(),
+                                args.jobs, args.timeout)
+    manifest["reference_generated_at"] = now()
+    manifest["reference_jobs"] = args.jobs
+    path.write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"wrote {path}", file=sys.stderr)
+    sys.exit(1 if (args.verify and mismatches) else 0)
+
+
+def now() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=REPO / "tests" / "minirust")
-    ap.add_argument("--verify", action="store_true", help="check every exported test with minirun")
+    ap.add_argument("--verify", action="store_true", help="fail if minirun differs from the suite's expectation on any test")
     ap.add_argument("--skip-build", action="store_true", help="reuse binaries from a previous run")
     ap.add_argument("--filter", help="only tests whose id contains this substring")
-    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4,
+                    help="parallel minimize/minirun processes (minirun's wall times depend on it)")
+    ap.add_argument("--timeout", type=float, default=600, help="seconds per minirun run")
+    ap.add_argument("--reference-only", action="store_true",
+                    help="only (re)run minirun on the exported JSON and update `reference`")
     args = ap.parse_args()
+    if args.reference_only:
+        return reference_only(args)
 
     env = env_base()
     if args.skip_build:
@@ -311,23 +373,15 @@ def main() -> None:
         if e["translation"] != "ok":
             print(f"  TRANSLATION FAILED {e['id']}", file=sys.stderr)
 
-    mismatches = 0
-    if args.verify:
-        with cf.ThreadPoolExecutor(args.jobs) as ex:
-            results = list(ex.map(lambda e: verify_one(e, minirun, out_dir, env), entries))
-        for e, r in zip(entries, results):
-            e["minirun_verified"] = r is None
-            if r is not None:
-                mismatches += 1
-                e["minirun_mismatch"] = r
-                print(f"  MISMATCH {e['id']}: {r}", file=sys.stderr)
-        print(f"minirun agrees on {len(entries) - mismatches}/{len(entries)}", file=sys.stderr)
+    mismatches = add_references(entries, minirun, out_dir, env, args.jobs, args.timeout)
 
     rev = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True)
     pins = tomllib.loads((REPO / "PINS.toml").read_text())
     manifest = {
         "corpus": "minirust",
-        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": now(),
+        "reference_generated_at": now(),
+        "reference_jobs": args.jobs,
         "repo_commit": rev.stdout.strip() or None,
         "minirust_commit": pins["minirust"]["commit"],
         "rust_toolchain": toolchain(),
@@ -339,7 +393,7 @@ def main() -> None:
     name = "manifest.json" if not args.filter else "manifest.filtered.json"
     (out_dir / name).write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"wrote {out_dir / name}", file=sys.stderr)
-    sys.exit(1 if (ok != len(entries) or mismatches) else 0)
+    sys.exit(1 if (ok != len(entries) or (args.verify and mismatches)) else 0)
 
 
 if __name__ == "__main__":

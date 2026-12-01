@@ -104,7 +104,8 @@ scripts/check_trusted.sh                             trusted-base check (axioms,
 lake update                       # first time only, after you write the lakefile (pins Mathlib v4.36.0)
 lake exe cache get                # fetch Mathlib build cache
 lake build
-lake exe minirust-lean test tests/minirust/manifest.json      # run a suite, compare with minirun
+lake exe minirust-lean test tests/minirust/manifest.json [--jobs N --timeout S]  # run a suite, compare with minirun
+python3 -I scripts/coverage_report.py                         # run every exported suite, write docs/COVERAGE.md
 lake exe minirust-lean run tests/minirust/json/pass/bool.json # run one program
 scripts/check_trusted.sh                                      # no sorry/partial/native_decide/axioms under interp + theorems
 
@@ -114,6 +115,7 @@ python3 -I scripts/setup_toolchain.py                         # install nightly-
 # MiniRust oracle + exported suite
 python3 -I scripts/export_minirust_tests.py --verify         # build, export, check with minirun
 python3 -I scripts/export_minirust_tests.py --skip-build --filter ub/ --verify
+python3 -I scripts/export_minirust_tests.py --reference-only  # re-run minirun only, refresh `reference` + wall times
 build/minirust-target/release/minirun [--minirust-tree-borrows] tests/minirust/json/pass/bool.json
 scripts/minimize.sh --minimize-dump=json file.rs > file.json   # any Rust file -> MiniRust JSON
 scripts/minimize.sh [--minirust-tree-borrows] file.rs          # translate and run with minirun's semantics

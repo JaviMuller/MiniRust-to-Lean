@@ -18,7 +18,11 @@
     "skipped": 0,
     "not-translated": 0
    },
-   "interp_time_ms": 448
+   "jobs": 16,
+   "timed_tests": 89,
+   "interp_time_ms": 5240,
+   "interp_run_ms": 757,
+   "minirun_time_ms": 3646
   }
  ],
  "details": {
@@ -40,6 +44,35 @@
     [
      "intrinsic Spawn (threads)",
      1
+    ]
+   ],
+   "timeout": [],
+   "out_of_fuel": [],
+   "slowest": [
+    [
+     349,
+     842,
+     "ub/ptr_byte_order_matters"
+    ],
+    [
+     177,
+     689,
+     "pass/stdlib_mir"
+    ],
+    [
+     123,
+     300,
+     "pass/slice"
+    ],
+    [
+     109,
+     285,
+     "pass/closure_iterator_combinator"
+    ],
+    [
+     90,
+     194,
+     "pass/ops"
     ]
    ]
   }
