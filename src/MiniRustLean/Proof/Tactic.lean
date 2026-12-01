@@ -105,16 +105,54 @@ elab "minirust_intro1" : tactic => withMainContext do
   let (_, g) ← (← getMainGoal).intro1
   replaceMainGoal [g]
 
+/-- Log the CPU time of every symbolic-execution `simp` call (`minirust_exec`), with the size
+of the goal, as `MINIRUST_EXEC <ms> ms, goal <n> nodes` (step 4.0 benchmarks). -/
+register_option minirust.profileSteps : Bool := {
+  defValue := false
+  descr := "log the time of every minirust_exec simp call"
+}
+
+/-- Run `simp?` instead of `simp` in `minirust_exec`, so that the lemmas each step uses are
+reported (step 4.1, collecting the curated simp set). -/
+register_option minirust.collectSimp : Bool := {
+  defValue := false
+  descr := "use simp? in minirust_exec and report the lemmas used"
+}
+
+/-- The number of distinct subterms of an expression (a measure of goal size). -/
+def dagSize (e : Expr) : Nat :=
+  let rec go (e : Expr) (seen : Std.HashSet Expr) (fuel : Nat) : Std.HashSet Expr :=
+    match fuel with
+    | 0 => seen
+    | fuel + 1 =>
+      if seen.contains e then seen else
+      let seen := seen.insert e
+      match e with
+      | .app f a => go a (go f seen fuel) fuel
+      | .lam _ t b _ | .forallE _ t b _ => go b (go t seen fuel) fuel
+      | .letE _ t v b _ => go b (go v (go t seen fuel) fuel) fuel
+      | .mdata _ b | .proj _ _ b => go b seen fuel
+      | _ => seen
+  (go e {} 100000).size
+
 /-- Symbolic execution of the goal (`minirust_simp`), with the goal's hypotheses available to
 the `omega`-backed simprocs (`MiniRust.Simprocs.omegaFacts`). -/
 elab "minirust_exec" : tactic => withMainContext do
   let hyps ← getLocalHyps
+  let opts ← getOptions
+  let profile := minirust.profileSteps.get opts
+  let size ← if profile then pure (dagSize (← instantiateMVars (← getMainTarget))) else pure 0
+  let t0 ← IO.monoNanosNow
   MiniRust.Simprocs.omegaFacts.set (hyps.map (·.fvarId!))
   MiniRust.Simprocs.omegaCache.set {}
-  try evalTactic (← `(tactic| minirust_simp))
+  try
+    if minirust.collectSimp.get opts then evalTactic (← `(tactic| minirust_simp?))
+    else evalTactic (← `(tactic| minirust_simp))
   finally
     MiniRust.Simprocs.omegaFacts.set #[]
     MiniRust.Simprocs.omegaCache.set {}
+    if profile then
+      logInfo m!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes"
 
 end MiniRust.Tactic
 
