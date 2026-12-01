@@ -95,10 +95,13 @@ elab "minirust_clear_loops" : tactic => withMainContext do
   replaceMainGoal [g]
 
 /-- `intro` only when the goal is syntactically a `∀`/`→` (plain `intro` unfolds definitions
-such as `Exec`, whose body is a `∀`). Fails otherwise. -/
+such as `Exec`, whose body is a `∀`). Fails otherwise. Metadata around the binder is ignored:
+`simp` can return the goal as `mdata (∀ …)`, which `Expr.isForall` alone does not recognise (the
+symptom: a step that allocates two locals at once leaves `a = 0 → 1 ≤ a' → …` un-introduced,
+and the next `minirust_step` fails). -/
 elab "minirust_intro1" : tactic => withMainContext do
   let tgt ← instantiateMVars (← getMainTarget)
-  unless tgt.isForall do throwError "minirust_intro1: not a ∀"
+  unless tgt.consumeMData.isForall do throwError "minirust_intro1: not a ∀"
   let (_, g) ← (← getMainGoal).intro1
   replaceMainGoal [g]
 

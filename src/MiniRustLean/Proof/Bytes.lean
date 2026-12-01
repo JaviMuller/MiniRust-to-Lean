@@ -1,0 +1,41 @@
+import MiniRustLean.Lang.Representation
+import Mathlib.Tactic.Ring
+
+/-!
+# Bytes of integer values in loop invariants
+
+A loop invariant has to say what is stored in a local, e.g. "the 8 bytes of `r` encode `j!`".
+`u64Bytes v` is exactly the form symbolic execution produces when it stores a `u64` value `v`
+with `0 ≤ v < 2^64` (`encodeInt`, then `simp`), so an invariant can state `bytes = u64Bytes v`,
+and the bytes read back decode to `v` (the `reduceIntByteRecompose` simproc).
+
+* `u64Bytes_small`: for `v < 256`, the form `simp` produces when it knows the bound (the upper
+  bytes are `0`), as for a small constant or a counter.
+-/
+
+namespace MiniRust
+
+/-- The 8 bytes of a `u64` value `v` (little endian, no provenance), in the form symbolic
+execution produces for `encodeInt` when `0 ≤ v < 2^64`. -/
+def u64Bytes (v : Int) : Array (AbstractByte BasicProvenance) :=
+  #[.Init (UInt8.ofNat (v.toNat % 256)) none, .Init (UInt8.ofNat (v.toNat / 256 % 256)) none,
+    .Init (UInt8.ofNat (v.toNat / 65536 % 256)) none,
+    .Init (UInt8.ofNat (v.toNat / 16777216 % 256)) none,
+    .Init (UInt8.ofNat (v.toNat / 4294967296 % 256)) none,
+    .Init (UInt8.ofNat (v.toNat / 1099511627776 % 256)) none,
+    .Init (UInt8.ofNat (v.toNat / 281474976710656 % 256)) none,
+    .Init (UInt8.ofNat (v.toNat / 72057594037927936)) none]
+
+/-- A `u64` below 256: one data byte, then zeros. -/
+theorem u64Bytes_small {v : Int} (h0 : 0 ≤ v) (h : v < 256) :
+    u64Bytes v = #[.Init (UInt8.ofNat v.toNat) none, .Init 0 none, .Init 0 none, .Init 0 none,
+      .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none] := by
+  have hv : v.toNat < 256 := by omega
+  simp only [u64Bytes, Nat.mod_eq_of_lt hv, Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hv (by decide : 256 ≤ 256)),
+    Nat.div_eq_of_lt (by omega : v.toNat < 65536), Nat.div_eq_of_lt (by omega : v.toNat < 16777216),
+    Nat.div_eq_of_lt (by omega : v.toNat < 4294967296), Nat.div_eq_of_lt (by omega : v.toNat < 1099511627776),
+    Nat.div_eq_of_lt (by omega : v.toNat < 281474976710656),
+    Nat.div_eq_of_lt (by omega : v.toNat < 72057594037927936), Nat.zero_mod]
+  rfl
+
+end MiniRust

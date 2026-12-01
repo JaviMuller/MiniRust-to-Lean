@@ -342,4 +342,21 @@ simproc [minirust_unfold] reduceIntDivByOmega ((_ : Int) / _) := fun e => do
   let some h2 ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
   return .done { expr := mkIntLit 0, proof? := some (← mkAppM ``Int.ediv_eq_zero_of_lt #[h1, h2]) }
 
+/-- Decoding the bytes of an encoded unsigned integer `x` gives back the byte recomposition
+`((x / 256^(n-1) * 256 + x / 256^(n-2) % 256) * 256 + …) * 256 + x % 256`
+(`Endianness.decode` of `Endianness.encode`, after `simp`). Rewrite it to `x` when `omega` proves
+the equation from the hypotheses (`0 ≤ x < 256^n`): division and remainder by literals are
+linear for `omega`. Only the complete recomposition has the shape `_ * 256 + x % 256` (the
+inner partial sums end in `x / 256^k % 256`), so `omega` is asked once per decode. Without this,
+a loop variable that holds an arbitrary integer (not a small counter) comes back from memory as
+this sum, which grows with every iteration. -/
+simproc [minirust_unfold] reduceIntByteRecompose ((_ : Int) * 256 + _ % 256) := fun e => do
+  let_expr HAdd.hAdd _ _ _ _ _ low ← e | return .continue
+  let_expr HMod.hMod _ _ _ _ x n ← low | return .continue
+  unless n.int? == some 256 && x.hasFVar do return .continue
+  -- `x` must itself not be a division (that is an inner partial sum's last byte).
+  if x.isAppOfArity ``HDiv.hDiv 6 then return .continue
+  let some h ← proveByOmega (← mkEq e x) | return .continue
+  return .done { expr := x, proof? := some h }
+
 end MiniRust.Simprocs
