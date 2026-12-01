@@ -236,6 +236,195 @@ def memLoad (ptr : TPtr) (len : Size) (align : Align) (atomicity : Atomicity) :
 def memDeinit (ptr : TPtr) (len : Size) (align : Align) : MachineM Unit :=
   withMem fun mem => do pure ((), ← mem.deinit ptr len align)
 
+/-! ## In-place memory updates (plan step 4.4)
+
+The memory operations above are written as in the spec: `withMem` reads the machine, computes the
+new memory and writes it back. While the new memory is computed, the old machine and the state
+both still refer to the old memory, so the allocation array is not uniquely referenced and every
+`Array.push`/`Array.set!` on it copies all of it: O(N) per memory write, O(N²) per run
+(`docs/perf/RUNTIME.md`). The `…Fast` versions below run the same checks on the memory as it is
+and only then take the memory out of the state, so that it is updated in place. Each is proved
+equal to the spec-shaped definition, including the state left by a failing operation, and
+registered with `@[csimp]`: compiled code uses the fast version, while proofs and the kernel see
+the spec-shaped definition. No `@[implemented_by]` (CLAUDE.md rule 3). -/
+
+set_option linter.unusedSimpArgs false in
+section
+/-! Apply equations for `MachineM` (plain functions on oracle and state). -/
+
+theorem bind_apply {α β : Type} (x : MachineM α) (f : α → MachineM β) (o : Oracle) (s : Machine) :
+    (x >>= f) o s = (match x o s with
+      | (.ok a, s') => f a o s'
+      | (.error e, s') => (.error e, s')) := by
+  show (ExceptT.bind (x o) fun a => f a o) s = _
+  simp only [ExceptT.bind, ExceptT.mk, ExceptT.bindCont, bind, StateT.bind]
+  rcases x o s with ⟨_ | _, _⟩ <;> rfl
+
+theorem get_apply (o : Oracle) (s : Machine) : (get : MachineM Machine) o s = (.ok s, s) := rfl
+theorem modify_apply (f : Machine → Machine) (o : Oracle) (s : Machine) :
+    (modify f : MachineM PUnit) o s = (.ok ⟨⟩, f s) := rfl
+theorem modifyGet_apply {α : Type} (f : Machine → α × Machine) (o : Oracle) (s : Machine) :
+    (modifyGet f : MachineM α) o s = (.ok (f s).1, (f s).2) := rfl
+theorem pure_apply {α : Type} (a : α) (o : Oracle) (s : Machine) :
+    (pure a : MachineM α) o s = (.ok a, s) := rfl
+theorem throwUB_apply {α : Type} (msg : String) (o : Oracle) (s : Machine) :
+    (throwUB msg : MachineM α) o s = (.error (.term (.Ub msg)), s) := rfl
+
+theorem read_apply (o : Oracle) (s : Machine) : (read : MachineM Oracle) o s = (.ok o, s) := rfl
+theorem set_apply (s' : Machine) (o : Oracle) (s : Machine) :
+    (set s' : MachineM PUnit) o s = (.ok ⟨⟩, s') := rfl
+
+theorem pick_apply (d : IntDistribution) (hint : Int) (pred : Int → Bool) (o : Oracle) (s : Machine) :
+    (MonadPick.pick d hint pred : MachineM Int) o s =
+      (if (d.contains (o.pick s.choices d hint pred) && pred (o.pick s.choices d hint pred)) = true
+       then (.ok (o.pick s.choices d hint pred), { s with choices := s.choices + 1 })
+       else (.error (.noBehavior s!"oracle answer {o.pick s.choices d hint pred} is not a valid choice"),
+             { s with choices := s.choices + 1 })) := by
+  simp only [MonadPick.pick, MachineM.pick, bind_apply, read_apply, get_apply, set_apply]
+  split <;> rfl
+
+/-- `memAllocate` with the memory updated in place: the address is picked on the memory as it
+is, then the memory is taken out of the state, so that `Array.push` does not copy the allocation
+list. Equal to `memAllocate` (`memAllocate_eq_fast`). -/
+def memAllocateFast (kind : AllocationKind) (size : Size) (align : Align) : MachineM TPtr := do
+  let m ← get
+  if !T.valid_size size then throwUB "asking for a too large allocation"
+  let addr ← MonadPick.pick (BasicMemory.allocDistr T align) (BasicMemory.allocHint m.mem.memory align)
+    (BasicMemory.allocPred T m.mem.memory size align)
+  let mem ← modifyGet fun m => (m.mem, { m with mem := default })
+  let allocation : Allocation :=
+    { addr, align, kind, live := true, data := Array.replicate size .Uninit }
+  let id : AllocId := ⟨mem.memory.allocations.size⟩
+  modify fun m => { m with
+    mem := { mem with memory := { mem.memory with allocations := mem.memory.allocations.push allocation } } }
+  pure { addr, provenance := some id }
+
+theorem memAllocate_eq_fast : @memAllocate = @memAllocateFast := by
+  funext kind size align o s
+  simp only [memAllocate, memAllocateFast, ConcurrentMemory.allocate, BasicMemory.allocate,
+    bind_apply, get_apply]
+  by_cases hv : T.valid_size size = true
+  · simp only [hv, Bool.not_true, Bool.false_eq_true, ite_false, bind_apply, pick_apply]
+    generalize o.pick s.choices (BasicMemory.allocDistr T align) (s.mem.memory.allocHint align)
+      (BasicMemory.allocPred T s.mem.memory size align) = x
+    by_cases h : ((BasicMemory.allocDistr T align).contains x &&
+        BasicMemory.allocPred T s.mem.memory size align x) = true
+    · simp only [h, ite_true, pure_apply, modify_apply, modifyGet_apply, bind_apply]
+    · simp only [h, Bool.false_eq_true, ite_false]
+  · simp only [hv, Bool.not_false, Bool.not_true, ite_true, Bool.false_eq_true, ite_false, bind_apply]
+    rfl
+
+/-- `withMem` as a plain function on oracle and state. -/
+theorem withMem_apply {α : Type} (f : ConcurrentMemory → Result (α × ConcurrentMemory))
+    (o : Oracle) (s : Machine) :
+    withMem f o s = (match f s.mem with
+      | .ok (a, mem) => (.ok a, { s with mem })
+      | .error e => (.error e, s)) := by
+  cases h : f s.mem with
+  | error e => simp [withMem, h, bind, ReaderT.bind, ExceptT.bind, ExceptT.mk, ExceptT.bindCont,
+      StateT.bind, get, getThe, MonadStateOf.get, StateT.get, liftResult, liftM, monadLift,
+      MonadLift.monadLift, ExceptT.lift, ReaderT.run, ExceptT.run, throwThe, MonadExceptOf.throw,
+      pure, StateT.pure, ReaderT.pure, ExceptT.pure, Functor.map, StateT.map] <;> rfl
+  | ok p => obtain ⟨a, mem⟩ := p; simp [withMem, h, bind, ReaderT.bind, ExceptT.bind, ExceptT.mk,
+      ExceptT.bindCont, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, liftResult, liftM,
+      monadLift, MonadLift.monadLift, ExceptT.lift, ReaderT.run, ExceptT.run, set, StateT.set,
+      MonadStateOf.set, pure, StateT.pure, ReaderT.pure, ExceptT.pure, Functor.map, StateT.map] <;> rfl
+
+/-- `memStore` with the memory updated in place (see `memStore_eq_fast`). -/
+def memStoreFast (ptr : TPtr) (bytes : List Byte) (align : Align) (atomicity : Atomicity) :
+    MachineM Unit := fun _ s =>
+  let bs := bytes.toArray
+  let access : Access := { ty := .Store, atomicity, addr := ptr.addr, len := bs.size }
+  if !Align.isAligned align ptr.addr then (.error (.term (.Ub "store to a misaligned pointer")), s) else
+  match s.mem.memory.check_ptr ptr bs.size with
+  | .error e => (.error e, s)
+  | .ok none => (.ok (), { s with mem := { memory := s.mem.memory, accesses := s.mem.accesses ++ [access] } })
+  | .ok (some (id, offset)) =>
+    match s.mem.memory.allocations[id.id]? with
+    | none => (.error (.specPanic "invalid AllocId"), s)
+    | some allocation =>
+      -- Take the memory out of the state, so that its arrays are uniquely owned.
+      let mem := s.mem
+      let s := { s with mem := default }
+      let data := (List.range bs.size).foldl (fun d i => d.set! (offset + i) bs[i]!) allocation.data
+      let memory : BasicMemory :=
+        { mem.memory with allocations := mem.memory.allocations.set! id.id { allocation with data } }
+      (.ok (), { s with mem := { memory, accesses := mem.accesses ++ [access] } })
+
+theorem memStore_eq_fast : @memStore = @memStoreFast := by
+  funext ptr bytes align atomicity o s
+  rw [memStore, withMem_apply]
+  simp only [memStoreFast]
+  by_cases ha : Align.isAligned align ptr.addr = true
+  · rcases hc : s.mem.memory.check_ptr ptr bytes.length with e | _ | ⟨id, offset⟩
+    · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, bind, Except.bind, pure, Except.pure]
+    · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, bind, Except.bind, pure, Except.pure]
+    · rcases hl : s.mem.memory.allocations[id.id]? with _ | allocation
+      · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, hl, bind, Except.bind, pure,
+          Except.pure, specPanic, throwThe, MonadExceptOf.throw]
+      · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, hl, bind, Except.bind, pure,
+          Except.pure]
+  · simp [ConcurrentMemory.store, BasicMemory.store, ha, bind, Except.bind, throwUB, throwThe,
+      MonadExceptOf.throw]
+
+
+/-- `memDeinit` with the memory updated in place: a store of uninitialised bytes. -/
+def memDeinitFast (ptr : TPtr) (len : Size) (align : Align) : MachineM Unit :=
+  memStoreFast ptr (List.replicate len .Uninit) align .None
+
+theorem memDeinit_eq_fast : @memDeinit = @memDeinitFast := by
+  funext ptr len align
+  rw [memDeinitFast, ← memStore_eq_fast]
+  rfl
+
+/-- `memDeallocate` with the memory updated in place: the checks of `BasicMemory.deallocate`
+on the memory as it is, then the allocation is marked dead in place. -/
+def memDeallocateFast (ptr : TPtr) (kind : AllocationKind) (size : Size) (align : Align) :
+    MachineM Unit := fun _ s =>
+  match ptr.provenance with
+  | none => (.error (.term (.Ub "deallocating invalid pointer")), s)
+  | some id =>
+    match s.mem.memory.allocations[id.id]? with
+    | none => (.error (.specPanic "invalid AllocId"), s)
+    | some allocation =>
+      if !allocation.live then (.error (.term (.Ub "double-free")), s)
+      else if ptr.addr != allocation.addr then
+        (.error (.term (.Ub "deallocating with pointer not to the beginning of its allocation")), s)
+      else if kind != allocation.kind then
+        (.error (.term (.Ub s!"deallocating {allocation.kind.debug} memory with {kind.debug} deallocation operation")), s)
+      else if size != allocation.size then
+        (.error (.term (.Ub "deallocating with incorrect size information")), s)
+      else if align != allocation.align then
+        (.error (.term (.Ub "deallocating with incorrect alignment information")), s)
+      else
+        let mem := s.mem
+        let s := { s with mem := default }
+        (.ok (), { s with mem := { mem with memory := { mem.memory with
+          allocations := mem.memory.allocations.set! id.id { allocation with live := false } } } })
+
+theorem memDeallocate_eq_fast : @memDeallocate = @memDeallocateFast := by
+  funext ptr kind size align o s
+  rw [memDeallocate, withMem_apply]
+  simp only [memDeallocateFast]
+  rcases hp : ptr.provenance with _ | id
+  · simp [ConcurrentMemory.deallocate, BasicMemory.deallocate, hp, bind, Except.bind, throwUB,
+      throwThe, MonadExceptOf.throw]
+  · rcases hl : s.mem.memory.allocations[id.id]? with _ | allocation
+    · simp [ConcurrentMemory.deallocate, BasicMemory.deallocate, hp, hl, bind, Except.bind,
+        specPanic, throwThe, MonadExceptOf.throw]
+    · simp only [ConcurrentMemory.deallocate, BasicMemory.deallocate, hp, hl]
+      by_cases h1 : allocation.live = true <;> by_cases h2 : (ptr.addr != allocation.addr) = true <;>
+        by_cases h3 : (kind != allocation.kind) = true <;>
+        by_cases h4 : (size != allocation.size) = true <;>
+        by_cases h5 : (align != allocation.align) = true <;>
+        simp [h1, h2, h3, h4, h5, bind, Except.bind, pure, Except.pure, throwUB, throwThe,
+          MonadExceptOf.throw]
+
+
+end
+
+attribute [csimp] memStore_eq_fast memAllocate_eq_fast memDeinit_eq_fast memDeallocate_eq_fast
+
 /-! ## Lookup helpers (spec/lang/machine.md) -/
 
 /-- `Machine::fn_from_ptr`. -/
