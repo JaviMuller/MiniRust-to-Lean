@@ -110,9 +110,9 @@ Out of scope for now: concurrency beyond what MiniRust's single-thread tests nee
 
 **Structure for proofs**
 
-- Write `interp` in a standard monad stack (state, exceptions for UB and abort, the oracle) and give that monad a `WP` instance for Lean's built-in `Std.Do` framework, so `mvcgen` can generate verification conditions. Default to `Std.Do`; switch to Loom only if non-determinism or divergence is clearly cleaner there, and record why.
+- Write `interp` in a standard monad stack (state, exceptions for UB and abort, the oracle) and give that monad a `WP` instance for Lean's built-in `Std.WP` framework, so `vcgen` can generate verification conditions (`Std.WP`/`vcgen` replace `Std.Do`/`mvcgen`, which Lean deprecated in 2026; changed 2026-12-01). Default to `Std.WP`; switch to Loom only if non-determinism or divergence is clearly cleaner there, and record why.
 - Provide one `@[simp]` equation or `@[spec]` lemma per statement, terminator and expression form, so agents can step through programs symbolically.
-- Provide a loop or back-edge rule with an invariant, proved once. `mvcgen`'s built-in `for` support does not apply, because MiniRust control flow is a CFG of basic blocks, not `for` loops.
+- Provide a loop or back-edge rule with an invariant, proved once. `vcgen`'s built-in `for` support does not apply, because MiniRust control flow is a CFG of basic blocks, not `for` loops.
 - The interpreter shares no code with the other VerificationGym interpreters. Dependencies: Lean core and `Std`, Mathlib pinned to `v4.36.0` (which brings Batteries), and any other Lake package that makes the code or proofs cleaner, pinned in `lake-manifest.json` and listed with a one-line reason in the README.
 
   Mathlib rules, to keep the interpreter fast and stable:
@@ -202,7 +202,7 @@ Decisions (these replace earlier "Recommended" wording where they differ):
 - **Self-contained:** no code shared with the other VerificationGym language interpreters. Other Lake dependencies are allowed when they make the implementation or the proofs cleaner.
 - **Mathlib:** allowed, pinned to Mathlib's `v4.36.0` tag in `lakefile` and `lake-manifest.json`. Use it with the rules in Design requirements so it does not cost runtime performance.
 - **Spec port:** by hand, mirroring the spec file by file. No transpiler.
-- **WP layer:** Lean's built-in `Std.Do` and `mvcgen` by default.
+- **WP layer:** Lean's built-in `Std.WP` and `vcgen` by default (was `Std.Do`/`mvcgen`, deprecated by Lean; changed 2026-12-01).
 - **Memory model:** the basic model first; Tree Borrows in phase 7, behind `--minirust-tree-borrows`.
 - **Other languages:** out of scope for this agent.
 
@@ -210,7 +210,7 @@ References:
 
 - [MiniRust repository](https://github.com/minirust/minirust): the spec (`spec/`), `minimize`, `minirun`, `minitest`.
 - [Announcing MiniRust](https://www.ralfj.de/blog/2022/08/08/minirust.html), Ralf Jung.
-- [Lean `mvcgen` reference](https://lean-lang.org/doc/reference/latest/The--mvcgen--tactic/) for `Std.Do`, WP instances and `@[spec]` lemmas.
+- [Lean `vcgen` reference](https://lean-lang.org/doc/reference/latest/The--vcgen--tactic/) for `Std.WP`, WP instances and `@[spec]` lemmas (the `mvcgen`/`Std.Do` pages are deprecated).
 - [Loom](https://github.com/verse-lab/loom): monad-transformer WP generation with non-determinism (POPL 2026).
 - [lean-miri](https://github.com/proofs-rs/lean-miri): an early Lean port of Miri; useful for its MIR exporter and differential tests.
 - [Aeneas](https://github.com/AeneasVerif/aeneas) and [hax](https://github.com/cryspen/hax): shallow Rust-to-Lean translations. This project's baseline and contrast, not a dependency.

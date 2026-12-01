@@ -200,3 +200,33 @@ Template:
 - Also: loop lemmas take the postcondition as an irreducible `PrintsFactorial n Q`/`PrintsFib n Q`
   (unfolded only once the program has stopped), and their statement is generic in `Q`; the exit
   proves the leak check from a `hnoheap` fact derived from the invariant.
+
+## 2026-12-01: `Std.WP`/`vcgen` replace `Std.Do`/`mvcgen`; `vcgen` is not the symbolic executor
+- Context: Lean deprecated `mvcgen` (2026-08-21) and the `Std.Do` proof mode (2026-09-23) in favour
+  of `Std.WP` and `vcgen` (reference for 4.37.0-rc1; same syntax in our 4.36.0, still marked
+  experimental). Javier approved the switch.
+- Decision: `Proof/WP.lean` now uses `Std.WP` (`MachineM` gets `WPMonad MachineM (Oracle → Machine
+  → Prop) EStack⟨Outcome → Machine → Prop⟩` from the transformer instances): adequacy `wp_eq`,
+  `triple_iff`, `Leads.of_triple`, `Leads.of_wp`, `@[spec]` for `pick` and `liftResult`.
+  Symbolic execution stays on the `simp`-based path.
+- Why: measured on the same step (print42 step 3, after the single-thread lemma), `vcgen` generated
+  18 verification conditions in 0.5 s and `grind` closed 2 in 1.4 s: `vcgen` does not reduce on
+  the concrete program, it splits on the shape of statements (`wp (eval_value value✝)`), so it
+  would need a `@[spec]` per evaluation function and ground reduction. The `simp` path does the
+  whole step, closed, in ~1.5 s. `vcgen` remains the tool for function-level specs.
+
+## 2026-12-01: Step 4.1/4.2: curated simp set, single-thread step lemma, lock
+- Decision:
+  - `minirust_simp` is `simp only [minirust_simps, ↓minirust_unfold, run' equations, the default
+    simprocs named explicitly, minirust_unfold, *]`. `minirust_simps` (`Proof/SimpSet.lean`, ~280
+    lemmas) was harvested with `simp?` from every step of the seven example proofs
+    (`minirust.collectSimp`) and from encode/decode micro-tests. `minirust.fullSimp` falls back to
+    the default set; a proof that needs it reveals a missing lemma.
+  - `step_run'_single` (`Proof/Step.lean`): for one enabled thread, `Machine.step` is "the oracle
+    answers 0, then `stepBody`" (the rest of `step`, verbatim); `minirust_exec` rewrites with it
+    first (side conditions by `rfl` on a concrete machine).
+  - `execLock`: `minirust_exec` holds a lock around its `simp` call (the `omega` facts/cache are
+    global); the proofs no longer need `Elab.async false`.
+  - `reduceIntEqByOmega`/`reduceNatEqByOmega`: `=` on symbolic integers decided by `omega`.
+- Why (measured): one step 18.5 s → 1.5 s; whole proofs 2.8–4.2× faster (`docs/PROGRESS.md`).
+  Nothing changes `interp`; the per-test gate is unchanged.

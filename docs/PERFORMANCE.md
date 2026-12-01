@@ -6,6 +6,14 @@ Plan step 4 makes the two things agents depend on fast: **symbolic execution in 
 every change is measured, and before the spec coverage work (step 5), which adds many constructs:
 each new construct should get the fast proof path from the start.
 
+## Status (2026-12-01)
+
+Done: 4.0 (gate, baselines, profiling options, run-time benchmarks), 4.1 (curated simp set), the
+first part of 4.2 (`step_run'_single`), the lock and the `=` simprocs, the `Std.WP` port. Proofs
+are 2.4–4.2× faster (`docs/PROGRESS.md`). Open: per-statement lemmas (4.2), 4.3 as measured, and
+the run-time refinement (4.4; `docs/perf/RUNTIME.md`: the interpreter is quadratic in the run
+length, like `minirun`).
+
 ## Diagnosis: the way proofs are written, or the implementation and tactics?
 
 **The implementation and the tactics.** The straight-line proofs are three lines

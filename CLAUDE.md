@@ -108,6 +108,10 @@ lake exe minirust-lean test tests/minirust/manifest.json [--jobs N --timeout S] 
 python3 -I scripts/coverage_report.py                         # run every exported suite, write docs/COVERAGE.md
 lake exe minirust-lean run tests/minirust/json/pass/bool.json # run one program
 scripts/check_trusted.sh                                      # no sorry/partial/native_decide/axioms under interp + theorems
+python3 -I scripts/compare_results.py docs/perf/baseline-minirust.json build/results-minirust.json  # step-4 gate: no test may stop agreeing
+lake env lean -Dweak.minirust.profileSteps=true F.lean        # time of every symbolic step (and goal size)
+lake env lean -Dweak.minirust.collectSimp=true F.lean         # simp? per step: lemmas the curated set may be missing
+lake env lean -Dweak.minirust.fullSimp=true F.lean            # fallback: whole default simp set instead of minirust_simps
 
 # Rust toolchain: pinned in PINS.toml [rust_toolchain], installed by rustup (not vendored)
 python3 -I scripts/setup_toolchain.py                         # install nightly-2026-05-01 + rustc-dev, rust-src, miri…; verify commit & hashes

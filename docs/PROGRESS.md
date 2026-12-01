@@ -55,36 +55,34 @@ the new `reduceIntByteRecompose` simproc (decoding an arbitrary `u64`). Both set
 `Elab.async false` until the proof layer's lock lands (step 4): the `omega` simprocs' global
 state broke under parallel elaboration. Decisions of 2026-12-01 in `docs/DECISIONS.md`.
 
-### Step 4 (performance): in progress on branch `step4-performance`
+### Step 4 (performance): first half merged (2026-12-01)
 
-Worktree `../MiniRust-to-Lean-step4` (branch `step4-performance`); merged into `main` after
-step 3 is committed. Diagnosis and plan: `docs/PERFORMANCE.md`. Done there (committed):
+Diagnosis and plan: `docs/PERFORMANCE.md`; decisions of 2026-12-01 in `docs/DECISIONS.md`. Done:
 - 4.0: regression gate (`scripts/compare_results.py`, `docs/perf/baseline-minirust.json`),
-  `minirust.profileSteps`/`minirust.collectSimp`, run-time benchmarks (`tests/bench`,
+  `minirust.profileSteps`/`collectSimp`/`fullSimp`, run-time benchmarks (`tests/bench`,
   `docs/perf/RUNTIME.md`).
-- `Std.Do` → `Std.WP` port of the WP bridge (`mvcgen` and the `Std.Do` proof mode are deprecated).
-  `vcgen` was tried as the symbolic executor: it does not reduce on concrete program data (it
-  splits on the shape of statements), so it is not competitive for whole-program execution today.
-- 4.1: curated simp set `minirust_simps` (~280 lemmas, harvested with `simp?`), `simp only`.
-- 4.2 (first part): `step_run'_single`, the fixed part of `Machine.step` for one thread, proved once.
-- A lock around `minirust_exec` (the parallel-elaboration bug); `omega`-decided `=` simprocs.
+- `Std.Do` → `Std.WP` port of the WP bridge (`vcgen` evaluated: not competitive as the symbolic
+  executor, it does not reduce on concrete program data).
+- 4.1: curated simp set `minirust_simps` (~280 lemmas), `simp only`.
+- 4.2 (first part): `step_run'_single`, the fixed part of `Machine.step` for one thread.
+- A lock around `minirust_exec` (parallel elaboration no longer breaks proofs; `Elab.async false`
+  removed); `omega`-decided `=` simprocs.
 
-Measured (whole proofs, `lake env lean`, loaded machine, same proofs unchanged except the removed
-`Elab.async false`): `print42` 107 → 29 s, `uncheckedAdd` 173 → 74 s, `checkedAdd` 289 → 109 s,
-`max` 456 → 156 s, `count` 790 → 281 s, `factorial` 3156 → 759 s, `fibonacci` 7178 → 2058 s.
-One `print42` step: 18.5 s → 1.5 s. Interpreter run time: faster than `minirun` on every
-benchmark, but both are **quadratic in the run length** (dead allocations are kept and every
-allocation scans them): the main run-time item of 4.4.
+`lake build` per proof (s; both on a loaded machine), old tactics → step 4: `print42` 163 → 46,
+`uncheckedAdd` 254 → 105, `checkedAdd` 411 → 148, `max` 630 → 209, `count` 1062 → 376,
+`factorial` 3156 → 749, `fibonacci` 7178 → 1936 (2.4–4.2×). One `print42` step: 18.5 s → 1.5 s.
+`check_trusted.sh` ok (964 roots); per-test gate unchanged (86 agree).
+
+Run time: `interp` is faster than `minirun` on every benchmark, but both are **quadratic in the
+run length** (dead allocations are kept and every allocation scans them; `docs/perf/RUNTIME.md`).
 
 ## Next (in order)
 
-1. Merge step 4 (rebase `step4-performance` onto this commit, drop `Elab.async false`, rebuild,
-   `check_trusted.sh`, gate).
-2. Step 4 remaining: per-statement step lemmas (4.2; steps still average 14–22 s on the large
-   loop states), memory refinement for the quadratic run time (4.4), `perf` profile (needs
-   `linux-tools`).
-3. Step 5: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
-4. Export the other suites (minitest first).
+1. Step 4, second half: per-statement step lemmas (4.2; steps on the large loop states of
+   factorial/fibonacci still average 14–22 s), the memory refinement for the quadratic run time
+   (4.4), a `perf` profile (needs `linux-tools`).
+2. Step 5: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
+3. Export the other suites (minitest first).
 
 ## Open questions for Javier
 
@@ -105,8 +103,8 @@ allocation scans them): the main run-time item of 4.4.
 6. **specr-transpile install.** `export_minirust_tests.py` builds it with `stable`, which fails
    on an old `stable` (1.74 on José's machine). Use the pinned nightly instead (no new pin)?
    (Worked around by installing it once with the nightly into `build/tools`.)
-7. **WP layer in the milestone.** The brief asks for triples "through the WP layer" with
-   `Std.Do`/`mvcgen` by default. The examples use the step logic instead (raw `Std.Do` triples
+7. **WP layer in the milestone.** The brief asks for triples "through the WP layer" (now
+   `Std.WP`/`vcgen`). The examples use the step logic instead (raw `Std.Do` triples
    about `Machine.step` did not scale; `docs/DECISIONS.md` 2026-11-29); `Std.Do` is connected
    by the adequacy theorem and `Leads.of_triple`. Does that meet the bar, or should at least one
    example go through `Leads.of_triple` with a `Std.Do` triple proved by `mvcgen`?
