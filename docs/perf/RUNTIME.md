@@ -32,6 +32,12 @@ from the spec's memory model as both interpreters implement it:
   **all** allocations (`allocations.any`), and the test oracle's hint (the bump allocator) is
   computed from them too: O(N) per allocation, O(N²) per run.
 
+Confirmed in the code (`Mem/Basic.lean`): `allocHint` (the test oracle's bump-allocator hint, not
+part of the spec) is a `foldl` over all allocations, and `allocPred` (the spec's validity
+predicate of the address `pick`) is `allocations.any … overlaps`, dead allocations included. A
+third candidate, to be checked with a profiler: `Array.push`/`set!` copy the array when it is not
+uniquely referenced, which would make every step that touches memory O(N) as well.
+
 ## Plan (4.4)
 
 1. Confirm the hot spots with `perf` (needs `linux-tools`; the measurements above are consistent
