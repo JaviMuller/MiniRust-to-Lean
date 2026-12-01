@@ -33,26 +33,56 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
 - [x] The importer accepts all 141 programs (the runner imports every one, 0 `import-error`).
 - [x] `interp` = `minirun` on outcome and stdout on all 86 tests with implemented features; the
   other 55 are `unsupported` with the feature named.
-- [~] Three triples, one with a loop: five, one with a loop (`count_spec`). They are proved with
+- [~] Three triples, one with a loop: seven, three with a loop (`count_spec`, `factorial_spec`,
+  `fibonacci_spec`). They are proved with
   the step logic (`Exec`/`Leads`), which is proved sound against `interp`. The `Std.Do` WP
   instance is proved adequate and `Leads.of_triple` connects it, but **no example uses a
   `Std.Do` triple or `mvcgen`** (see open question 7).
-- [x] Trusted base: `scripts/check_trusted.sh` ok (778 roots; `propext`, `Quot.sound`,
+- [x] Trusted base: `scripts/check_trusted.sh` ok (961 roots; `propext`, `Quot.sound`,
   `Classical.choice` only; no `sorry`/`native_decide`; no `partial def` under `interp`).
 
-### Step 4 (performance): diagnosis and plan in `docs/PERFORMANCE.md`
+### Step 3 addendum: proofs over a program's input (2026-12-01)
 
-The profile shows that the cost is in the tactics and the interpreter's structure, not in how
-the proofs are written: ~75% of a symbolic step is `simp` searching the default simp set,
-~20% is re-unfolding the whole `Machine.step`, and the kernel takes < 1%. Measured: the same step
-takes 16.1 s as written today and 3.9 s with `simp only`.
+Two new examples, proved for **every input whose result fits in a `u64`** (Javier's request):
+- `factorial_spec` (`src/Examples/Triples/Factorial.lean`, `rust/factorial.rs`, iterative): for
+  all `0 ≤ n ≤ 20`, `print(factorial(n))` stops normally and prints `n!`. `lake build`: 3156 s CPU.
+- `fibonacci_spec` (`Fibonacci.lean`, `rust/fibonacci.rs`, dynamic programming keeping the last
+  two values): for all `0 ≤ n ≤ 93`, it prints `fib n` (`lake build`: 7178 s CPU). The bound is exact: the loop never
+  computes past `fib n` (`fibonacci(94)` aborts on overflow; `minirun` and `interp` agree).
+Both quantify over `n` via `minirust_program … abstracting k as x` (the program with `main`'s
+constant replaced by `n`), use the loop rule with invariants stated through `u64Bytes`, and need
+the new `reduceIntByteRecompose` simproc (decoding an arbitrary `u64`). Both set
+`Elab.async false` until the proof layer's lock lands (step 4): the `omega` simprocs' global
+state broke under parallel elaboration. Decisions of 2026-12-01 in `docs/DECISIONS.md`.
+
+### Step 4 (performance): in progress on branch `step4-performance`
+
+Worktree `../MiniRust-to-Lean-step4` (branch `step4-performance`); merged into `main` after
+step 3 is committed. Diagnosis and plan: `docs/PERFORMANCE.md`. Done there (committed):
+- 4.0: regression gate (`scripts/compare_results.py`, `docs/perf/baseline-minirust.json`),
+  `minirust.profileSteps`/`minirust.collectSimp`, run-time benchmarks (`tests/bench`,
+  `docs/perf/RUNTIME.md`).
+- `Std.Do` → `Std.WP` port of the WP bridge (`mvcgen` and the `Std.Do` proof mode are deprecated).
+  `vcgen` was tried as the symbolic executor: it does not reduce on concrete program data (it
+  splits on the shape of statements), so it is not competitive for whole-program execution today.
+- 4.1: curated simp set `minirust_simps` (~280 lemmas, harvested with `simp?`), `simp only`.
+- 4.2 (first part): `step_run'_single`, the fixed part of `Machine.step` for one thread, proved once.
+- A lock around `minirust_exec` (the parallel-elaboration bug); `omega`-decided `=` simprocs.
+
+Measured (whole proofs, `lake env lean`, loaded machine, same proofs unchanged except the removed
+`Elab.async false`): `print42` 107 → 29 s, `uncheckedAdd` 173 → 74 s, `checkedAdd` 289 → 109 s,
+`max` 456 → 156 s, `count` 790 → 281 s, `factorial` 3156 → 759 s, `fibonacci` 7178 → 2058 s.
+One `print42` step: 18.5 s → 1.5 s. Interpreter run time: faster than `minirun` on every
+benchmark, but both are **quadratic in the run length** (dead allocations are kept and every
+allocation scans them): the main run-time item of 4.4.
 
 ## Next (in order)
 
-1. Step 4 (`docs/PERFORMANCE.md`): benchmarks and the regression gate (4.0), then the curated
-   simp set (4.1), then the step lemmas (4.2).
-2. `factorial_spec` (Javier's request, 2026-12-01): `src/Examples/rust/factorial.rs`, `n!` by
-   dynamic programming; the proof doubles as the hardest proof benchmark.
+1. Merge step 4 (rebase `step4-performance` onto this commit, drop `Elab.async false`, rebuild,
+   `check_trusted.sh`, gate).
+2. Step 4 remaining: per-statement step lemmas (4.2; steps still average 14–22 s on the large
+   loop states), memory refinement for the quadratic run time (4.4), `perf` profile (needs
+   `linux-tools`).
 3. Step 5: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
 4. Export the other suites (minitest first).
 

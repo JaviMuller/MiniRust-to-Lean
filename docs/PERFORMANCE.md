@@ -136,9 +136,11 @@ values are encoded byte by byte.
    **time per symbolic step**. For per-step times, a `minirust.profileSteps` option makes
    `minirust_step`/`minirust_xstep` log the step number, time and goal size. Output in
    `docs/perf/proofs.json`, plus a summary table in `HISTORY.md`.
-3. The proof benchmark: the five example triples plus `factorial_spec`
-   (`src/Examples/Triples/Factorial.lean`: arrays, symbolic indices, overflow checks, a loop of
-   ~42 steps per iteration), the most demanding example.
+3. The proof benchmark: the five example triples plus `factorial_spec` and `fibonacci_spec`
+   (`src/Examples/Triples/{Factorial,Fibonacci}.lean`: loops over arbitrary `u64` values, overflow
+   checks, quantified over the input `n`; 17 + 21 + 24 and 30 + 34 + 25 machine steps). These are the
+   most demanding examples: about 25 s of CPU per step on an idle machine, 40–70 s with two
+   proofs checking in parallel; about 15 minutes of CPU per proof.
 4. A run-time benchmark set `tests/bench/` (exported like the other suites, with `minirun` as
    the reference): long loops (10^5–10^7 steps), many and large allocations, deep recursion, big
    arrays and slices, string formatting through std, plus the slowest tests of each exported
@@ -178,6 +180,22 @@ enough; log every case that needs it as a missing lemma.
 
 **Target after 4.1 + 4.2:** ≤ 2 s of CPU per step on the examples, `count_spec` ≤ 3 min
 (today 790 s), measured with `bench_proofs.py`.
+
+### Gaps found while proving `factorial_spec` and `fibonacci_spec` (2026-12-01)
+
+- **Equality on symbolic integers is not decided.** The `omega` simprocs decide `≤`/`<` but not
+  `=`, so `if n == 0` with `1 ≤ n` in context stalls until `n ≠ 0` is added by hand. Add
+  `reduceIntEqByOmega`/`reduceNatEqByOmega` (decide `a = b` when `omega` proves it or its
+  negation), measured like every other change.
+- **Parallel elaboration corrupts the `omega` simprocs' state** (the `maxRecDepth` failures of
+  `factorial_spec`/`fibonacci_spec`): the facts and cache are global, and Lean elaborates the
+  theorems of a file in parallel. Worked around with `set_option Elab.async false` in the two
+  files; fixed by a lock around `minirust_exec`'s `simp` call (step-4 branch).
+- **Fixed in the proof layer:** `minirust_intro1` did not see a `∀` wrapped in `mdata`, so a step
+  that allocates two locals left its hypotheses un-introduced.
+- **Writing the invariant is the main manual cost**: the machine template is copied from a
+  printed proof state (50–100 lines). 4.2's step lemmas, and a tactic that generates the
+  template from the state at the loop header, would remove most of it.
 
 ### 4.3 Proofs: only if the measurements still show it
 

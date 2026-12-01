@@ -6,7 +6,7 @@ Agreement = `interp` matches `minirun` on outcome, UB message and stdout, among 
 
 | Suite | Cases | Translated by minimize | minirun = suite | interp = minirun (agreement) | interp = suite | agree | disagree | unsupported | out-of-fuel | timeout | import-error | skipped | not-translated | interp time | interp import+run | minirun time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 86/141 (61.0%) | 86/141 (61.0%) | 86 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | 5.2 s | 0.8 s | 3.6 s |
+| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 86/141 (61.0%) | 86/141 (61.0%) | 86 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | 5.1 s | 0.7 s | 3.6 s |
 
 Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 89 tests, 16 jobs.
 
@@ -23,8 +23,8 @@ Unsupported, by missing feature:
 
 Slowest (interp / minirun wall time):
 
-- `ub/ptr_byte_order_matters`: 349 ms / 842 ms
-- `pass/stdlib_mir`: 177 ms / 689 ms
-- `pass/slice`: 123 ms / 300 ms
-- `pass/closure_iterator_combinator`: 109 ms / 285 ms
-- `pass/ops`: 90 ms / 194 ms
+- `ub/ptr_byte_order_matters`: 318 ms / 842 ms
+- `pass/stdlib_mir`: 169 ms / 689 ms
+- `pass/slice`: 119 ms / 300 ms
+- `pass/closure_iterator_combinator`: 116 ms / 285 ms
+- `pass/ops`: 83 ms / 194 ms

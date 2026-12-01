@@ -157,3 +157,46 @@ Template:
   costs a few milliseconds per test.
 - Keeps open: the comparison logic is unchanged, so a suite whose exporter has no `reference`
   yet still falls back to `expected` when `minirun_verified`.
+
+## 2026-12-01: Theorems over a program's input: `minirust_program … abstracting k as x`
+- Context: Javier asked for `factorial`/`fibonacci` proved for every `n` whose result fits in a
+  `u64`, not only for the `n` that `main` passes. MiniRust programs have no input: the argument
+  is a constant in `main`.
+- Decision: `minirust_program name from "f.json" abstracting k as x` defines `name : Int →
+  Program`, replacing the integer constant `k` (it must occur exactly once) by the parameter. Only
+  the blocks and functions that contain it take the parameter; their field lemmas become
+  `∀ x, …`. `name k` is the program in the file. Theorems then quantify over `x`
+  (`factorial_spec`: all `0 ≤ n ≤ 20`; `fibonacci_spec`: all `0 ≤ n ≤ 93`).
+- Why: the theorem is about the compiled program, with nothing but the constant changed, and
+  needs no function-call rule (which the proof layer does not have yet: it would be the next
+  step towards modular proofs, a spec per function).
+
+## 2026-12-01: Loops over arbitrary integers: byte recomposition, `u64Bytes`, invariants with side conditions
+- Context: in `count_spec` the counter stays below 256, so its upper bytes are 0 and decoding
+  them simplified by accident. A `u64` that holds `j!` comes back from memory as the sum
+  `((x / 2^56 * 256 + x / 2^48 % 256) * 256 + …) + x % 256`, which grows every iteration and makes
+  the overflow checks undecidable.
+- Decision:
+  - Simproc `reduceIntByteRecompose` (`Proof/Unfold.lean`): rewrites the complete recomposition
+    (shape `_ * 256 + x % 256`) to `x` when `omega` proves it from `0 ≤ x < 256^n`.
+  - `u64Bytes v` (`Proof/Bytes.lean`): the exact bytes symbolic execution writes for `v`;
+    `u64Bytes_small` for `v < 256`.
+  - Invariants quantify the byte arrays and state `bytes = u64Bytes v` as side conditions, so the
+    back edge unifies (`Leads.here ⟨…, rfl⟩`) with whatever form `simp` produced, and the byte
+    equalities are separate small goals.
+  - Non-linear facts (`r * (j + 1) < 2^64`, `0 ≤ r * (j + 1)`) are hypotheses: `omega` treats a
+    product of variables as an atom, so it uses them but cannot derive them.
+- Why: generic for any integer loop variable, and all proofs stay kernel-checked.
+
+## 2026-12-01: Proofs with several theorems: sequential elaboration until the proof layer has a lock
+- Context: `factorial_spec`/`fibonacci_spec` failed with "maximum recursion depth" inside the
+  symbolic-execution `simp`, under `lake build` and `lake env lean` alike, while the same loop
+  lemma passed in a file of its own. Cause: Lean elaborates the theorems of a file in parallel, and
+  the `omega` simprocs of `minirust_exec` keep their facts and cache in global `IO.Ref`s
+  (`Simprocs.omegaFacts`/`omegaCache`), so two proofs overwrote each other's facts and read each
+  other's cached results. (An earlier guess, concrete postconditions, was wrong.)
+- Decision: the two files set `Elab.async false`; the proof layer gets a lock around the `simp`
+  call in plan step 4 (developed on the `step4-performance` branch), after which the option goes.
+- Also: loop lemmas take the postcondition as an irreducible `PrintsFactorial n Q`/`PrintsFib n Q`
+  (unfolded only once the program has stopped), and their statement is generic in `Q`; the exit
+  proves the leak check from a `hnoheap` fact derived from the invariant.
