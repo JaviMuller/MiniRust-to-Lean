@@ -56,6 +56,24 @@ Unfolding and the `run'` equations are applied top-down (`↓`), and `bindK_cong
 from entering continuations, so only the code that actually runs is unfolded. Hypotheses (`*`)
 supply the facts about oracle answers, e.g. the alignment of an allocation's address. -/
 macro "minirust_simp" : tactic =>
+  `(tactic| simp (config := { maxSteps := 50000000, decide := true }) only
+      [minirust_simps, ↓minirust_unfold, ↓MachineM.run'_bind, ↓MachineM.run'_pure, ↓MachineM.run'_seqRight,
+       ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
+       ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
+       ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
+       -- the default simprocs (attached to the default simp set, so not active under `simp only`)
+       ↓reduceIte, ↓reduceDIte, reduceCtorEq, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul,
+       Nat.reduceDiv, Nat.reduceMod, Nat.reducePow, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceGT,
+       Nat.reduceBEq, Nat.reduceBNe, Nat.reduceEqDiff, Int.reduceAdd, Int.reduceSub, Int.reduceMul,
+       Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
+       Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
+       UInt8.reduceToNat, List.reduceReplicate,
+       minirust_unfold, *])
+
+/-- The previous `minirust_simp`: the same unfolding with the whole default simp set. Selected by
+`set_option minirust.fullSimp true` when the curated set `minirust_simps` misses a lemma (then
+add that lemma to `MiniRustLean.Proof.SimpSet`). -/
+macro "minirust_simp_full" : tactic =>
   `(tactic| simp (config := { maxSteps := 50000000, decide := true })
       [↓minirust_unfold, ↓MachineM.run'_bind, ↓MachineM.run'_pure, ↓MachineM.run'_seqRight,
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,

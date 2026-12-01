@@ -1,5 +1,6 @@
 import MiniRustLean.Proof.Attr
 import MiniRustLean.Proof.Monad
+import Std.Sync.Mutex
 
 /-!
 # The `minirust_unfold` simp set
@@ -219,6 +220,12 @@ initialize omegaFacts : IO.Ref (Array FVarId) ← IO.mkRef #[]
 comparison is met many times during one symbolic step. -/
 initialize omegaCache : IO.Ref (Std.HashMap Expr (Option Expr)) ← IO.mkRef {}
 
+/-- Held by `minirust_exec` for the whole of its `simp` call. `omegaFacts` and `omegaCache` are
+global, and Lean elaborates the theorems of a file in parallel: without the lock, two proofs
+overwrite each other's facts and read each other's cached `omega` results (seen as `simp`
+reaching the recursion limit in `factorial_spec`/`fibonacci_spec`). -/
+initialize execLock : Std.Mutex Unit ← Std.Mutex.new ()
+
 /-- Whether `omega` may say something about `e`: it mentions a variable of type `Int` or `Nat`
 (an oracle answer, a loop counter) or the length of a list variable. Other terms with free
 variables (e.g. lists of allocations that mention addresses) are skipped: `omega` would fail on
@@ -285,6 +292,14 @@ simproc [minirust_unfold] reduceIntLeByOmega ((_ : Int) ≤ _) := fun e => omega
 
 /-- Integer `<`, as `reduceIntLeByOmega`. -/
 simproc [minirust_unfold] reduceIntLtByOmega ((_ : Int) < _) := fun e => omegaCmpStep e
+
+/-- Integer `=` between terms with variables, decided by `omega` from the hypotheses: e.g. the
+test of `if n == 0` with `1 ≤ n` in context. Without it such a test stays symbolic and execution
+stalls (it needed a hand-written `n ≠ 0`). -/
+simproc [minirust_unfold] reduceIntEqByOmega ((_ : Int) = _) := fun e => omegaCmpStep e
+
+/-- Natural-number `=` with variables, as `reduceIntEqByOmega`. -/
+simproc [minirust_unfold] reduceNatEqByOmega ((_ : Nat) = _) := fun e => omegaCmpStep e
 
 /-- Natural-number `≤` with variables, decided by `omega`. -/
 simproc [minirust_unfold] reduceNatLeByOmega ((_ : Nat) ≤ _) := fun e => omegaCmpStep e
