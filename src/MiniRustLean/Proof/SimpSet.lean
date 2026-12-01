@@ -1,4 +1,5 @@
 import MiniRustLean.Proof.Step
+import MiniRustLean.Proof.Bytes
 
 /-!
 # The curated simp set `minirust_simps` (plan step 4.1)
@@ -17,6 +18,16 @@ missing lemma belongs here (`minirust.collectSimp` on that proof shows it).
 namespace MiniRust
 
 attribute [minirust_simps]
+  -- order/arithmetic normalisers used by factorial_spec (harvest of 2026-12-01)
+  zero_lt_one sub_neg Nat.cast_one  Nat.cast_ite Nat.cast_mul
+  not_le not_lt add_zero Nat.cast_zero inf_of_le_left or_true
+  tsub_self lt_self_iff_false sub_self add_pos_iff lt_add_iff_pos_left mul_one
+  sup_of_le_right Nat.cast_add tsub_zero add_tsub_cancel_left le_add_iff_nonneg_right lt_add_iff_pos_right
+  Nat.one_lt_ofNat Int.ediv_one add_tsub_cancel_right add_lt_add_iff_left add_lt_add_iff_right le_max_iff
+  UInt8.toNat_add Int.toNat_natCast_add_one UInt8.ofNat_add Nat.one_le_ofNat Nat.one_lt_cast add_lt_iff_neg_left
+  add_sub_cancel_left sub_zero IsEmpty.forall_iff  Nat.toString_eq_repr forall_exists_index
+  -- the integer decode/encode path (u64 loop variables; collected from factorial/fibonacci)
+  Int.natCast_emod sup_of_le_left Nat.cast_ofNat dvd_refl Nat.mod_mod_of_dvd Nat.mod_mod one_mul zero_mul pow_zero zero_add Except.ok.injEq forall_eq'
   ite_true ite_false dite_true dite_false if_true if_false
   Array.set!_eq_setIfInBounds BEq.rfl Bool.and_eq_true Bool.and_self Bool.decide_and
   Bool.false_eq_true Bool.not_eq_eq_eq_not Bool.not_true Bool.or_eq_true ExceptT.stM_eq
