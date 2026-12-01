@@ -13,8 +13,8 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `lang/well-formed.md` (`Program::check_wf`, all of it) | `Machine.init` (`Lang/Run.lean`) | `Machine::new` does not check well-formedness, so `IllFormed` is never produced. Where the spec would `panic!` on an ill-formed program, the interpreter returns `Outcome.specPanic`. | Not needed for `minimize` output (well-formed by construction); 935 lines | Port in plan step 4 |
 | `lang/step/intrinsics.md`: `Spawn`, `Join`, `AtomicStore`, `AtomicLoad`, `AtomicCompareExchange`, `AtomicFetchAndOp`; `lang/step/locks.md` (`Lock`) | `eval_intrinsic` | `Outcome.unsupported` | Concurrency comes after the single-thread core | Plan step 4 (3 tests in `tests/minirust`) |
 | `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
-| `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 6 | Plan step 6 |
-| `mem/interface.md`: `Memory` trait | `Mem/Basic.lean`, `Mem/Concurrent.lean` | The machine is fixed to `BasicMemory<x86_64>`; there is no `Memory` typeclass yet. `retag_ptr` and `end_call` are the identity / no-op (the trait's default methods, as in the basic model). | One memory model so far | Introduce the abstraction with Tree Borrows (step 6) |
+| `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 7 | Plan step 7 |
+| `mem/interface.md`: `Memory` trait | `Mem/Basic.lean`, `Mem/Concurrent.lean` | The machine is fixed to `BasicMemory<x86_64>`; there is no `Memory` typeclass yet. `retag_ptr` and `end_call` are the identity / no-op (the trait's default methods, as in the basic model). | One memory model so far | Introduce the abstraction with Tree Borrows (step 7) |
 
 ## Representation choices (no semantic difference intended)
 

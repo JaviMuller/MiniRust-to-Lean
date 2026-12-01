@@ -71,28 +71,60 @@ def addDef (name : Name) (type value : Expr) : CommandElabM Unit :=
   liftCoreM <| addAndCompile <| .defnDecl {
     name, levelParams := [], type, value, hints := .regular 0, safety := .safe }
 
-/-- Add the theorem `name : lhs = rhs` (true by `rfl`) to the `minirust_unfold` simp set. -/
-def addFieldLemma (name : Name) (ty lhs rhs : Expr) : CommandElabM Unit := do
-  let type := mkApp3 (mkConst ``Eq [1]) ty lhs rhs
-  liftCoreM <| addDecl <| .thmDecl {
-    name, levelParams := [], type, value := mkApp2 (mkConst ``Eq.refl [1]) ty lhs }
+/-- Add the theorem `name : lhs = rhs` (true by `rfl`) to the `minirust_unfold` simp set. With a
+parameter (`lhs`/`rhs` mention the loose bound variable `#0`), the theorem is
+`∀ x : Int, lhs = rhs`. -/
+def addFieldLemma (name : Name) (ty lhs rhs : Expr) (param : Option Name := none) :
+    CommandElabM Unit := do
+  let eq := mkApp3 (mkConst ``Eq [1]) ty lhs rhs
+  let refl := mkApp2 (mkConst ``Eq.refl [1]) ty lhs
+  let (type, value) := match param with
+    | some x => if eq.hasLooseBVars then
+        (Expr.forallE x (mkConst ``Int) eq .default, Expr.lam x (mkConst ``Int) refl .default)
+      else (eq, refl)
+    | none => (eq, refl)
+  liftCoreM <| addDecl <| .thmDecl { name, levelParams := [], type, value }
   elabCommand (← `(attribute [minirust_unfold] $(mkIdent name)))
 
-/-- `minirust_program name from "file.json"`: define `name : MiniRust.Program` from a
-`minimize` JSON dump.
+/-- Define `name : type := value`, or `name : Int → type := fun x => value` when `value` mentions
+the parameter (the loose bound variable `#0`). Returns how to refer to it: `name` or `name #0`. -/
+def addParamDef (name : Name) (type value : Expr) (param : Option Name) : CommandElabM Expr := do
+  match param with
+  | some x =>
+    if value.hasLooseBVars then
+      addDef name (.forallE x (mkConst ``Int) type .default) (.lam x (mkConst ``Int) value .default)
+      return mkApp (mkConst name) (mkBVar 0)
+    addDef name type value
+    return mkConst name
+  | none => addDef name type value; return mkConst name
 
-To keep proof states small, every function is its own constant `name.fn_<id>` and every basic
-block `name.fn_<id>.bb_<id>`; the fields of these constants are available as `rfl` lemmas
-(`name.functions_eq`, `name.fn_0.blocks_eq`, `name.fn_0.bb_2.terminator_eq`, …) in the
-`minirust_unfold` simp set. -/
-elab "minirust_program " id:ident " from " path:str : command => do
+/-- The number of occurrences of `t` in `e` (as a tree). -/
+partial def countOcc (t e : Expr) : Nat :=
+  if e == t then 1 else match e with
+    | .app f a => countOcc t f + countOcc t a
+    | .lam _ ty b _ | .forallE _ ty b _ => countOcc t ty + countOcc t b
+    | .mdata _ b | .proj _ _ b => countOcc t b
+    | _ => 0
+
+/-- The command behind `minirust_program`. With `abstr := some (k, x)`, the program is a function
+of `x : Int`: the integer constant `Constant.Int k` (which must occur exactly once) is replaced by
+`Constant.Int x`, so that theorems can quantify over the value a program is run with. -/
+def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : CommandElabM Unit := do
   let file := (← getFileName)
   let dir := (System.FilePath.mk file).parent.getD "."
-  let p := dir / path.getString
+  let p := dir / path
   let contents ← IO.FS.readFile p
   let prog ← match MiniRust.Json.parseProgram contents with
     | .error e => throwError "cannot import {p}: {e}"
     | .ok prog => pure prog
+  let param := abstr.map (·.2)
+  -- `Constant.Int k` becomes `Constant.Int #0`; `toExpr` produces closed terms without binders,
+  -- so `#0` refers to the parameter's binder that `addParamDef`/`addFieldLemma` add.
+  let target : Option Expr := abstr.map fun (k, _) => toExpr (Constant.Int k)
+  let mut occurrences := 0
+  let abst (e : Expr) : Expr := match target with
+    | some t => e.replace fun s => if s == t then some (mkApp (mkConst ``Constant.Int) (mkBVar 0)) else none
+    | none => e
   let base := (← getCurrNamespace) ++ id.getId
   let mut fnEntries : List (Expr × Expr) := []
   for (fnName, f) in prog.functions do
@@ -100,23 +132,23 @@ elab "minirust_program " id:ident " from " path:str : command => do
     let mut bbEntries : List (Expr × Expr) := []
     for (bbName, b) in f.blocks do
       let bbConstName := fnBase ++ Name.mkSimple s!"bb_{bbName.id}"
-      addDef bbConstName (mkConst ``BasicBlock) (toExpr b)
-      let c := mkConst bbConstName
+      let bv := abst (toExpr b)
+      if bv.hasLooseBVars then occurrences := occurrences + 1
+      let c ← addParamDef bbConstName (mkConst ``BasicBlock) bv param
       addFieldLemma (bbConstName ++ `statements_eq) (mkApp (mkConst ``List [0]) (mkConst ``Statement))
-        (mkApp (mkConst ``BasicBlock.statements) c) (toExpr b.statements)
+        (mkApp (mkConst ``BasicBlock.statements) c) (abst (toExpr b.statements)) param
       addFieldLemma (bbConstName ++ `terminator_eq) (mkConst ``Terminator)
-        (mkApp (mkConst ``BasicBlock.terminator) c) (toExpr b.terminator)
+        (mkApp (mkConst ``BasicBlock.terminator) c) (abst (toExpr b.terminator)) param
       addFieldLemma (bbConstName ++ `kind_eq) (mkConst ``BbKind)
-        (mkApp (mkConst ``BasicBlock.kind) c) (toExpr b.kind)
+        (mkApp (mkConst ``BasicBlock.kind) c) (toExpr b.kind) param
       bbEntries := bbEntries ++ [(toExpr bbName, c)]
     let blocks := mkPairList (mkConst ``BbName) (mkConst ``BasicBlock) bbEntries
     let fnVal := mkAppN (mkConst ``Function.mk)
       #[toExpr f.locals, toExpr f.args, toExpr f.ret, toExpr f.calling_convention, blocks,
         toExpr f.start, toExpr f.implicit_writes]
-    addDef fnBase (mkConst ``Function) fnVal
-    let c := mkConst fnBase
+    let c ← addParamDef fnBase (mkConst ``Function) fnVal param
     let fld (n : Name) (ty rhs : Expr) :=
-      addFieldLemma (fnBase ++ (n.appendAfter "_eq")) ty (mkApp (mkConst (``Function ++ n)) c) rhs
+      addFieldLemma (fnBase ++ (n.appendAfter "_eq")) ty (mkApp (mkConst (``Function ++ n)) c) rhs param
     fld `locals (toTypeExpr (Map LocalName Ty)) (toExpr f.locals)
     fld `args (toTypeExpr (List LocalName)) (toExpr f.args)
     fld `ret (mkConst ``LocalName) (toExpr f.ret)
@@ -126,18 +158,41 @@ elab "minirust_program " id:ident " from " path:str : command => do
     fld `start (mkConst ``BbName) (toExpr f.start)
     fld `implicit_writes (mkConst ``Bool) (toExpr f.implicit_writes)
     fnEntries := fnEntries ++ [(toExpr fnName, c)]
+  if let some t := target then
+    let n : Nat := prog.functions.foldl (fun acc (_, f) =>
+      f.blocks.foldl (fun acc (_, b) => acc + countOcc t (toExpr b)) acc) 0
+    unless n == 1 && occurrences == 1 do
+      throwError "minirust_program: the constant to abstract must occur exactly once in the \
+        program (found {n} times)"
   let functions := mkPairList (mkConst ``FnName) (mkConst ``Function) fnEntries
   let progVal := mkAppN (mkConst ``Program.mk)
     #[functions, toExpr prog.start, toExpr prog.globals, toExpr prog.traits, toExpr prog.vtables]
-  addDef base (mkConst ``Program) progVal
-  let c := mkConst base
+  let c ← addParamDef base (mkConst ``Program) progVal param
   let fld (n : Name) (ty rhs : Expr) :=
-    addFieldLemma (base ++ (n.appendAfter "_eq")) ty (mkApp (mkConst (``Program ++ n)) c) rhs
+    addFieldLemma (base ++ (n.appendAfter "_eq")) ty (mkApp (mkConst (``Program ++ n)) c) rhs param
   fld `functions (mkApp (mkConst ``List [0]) (mkApp2 (mkConst ``Prod [0, 0]) (mkConst ``FnName)
       (mkConst ``Function))) functions
   fld `start (mkConst ``FnName) (toExpr prog.start)
   fld `globals (toTypeExpr (Map GlobalName Global)) (toExpr prog.globals)
   fld `traits (toTypeExpr (Map TraitName (List TraitMethodName))) (toExpr prog.traits)
   fld `vtables (toTypeExpr (Map VTableName VTable)) (toExpr prog.vtables)
+
+/-- `minirust_program name from "file.json"`: define `name : MiniRust.Program` from a
+`minimize` JSON dump.
+
+To keep proof states small, every function is its own constant `name.fn_<id>` and every basic
+block `name.fn_<id>.bb_<id>`; the fields of these constants are available as `rfl` lemmas
+(`name.functions_eq`, `name.fn_0.blocks_eq`, `name.fn_0.bb_2.terminator_eq`, …) in the
+`minirust_unfold` simp set. -/
+elab "minirust_program " id:ident " from " path:str : command =>
+  elabProgram id path.getString none
+
+/-- `minirust_program name from "file.json" abstracting k as x`: as above, but `name : Int →
+MiniRust.Program`, with the integer constant `k` (it must occur exactly once in the program,
+e.g. the argument `main` passes to the function under study) replaced by the parameter. Only the
+blocks and functions that contain it take the parameter. `name k` is the program in the file. -/
+elab "minirust_program " id:ident " from " path:str " abstracting " k:num " as " x:ident :
+    command =>
+  elabProgram id path.getString (some (k.getNat, x.getId))
 
 end MiniRust

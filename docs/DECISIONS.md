@@ -137,3 +137,96 @@ Template:
 - Why: see `src/Examples/Triples/Count.lean`; with an inline lambda, `simp` normalised the
   invariant (moving conjuncts across existentials) and the anonymous constructor no longer
   matched it.
+
+## 2026-12-01: Harness: one child process per test, minirun's result stored as `reference`
+- Context: step 3 needs a `timeout` category, `minirun`'s result and wall time stored with each
+  test, and a wall-time comparison of `interp` against `minirun`. `interp` is pure Lean code, so
+  an in-process run cannot be interrupted (cancellation is only checked in `IO`).
+- Decision:
+  - The exporter runs `minirun` on every translated program and stores its result (outcome, UB
+    message, stdout, stderr, exit code, process wall time) as `reference`; `minirun_verified`
+    says whether it equals `expected`. `--reference-only` refreshes it without re-exporting
+    (re-exports renumber blocks), and the manifest records the `reference_jobs` used.
+  - `lake exe minirust-lean test` runs each test in a child process (`minirust-lean run-one`,
+    which prints one JSON result), up to `--jobs` at a time, and kills it after `--timeout`
+    seconds (category `timeout`). The comparison is still against `reference`.
+  - `coverage_report.py` runs each suite with the manifest's `reference_jobs`, so both wall times
+    (process start to exit, JSON import included) are measured the same way.
+- Why: a real wall-clock timeout, isolation of crashes and memory blow-ups, and parallelism for
+  the large suites, all outside the trusted code (the harness is not trusted). Process start-up
+  costs a few milliseconds per test.
+- Keeps open: the comparison logic is unchanged, so a suite whose exporter has no `reference`
+  yet still falls back to `expected` when `minirun_verified`.
+
+## 2026-12-01: Theorems over a program's input: `minirust_program … abstracting k as x`
+- Context: Javier asked for `factorial`/`fibonacci` proved for every `n` whose result fits in a
+  `u64`, not only for the `n` that `main` passes. MiniRust programs have no input: the argument
+  is a constant in `main`.
+- Decision: `minirust_program name from "f.json" abstracting k as x` defines `name : Int →
+  Program`, replacing the integer constant `k` (it must occur exactly once) by the parameter. Only
+  the blocks and functions that contain it take the parameter; their field lemmas become
+  `∀ x, …`. `name k` is the program in the file. Theorems then quantify over `x`
+  (`factorial_spec`: all `0 ≤ n ≤ 20`; `fibonacci_spec`: all `0 ≤ n ≤ 93`).
+- Why: the theorem is about the compiled program, with nothing but the constant changed, and
+  needs no function-call rule (which the proof layer does not have yet: it would be the next
+  step towards modular proofs, a spec per function).
+
+## 2026-12-01: Loops over arbitrary integers: byte recomposition, `u64Bytes`, invariants with side conditions
+- Context: in `count_spec` the counter stays below 256, so its upper bytes are 0 and decoding
+  them simplified by accident. A `u64` that holds `j!` comes back from memory as the sum
+  `((x / 2^56 * 256 + x / 2^48 % 256) * 256 + …) + x % 256`, which grows every iteration and makes
+  the overflow checks undecidable.
+- Decision:
+  - Simproc `reduceIntByteRecompose` (`Proof/Unfold.lean`): rewrites the complete recomposition
+    (shape `_ * 256 + x % 256`) to `x` when `omega` proves it from `0 ≤ x < 256^n`.
+  - `u64Bytes v` (`Proof/Bytes.lean`): the exact bytes symbolic execution writes for `v`;
+    `u64Bytes_small` for `v < 256`.
+  - Invariants quantify the byte arrays and state `bytes = u64Bytes v` as side conditions, so the
+    back edge unifies (`Leads.here ⟨…, rfl⟩`) with whatever form `simp` produced, and the byte
+    equalities are separate small goals.
+  - Non-linear facts (`r * (j + 1) < 2^64`, `0 ≤ r * (j + 1)`) are hypotheses: `omega` treats a
+    product of variables as an atom, so it uses them but cannot derive them.
+- Why: generic for any integer loop variable, and all proofs stay kernel-checked.
+
+## 2026-12-01: Proofs with several theorems: sequential elaboration until the proof layer has a lock
+- Context: `factorial_spec`/`fibonacci_spec` failed with "maximum recursion depth" inside the
+  symbolic-execution `simp`, under `lake build` and `lake env lean` alike, while the same loop
+  lemma passed in a file of its own. Cause: Lean elaborates the theorems of a file in parallel, and
+  the `omega` simprocs of `minirust_exec` keep their facts and cache in global `IO.Ref`s
+  (`Simprocs.omegaFacts`/`omegaCache`), so two proofs overwrote each other's facts and read each
+  other's cached results. (An earlier guess, concrete postconditions, was wrong.)
+- Decision: the two files set `Elab.async false`; the proof layer gets a lock around the `simp`
+  call in plan step 4 (developed on the `step4-performance` branch), after which the option goes.
+- Also: loop lemmas take the postcondition as an irreducible `PrintsFactorial n Q`/`PrintsFib n Q`
+  (unfolded only once the program has stopped), and their statement is generic in `Q`; the exit
+  proves the leak check from a `hnoheap` fact derived from the invariant.
+
+## 2026-12-01: `Std.WP`/`vcgen` replace `Std.Do`/`mvcgen`; `vcgen` is not the symbolic executor
+- Context: Lean deprecated `mvcgen` (2026-08-21) and the `Std.Do` proof mode (2026-09-23) in favour
+  of `Std.WP` and `vcgen` (reference for 4.37.0-rc1; same syntax in our 4.36.0, still marked
+  experimental). Javier approved the switch.
+- Decision: `Proof/WP.lean` now uses `Std.WP` (`MachineM` gets `WPMonad MachineM (Oracle → Machine
+  → Prop) EStack⟨Outcome → Machine → Prop⟩` from the transformer instances): adequacy `wp_eq`,
+  `triple_iff`, `Leads.of_triple`, `Leads.of_wp`, `@[spec]` for `pick` and `liftResult`.
+  Symbolic execution stays on the `simp`-based path.
+- Why: measured on the same step (print42 step 3, after the single-thread lemma), `vcgen` generated
+  18 verification conditions in 0.5 s and `grind` closed 2 in 1.4 s: `vcgen` does not reduce on
+  the concrete program, it splits on the shape of statements (`wp (eval_value value✝)`), so it
+  would need a `@[spec]` per evaluation function and ground reduction. The `simp` path does the
+  whole step, closed, in ~1.5 s. `vcgen` remains the tool for function-level specs.
+
+## 2026-12-01: Step 4.1/4.2: curated simp set, single-thread step lemma, lock
+- Decision:
+  - `minirust_simp` is `simp only [minirust_simps, ↓minirust_unfold, run' equations, the default
+    simprocs named explicitly, minirust_unfold, *]`. `minirust_simps` (`Proof/SimpSet.lean`, ~280
+    lemmas) was harvested with `simp?` from every step of the seven example proofs
+    (`minirust.collectSimp`) and from encode/decode micro-tests. `minirust.fullSimp` falls back to
+    the default set; a proof that needs it reveals a missing lemma.
+  - `step_run'_single` (`Proof/Step.lean`): for one enabled thread, `Machine.step` is "the oracle
+    answers 0, then `stepBody`" (the rest of `step`, verbatim); `minirust_exec` rewrites with it
+    first (side conditions by `rfl` on a concrete machine).
+  - `execLock`: `minirust_exec` holds a lock around its `simp` call (the `omega` facts/cache are
+    global); the proofs no longer need `Elab.async false`.
+  - `reduceIntEqByOmega`/`reduceNatEqByOmega`: `=` on symbolic integers decided by `omega`.
+- Why (measured): one step 18.5 s → 1.5 s; whole proofs 2.8–4.2× faster (`docs/PROGRESS.md`).
+  Nothing changes `interp`; the per-test gate is unchanged.

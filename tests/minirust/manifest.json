@@ -26,7 +26,14 @@
       },
       "json": "json/pass/align.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "0\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 3
+      }
     },
     {
       "id": "pass/align_of_val",
@@ -43,7 +50,14 @@
       },
       "json": "json/pass/align_of_val.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 21
+      }
     },
     {
       "id": "pass/array",
@@ -60,7 +74,14 @@
       },
       "json": "json/pass/array.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "0\n1\n2\n3\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 14
+      }
     },
     {
       "id": "pass/atomic",
@@ -77,7 +98,14 @@
       },
       "json": "json/pass/atomic.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "1\n2\n3\n2\n3\n3\n6\n3\n2\n6\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 22
+      }
     },
     {
       "id": "pass/bool",
@@ -94,7 +122,14 @@
       },
       "json": "json/pass/bool.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 4
+      }
     },
     {
       "id": "pass/calls",
@@ -111,7 +146,14 @@
       },
       "json": "json/pass/calls.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n42\ntrue\n3628800\n11\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 36
+      }
     },
     {
       "id": "pass/casts",
@@ -128,7 +170,14 @@
       },
       "json": "json/pass/casts.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "0\n42\n0\n-1\n255\n24\n1\n0\n0\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 22
+      }
     },
     {
       "id": "pass/catch_unwind",
@@ -145,7 +194,14 @@
       },
       "json": "json/pass/catch_unwind.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "0\n1\n2\n3\n4\n5\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 55
+      }
     },
     {
       "id": "pass/closure",
@@ -162,7 +218,14 @@
       },
       "json": "json/pass/closure.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 17
+      }
     },
     {
       "id": "pass/closure_iterator_combinator",
@@ -179,7 +242,14 @@
       },
       "json": "json/pass/closure_iterator_combinator.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 285
+      }
     },
     {
       "id": "pass/const",
@@ -196,7 +266,14 @@
       },
       "json": "json/pass/const.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 45
+      }
     },
     {
       "id": "pass/const_gap",
@@ -213,7 +290,14 @@
       },
       "json": "json/pass/const_gap.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n3\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 13
+      }
     },
     {
       "id": "pass/drop",
@@ -230,7 +314,14 @@
       },
       "json": "json/pass/drop.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "42\n42\n42\n42\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 30
+      }
     },
     {
       "id": "pass/enum_direct_tag",
@@ -247,7 +338,14 @@
       },
       "json": "json/pass/enum_direct_tag.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 18
+      }
     },
     {
       "id": "pass/enum_niche_tag",
@@ -264,7 +362,14 @@
       },
       "json": "json/pass/enum_niche_tag.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 55
+      }
     },
     {
       "id": "pass/enums",
@@ -281,7 +386,14 @@
       },
       "json": "json/pass/enums.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 16
+      }
     },
     {
       "id": "pass/exit",
@@ -298,7 +410,14 @@
       },
       "json": "json/pass/exit.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 8
+      }
     },
     {
       "id": "pass/fn_def",
@@ -315,7 +434,14 @@
       },
       "json": "json/pass/fn_def.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 12
+      }
     },
     {
       "id": "pass/fn_ptr",
@@ -332,7 +458,14 @@
       },
       "json": "json/pass/fn_ptr.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 8
+      }
     },
     {
       "id": "pass/generic_promoted",
@@ -349,7 +482,14 @@
       },
       "json": "json/pass/generic_promoted.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "1\n2\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 10
+      }
     },
     {
       "id": "pass/generics",
@@ -366,7 +506,14 @@
       },
       "json": "json/pass/generics.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "21\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 18
+      }
     },
     {
       "id": "pass/i64",
@@ -383,7 +530,14 @@
       },
       "json": "json/pass/i64.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "52\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 10
+      }
     },
     {
       "id": "pass/if",
@@ -400,7 +554,14 @@
       },
       "json": "json/pass/if.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "1\n10\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 9
+      }
     },
     {
       "id": "pass/intrinsic_alloc_dealloc",
@@ -417,7 +578,14 @@
       },
       "json": "json/pass/intrinsic_alloc_dealloc.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "24\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 7
+      }
     },
     {
       "id": "pass/iter",
@@ -434,7 +602,14 @@
       },
       "json": "json/pass/iter.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 27
+      }
     },
     {
       "id": "pass/let_underscore_place_mention",
@@ -451,7 +626,14 @@
       },
       "json": "json/pass/let_underscore_place_mention.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 11
+      }
     },
     {
       "id": "pass/locks",
@@ -468,7 +650,14 @@
       },
       "json": "json/pass/locks.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "0\n1\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 11
+      }
     },
     {
       "id": "pass/match",
@@ -485,7 +674,14 @@
       },
       "json": "json/pass/match.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "1\n10\n111\n1110\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 22
+      }
     },
     {
       "id": "pass/mut_static",
@@ -502,7 +698,14 @@
       },
       "json": "json/pass/mut_static.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 9
+      }
     },
     {
       "id": "pass/never",
@@ -519,7 +722,14 @@
       },
       "json": "json/pass/never.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 5
+      }
     },
     {
       "id": "pass/no_provenance_zero_sized",
@@ -538,7 +748,14 @@
       },
       "json": "json/pass/no_provenance_zero_sized.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 24
+      }
     },
     {
       "id": "pass/nullary_op.ub_check",
@@ -558,7 +775,14 @@
       },
       "json": "json/pass/nullary_op.ub_check.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 21
+      }
     },
     {
       "id": "pass/nullary_op.no_ub_check",
@@ -578,7 +802,14 @@
       },
       "json": "json/pass/nullary_op.no_ub_check.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 22
+      }
     },
     {
       "id": "pass/ops",
@@ -595,7 +826,14 @@
       },
       "json": "json/pass/ops.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 194
+      }
     },
     {
       "id": "pass/overflow",
@@ -614,7 +852,14 @@
       },
       "json": "json/pass/overflow.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "0\n0\n255\n-2147483648\n-2147483648\n2147483647\n2147483647\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 17
+      }
     },
     {
       "id": "pass/packed",
@@ -631,7 +876,14 @@
       },
       "json": "json/pass/packed.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 23
+      }
     },
     {
       "id": "pass/ptr.basic",
@@ -650,7 +902,14 @@
       },
       "json": "json/pass/ptr.basic.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 97
+      }
     },
     {
       "id": "pass/ptr.tree",
@@ -671,7 +930,14 @@
       },
       "json": "json/pass/ptr.tree.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 107
+      }
     },
     {
       "id": "pass/ref",
@@ -688,7 +954,14 @@
       },
       "json": "json/pass/ref.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 15
+      }
     },
     {
       "id": "pass/ref_mut",
@@ -705,7 +978,14 @@
       },
       "json": "json/pass/ref_mut.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "3\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 10
+      }
     },
     {
       "id": "pass/relocation",
@@ -722,7 +1002,14 @@
       },
       "json": "json/pass/relocation.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n3\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 6
+      }
     },
     {
       "id": "pass/relocation2",
@@ -739,7 +1026,14 @@
       },
       "json": "json/pass/relocation2.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n3\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 9
+      }
     },
     {
       "id": "pass/repeat",
@@ -756,7 +1050,14 @@
       },
       "json": "json/pass/repeat.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n2\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 8
+      }
     },
     {
       "id": "pass/scalar_tuple",
@@ -773,7 +1074,14 @@
       },
       "json": "json/pass/scalar_tuple.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n2\n2\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 11
+      }
     },
     {
       "id": "pass/size_of_val",
@@ -790,7 +1098,14 @@
       },
       "json": "json/pass/size_of_val.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 45
+      }
     },
     {
       "id": "pass/slice",
@@ -807,7 +1122,14 @@
       },
       "json": "json/pass/slice.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 300
+      }
     },
     {
       "id": "pass/small_arrays",
@@ -824,7 +1146,14 @@
       },
       "json": "json/pass/small_arrays.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "2\n2\n2\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 11
+      }
     },
     {
       "id": "pass/spawn",
@@ -841,7 +1170,14 @@
       },
       "json": "json/pass/spawn.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "1\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 14
+      }
     },
     {
       "id": "pass/static",
@@ -858,7 +1194,14 @@
       },
       "json": "json/pass/static.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 10
+      }
     },
     {
       "id": "pass/stderr",
@@ -875,7 +1218,14 @@
       },
       "json": "json/pass/stderr.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "42\n",
+        "exit_code": 0,
+        "time_ms": 8
+      }
     },
     {
       "id": "pass/stdlib_mir",
@@ -892,7 +1242,14 @@
       },
       "json": "json/pass/stdlib_mir.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 689
+      }
     },
     {
       "id": "pass/stdout",
@@ -909,7 +1266,14 @@
       },
       "json": "json/pass/stdout.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "42\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 11
+      }
     },
     {
       "id": "pass/str",
@@ -926,7 +1290,14 @@
       },
       "json": "json/pass/str.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 75
+      }
     },
     {
       "id": "pass/struct",
@@ -943,7 +1314,14 @@
       },
       "json": "json/pass/struct.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "21\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 9
+      }
     },
     {
       "id": "pass/trait",
@@ -960,7 +1338,14 @@
       },
       "json": "json/pass/trait.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 14
+      }
     },
     {
       "id": "pass/trait_object",
@@ -977,7 +1362,14 @@
       },
       "json": "json/pass/trait_object.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 41
+      }
     },
     {
       "id": "pass/tree_borrows/box-non-unpin",
@@ -996,7 +1388,14 @@
       },
       "json": "json/pass/tree_borrows/box-non-unpin.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 27
+      }
     },
     {
       "id": "pass/tree_borrows/cell_inside_slice",
@@ -1015,7 +1414,14 @@
       },
       "json": "json/pass/tree_borrows/cell_inside_slice.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 108
+      }
     },
     {
       "id": "pass/tree_borrows/cell_inside_slice_lazy_write_to_surrounding",
@@ -1034,7 +1440,14 @@
       },
       "json": "json/pass/tree_borrows/cell_inside_slice_lazy_write_to_surrounding.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 45
+      }
     },
     {
       "id": "pass/tree_borrows/cell_inside_struct",
@@ -1053,7 +1466,14 @@
       },
       "json": "json/pass/tree_borrows/cell_inside_struct.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 25
+      }
     },
     {
       "id": "pass/tree_borrows/cell_lazy_write_to_surrounding",
@@ -1072,7 +1492,14 @@
       },
       "json": "json/pass/tree_borrows/cell_lazy_write_to_surrounding.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 40
+      }
     },
     {
       "id": "pass/tree_borrows/deallocate_interior_mut_protector",
@@ -1091,7 +1518,14 @@
       },
       "json": "json/pass/tree_borrows/deallocate_interior_mut_protector.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 4
+      }
     },
     {
       "id": "pass/tree_borrows/deallocate_zero_sized_protector",
@@ -1110,7 +1544,14 @@
       },
       "json": "json/pass/tree_borrows/deallocate_zero_sized_protector.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 5
+      }
     },
     {
       "id": "pass/tree_borrows/end_of_protector",
@@ -1129,7 +1570,14 @@
       },
       "json": "json/pass/tree_borrows/end_of_protector.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 6
+      }
     },
     {
       "id": "pass/tree_borrows/no_implicit_writes",
@@ -1148,7 +1596,14 @@
       },
       "json": "json/pass/tree_borrows/no_implicit_writes.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 32
+      }
     },
     {
       "id": "pass/tree_borrows/non_accessed_protector",
@@ -1167,7 +1622,14 @@
       },
       "json": "json/pass/tree_borrows/non_accessed_protector.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 15
+      }
     },
     {
       "id": "pass/tree_borrows/protector_end_access_special_cases",
@@ -1186,7 +1648,14 @@
       },
       "json": "json/pass/tree_borrows/protector_end_access_special_cases.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 36
+      }
     },
     {
       "id": "pass/tree_borrows/rustc_no_writable_on_as_mut_ptr",
@@ -1206,7 +1675,14 @@
       },
       "json": "json/pass/tree_borrows/rustc_no_writable_on_as_mut_ptr.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 7
+      }
     },
     {
       "id": "pass/tree_borrows/sb_fails",
@@ -1225,7 +1701,14 @@
       },
       "json": "json/pass/tree_borrows/sb_fails.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 21
+      }
     },
     {
       "id": "pass/tree_borrows/spurious_read",
@@ -1244,7 +1727,14 @@
       },
       "json": "json/pass/tree_borrows/spurious_read.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 26
+      }
     },
     {
       "id": "pass/tree_borrows/transmute_unsafecell",
@@ -1263,7 +1753,14 @@
       },
       "json": "json/pass/tree_borrows/transmute_unsafecell.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 11
+      }
     },
     {
       "id": "pass/tree_borrows/tree_borrows",
@@ -1282,7 +1779,14 @@
       },
       "json": "json/pass/tree_borrows/tree_borrows.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 72
+      }
     },
     {
       "id": "pass/tree_borrows/two_phase_interior_mut",
@@ -1301,7 +1805,14 @@
       },
       "json": "json/pass/tree_borrows/two_phase_interior_mut.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 35
+      }
     },
     {
       "id": "pass/tree_borrows/zero_sized_cell_lazy_write_to_surrounding",
@@ -1320,7 +1831,14 @@
       },
       "json": "json/pass/tree_borrows/zero_sized_cell_lazy_write_to_surrounding.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 38
+      }
     },
     {
       "id": "pass/trivial_generic",
@@ -1337,7 +1855,14 @@
       },
       "json": "json/pass/trivial_generic.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 3
+      }
     },
     {
       "id": "pass/tuples",
@@ -1354,7 +1879,14 @@
       },
       "json": "json/pass/tuples.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "18\n20\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 19
+      }
     },
     {
       "id": "pass/union",
@@ -1371,7 +1903,14 @@
       },
       "json": "json/pass/union.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "20\n",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 21
+      }
     },
     {
       "id": "pass/zero_size_access.basic",
@@ -1390,7 +1929,14 @@
       },
       "json": "json/pass/zero_size_access.basic.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 9
+      }
     },
     {
       "id": "pass/zero_size_access.tree",
@@ -1411,7 +1957,14 @@
       },
       "json": "json/pass/zero_size_access.tree.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 9
+      }
     },
     {
       "id": "pass/zst",
@@ -1428,7 +1981,14 @@
       },
       "json": "json/pass/zst.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "stop",
+        "stdout": "",
+        "stderr": "",
+        "exit_code": 0,
+        "time_ms": 11
+      }
     },
     {
       "id": "ub/assume",
@@ -1446,7 +2006,15 @@
       },
       "json": "json/ub/assume.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "`Assume` intrinsic called on condition that is violated",
+        "stdout": "",
+        "stderr": "fatal error: UB: `Assume` intrinsic called on condition that is violated\n",
+        "exit_code": 101,
+        "time_ms": 8
+      }
     },
     {
       "id": "ub/catch_unwind",
@@ -1464,7 +2032,15 @@
       },
       "json": "json/ub/catch_unwind.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "unwinding from a function where the caller did not specify an unwind_block",
+        "stdout": "",
+        "stderr": "fatal error: UB: unwinding from a function where the caller did not specify an unwind_block\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "ub/dangling_vtable",
@@ -1482,7 +2058,15 @@
       },
       "json": "json/ub/dangling_vtable.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "invalid pointer for vtable lookup",
+        "stdout": "",
+        "stderr": "fatal error: UB: invalid pointer for vtable lookup\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/deref_dangling_ref",
@@ -1500,7 +2084,15 @@
       },
       "json": "json/ub/deref_dangling_ref.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: non-dereferenceable safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/deref_null_ref",
@@ -1518,7 +2110,15 @@
       },
       "json": "json/ub/deref_null_ref.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: null safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: null safe pointer\n",
+        "exit_code": 101,
+        "time_ms": 12
+      }
     },
     {
       "id": "ub/deref_unaligned_ref",
@@ -1536,7 +2136,15 @@
       },
       "json": "json/ub/deref_unaligned_ref.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: unaligned safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
+        "exit_code": 101,
+        "time_ms": 8
+      }
     },
     {
       "id": "ub/destroy_prov",
@@ -1554,7 +2162,15 @@
       },
       "json": "json/ub/destroy_prov.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer without provenance",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
+        "exit_code": 101,
+        "time_ms": 4
+      }
     },
     {
       "id": "ub/div_by_zero",
@@ -1572,7 +2188,15 @@
       },
       "json": "json/ub/div_by_zero.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "division by zero",
+        "stdout": "",
+        "stderr": "fatal error: UB: division by zero\n",
+        "exit_code": 101,
+        "time_ms": 10
+      }
     },
     {
       "id": "ub/enum_mark_used_bytes",
@@ -1590,7 +2214,15 @@
       },
       "json": "json/ub/enum_mark_used_bytes.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "transmuted value is not valid at new type",
+        "stdout": "",
+        "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
+        "exit_code": 101,
+        "time_ms": 8
+      }
     },
     {
       "id": "ub/enum_niche_discriminant",
@@ -1608,7 +2240,15 @@
       },
       "json": "json/ub/enum_niche_discriminant.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "ValueExpr::GetDiscriminant encountered invalid discriminant.",
+        "stdout": "",
+        "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/enum_ub_discriminant",
@@ -1626,7 +2266,15 @@
       },
       "json": "json/ub/enum_ub_discriminant.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "ValueExpr::GetDiscriminant encountered invalid discriminant.",
+        "stdout": "",
+        "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/inv_bool",
@@ -1644,7 +2292,15 @@
       },
       "json": "json/ub/inv_bool.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "transmuted value is not valid at new type",
+        "stdout": "",
+        "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
+        "exit_code": 101,
+        "time_ms": 9
+      }
     },
     {
       "id": "ub/let_underscore_place_mention",
@@ -1662,7 +2318,15 @@
       },
       "json": "json/ub/let_underscore_place_mention.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer to dead allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer to dead allocation\n",
+        "exit_code": 101,
+        "time_ms": 8
+      }
     },
     {
       "id": "ub/null_fn_ptr",
@@ -1680,7 +2344,15 @@
       },
       "json": "json/ub/null_fn_ptr.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: null function pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: null function pointer\n",
+        "exit_code": 101,
+        "time_ms": 5
+      }
     },
     {
       "id": "ub/nullptr",
@@ -1698,7 +2370,15 @@
       },
       "json": "json/ub/nullptr.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer without provenance",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/ptr_add_overflow",
@@ -1716,7 +2396,15 @@
       },
       "json": "json/ub/ptr_add_overflow.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer outside the bounds of its allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer outside the bounds of its allocation\n",
+        "exit_code": 101,
+        "time_ms": 8
+      }
     },
     {
       "id": "ub/ptr_byte_order_matters",
@@ -1734,7 +2422,15 @@
       },
       "json": "json/ub/ptr_byte_order_matters.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer without provenance",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
+        "exit_code": 101,
+        "time_ms": 842
+      }
     },
     {
       "id": "ub/ptr_offset_from_unsigned",
@@ -1752,7 +2448,15 @@
       },
       "json": "json/ub/ptr_offset_from_unsigned.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "PtrOffsetFrom: negative result with `nonneg` flag set",
+        "stdout": "",
+        "stderr": "fatal error: UB: PtrOffsetFrom: negative result with `nonneg` flag set\n",
+        "exit_code": 101,
+        "time_ms": 11
+      }
     },
     {
       "id": "ub/ptr_offset_not_multiple",
@@ -1770,7 +2474,15 @@
       },
       "json": "json/ub/ptr_offset_not_multiple.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "non-zero remainder in exact division",
+        "stdout": "",
+        "stderr": "fatal error: UB: non-zero remainder in exact division\n",
+        "exit_code": 101,
+        "time_ms": 16
+      }
     },
     {
       "id": "ub/return_ref_to_local",
@@ -1788,7 +2500,15 @@
       },
       "json": "json/ub/return_ref_to_local.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "dereferencing pointer to dead allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: dereferencing pointer to dead allocation\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/slice_dangling",
@@ -1806,7 +2526,15 @@
       },
       "json": "json/ub/slice_dangling.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: non-dereferenceable safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
+        "exit_code": 101,
+        "time_ms": 19
+      }
     },
     {
       "id": "ub/tree_borrows/core/cell_inside_slice",
@@ -1826,7 +2554,15 @@
       },
       "json": "json/ub/tree_borrows/core/cell_inside_slice.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101,
+        "time_ms": 27
+      }
     },
     {
       "id": "ub/tree_borrows/core/cell_inside_struct",
@@ -1846,7 +2582,15 @@
       },
       "json": "json/ub/tree_borrows/core/cell_inside_struct.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101,
+        "time_ms": 17
+      }
     },
     {
       "id": "ub/tree_borrows/core/lazy_write_to_surrounding",
@@ -1866,7 +2610,15 @@
       },
       "json": "json/ub/tree_borrows/core/lazy_write_to_surrounding.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101,
+        "time_ms": 5
+      }
     },
     {
       "id": "ub/tree_borrows/core/mutable_ref_child_read_disabled",
@@ -1886,7 +2638,15 @@
       },
       "json": "json/ub/tree_borrows/core/mutable_ref_child_read_disabled.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 5
+      }
     },
     {
       "id": "ub/tree_borrows/core/mutable_ref_child_write_disabled",
@@ -1906,7 +2666,15 @@
       },
       "json": "json/ub/tree_borrows/core/mutable_ref_child_write_disabled.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 5
+      }
     },
     {
       "id": "ub/tree_borrows/core/mutable_ref_child_write_frozen",
@@ -1926,7 +2694,15 @@
       },
       "json": "json/ub/tree_borrows/core/mutable_ref_child_write_frozen.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101,
+        "time_ms": 5
+      }
     },
     {
       "id": "ub/tree_borrows/core/no_provenance_non_zero_sized",
@@ -1946,7 +2722,15 @@
       },
       "json": "json/ub/tree_borrows/core/no_provenance_non_zero_sized.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: non-dereferenceable safe pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/tree_borrows/core/offset_access_child_read_disabled",
@@ -1966,7 +2750,15 @@
       },
       "json": "json/ub/tree_borrows/core/offset_access_child_read_disabled.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 16
+      }
     },
     {
       "id": "ub/tree_borrows/core/offset_access_child_write_disabled",
@@ -1986,7 +2778,15 @@
       },
       "json": "json/ub/tree_borrows/core/offset_access_child_write_disabled.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 15
+      }
     },
     {
       "id": "ub/tree_borrows/core/offset_access_child_write_frozen",
@@ -2006,7 +2806,15 @@
       },
       "json": "json/ub/tree_borrows/core/offset_access_child_write_frozen.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101,
+        "time_ms": 17
+      }
     },
     {
       "id": "ub/tree_borrows/core/overlap_access_child_read_disabled",
@@ -2026,7 +2834,15 @@
       },
       "json": "json/ub/tree_borrows/core/overlap_access_child_read_disabled.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 5
+      }
     },
     {
       "id": "ub/tree_borrows/core/overlap_access_child_write_disabled",
@@ -2046,7 +2862,15 @@
       },
       "json": "json/ub/tree_borrows/core/overlap_access_child_write_disabled.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/tree_borrows/core/shared_ref_child_read_disabled",
@@ -2066,7 +2890,15 @@
       },
       "json": "json/ub/tree_borrows/core/shared_ref_child_read_disabled.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "ub/tree_borrows/implicit_writes/as_mut_ptr",
@@ -2087,7 +2919,15 @@
       },
       "json": "json/ub/tree_borrows/implicit_writes/as_mut_ptr.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/tree_borrows/implicit_writes/fnentry_invalidation",
@@ -2108,7 +2948,15 @@
       },
       "json": "json/ub/tree_borrows/implicit_writes/fnentry_invalidation.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 3
+      }
     },
     {
       "id": "ub/tree_borrows/implicit_writes/ptr_write",
@@ -2129,7 +2977,15 @@
       },
       "json": "json/ub/tree_borrows/implicit_writes/ptr_write.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "ub/tree_borrows/implicit_writes/ptr_write_box",
@@ -2150,7 +3006,15 @@
       },
       "json": "json/ub/tree_borrows/implicit_writes/ptr_write_box.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "ub/tree_borrows/implicit_writes/ptr_write_unsafe_cell",
@@ -2171,7 +3035,15 @@
       },
       "json": "json/ub/tree_borrows/implicit_writes/ptr_write_unsafe_cell.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101,
+        "time_ms": 9
+      }
     },
     {
       "id": "ub/tree_borrows/implicit_writes/static_memory_modification",
@@ -2192,7 +3064,15 @@
       },
       "json": "json/ub/tree_borrows/implicit_writes/static_memory_modification.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Frozen reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
+        "exit_code": 101,
+        "time_ms": 8
+      }
     },
     {
       "id": "ub/tree_borrows/protector/child_write_conflicted_reserved",
@@ -2212,7 +3092,15 @@
       },
       "json": "json/ub/tree_borrows/protector/child_write_conflicted_reserved.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write to protected Reserved reference that had a foreign read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
+        "exit_code": 101,
+        "time_ms": 15
+      }
     },
     {
       "id": "ub/tree_borrows/protector/deallocate_strong_protector",
@@ -2232,7 +3120,15 @@
       },
       "json": "json/ub/tree_borrows/protector/deallocate_strong_protector.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: deallocating strongly protected allocation",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: deallocating strongly protected allocation\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "ub/tree_borrows/protector/foreign_read_active",
@@ -2252,7 +3148,15 @@
       },
       "json": "json/ub/tree_borrows/protector/foreign_read_active.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "ub/tree_borrows/protector/foreign_write_active",
@@ -2272,7 +3176,15 @@
       },
       "json": "json/ub/tree_borrows/protector/foreign_write_active.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101,
+        "time_ms": 15
+      }
     },
     {
       "id": "ub/tree_borrows/protector/foreign_write_frozen",
@@ -2292,7 +3204,15 @@
       },
       "json": "json/ub/tree_borrows/protector/foreign_write_frozen.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign write of protected Frozen reference which had a local read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Frozen reference which had a local read\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "ub/tree_borrows/protector/foreign_write_reserved",
@@ -2312,7 +3232,15 @@
       },
       "json": "json/ub/tree_borrows/protector/foreign_write_reserved.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign write of protected Reserved reference which had a local read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Reserved reference which had a local read\n",
+        "exit_code": 101,
+        "time_ms": 12
+      }
     },
     {
       "id": "ub/tree_borrows/protector/non_accessed_conflicted_reserved",
@@ -2332,7 +3260,15 @@
       },
       "json": "json/ub/tree_borrows/protector/non_accessed_conflicted_reserved.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write to protected Reserved reference that had a foreign read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
+        "exit_code": 101,
+        "time_ms": 13
+      }
     },
     {
       "id": "ub/tree_borrows/protector/protector_end_read",
@@ -2352,7 +3288,15 @@
       },
       "json": "json/ub/tree_borrows/protector/protector_end_read.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write to protected Reserved reference that had a foreign read",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
+        "exit_code": 101,
+        "time_ms": 18
+      }
     },
     {
       "id": "ub/tree_borrows/protector/protector_end_write",
@@ -2372,7 +3316,15 @@
       },
       "json": "json/ub/tree_borrows/protector/protector_end_write.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local read of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 11
+      }
     },
     {
       "id": "ub/tree_borrows/protector/reservedim_spurious_write.without",
@@ -2394,7 +3346,15 @@
       },
       "json": "json/ub/tree_borrows/protector/reservedim_spurious_write.without.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 24
+      }
     },
     {
       "id": "ub/tree_borrows/protector/reservedim_spurious_write.with",
@@ -2416,7 +3376,15 @@
       },
       "json": "json/ub/tree_borrows/protector/reservedim_spurious_write.with.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: local write of Disabled reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
+        "exit_code": 101,
+        "time_ms": 28
+      }
     },
     {
       "id": "ub/tree_borrows/protector/zero_size",
@@ -2436,7 +3404,15 @@
       },
       "json": "json/ub/tree_borrows/protector/zero_size.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Tree Borrows: foreign read of protected Unique reference",
+        "stdout": "",
+        "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
+        "exit_code": 101,
+        "time_ms": 11
+      }
     },
     {
       "id": "ub/unaligned",
@@ -2454,7 +3430,15 @@
       },
       "json": "json/ub/unaligned.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "loading from a place based on a misaligned pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
+        "exit_code": 101,
+        "time_ms": 11
+      }
     },
     {
       "id": "ub/unaligned_zst",
@@ -2472,7 +3456,15 @@
       },
       "json": "json/ub/unaligned_zst.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "loading from a place based on a misaligned pointer",
+        "stdout": "",
+        "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
+        "exit_code": 101,
+        "time_ms": 13
+      }
     },
     {
       "id": "ub/wrong_vtable",
@@ -2490,7 +3482,15 @@
       },
       "json": "json/ub/wrong_vtable.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "ub",
+        "ub_message": "Value::Ptr: invalid vtable in metadata",
+        "stdout": "",
+        "stderr": "fatal error: UB: Value::Ptr: invalid vtable in metadata\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "panic/array_out_of_bounds",
@@ -2507,7 +3507,14 @@
       },
       "json": "json/panic/array_out_of_bounds.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "abort",
+        "stdout": "",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101,
+        "time_ms": 7
+      }
     },
     {
       "id": "panic/assert",
@@ -2524,7 +3531,14 @@
       },
       "json": "json/panic/assert.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "abort",
+        "stdout": "",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "panic/catch_unwind_abort",
@@ -2544,7 +3558,14 @@
       },
       "json": "json/panic/catch_unwind_abort.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "abort",
+        "stdout": "0\n1\n",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101,
+        "time_ms": 8
+      }
     },
     {
       "id": "panic/slice_out_of_bounds",
@@ -2561,7 +3582,14 @@
       },
       "json": "json/panic/slice_out_of_bounds.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "abort",
+        "stdout": "",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101,
+        "time_ms": 6
+      }
     },
     {
       "id": "panic/struct_abort",
@@ -2581,7 +3609,14 @@
       },
       "json": "json/panic/struct_abort.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "abort",
+        "stdout": "20\n25\n33\n50\n100\n",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101,
+        "time_ms": 13
+      }
     },
     {
       "id": "panic/struct_unwind",
@@ -2598,7 +3633,16 @@
       },
       "json": "json/panic/struct_unwind.json",
       "translation": "ok",
-      "minirun_verified": true
+      "minirun_verified": true,
+      "reference": {
+        "outcome": "abort",
+        "stdout": "20\n25\n33\n50\n100\n0\n1\n2\n3\n4\n5\n",
+        "stderr": "fatal error: program aborted\n",
+        "exit_code": 101,
+        "time_ms": 18
+      }
     }
-  ]
+  ],
+  "reference_generated_at": "2026-12-01T12:51:25+00:00",
+  "reference_jobs": 16
 }

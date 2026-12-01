@@ -104,9 +104,14 @@ scripts/check_trusted.sh                             trusted-base check (axioms,
 lake update                       # first time only, after you write the lakefile (pins Mathlib v4.36.0)
 lake exe cache get                # fetch Mathlib build cache
 lake build
-lake exe minirust-lean test tests/minirust/manifest.json      # run a suite, compare with minirun
+lake exe minirust-lean test tests/minirust/manifest.json [--jobs N --timeout S]  # run a suite, compare with minirun
+python3 -I scripts/coverage_report.py                         # run every exported suite, write docs/COVERAGE.md
 lake exe minirust-lean run tests/minirust/json/pass/bool.json # run one program
 scripts/check_trusted.sh                                      # no sorry/partial/native_decide/axioms under interp + theorems
+python3 -I scripts/compare_results.py docs/perf/baseline-minirust.json build/results-minirust.json  # step-4 gate: no test may stop agreeing
+lake env lean -Dweak.minirust.profileSteps=true F.lean        # time of every symbolic step (and goal size)
+lake env lean -Dweak.minirust.collectSimp=true F.lean         # simp? per step: lemmas the curated set may be missing
+lake env lean -Dweak.minirust.fullSimp=true F.lean            # fallback: whole default simp set instead of minirust_simps
 
 # Rust toolchain: pinned in PINS.toml [rust_toolchain], installed by rustup (not vendored)
 python3 -I scripts/setup_toolchain.py                         # install nightly-2026-05-01 + rustc-dev, rust-src, miri…; verify commit & hashes
@@ -114,6 +119,7 @@ python3 -I scripts/setup_toolchain.py                         # install nightly-
 # MiniRust oracle + exported suite
 python3 -I scripts/export_minirust_tests.py --verify         # build, export, check with minirun
 python3 -I scripts/export_minirust_tests.py --skip-build --filter ub/ --verify
+python3 -I scripts/export_minirust_tests.py --reference-only  # re-run minirun only, refresh `reference` + wall times
 build/minirust-target/release/minirun [--minirust-tree-borrows] tests/minirust/json/pass/bool.json
 scripts/minimize.sh --minimize-dump=json file.rs > file.json   # any Rust file -> MiniRust JSON
 scripts/minimize.sh [--minirust-tree-borrows] file.rs          # translate and run with minirun's semantics
@@ -202,7 +208,8 @@ Further rules for the suites:
 
 ## How to work
 
-- Follow the plan in `docs/BRIEF.md` ("Implementation plan", steps 1–6) in order. Don't start
+- Follow the plan in `docs/BRIEF.md` ("Implementation plan", steps 1–7; step 4, performance, is
+  detailed in `docs/PERFORMANCE.md`) in order. Don't start
   step N+1 until step N meets its bar. The first milestone is the end of step 3, checklist in
   "Definition of done".
 - Keep `docs/PROGRESS.md` current: the step you're on, pass rates, what's next, blockers. Update

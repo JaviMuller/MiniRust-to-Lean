@@ -36,6 +36,7 @@ applies. `tests/minirust/manifest.json` is the existing example; its shape is:
 ```jsonc
 {
   "corpus": "minirust", "minirust_commit": "...", "rust_toolchain": "nightly-2026-05-01",
+  "reference_generated_at": "...", "reference_jobs": 16,   // minirun runs in parallel; wall times depend on it
   "tests": [{
     "id": "ub/tree_borrows/protector/reservedim_spurious_write.with",   // path + revision
     "suite": "ub", "source": "tests/minirust/upstream/ub/…/reservedim_spurious_write.rs",
@@ -44,7 +45,9 @@ applies. `tests/minirust/manifest.json` is the existing example; its shape is:
     "translation": "ok", "json": "json/ub/…/reservedim_spurious_write.with.json",
     "expected": { "outcome": "ub",            // stop | abort | ub | deadlock | memory_leak | ill_formed
                   "ub_message": "…", "stdout": "", "stderr": "fatal error: UB: …", "exit_code": 101 },
-    "minirun_verified": true
+    "reference": { "outcome": "ub", "ub_message": "…", "stdout": "", "stderr": "fatal error: UB: …",
+                   "exit_code": 101, "time_ms": 12 },   // minirun's own result on json/: what interp is compared against
+    "minirun_verified": true                            // reference == expected (else "minirun_mismatch": why)
     // other suites add: "oracle", "skipped"/"adapted" + "reason", "translation_error"
   }]
 }
