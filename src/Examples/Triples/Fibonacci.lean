@@ -27,11 +27,6 @@ open MiniRust
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
--- Elaborate the theorems of this file one at a time: the `omega` simprocs of `minirust_exec`
--- keep their facts and cache in global state (`MiniRust.Simprocs.omegaFacts`/`omegaCache`),
--- which two proofs elaborated in parallel overwrite for each other (symptom: `simp` reaches the
--- recursion limit). To be removed when the proof layer makes that state per call (plan step 4).
-set_option Elab.async false
 
 /-- `fib 93` is the largest Fibonacci number that fits in a `u64`. -/
 theorem fib_le_u64 {j : Nat} (h : j ≤ 93) : Nat.fib j < 18446744073709551616 :=

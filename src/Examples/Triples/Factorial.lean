@@ -33,11 +33,6 @@ open MiniRust
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
--- Elaborate the theorems of this file one at a time: the `omega` simprocs of `minirust_exec`
--- keep their facts and cache in global state (`MiniRust.Simprocs.omegaFacts`/`omegaCache`),
--- which two proofs elaborated in parallel overwrite for each other (symptom: `simp` reaches the
--- recursion limit). To be removed when the proof layer makes that state per call (plan step 4).
-set_option Elab.async false
 
 /-- Loop invariant of `factorial` at the loop header (block 1, statement 0), after `j`
 iterations: `r = j!` (local 2), `i = j + 1` (local 3), `n` (local 1) unchanged, `j ≤ n`.
