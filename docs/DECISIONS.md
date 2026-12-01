@@ -230,3 +230,15 @@ Template:
   - `reduceIntEqByOmega`/`reduceNatEqByOmega`: `=` on symbolic integers decided by `omega`.
 - Why (measured): one step 18.5 s → 1.5 s; whole proofs 2.8–4.2× faster (`docs/PROGRESS.md`).
   Nothing changes `interp`; the per-test gate is unchanged.
+
+## 2026-12-02: Run time: memory updated in place via proved `@[csimp]` replacements
+- Context: the interpreter (like `minirun`) is quadratic in the run length. Diagnosed by removing
+  one cost at a time (no profiler under WSL): copying of the non-uniquely-referenced allocation
+  array on every memory write (B1), the test-oracle hint folding over all allocations (B2), the
+  spec's overlap scan (B3).
+- Decision: B1 by `…Fast` versions of the four writing memory operations, each proved equal to the
+  spec-shaped one and registered `@[csimp]` (compiled code changes, the definitions proofs see do
+  not; no `@[implemented_by]`). B2 by changing our own (non-spec) `allocHint` to the end of the most
+  recent allocation. B3 left open: it needs a cached field in `BasicMemory`, visible in proofs.
+- Why: 65 s → 9.6 s on an 8000-iteration loop with no semantic change (proved for B1; for B2 the
+  hint has no semantic meaning and the gate is unchanged).

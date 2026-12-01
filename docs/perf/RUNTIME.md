@@ -38,6 +38,43 @@ predicate of the address `pick`) is `allocations.any … overlaps`, dead allocat
 third candidate, to be checked with a profiler: `Array.push`/`set!` copy the array when it is not
 uniquely referenced, which would make every step that touches memory O(N) as well.
 
+## Diagnosis without a profiler (2026-12-02)
+
+`perf` is not available under WSL and `ptrace_scope = 1` blocks stack sampling, so the hot spots
+were found by removing one cost at a time (throwaway builds; 8000-iteration counting loop):
+
+| Variant | Time |
+| --- | --- |
+| spec as written | 65 s |
+| memory uniquely owned during updates (B1) | 43.5 s |
+| B1 + O(1) allocation hint (B2) | 10.5 s |
+| B1 + B2 + no overlap scan (B3, unsound, measurement only) | 0.78 s, linear |
+
+Three O(N) costs per step, each needed for linear time:
+1. **B1, copies of the allocation array.** `withMem`/`memAllocate` read the machine, compute the
+   new memory, write it back; meanwhile the old state still references the memory, so every
+   `Array.push`/`set!` copies the whole allocation list.
+2. **B2, `allocHint`** (our test-oracle hint) folded over all allocations.
+3. **B3, `allocPred`** (spec) scans all allocations for overlap on every allocation.
+
+## Done (2026-12-02)
+
+- B1: `memStoreFast`/`memAllocateFast`/`memDeallocateFast`/`memDeinitFast` (`Lang/Machine.lean`):
+  the same checks on the memory as it is, then the memory is taken out of the state and updated
+  in place. Each is proved equal to the spec-shaped definition (including the state a failing
+  operation leaves) and registered `@[csimp]`.
+- B2: `allocHint` is the end of the most recent allocation (same value with the test oracle).
+- Result: 8000 iterations 65 s → 9.6 s; gate unchanged. Symbolic execution also got cheaper
+  (the hint was a fold over the symbolic allocation list): factorial 749 → 666 s, fibonacci
+  1936 → 1272 s of `lake build`.
+
+## Open: B3
+
+The overlap scan is the spec's validity predicate. Making it O(1) for fresh addresses needs the
+highest address in use cached in `BasicMemory` (an invariant-carrying field, proved equal to the
+fold over the allocations). That field would appear in every symbolic machine state, and loop
+invariants would have to state it: a cost for proof writers. Decision pending (Javier).
+
 ## Plan (4.4)
 
 1. Confirm the hot spots with `perf` (needs `linux-tools`; the measurements above are consistent
