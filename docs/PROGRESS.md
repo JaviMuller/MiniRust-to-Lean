@@ -84,11 +84,28 @@ Open: the cost of allocation steps in loop states (a `StorageLive` step ~14 s: t
 `pick` and its validity predicate over the allocation list), typed lemmas for `u64` values held as
 bytes, and B3 (the spec's overlap scan; needs a cached field visible in proofs, Javier to decide).
 
+### Step 5 (faithful spec coverage, branch `step5`): status (2026-12-02)
+
+Developed in parallel with step 4 (Javier's request); to be merged into `main` with it.
+- `tests/minitest` exported (`scripts/export_minitest_tests.py`, `patches/minitest-export.patch`):
+  344 assertions from 341 tests; duplicates merged on the canonical program (maps sorted), so
+  the IDs are stable across exports. New harness category `nondeterministic` (a test whose
+  repeated runs print different output, e.g. `concurrency/arbitrary_order`); `minirun` crashes
+  (the `#[should_panic]` test `align/impossible_align`) are `skipped`.
+- `check_wf` ported (`Lang/WellFormed.lean`, all of `well-formed.md`), run by `Machine.init`.
+  Proofs get it from the `name.check_wf_eq` lemma `minirust_program` generates
+  (`docs/DECISIONS.md` 2026-12-02); all example proofs build unchanged.
+- minitest: **277 agree, 1 disagree** (`loading_uninhabited_enum_is_ub`: the type in the UB
+  message, `docs/DEVIATIONS.md`), 1 nondeterministic, **64 unsupported** (threads, locks,
+  atomics), 1 skipped. minirust unchanged (86 agree). `check_trusted.sh` ok.
+- Next in step 5: threads, locks and atomics (the 64 + 3 unsupported tests); `int2ptr` stays
+  unsupported (Javier, 2026-12-02).
+
 ## Next (in order)
 
 1. Step 4: per-statement lemmas for `Assign` (local place, load, store), `Switch`, `Return`,
    `Call` (the remaining hot steps of the profiles); typed `u64` value lemmas.
-2. Step 5: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
+2. Step 5: threads/locks/atomics (64 minitest + 3 minirust tests); `int2ptr` stays unsupported.
 3. Export the other suites (minitest first).
 
 ## Open questions for Javier
@@ -103,7 +120,7 @@ bytes, and B3 (the spec's overlap scan; needs a cached field visible in proofs, 
    decidable. Which do you prefer?
 3. **`unsupported` outcome** while the port is incomplete: acceptable as a temporary extra case
    of `Outcome`?
-4. **Well-formedness** (`check_wf`) deferred to step 5: OK?
+4. ~~Well-formedness deferred to step 5~~: ported (2026-12-02).
 5. **Thread scheduling and addresses in tests.** `minirun` picks randomly; the Lean test oracle is
    deterministic. Results that depend on the choice would be marked in the manifest instead of
    counted as disagreements (none so far).

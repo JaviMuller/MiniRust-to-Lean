@@ -264,3 +264,18 @@ Template:
   modules. `minirun` samples thread schedules and addresses at random, the Lean test oracle is
   fixed: on these tests a single-run difference is not an interpreter bug (CLAUDE.md, "Fixed
   seed").
+
+## 2026-12-02: `check_wf` ported; proofs get it from a lemma generated per program
+- Decision: `Machine.init` runs `Program.check_wf` (spec `Machine::new`), ported in full in
+  `Lang/WellFormed.lean`. Everything it uses (`Ty.beq`, `Discriminator.beq`, the power-of-two
+  test, the field sort) is structurally recursive, so the check reduces by evaluation. The
+  `minirust_program` elaborator evaluates the check on the imported program; if it passes, it adds
+  `name.check_wf_eq : name.check_wf = .ok ()` (by `rfl`) to `minirust_unfold`. For a program
+  abstracted over a constant `x` of type `.Int ity`, the lemma is
+  `∀ x, ity.can_represent x = true → (name x).check_wf = .ok ()`: the check is evaluated once with
+  `x` free (`Meta.reduce`), the representability test is abstracted, and the kernel checks
+  `(congrArg R h).trans rfl`. The well-formedness definitions are not in `minirust_unfold`.
+- Reason: without the lemma, `simp` would have to evaluate a 700-line check over the whole program
+  at every proof's first step (measured: more than 5 s, and it got stuck on the nested folds);
+  with it, the factorial proof's first step costs the same as before the port (6.3 s against 5.9
+  s). `simp` discharges `can_represent` from the theorem's bounds on `n`.

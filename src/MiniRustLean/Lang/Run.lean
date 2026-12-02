@@ -1,4 +1,5 @@
 import MiniRustLean.Lang.Step.Terminators
+import MiniRustLean.Lang.WellFormed
 
 /-!
 # MiniRust abstract machine: initial state and transition function
@@ -29,7 +30,7 @@ def new_thread (func : Function) (args : List (Val × Ty)) : MachineM ThreadId :
 /-- `Machine::new` (spec/lang/machine.md), run on `Machine.empty prog`. -/
 def init : MachineM Unit := do
   let prog := (← get).prog
-  -- `prog.check_wf::<M::T>()?` is not ported yet (docs/DEVIATIONS.md).
+  liftResult prog.check_wf
   -- Allocate every global.
   for (global_name, global) in prog.globals do
     let alloc ← memAllocate .Global global.bytes.length global.align

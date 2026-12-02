@@ -10,7 +10,6 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 
 | Spec file / item | Lean definition | Difference | Why | Plan |
 | --- | --- | --- | --- | --- |
-| `lang/well-formed.md` (`Program::check_wf`, all of it) | `Machine.init` (`Lang/Run.lean`) | `Machine::new` does not check well-formedness, so `IllFormed` is never produced. Where the spec would `panic!` on an ill-formed program, the interpreter returns `Outcome.specPanic`. | Not needed for `minimize` output (well-formed by construction); 935 lines | Port in plan step 4 |
 | `lang/step/intrinsics.md`: `Spawn`, `Join`, `AtomicStore`, `AtomicLoad`, `AtomicCompareExchange`, `AtomicFetchAndOp`; `lang/step/locks.md` (`Lock`) | `eval_intrinsic` | `Outcome.unsupported` | Concurrency comes after the single-thread core | Plan step 4 (3 tests in `tests/minirust`) |
 | `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
 | `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 7 | Plan step 7 |
@@ -37,11 +36,14 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Type::layout` on an array of unsized elements | size 0 | The spec's `expect_size` panics; well-formedness rules this case out. |
 | `pick(distr, pred)` (libspecr) | `MachineM.pick`: answer from the `Oracle`, checked against the distribution and the predicate; an invalid answer ends the run with `Outcome.noBehavior` | `minirun` samples randomly (`rand::thread_rng`, 50 tries). Quantifying over all oracles covers exactly the executions the spec allows. The oracle also receives a *hint* computed by the interpreter, for the deterministic test oracle; it has no semantic meaning. |
 | `panic!`, `unwrap`, `assert!`, `expect` in the spec | `Outcome.specPanic` | A spec bug for well-formed programs. |
+| `Size::bytes().is_power_of_two()` (`IntType::check_wf`) | `isPowerOfTwo`, by halving (at most 128 times) | Structural, so that the well-formedness check reduces by `rfl`; equal to the spec below `2 ^ 128` (an `IntType` size is at most 16 bytes in practice; larger sizes fail `valid_size`). |
+| `sort_by_key` on fields (`Type::check_wf` for tuples) | `sortByOffset` (stable insertion sort) | Same order (both stable); structural, unlike `List.mergeSort`. |
+| `PartialEq` on `Type` and `Discriminator` (used by `check_wf`) | `Ty.beq`, `Discriminator.beq` and helpers | Structurally recursive (`termination_by structural`), so that proofs and `rfl` can evaluate them; same results as above. |
 
 ## Message texts
 
 | Spec item | Difference |
 | --- | --- |
-| `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | `{ty:?}` is rendered by `Ty.debug`, which follows Rust's `Debug` format only for integers and booleans and abbreviates other types. No exported test has this message. |
+| `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | `{ty:?}` is rendered by `Ty.debug`, which follows Rust's `Debug` format only for integers and booleans and abbreviates other types. One exported test has this message with an enum type (`tests/minitest`: `enum_representation/loading_uninhabited_enum_is_ub`), so it disagrees on the message only. |
 | `deallocate`: `"deallocating {:?} memory with {:?} deallocation operation"` | Same text (`AllocationKind.debug` renders the Rust `Debug` names). |
 | `mem/basic.md`: `BasicMemory { allocations: List<Allocation> }` | `Mem/Basic.lean` (`AllocList`) | The allocation list also caches the highest end address, with a proof that it equals the fold over the list | O(1) allocation for fresh addresses (`docs/perf/RUNTIME.md`, B3); the cache is determined by the list, so `AllocList.ofArray` shows a list exactly as the spec's | Permanent (proved equivalent: `AllocList.eq_ofArray`, `allocPred_eq_fast`) |

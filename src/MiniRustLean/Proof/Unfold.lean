@@ -58,7 +58,8 @@ attribute [minirust_unfold]
   -- machine
   new_thread init reset_data_race_tracking step
   -- equality
-  Ty.beq Discriminator.beq Map.beqUnordered
+  Ty.beq Ty.fieldsBeq Ty.optBeq Ty.variantsBeq Variant.beqLookup Discriminator.beq
+  Discriminator.childrenBeq Map.beqUnordered
   -- pointers, layout and helpers used by the step functions
   ThinPointer.widen ThinPointer.wrapping_offset TupleHeadLayout.tail_offset
   TupleHeadLayout.full_size_and_align TupleHeadLayout.capped_tail_align

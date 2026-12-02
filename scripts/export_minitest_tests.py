@@ -77,8 +77,8 @@ def build_and_run(jobs: int, filter_: str | None) -> dict[str, str]:
     p = subprocess.run([str(c) for c in cmd], cwd=SRC, env=dict(env, MINITEST_EXPORT_DIR=str(EXPORT)),
                        capture_output=True, text=True)
     results = {}
-    for m in re.finditer(r"^test tests::(\S+) \.\.\. (ok|FAILED|ignored)$", p.stdout, re.M):
-        results[m[1].replace("::", "/")] = m[2]
+    for m in re.finditer(r"^test tests::(\S+?)( - should panic)? \.\.\. (ok|FAILED|ignored)$", p.stdout, re.M):
+        results[m[1].replace("::", "/")] = m[3] + (" (should panic)" if m[2] else "")
     if not results:
         sys.exit(f"cargo test produced no results:\n{p.stdout[-3000:]}\n{p.stderr[-3000:]}")
     return results
@@ -105,9 +105,29 @@ def expected_of(meta: dict) -> dict | None:
     return exp
 
 
+# Fields that are libspecr `Map`s (lists of [key, value] in hash order) or `Set`s in the JSON.
+MAP_FIELDS = {"functions", "locals", "blocks", "globals", "traits", "vtables", "methods", "variants",
+              "tagger", "cases", "children"}
+
+
+def canonical(obj, key: str | None = None):
+    """The program with its maps and sets in a fixed order: two exports of the same program are
+    equal only up to the hash order of their maps."""
+    if isinstance(obj, dict):
+        return {k: canonical(v, k) for k, v in sorted(obj.items())}
+    if isinstance(obj, list):
+        items = [canonical(v) for v in obj]
+        if key in MAP_FIELDS:
+            items.sort(key=lambda v: json.dumps(v, sort_keys=True))
+        if key == "traits":   # Map<TraitName, Set<TraitMethodName>>
+            items = [[k, sorted(v)] for k, v in items]
+        return items
+    return obj
+
+
 def entries_from_export(out_dir: Path, test_results: dict[str, str]) -> list[dict]:
     entries = []
-    seen: dict[tuple[str, bytes], dict] = {}
+    seen: dict[tuple[str, str], dict] = {}
     json_dir = out_dir / "json"
     for meta_path in sorted(EXPORT.rglob("*.meta.json")):
         meta = json.loads(meta_path.read_text())
@@ -136,10 +156,10 @@ def entries_from_export(out_dir: Path, test_results: dict[str, str]) -> list[dic
         }
         if "repeated" in meta:
             entry["repeated"] = meta["repeated"]
-        # The same program exported again by the same test (a test that runs it in a loop):
-        # one entry, and if minitest's runs gave different results, the program's result depends
+        # The same program (up to the order of its maps) exported again by the same test (a test
+        # that runs it in a loop, or repeats an assertion): one entry, and if minitest's runs gave different results, the program's result depends
         # on the nondeterministic choices (thread scheduling): expect only the outcome.
-        key = (meta["test"], prog.read_bytes())
+        key = (meta["test"], json.dumps(canonical(json.loads(prog.read_bytes())), sort_keys=True))
         if key in seen:
             first = seen[key]
             dst.unlink()
@@ -169,6 +189,11 @@ def parse_minirun(entry: dict, ref: dict | None) -> dict | None:
     if ref.get("outcome") == "ill_formed" and ref.get("message", "").startswith(
             "program not well-formed"):
         ref["message"] = ref["message"].split("\n    ", 1)[-1]
+    if ref.get("outcome") == "stop" and ref.get("exit_code") not in (0, None):
+        # No `fatal error:` line but a failing exit: minirun itself crashed (a Rust panic).
+        m = re.search(r"panicked at [^\n]*\n([^\n]*)", ref.get("stderr", ""))
+        ref["outcome"] = "minirun_crash"
+        ref["message"] = m[1] if m else ref.get("stderr", "")[-300:]
     ref["stdout_lines"] = ref.get("stdout", "").splitlines()
     return ref
 
@@ -204,6 +229,12 @@ def add_references(entries: list[dict], out_dir: Path, jobs: int, timeout: float
     for e, ref in zip(entries, refs):
         e["reference"] = parse_minirun(e, ref)
         e.pop("minirun_mismatch", None)
+        if e["reference"] and e["reference"]["outcome"] == "minirun_crash":
+            # Nothing to compare the Lean interpreter with.
+            e["skipped"] = True
+            e["reason"] = ("minirun crashes: " + e["reference"]["message"] +
+                           (" (the test expects a panic: #[should_panic])"
+                            if "should panic" in e.get("minitest_test_result", "") else ""))
         r = compare(e)
         e["minirun_verified"] = r is None
         if r is not None:

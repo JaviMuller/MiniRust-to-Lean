@@ -56,7 +56,7 @@ spec file by file:
 ```
 src/MiniRustLean/Prelude/{Main,Target}.lean          ← spec/prelude/*.md (+ the libspecr parts used)
 src/MiniRustLean/Mem/{Interface,Pointer,Basic,Concurrent,IntPtrCast}.lean  ← spec/mem/*.md (TreeBorrows/ later)
-src/MiniRustLean/Lang/{Types,Syntax,Values,Representation,Machine,Run}.lean ← spec/lang/*.md (WellFormed later)
+src/MiniRustLean/Lang/{Types,Syntax,Values,Representation,WellFormed,Machine,Run}.lean ← spec/lang/*.md
 src/MiniRustLean/Lang/Step/{Operators,Expressions,Statements,Intrinsics,Terminators}.lean ← spec/lang/step/*.md
 src/MiniRustLean/Interp.lean                         the one `interp` (fuel loop over Machine.step)
 src/MiniRustLean/Frontend/Json.lean                  ← mirrors miniutil's serde JSON format

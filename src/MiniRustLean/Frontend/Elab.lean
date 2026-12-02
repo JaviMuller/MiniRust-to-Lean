@@ -1,5 +1,6 @@
 import Lean
 import MiniRustLean.Frontend.Json
+import MiniRustLean.Lang.WellFormed
 import MiniRustLean.Proof.Attr
 
 /-!
@@ -106,6 +107,59 @@ partial def countOcc (t e : Expr) : Nat :=
     | .mdata _ b | .proj _ _ b => countOcc t b
     | _ => 0
 
+/-- Add `name : prog.check_wf = .ok ()` (closed program `progE`; checked by the kernel by
+evaluation) to `minirust_unfold`, so that `Machine.init`'s well-formedness check is one rewrite
+in proofs. -/
+def addWfLemma (name : Name) (progE : Expr) : CommandElabM Unit := do
+  let lhs := mkApp (mkConst ``Program.check_wf) progE
+  let ty ← liftTermElabM do
+    let ty ← Meta.whnfR (← Meta.inferType lhs)
+    let .app (.app (.const ``Except us) ε) α := ty | throwError "unexpected type {ty}"
+    return mkApp3 (mkConst ``Except.ok us) ε α (mkConst ``Unit.unit)
+  let type ← liftTermElabM (Meta.mkEq lhs ty)
+  let value ← liftTermElabM (Meta.mkEqRefl lhs)
+  liftCoreM <| addDecl <| .thmDecl { name, levelParams := [], type, value }
+  elabCommand (← `(attribute [minirust_unfold] $(mkIdent name)))
+
+/-- For a program abstracted over `x` (`progFn : Int → Program`, the constant at type `.Int ity`):
+add `name : ∀ x, ity.can_represent x = true → (progFn x).check_wf = .ok ()`. The check is
+evaluated once with `x` free (`Meta.reduce`); the only place it depends on `x` is the constant's
+representability test, which the hypothesis decides. The proof is
+`(congrArg (fun b => R[b]) h).trans rfl`, where `R[c]` is the evaluated check with the test
+abstracted (both as evaluated and as written, since the `if` passes `Decidable` proofs about it); the kernel re-checks both conversions. -/
+def addWfLemmaAbstracted (name : Name) (progFn ity : Expr) (x : Name) : CommandElabM Unit := do
+  let (type, value) ← liftTermElabM do
+    Meta.withLocalDeclD x (mkConst ``Int) fun xv => do
+      let lhs := mkApp (mkConst ``Program.check_wf) (mkApp progFn xv)
+      let lhsTy ← Meta.whnfR (← Meta.inferType lhs)
+      let .app (.app (.const ``Except us) ε) α := lhsTy | throwError "unexpected type {lhsTy}"
+      let okE := mkApp3 (mkConst ``Except.ok us) ε α (mkConst ``Unit.unit)
+      let test := mkApp2 (mkConst ``IntType.can_represent) ity xv
+      let R ← Meta.reduce lhs
+      let C ← Meta.reduce test
+      Meta.withLocalDeclD `b (mkConst ``Bool) fun bv => do
+        -- both forms: the evaluated test (the `if`'s scrutinee) and the test itself (in the
+        -- types of the `Decidable` proofs the `if` passes along)
+        let R' := R.replace fun e => if e == C || e == test then some bv else none
+        unless R'.containsFVar bv.fvarId! do
+          throwError "minirust_program: the well-formedness check of the abstracted program \
+            does not reduce to a test of the constant's representability"
+        let motive ← Meta.mkLambdaFVars #[bv] R'
+        unless ← Meta.isDefEq (motive.beta #[mkConst ``Bool.true]) okE do
+          throwError "minirust_program: the abstracted program is not well-formed"
+        let hTy ← Meta.mkEq test (mkConst ``Bool.true)
+        Meta.withLocalDeclD `h hTy fun hv => do
+          -- `congrArg motive h : motive test = motive true`, read as `lhs = motive true`
+          let congr := mkAppN (mkConst ``congrArg [1, 1])
+            #[mkConst ``Bool, lhsTy, test, mkConst ``Bool.true, motive, hv]
+          let refl ← Meta.mkEqRefl okE
+          let pf := mkAppN (mkConst ``Eq.trans [1])
+            #[lhsTy, lhs, motive.beta #[mkConst ``Bool.true], okE, congr, refl]
+          let eq ← Meta.mkEq lhs okE
+          return (← Meta.mkForallFVars #[xv, hv] eq, ← Meta.mkLambdaFVars #[xv, hv] pf)
+  liftCoreM <| addDecl <| .thmDecl { name, levelParams := [], type, value }
+  elabCommand (← `(attribute [minirust_unfold] $(mkIdent name)))
+
 /-- The command behind `minirust_program`. With `abstr := some (k, x)`, the program is a function
 of `x : Int`: the integer constant `Constant.Int k` (which must occur exactly once) is replaced by
 `Constant.Int x`, so that theorems can quantify over the value a program is run with. -/
@@ -176,6 +230,25 @@ def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : Co
   fld `globals (toTypeExpr (Map GlobalName Global)) (toExpr prog.globals)
   fld `traits (toTypeExpr (Map TraitName (List TraitMethodName))) (toExpr prog.traits)
   fld `vtables (toTypeExpr (Map VTableName VTable)) (toExpr prog.vtables)
+  -- `Machine.init` checks well-formedness first: `name.check_wf_eq` makes that one rewrite.
+  match prog.check_wf with
+  | .error e =>
+    logWarning m!"minirust_program: {p} is not well-formed ({repr e}); no `check_wf_eq` lemma"
+  | .ok () =>
+    match abstr, target with
+    | some (_, x), some t =>
+      -- the type of the abstracted constant: `ValueExpr.Constant (Constant.Int k) (Ty.Int ity)`
+      let mut ityE : Option Expr := none
+      for (_, f) in prog.functions do
+        for (_, b) in f.blocks do
+          if let some e := (toExpr b).find? fun e =>
+              e.isAppOfArity ``ValueExpr.Constant 2 && e.appFn!.appArg! == t then
+            if e.appArg!.isAppOfArity ``Ty.Int 1 then ityE := some e.appArg!.appArg!
+      match ityE with
+      | some ity => addWfLemmaAbstracted (base ++ `check_wf_eq) (mkConst base) ity x
+      | none => logWarning m!"minirust_program: the abstracted constant is not an integer \
+          constant of integer type; no `check_wf_eq` lemma"
+    | _, _ => addWfLemma (base ++ `check_wf_eq) (mkConst base)
 
 /-- `minirust_program name from "file.json"`: define `name : MiniRust.Program` from a
 `minimize` JSON dump.

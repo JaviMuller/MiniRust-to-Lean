@@ -6,10 +6,10 @@ Agreement = `interp` matches `minirun` on outcome, UB message and stdout, among 
 
 | Suite | Cases | Translated by minimize | minirun = suite | interp = minirun (agreement) | interp = suite | agree | disagree | nondeterministic | unsupported | out-of-fuel | timeout | import-error | skipped | not-translated | interp time | interp import+run | minirun time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 86/141 (61.0%) | 86/141 (61.0%) | 86 | 0 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | 4.9 s | 0.6 s | 3.6 s |
-| minitest | 345 | 345/345 (100.0%) | 335/335 (100.0%) | 209/345 (60.6%) | 209/345 (60.6%) | 209 | 70 | 1 | 65 | 0 | 0 | 0 | 0 | 0 | 12.6 s | 0.1 s | 1.8 s |
+| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 86/141 (61.0%) | 86/141 (61.0%) | 86 | 0 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | 5.2 s | 0.8 s | 3.6 s |
+| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 277/344 (80.5%) | 277/344 (80.5%) | 277 | 1 | 1 | 64 | 0 | 0 | 0 | 1 | 0 | 12.7 s | 0.1 s | 2.3 s |
 
-Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 89 tests, 16 jobs, minitest 345 tests, 8 jobs.
+Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 89 tests, 16 jobs, minitest 343 tests, 8 jobs.
 
 ## minirust
 
@@ -24,100 +24,31 @@ Unsupported, by missing feature:
 
 Slowest (interp / minirun wall time):
 
-- `ub/ptr_byte_order_matters`: 310 ms / 842 ms
-- `pass/stdlib_mir`: 158 ms / 689 ms
-- `pass/slice`: 88 ms / 300 ms
+- `ub/ptr_byte_order_matters`: 377 ms / 842 ms
+- `pass/stdlib_mir`: 285 ms / 689 ms
+- `pass/slice`: 104 ms / 300 ms
 - `pass/closure_iterator_combinator`: 85 ms / 285 ms
-- `pass/ops`: 74 ms / 194 ms
+- `pass/ops`: 85 ms / 194 ms
 
 ## minitest
 
 Disagreements:
-- `align/impossible_align.0`: no behavior: oracle answer 36893488147419103232 is not a valid choice
-- `blocks/call_next_block_non_exist.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: next block does not exist","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: next block does not exist\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `blocks/call_nextblock_wrong_kind.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: next block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: next block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":3}
-- `blocks/call_unwindblock_wrong_kind.0`: got ub some "return from a function where caller did not specify next block" / stdout "", reference {"exit_code":101,"message":"Terminator: unwind block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: unwind block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":3}
-- `blocks/goto_from_cleanup_to_catch.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: next block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: next block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `blocks/goto_wrong_blockkind.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: next block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: next block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":7}
-- `blocks/intrinsic_wrong_blockkind.0`: got stop none / stdout "0\n", reference {"exit_code":101,"message":"Terminator: next block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: next block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `blocks/resume_in_regular_block.0`: got ub some "the function at the bottom of the stack must not unwind" / stdout "", reference {"exit_code":101,"message":"Terminator::ResumeUnwind: has to be called in cleanup block","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator::ResumeUnwind: has to be called in cleanup block\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `blocks/return_in_cleanup.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator::Return has to be called in a regular block","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator::Return has to be called in a regular block\n","stdout":"","stdout_lines":[],"time_ms":7}
-- `blocks/start_unwind_in_cleanup.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator::StartUnwind has to be called in a regular block","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator::StartUnwind has to be called in a regular block\n","stdout":"","stdout_lines":[],"time_ms":3}
-- `blocks/start_unwind_wrong_nextblock.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: unwind block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: unwind block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `blocks/switch_wrong_blockkind.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: next block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: next block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `blocks/switch_wrong_blockkind_fallback.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: next block has the wrong block kind","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: next block has the wrong block kind\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `blocks/unwind_block_non_exist.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Terminator: unwind block does not exist","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: unwind block does not exist\n","stdout":"","stdout_lines":[],"time_ms":8}
-- `blocks/unwind_in_catch_block.0`: got abort none / stdout "2\n2\n", reference {"exit_code":101,"message":"Terminator: unwinding is not allowed in a catch block","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Terminator: unwinding is not allowed in a catch block\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `call/call_non_exist.0`: spec panic: function does not exist
-- `compute_align/mismatched_meta_ill_formed.0`: got stop none / stdout "4\n", reference {"exit_code":101,"message":"UnOp::ComputeSize|ComputeAlign: invalid operand type: not metadata of type","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    UnOp::ComputeSize|ComputeAlign: invalid operand type: not metadata of type\n","stdout":"","s
-- `compute_align/mismatched_meta_ill_formed_sized.0`: spec panic: PointerMeta::decode_value called with invalid value
-- `compute_size/mismatched_meta_ill_formed.0`: got stop none / stdout "0\n", reference {"exit_code":101,"message":"UnOp::ComputeSize|ComputeAlign: invalid operand type: not metadata of type","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    UnOp::ComputeSize|ComputeAlign: invalid operand type: not metadata of type\n","stdout":"","s
-- `compute_size/mismatched_meta_ill_formed_sized.0`: spec panic: PointerMeta::decode_value called with invalid value
-- `enum_discriminant/ill_formed_invalid_discriminant_set.0`: spec panic: setting an invalid discriminant (0)
-- `enum_downcast/out_of_bounds_downcast.0`: spec panic: enum downcast to invalid variant
-- `enum_representation/ill_formed_discriminant_value.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Type::Enum: invalid value for discriminant","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Type::Enum: invalid value for discriminant\n","stdout":"","stdout_lines":[],"time_ms":7}
-- `enum_representation/ill_formed_discriminator.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Discriminator: invalid discriminant","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Discriminator: invalid discriminant\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `enum_representation/ill_formed_discriminator_branch.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Discriminator: invalid branch start bound","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Discriminator: invalid branch start bound\n","stdout":"","stdout_lines":[],"time_ms":7}
-- `enum_representation/ill_formed_discriminator_overlaps.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Discriminator: branch ranges overlap","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Discriminator: branch ranges overlap\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `enum_representation/ill_formed_discriminator_overlaps_2.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Discriminator: branch ranges overlap","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Discriminator: branch ranges overlap\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `enum_representation/ill_formed_enum_must_have_maximal_alignment_of_inner.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Type::Enum: invalid align requirement","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Type::Enum: invalid align requirement\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `enum_representation/ill_formed_variant_constant.0`: spec panic: trying to store a value which is ill-formed for its type
-- `enum_representation/ill_formed_variant_constant_data.0`: spec panic: trying to store a value which is ill-formed for its type
-- `enum_representation/ill_sized_enum_variant.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Type::Enum: variant size is not the same as enum size","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Type::Enum: variant size is not the same as enum size\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `enum_representation/inconsistently_sized_enum_variants.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Type::Enum: variant size is not the same as enum size","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Type::Enum: variant size is not the same as enum size\n","stdout":"","stdout_lines":[],"time_ms":4}
 - `enum_representation/loading_uninhabited_enum_is_ub.0`: got ub some "load at type Enum { .. } but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"outcome":"ub","stderr":"fatal error: UB: load at type Enum { variants: Map({}), discriminant_ty: IntType { signed: Unsigned, size: Size(1 bytes) }, discriminator: Invalid, size: Size(0 bytes), align: Align(1 bytes) } but the data in memory violates the language invariant\n","stdout
-- `ill_formed/neg_count_array.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Type::Array: negative amount of elements","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Type::Array: negative amount of elements\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `ill_formed/no_main.0`: spec panic: start function does not exist
-- `ill_formed/too_large_local.0`: got stop none / stdout "", reference {"exit_code":101,"message":"LayoutStrategy: size not valid","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    LayoutStrategy: size not valid\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `ill_formed/type_mismatch.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Statement::Assign: destination and source type differ","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Statement::Assign: destination and source type differ\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `int/bit_and_no_int_bool_mixing.0`: spec panic: non-integer input to integer operation
-- `int/bit_and_requires_int.0`: spec panic: non-integer input to integer operation
-- `int/cmp_ill_formed_left.0`: spec panic: relational operator on incomparable type or value-type mismatch
-- `int/cmp_ill_formed_right.0`: got stop none / stdout "", reference {"exit_code":101,"message":"BinOp::Rel: invalid right type","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    BinOp::Rel: invalid right type\n","stdout":"","stdout_lines":[],"time_ms":6}
-- `int/overflow_ill_formed_left.0`: spec panic: non-integer input to integer operation
-- `int/overflow_ill_formed_right.0`: spec panic: non-integer input to integer operation
-- `slice/ill_load.0`: got ub some "load at type Ptr(..) but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"message":"ValueExpr::Load: unsized value type","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    ValueExpr::Load: unsized value type\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `slice/ill_local.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Function: unsized local variable","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Function: unsized local variable\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `slice/ill_slice_ref_unsized_elem.0`: got ub some "load at type Ptr(..) but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"message":"Type::Slice: unsized element type","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Type::Slice: unsized element type\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `slice/ill_transmute.0`: spec panic: expect_size called on unsized type: WF ensures transmutes are sized
-- `switch/boolean_switch_is_ill_formed.0`: spec panic: switch on a non-integer
-- `trait_object/ill_const_undef_vtable.0`: spec panic: vtable does not exist
-- `trait_object/ill_const_wrong_ty.0`: spec panic: trying to store a value which is ill-formed for its type
-- `trait_object/ill_lookup_wrong_method.0`: spec panic: vtable method does not exist
-- `trait_object/ill_lookup_wrong_ty.0`: got ub some "load at type Ptr(..) but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"message":"UnOp::VTableMethodLookup: invalid operand: not a vtable pointer","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    UnOp::VTableMethodLookup: invalid operand: not a vtable pointer\n","stdout":"","stdout_lines":[],"time_
-- `trait_object/ill_undef_trait_name.0`: got ub some "call ABI violation: number of arguments does not agree" / stdout "", reference {"exit_code":101,"message":"PtrType::VTable: trait name doesn't exist","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    PtrType::VTable: trait name doesn't exist\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `trait_object/ill_vtables_unaligned_size.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Program: size stored in vtable not a multiple of alignment","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Program: size stored in vtable not a multiple of alignment\n","stdout":"","stdout_lines":[],"time_ms":7}
-- `trait_object/ill_vtables_wrong_methods.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Program: vtable has not the right set of methods","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Program: vtable has not the right set of methods\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `trait_object/ill_vtables_wrong_trait.0`: got stop none / stdout "", reference {"exit_code":101,"message":"Program: vtable for unknown trait","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    Program: vtable for unknown trait\n","stdout":"","stdout_lines":[],"time_ms":8}
-- `unsized_struct/ill_aggregate_unsized.0`: got stop none / stdout "", reference {"exit_code":101,"message":"ValueExpr::Tuple: constructing an unsized tuple value","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    ValueExpr::Tuple: constructing an unsized tuple value\n","stdout":"","stdout_lines":[],"time_ms":8}
-- `unsized_struct/ill_align_larger_than_packed.0`: got stop none / stdout "4\n", reference {"exit_code":101,"message":"TupleHeadLayout: align bigger than packed attribute","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    TupleHeadLayout: align bigger than packed attribute\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `unsized_struct/ill_negative_field.0`: got ub some "call ABI violation: number of arguments does not agree" / stdout "", reference {"exit_code":101,"message":"PlaceExpr::Field: invalid field","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    PlaceExpr::Field: invalid field\n","stdout":"","stdout_lines":[],"time_ms":4}
-- `unsized_struct/ill_packed_on_sized.0`: spec panic: PointerMeta::decode_value called with invalid value
-- `unsized_struct/ill_size_too_small.0`: spec panic: PointerMeta::decode_value called with invalid value
-- `unsized_struct/ill_sized_tail.0`: spec panic: PointerMeta::decode_value called with invalid value
-- `unsized_struct/ill_unsized_head.0`: spec panic: PointerMeta::decode_value called with invalid value
-- `unwind_payload/payload_wrong_ty.0`: spec panic: StartUnwind: the unwind payload is not a raw pointer
-- `wide_ptr/ill_compare_wide_thin_ptr.0`: spec panic: unmatching metadata in wide pointer comparasion
-- `wide_ptr/ill_construct_wide_from_wide_ptr.0`: spec panic: non-thin-pointer left input to `ConstructWidePointer`
-- `wide_ptr/ill_construct_wide_mismatched_meta.0`: got ub some "unsupported value for printing" / stdout "", reference {"exit_code":101,"message":"BinOp::ConstructWidePointer: invalid right type: not metadata of target","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    BinOp::ConstructWidePointer: invalid right type: not metadata of target\n","stdout":"","stdout_
-- `wide_ptr/ill_construct_wide_non_ptr.0`: got ub some "load at type Int(IntType { signed: Unsigned, size: Size(4 bytes) }) but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"message":"BinOp::ConstructWidePointer: invalid left type: not a pointer","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    BinOp::ConstructWidePointer: invalid left type: not a pointer\n","stdout":"","stdout_lines":[],"time_ms":
-- `wide_ptr/ill_get_metadata_non_ptr.0`: got ub some "load at type Int(IntType { signed: Unsigned, size: Size(4 bytes) }) but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"message":"UnOp::GetMetadata: invalid operand: not a pointer","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    UnOp::GetMetadata: invalid operand: not a pointer\n","stdout":"","stdout_lines":[],"time_ms":5}
-- `wide_ptr/ill_get_thin_non_ptr.0`: got ub some "load at type Int(IntType { signed: Unsigned, size: Size(4 bytes) }) but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"message":"UnOp::GetThinPointer: invalid operand: not a pointer","outcome":"ill_formed","stderr":"fatal error: program not well-formed (this is a bug in minimize):\n    UnOp::GetThinPointer: invalid operand: not a pointer\n","stdout":"","stdout_lines":[],"time_ms":4}
 
 Unsupported, by missing feature:
 
 - 21 × intrinsic Spawn (threads)
 - 15 × intrinsic Lock (locks.md)
-- 7 × intrinsic AtomicFetchAndOp
 - 7 × intrinsic AtomicCompareExchange
 - 6 × intrinsic AtomicStore
+- 6 × intrinsic AtomicFetchAndOp
 - 5 × intrinsic AtomicLoad
 - 4 × intrinsic Join (threads)
 
 Slowest (interp / minirun wall time):
 
-- `slice/get_metadata_correct.0`: 49 ms / 6 ms
-- `raw_eq/unequal_args_ty_raw_eq.0`: 49 ms / 6 ms
-- `return_/return_success.0`: 49 ms / 3 ms
-- `slice/index_to_transmuted_slice.0`: 48 ms / 4 ms
-- `slice/ill_local.0`: 47 ms / 5 ms
+- `align/manual_align.0`: 48 ms / 8 ms
+- `align/addr_of_misaligned_ref.0`: 46 ms / 9 ms
+- `int/bit_xor_int_works.0`: 45 ms / 8 ms
+- `enum_representation/ill_formed_discriminant_value.0`: 45 ms / 5 ms
+- `align/deref_misaligned_ref.0`: 45 ms / 5 ms

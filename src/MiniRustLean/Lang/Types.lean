@@ -38,25 +38,30 @@ def Map.beqUnordered {K V : Type} [BEq K] [BEq V] (a b : Map K V) : Bool :=
     | some v' => v == v'
     | none => false)
 
+mutual
 /-- Equality on `Discriminator` (derived `PartialEq` in the spec; the `children` map is a
 libspecr `Map`, compared without regard to order). Written by hand because Lean derives an
-opaque `BEq` for nested inductives, which proofs cannot unfold. -/
+opaque `BEq` for nested inductives, which proofs cannot unfold; structurally recursive (through
+`Discriminator.childrenBeq`), so it reduces by `rfl` on concrete discriminators. -/
 def Discriminator.beq : Discriminator → Discriminator → Bool
   | .Known a, .Known b => a == b
   | .Invalid, .Invalid => true
   | .Branch o1 t1 f1 c1, .Branch o2 t2 f2 c2 =>
     o1 == o2 && t1 == t2 && Discriminator.beq f1 f2 && c1.length == c2.length &&
-      c1.attach.all (fun ⟨(r, d), _⟩ => match List.lookup r c2 with
-        | some d' => Discriminator.beq d d'
-        | none => false)
+      Discriminator.childrenBeq c1 c2
   | _, _ => false
-termination_by d => sizeOf d
-decreasing_by
-  all_goals simp_wf
-  · omega
-  · have := List.sizeOf_lt_of_mem ‹_ ∈ c1›
-    simp at this
-    omega
+termination_by structural d _ => d
+
+/-- Every child of `c1` has an equal child under the same range in `c2`. -/
+def Discriminator.childrenBeq :
+    List ((Int × Int) × Discriminator) → List ((Int × Int) × Discriminator) → Bool
+  | [], _ => true
+  | (r, d) :: rest, c2 =>
+    (match List.lookup r c2 with
+      | some d' => Discriminator.beq d d'
+      | none => false) && Discriminator.childrenBeq rest c2
+termination_by structural l _ => l
+end
 
 instance : BEq Discriminator := ⟨Discriminator.beq⟩
 
@@ -88,41 +93,52 @@ inductive Variant where
   | mk (ty : Ty) (tagger : List (Offset × (IntType × Int)))
 end
 
+mutual
 /-- Equality on types (derived `PartialEq` in the spec; maps compared without regard to
-order). Written by hand because Lean derives an opaque `BEq` for nested inductives. -/
+order). Written by hand because Lean derives an opaque `BEq` for nested inductives; structurally
+recursive (through the helpers below), so it reduces by `rfl` on concrete types. -/
 def Ty.beq : Ty → Ty → _root_.Bool
   | .Int a, .Int b => a == b
   | .Bool, .Bool => true
   | .Ptr a, .Ptr b => a == b
   | .Tuple f1 h1 u1, .Tuple f2 h2 u2 =>
-    f1.length == f2.length &&
-      (f1.attach.zip f2).all (fun (⟨(o1, t1), _⟩, (o2, t2)) => o1 == o2 && Ty.beq t1 t2) &&
-      h1 == h2 &&
-      (match u1, u2 with
-        | none, none => true
-        | some a, some b => Ty.beq a b
-        | _, _ => false)
+    f1.length == f2.length && Ty.fieldsBeq f1 f2 && h1 == h2 && Ty.optBeq u1 u2
   | .Array e1 c1, .Array e2 c2 => Ty.beq e1 e2 && c1 == c2
   | .Slice e1, .Slice e2 => Ty.beq e1 e2
   | .Union f1 c1 s1 a1, .Union f2 c2 s2 a2 =>
-    f1.length == f2.length &&
-      (f1.attach.zip f2).all (fun (⟨(o1, t1), _⟩, (o2, t2)) => o1 == o2 && Ty.beq t1 t2) &&
-      c1 == c2 && s1 == s2 && a1 == a2
+    f1.length == f2.length && Ty.fieldsBeq f1 f2 && c1 == c2 && s1 == s2 && a1 == a2
   | .Enum v1 d1 di1 s1 a1, .Enum v2 d2 di2 s2 a2 =>
-    v1.length == v2.length &&
-      v1.attach.all (fun ⟨(k, .mk t g), _⟩ => match List.lookup k v2 with
-        | some (.mk t' g') => Ty.beq t t' && Map.beqUnordered g g'
-        | none => false) &&
-      d1 == d2 && di1 == di2 && s1 == s2 && a1 == a2
+    v1.length == v2.length && Ty.variantsBeq v1 v2 && d1 == d2 && di1 == di2 && s1 == s2 && a1 == a2
   | .TraitObject a, .TraitObject b => a == b
   | _, _ => false
-termination_by t => sizeOf t
-decreasing_by
-  all_goals simp_wf
-  all_goals first
-    | omega
-    | (have := List.sizeOf_lt_of_mem ‹_ ∈ f1›; simp at this; omega)
-    | (have := List.sizeOf_lt_of_mem ‹_ ∈ v1›; simp at this; omega)
+termination_by structural a _ => a
+
+/-- Fields compared pairwise (offset and type), up to the shorter list (`zip`). -/
+def Ty.fieldsBeq : List (Offset × Ty) → List (Offset × Ty) → _root_.Bool
+  | (o1, t1) :: r1, (o2, t2) :: r2 => (o1 == o2 && Ty.beq t1 t2) && Ty.fieldsBeq r1 r2
+  | _, _ => true
+termination_by structural l _ => l
+
+/-- Optional (unsized) fields. -/
+def Ty.optBeq : Option Ty → Option Ty → _root_.Bool
+  | none, none => true
+  | some a, some b => Ty.beq a b
+  | _, _ => false
+termination_by structural o _ => o
+
+/-- Every variant of `v1` has an equal variant under the same discriminant in `v2`. -/
+def Ty.variantsBeq : List (_root_.Int × Variant) → List (_root_.Int × Variant) → _root_.Bool
+  | [], _ => true
+  | (k, v) :: rest, v2 => Variant.beqLookup v (List.lookup k v2) && Ty.variantsBeq rest v2
+termination_by structural l _ => l
+
+/-- A variant and the variant found under its discriminant (if any): same type, same tagger
+(a map, compared without regard to order). -/
+def Variant.beqLookup : Variant → Option Variant → _root_.Bool
+  | .mk t g, some (.mk t' g') => Ty.beq t t' && Map.beqUnordered g g'
+  | .mk _ _, none => false
+termination_by structural v _ => v
+end
 
 instance : BEq Ty := ⟨Ty.beq⟩
 deriving instance Repr for Ty
