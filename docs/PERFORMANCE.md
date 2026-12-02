@@ -308,15 +308,56 @@ proof layer; all fixes are general:
 `point` 110 s, `count` 97 s, `max` 79 s, `checkedAdd` 68 s, `uncheckedAdd` 50 s, `print42` 32 s;
 whole build 4:29.
 
+### Lazy continuations, loops, `omega` memo, hypotheses (2026-12-02)
+
+Measured with `scripts/bench_proofs.py --jobs 4` (all 12 example proofs, `lake env lean` per file;
+"total" is the sum of the files' wall times; parallel runs vary by about ±5%):
+
+| Change | Total | `Call` | `Return` | `Assign Load` |
+| --- | --- | --- | --- | --- |
+| Before (benchmark set) | 1145 s | 165 s | 143 s | 197 s |
+| `run'` equations for `forIn`/`List.mapM` | 1086 s | 157 s | 132 s | 197 s |
+| `lazyBindK`/`lazyCatchK` | 576 s | 33 s | 32 s | 110 s |
+| `omega` memo across steps | 497 s | 29 s | 25 s | 83 s |
+| Only non-`omega` hypotheses to `simp` | 486–491 s | 29 s | 23 s | 78 s |
+
+- **Lazy continuations (the big one).** `bindK_congr` was meant to keep `simp` out of the
+  continuation of a `bindK` until its first computation has a result. But `simp` uses a
+  congruence lemma only when it changes something: when the first computation was already in
+  normal form, or stuck, `simp` fell back to default congruence and simplified the continuation
+  generically, with bound variables for the results not computed yet, at every revisit (found by
+  tracing a two-line `do` block: `run'_liftResult` fired under the binder). The `lazyBindK` and
+  `lazyCatchK` simprocs simplify the first computation, apply the `bindK_ok/error/ite` rules
+  from the context, and otherwise stop (`.done`). Halved every step kind; `Call` 6.3 → 1.3 s.
+- **Loops.** `for` loops and `List.mapM` in `MachineM` (`create_frame`, `deallocate_locals`,
+  argument evaluation) are run one element at a time as lazy `bindK`s
+  (`run'_forIn_cons`, `run'_mapM_cons`).
+- **`omega` memo.** The per-step cache (keyed by the proposition) is reset every step because
+  the facts change. `omegaMemo` keys a result by the proposition and the facts given to
+  `omega` (variable and type), so failures (e.g. the bytes `x.toNat / 256^k % 256` of a value
+  in memory, met by every step) are not recomputed; a cached proof is reused only where its
+  auxiliary theorem is in the environment.
+- **Hypotheses.** `minirust_exec` gives `simp` the hypotheses as rewrite rules except the
+  arithmetic facts that the `omega` simprocs decide (`isArithComparison`: comparisons, and
+  equations with no variable side such as `a % 4 = 0`). They were tried, and failed, at every
+  comparison (`set_option diagnostics true`: ~70 facts × 72 tries in one `max3` step).
+  `max3` alone: 41.3 → 37.3 s of steps.
+- **Measured without effect:** precompiling the simprocs to native code (`precompileModules`
+  on a Mathlib-free copy): 1387 vs 1392 ms on a `Call`, since the time is in `simp` itself.
+  Re-traversing an unchanged machine state is cheap (25 ms for 671 nodes), so 4.3's "unchanged
+  state" would gain little at these sizes.
+
+Outside the steps (`-Dprofiler=true` on `fibonacci`): kernel type checking ~18 s of CPU, one
+`obtain` of the loop invariant 7.6 s (substituting the machine), typeclass inference 6.8 s.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a
   100-step program), keep the machine as a variable with field equations, so that a step only
   rewrites the fields it changes.
-- **Hypotheses:** pass `simp` only the hypotheses that can rewrite (equations about oracle
-  answers); bounds and `noOverlap` facts go to the `omega` simprocs only.
-- **`omega` simprocs:** keep their cache across the steps of one proof, and filter the calls more
-  tightly.
+- **Hypotheses:** done (2026-12-02, above): arithmetic facts go to the `omega` simprocs only;
+  `noOverlap` facts stay rewrite rules (needed when allocating).
+- **`omega` simprocs:** done (2026-12-02, `omegaMemo`).
 - **Typeclass inference** (5 s): cache instances or pre-elaborate the monad instances in the
   `run'` equations.
 
@@ -332,6 +373,16 @@ Driven by `tests/bench` and `perf`, not by guesses. Likely candidates, to be con
 - Harness start-up (20 ms per test, ~75 s for the 3,697 rustc-ui tests): if it matters, run a
   batch of tests per child process and restart the batch after a timeout. This is harness-only
   and does not affect `interp`.
+
+**Done (2026-12-02):** `perf` works under WSL with the versioned binary
+(`/usr/lib/linux-tools-6.8.0-151/perf record --call-graph dwarf` on `.lake/build/bin/minirust-lean
+run-one …`). On `fib_iter_1e5`, `Int.bringInBounds`/`Int.inBounds` were ~30% (a big-number
+remainder by `2^(8·size)` per integer operation): replaced by proved-equal `@[csimp]` versions
+that compare with the type's bounds (`Prelude/Main.lean`). `fib_iter_1e5` 10.1 → 8.2 s,
+`loop_1e6` 85 → 72 s, the others −17%. What remains is spread out: frame updates
+(`tryMutateCurFrame`, ~24%), byte encode/decode (~15%), the oracle's `pick` (~8%), and Lean
+object allocation throughout; the next gain needs a different representation of stacks and
+locals (association lists today), i.e. a refinement as in rule 1.
 
 **Target:** on every exported suite, `interp`'s import + run total ≤ `minirun`'s, and no single
 test slower than 2× `minirun`.

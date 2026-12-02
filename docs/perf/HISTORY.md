@@ -24,6 +24,12 @@ built in parallel (611% CPU, not comparable with the rows above): `print42` 32, 
 50, `checkedAdd` 68, `max` 79, `count` 97, `factorial` 162, `fibonacci` 265, `max3` 218, `swap`
 193, `point` 110, `option` 151, `heap` 133; whole build 4:29.
 
+All 12 example proofs, `scripts/bench_proofs.py --jobs 4` (sum of per-file wall times, 2026-12-02):
+1145 s (benchmark set) → 1086 s (`forIn`/`mapM` equations) → 576 s (`lazyBindK`) → 497 s
+(`omega` memo) → 486–491 s (hypothesis selection). Per file after all four: `fibonacci` 110 s,
+`max3` 75 s, `factorial` 61 s, `swap` 58 s, `option` 43 s, `heap` 36 s, `count` 29 s, `point`
+28 s, `max` 17 s, `checkedAdd` 12 s, `uncheckedAdd` 9 s, `print42` 5 s.
+
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
 6:54 (general step lemmas), 6:35 (integration), 3:40 (lazy unfolding).
 
@@ -44,6 +50,7 @@ hypotheses as `simp` rewrite rules (1%, reverted), `IsEmpty.forall_iff` (removed
 | B1: memory updated in place | 43.5 s | | | | | |
 | B1 + B2: O(1) allocation hint | 9.6 s | | | | | |
 | B3: cached top address, O(1) overlap check for fresh addresses | 0.64 s | 85 s | 10.0 s | 0.96 s | 0.73 s | 1.0 s |
+| `@[csimp]` integer bounds (2026-12-02) | | 72 s | 8.2 s | 0.78 s | 0.58 s | 0.84 s |
 | `minirun` (reference) | 103.8 s | > 600 s | > 600 s | 165 s | > 600 s | 65 s |
 
 Test suites (import + run, sum over tests): `tests/minirust` 837 ms (baseline) → 710 ms;

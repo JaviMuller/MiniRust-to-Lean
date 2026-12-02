@@ -152,8 +152,8 @@ theorem partialCorrect_interp (Q : Outcome → Machine → Prop) (fuel : Nat) (p
 a concrete program: unfold the interpreter with `minirust_unfold`,
 decide concrete facts, and turn `pick` validity conditions into hypotheses.
 
-Unfolding and the `run'` equations are applied top-down (`↓`), and `bindK_congr` stops `simp`
-from entering continuations, so only the code that actually runs is unfolded. Hypotheses (`*`)
+Unfolding and the `run'` equations are applied top-down (`↓`), and `lazyBindK`/`lazyCatchK` stop
+`simp` from entering continuations, so only the code that actually runs is unfolded. Hypotheses (`*`)
 supply the facts about oracle answers, e.g. the alignment of an allocation's address. -/
 macro "minirust_simp" : tactic =>
   `(tactic| simp (config := { maxSteps := 50000000, decide := true }) only

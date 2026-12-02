@@ -41,6 +41,17 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
 - [x] Trusted base: `scripts/check_trusted.sh` ok (961 roots; `propext`, `Quot.sound`,
   `Classical.choice` only; no `sorry`/`native_decide`; no `partial def` under `interp`).
 
+### Step 4: the remaining large optimisations (2026-12-02, later)
+
+All 12 example proofs (`scripts/bench_proofs.py --jobs 4`, sum of wall times): **1145 s → ~490 s**.
+The main change: `simp` was still simplifying unevaluated continuations generically (a
+congruence lemma is ignored when the first computation does not change); the `lazyBindK` /
+`lazyCatchK` simprocs stop that (1086 → 576 s). Also: `forIn`/`mapM` one element at a time,
+an `omega` memo across steps, and only the hypotheses `omega` does not decide as `simp` rewrite
+rules. `interp`: integer bounds without big-number remainders (`@[csimp]`, found with `perf`),
+`fib_iter_1e5` 10.1 → 8.2 s, `loop_1e6` 85 → 72 s. Details and what was measured without
+effect: `docs/PERFORMANCE.md`, "Lazy continuations, loops, `omega` memo, hypotheses" and 4.4.
+
 ### Step 4 addendum: benchmark set and `max3_spec` (2026-12-02)
 
 Five new examples, each proved for **all `i32` inputs**, by symbolic execution only
@@ -120,8 +131,10 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 1. Step 4: proofs and `interp` as fast as possible with general, semantics-preserving changes
    (the ≤ 2 s per step target is dropped, Javier 2026-12-02), measured on the 12-example
-   benchmark set. Slowest steps: `Return`/`Call` (frames), `PrintStdout`, loads of symbolic
-   integers (typed integer value lemmas, any size); then the bar's other items.
+   benchmark set. Largest step kinds now: `Assign Load` (78 s of ~490 s, symbolic integers),
+   `StorageLive` (42 s over 135 steps), `Call`, `Return`, `Assign BinOp`; outside the steps,
+   kernel checking and invariant destructuring. `interp`: next gain needs a refinement of the
+   stack/locals representation. Then the bar's other items.
 2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
 3. Export the next suites (`tests/miri`, then rustc UI).
 
