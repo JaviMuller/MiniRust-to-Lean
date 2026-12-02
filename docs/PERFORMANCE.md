@@ -186,8 +186,11 @@ enough; log every case that needs it as a missing lemma.
    equation lemma covers what proofs need, so that defeq checks during matching stop unfolding
    them (the `AllocId.id`, `MachineM` and `Machine.active_thread` counts above).
 
-**Target after 4.1 + 4.2:** ≤ 2 s of CPU per step on the examples, `count_spec` ≤ 3 min
-(today 790 s), measured with `bench_proofs.py`.
+**Target after 4.1 + 4.2:** `count_spec` ≤ 3 min (today 790 s), measured with
+`bench_proofs.py`. Beyond that, proofs and `interp` as fast as possible with changes that are
+general (no tuning to the measured programs; measured on the benchmark set below) and keep the
+semantics. (An earlier per-step target, ≤ 2 s of CPU per step, was dropped by Javier on
+2026-12-02.)
 
 ### Gaps found while proving `factorial_spec` and `fibonacci_spec` (2026-12-01)
 
@@ -268,10 +271,42 @@ global `@[congr]` lemma that stops descent altogether gave the same gain in the 
 would also stop the `simp only [stepBody, …]` proofs of the step lemmas; it is not needed.
 
 Measured: the slow step 10.2 → 5.1 s; the `factorial` file 191 → 107 s, mean step 1.39 s (64
-steps, 15 over 2 s); `lake build` of all examples 6.5 → 3.7 min: `fibonacci` 376 → 216 s,
+steps); `lake build` of all examples 6.5 → 3.7 min: `fibonacci` 376 → 216 s,
 `factorial` 221 → 120 s, `count` 120 → 66 s, `max` 83 → 53 s, `checkedAdd` 80 → 45 s,
-`uncheckedAdd` 49 → 31 s, `print42` 25 → 19 s. Remaining over 2 s: `Return` (9.5 s), `Call`
-(5.6 s), loads of symbolic `u64` values (decoding the bytes, ~2 s each), `PrintStdout` (5 s).
+`uncheckedAdd` 49 → 31 s, `print42` 25 → 19 s. Slowest steps left: `Return` (9.5 s), `Call`
+(5.6 s), `PrintStdout` (5 s), loads of symbolic `u64` values (decoding the bytes, ~2 s each).
+
+### Benchmark set: one example per construct (2026-12-02)
+
+To keep the optimisations general, the proof benchmarks now include one program per construct
+the first seven examples did not exercise, each proved for all inputs (`minirust_program …
+abstracting` over several constants): `swap` (`&mut` references: `AddrOf`, pointer bytes,
+`Deref`), `point` (a struct by value), `option` (`match` on `Option<i32>`), `heap` (the
+`allocate`/`deallocate` intrinsics, raw pointers, the leak check), and `max3` (Javier's
+example: `max_3(a, b, c)` with `if`s, three paths). Every one of them exposed a gap of the
+proof layer; all fixes are general:
+
+- **Symbolic comparisons stored in a `bool`.** `decodeBool` was unfolded before its bytes were
+  known (in code simplified generically), so `Init (if c then 1 else 0)` could not be decoded
+  back. Now `decodeBool` is evaluated by equations on the shape of the byte list
+  (`decodeBool_ite` gives `Bool (decide c)` without a case split).
+- **Control flow on symbolic data.** A `Switch` on such a boolean left the next block symbolic.
+  `minirust_exec_split` (in `minirust_step`) splits the proof on the condition when a step is
+  stuck, normalises the machine state with the new hypothesis and runs the step in both cases;
+  when the threads' control state is already symbolic it splits before running the step (the
+  generic path cost ~24 s per branch).
+- **`omega` and the spec's abbreviations.** Comparisons at type `Address` (`abbrev := Int`),
+  e.g. the null test of a pointer, were unknown atoms to `omega`. Goals and facts are now
+  restated over `Int`/`Nat` (`unfoldNumAbbrevs`).
+- **Curated `simp` set.** Missing lemmas for pointer bytes (`head?`, `getLast?`), structs (field
+  offsets with `take`/`drop`) and enums (the discriminant written through `StateT`,
+  `liftResult` outside `MachineM`), found with `minirust.collectSimp`; the `Variant` accessors
+  were missing from `minirust_unfold`.
+
+`lake build` with all 12 proofs in parallel (611% CPU, so slower per file than the runs above):
+`fibonacci` 265 s, `max3` 218 s, `swap` 193 s, `factorial` 162 s, `option` 151 s, `heap` 133 s,
+`point` 110 s, `count` 97 s, `max` 79 s, `checkedAdd` 68 s, `uncheckedAdd` 50 s, `print42` 32 s;
+whole build 4:29.
 
 ### 4.3 Proofs: only if the measurements still show it
 
@@ -305,7 +340,7 @@ test slower than 2× `minirun`.
 
 - `compare_results.py` passes against the baselines on every exported suite, and `lake build`
   and `check_trusted.sh` pass.
-- The proof targets of 4.2 are met, and every statement, terminator and intrinsic in the
-  examples has its step lemma.
+- The proof target of 4.2 (`count_spec`) is met, every statement, terminator and intrinsic in
+  the examples has its step lemma, and every example of the benchmark set is proved.
 - The run-time target of 4.4 is met on `tests/minirust` and `tests/bench`.
 - `docs/perf/HISTORY.md` records the numbers before and after each change (created 2026-12-02).

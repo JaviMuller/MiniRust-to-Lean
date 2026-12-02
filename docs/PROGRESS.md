@@ -41,6 +41,18 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
 - [x] Trusted base: `scripts/check_trusted.sh` ok (961 roots; `propext`, `Quot.sound`,
   `Classical.choice` only; no `sorry`/`native_decide`; no `partial def` under `interp`).
 
+### Step 4 addendum: benchmark set and `max3_spec` (2026-12-02)
+
+Five new examples, each proved for **all `i32` inputs**, by symbolic execution only
+(`src/Examples/Triples/`, programs in `rust/`):
+- `max3_spec` (Javier's example): `max_3(a, b, c)` with `if`s returns a value `≥` each
+  parameter and equal to one of them (three paths, split on the stored comparisons).
+- `swap_spec` (`&mut` references), `point_spec` (a struct by value), `option_spec` (`match` on
+  `Option<i32>`), `heap_spec` (`allocate`/`deallocate`, no leak): the step-4 benchmark set.
+They exposed five general gaps of the proof layer, all fixed (`docs/PERFORMANCE.md`,
+"Benchmark set"). `minirust_program … abstracting` takes several constants. Full build,
+`check_trusted.sh` (1349 roots) and the per-test gate ok.
+
 ### Step 3 addendum: proofs over a program's input (2026-12-01)
 
 Two new examples, proved for **every input whose result fits in a `u64`** (Javier's request):
@@ -106,9 +118,10 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 ## Next (in order)
 
-1. Step 4: lazy unfolding under `run'` done (all examples 6.5 → 3.7 min, mean step 1.39 s on
-   `factorial`). Remaining over 2 s: `Return`, `Call`, `PrintStdout`, loads of symbolic `u64`
-   values (typed `u64` lemmas); then the bar's other items (`docs/PERFORMANCE.md`, "Bar").
+1. Step 4: proofs and `interp` as fast as possible with general, semantics-preserving changes
+   (the ≤ 2 s per step target is dropped, Javier 2026-12-02), measured on the 12-example
+   benchmark set. Slowest steps: `Return`/`Call` (frames), `PrintStdout`, loads of symbolic
+   integers (typed integer value lemmas, any size); then the bar's other items.
 2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
 3. Export the next suites (`tests/miri`, then rustc UI).
 

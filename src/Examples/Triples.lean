@@ -5,6 +5,11 @@ import Examples.Triples.CheckedAdd
 import Examples.Triples.Count
 import Examples.Triples.Factorial
 import Examples.Triples.Fibonacci
+import Examples.Triples.Max3
+import Examples.Triples.Swap
+import Examples.Triples.Point
+import Examples.Triples.Option
+import Examples.Triples.Heap
 
 /-!
 # Example triples (plan steps 1–2)

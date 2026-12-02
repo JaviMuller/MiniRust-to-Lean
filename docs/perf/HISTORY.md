@@ -19,13 +19,18 @@ per example file, x86_64, 16 cores; builds ran in parallel with other jobs, so d
 | Steps 4 + 5 integrated (`check_wf` in `init`, concurrency) (2026-12-02) | 25 | 49 | 80 | 83 | 120 | 221 | 376 |
 | Lazy unfolding under `run'` (`lazyRun'`) (2026-12-02) | 19 | 31 | 45 | 53 | 66 | 120 | 216 |
 
+Benchmark set added (2026-12-02; `max3`, `swap`, `point`, `option`, `heap`), all 12 files
+built in parallel (611% CPU, not comparable with the rows above): `print42` 32, `uncheckedAdd`
+50, `checkedAdd` 68, `max` 79, `count` 97, `factorial` 162, `fibonacci` 265, `max3` 218, `swap`
+193, `point` 110, `option` 151, `heap` 133; whole build 4:29.
+
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
 6:54 (general step lemmas), 6:35 (integration), 3:40 (lazy unfolding).
 
 Symbolic execution of `factorial` (`minirust.profileSteps`, sum over its 64 steps): 267 s (storage
 lemmas) → 171 s (`stepBody_stmt`) → 160 s (`stepBody_terminator`) → 125 s (`lazyRun'`, head
-steps) → 89 s (`lazyRun'` also simplifying the head's data arguments; mean 1.39 s, 15 steps over
-2 s).
+steps) → 89 s (`lazyRun'` also simplifying the head's data arguments; mean 1.39 s, slowest
+9.5 s).
 
 Measured without effect (kept or reverted as noted in `docs/PERFORMANCE.md`): comparison
 hypotheses as `simp` rewrite rules (1%, reverted), `IsEmpty.forall_iff` (removed, no effect),
