@@ -282,12 +282,19 @@ def omegaFactsFor (p : Expr) : MetaM (Array Expr) := do
         changed := true
   return cands.filterMap fun (h, _) => if taken.contains h then some (mkFVar h) else none
 
+/-- Profile of the `omega` calls in one `minirust_exec` (`minirust.profileSteps`): calls that ran
+`omega`, how many succeeded, cache hits, nanoseconds in `omega`. Reset with `omegaFacts`. -/
+initialize omegaStats : IO.Ref (Nat × Nat × Nat × Nat) ← IO.mkRef (0, 0, 0, 0)
+
 /-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails. -/
 def proveByOmega (p : Expr) : MetaM (Option Expr) := do
   let lctx ← getLCtx
   if (← omegaFacts.get).isEmpty then return none
   unless ← omegaRelevant p do return none
-  if let some r := (← omegaCache.get).get? p then return r
+  if let some r := (← omegaCache.get).get? p then
+    omegaStats.modify fun (c, ok, h, t) => (c, ok, h + 1, t)
+    return r
+  let t0 ← IO.monoNanosNow
   let facts ← omegaFactsFor p
   let g ← mkFreshExprSyntheticOpaqueMVar p
   let r ← try
@@ -301,6 +308,8 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
     pure (some (← mkAuxTheorem p (← instantiateMVars g) (zetaDelta := true)))
   catch _ => pure none
   omegaCache.modify (·.insert p r)
+  let dt := (← IO.monoNanosNow) - t0
+  omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
   return r
 
 /-- `x % n = x` for an integer literal `n > 0` when `0 ≤ x < n` follows from the hypotheses by

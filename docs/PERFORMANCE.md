@@ -220,6 +220,20 @@ its type and layout) are closed by `rfl` on the concrete program. Measured: the 
 hot steps (assignments with `Load`/`BinOp`/`Tuple`, `Switch`, `Return`, `Call`) get the same
 treatment next.
 
+Then (same day) two general lemmas: `stepBody_stmt` (any other statement: its evaluation, then
+`next_stmt + 1` and the data-race check) and `stepBody_terminator`. The first loop assignment of
+`factorial` 7.4 s → 2.9 s; the terminator lemma saves ~10% (a terminator's cost is in its
+evaluation). `lake build` (with another build running): `print42` 40 → 19 s, `factorial` 364 →
+229 s, `fibonacci` 609 → 410 s, `count` 212 → 112 s, `max` 142 → 79 s. The profile line now also
+reports the `omega` simprocs (calls, proved, cache hits, time): at most ~15% of a step.
+
+**What is left** in the slow loop steps (8–14 s: assignments and switches on symbolic `u64`
+values): `set_option diagnostics true` on one of them shows ~16 000 `f a =?= f b` defeq
+heuristics on `instHAdd` and ~35 000 reducible unfoldings of `Prod.fst`, `Place.ptr`,
+`Pointer.thin_pointer`, `Size`, `Align`: `simp` unifying lemma patterns with arithmetic and
+pointer projections inside the machine. Next: find the lemmas whose patterns trigger them
+(`collectSimp`, then removing candidates), and lemmas for `Load` of a local at an integer type.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a

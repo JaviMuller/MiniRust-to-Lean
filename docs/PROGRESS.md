@@ -70,7 +70,9 @@ Diagnosis and plan: `docs/PERFORMANCE.md`; run time: `docs/perf/RUNTIME.md`; dec
 - 4.2 (second part, 2026-12-02): per-statement step lemmas for `StorageLive`/`StorageDead`
   (`stepBody_storageLive_fresh`/`_live`, `stepBody_storageDead_live`/`_dead`, `Proof/Step.lean`),
   applied by `rw` with `rfl` side conditions in `minirust_exec`: a storage step 5.1 s → 0.3 s.
-  `lake build`: `factorial` 666 → 364 s, `fibonacci` 1272 → 609 s, `count` 212 s, `max` 142 s.
+  `lake build`: `factorial` 666 → 364 s, `fibonacci` 1272 → 609 s. Then `stepBody_stmt` (any
+  statement) and `stepBody_terminator`: `print42` 19 s, `uncheckedAdd` 46 s, `checkedAdd` 76 s,
+  `max` 79 s, `count` 112 s, `factorial` 229 s, `fibonacci` 410 s.
 - Run time (4.4, B1/B2): memory updated in place through proved `@[csimp]` replacements; O(1)
   allocation hint. An 8000-iteration loop 65 s → 9.6 s; the cheaper hint also helps proofs.
 

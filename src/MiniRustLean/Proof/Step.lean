@@ -166,4 +166,26 @@ theorem stepBody_storageDead_dead (o : Oracle) (m : Machine) (t : Thread) (f : S
     except_pure, except_bind_ok, List.getElem?_cons_zero, seqRight_eq_bind, MachineM.run'_bind,
     MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
 
+/-- **Any statement** (the fallback when no statement-specific lemma applies): the statement's
+evaluation, then `next_stmt + 1` and the data-race check. Skips the statement lookup and the
+dispatch of `stepBody`. -/
+theorem stepBody_stmt (o : Oracle) (m : Machine) (f : StackFrame) (b : BasicBlock)
+    (prev : List ThreadId × List Access) (s : Statement)
+    (hs : b.statements[f.next_stmt]? = some s) :
+    (stepBody f b prev).run' o m =
+      MachineM.bindK ((eval_statement s).run' o m) (fun _ m' =>
+        (tryMutateCurFrame (fun frame => pure ((), { frame with next_stmt := frame.next_stmt + 1 })) *>
+          (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev))).run' o m') := by
+  simp only [stepBody, next_stmt_lt hs, hs, Bool.false_eq_true, ite_false, unwrapOr, bind_assoc,
+    pure_bind, seqRight_eq_bind, MachineM.run'_bind, bindK_bindK]
+
+/-- **The terminator** (the frame is past the block's last statement): its evaluation, then the
+data-race check. Skips `stepBody`'s dispatch. -/
+theorem stepBody_terminator (o : Oracle) (m : Machine) (f : StackFrame) (b : BasicBlock)
+    (prev : List ThreadId × List Access) (hend : (f.next_stmt == b.statements.length) = true) :
+    (stepBody f b prev).run' o m =
+      MachineM.bindK ((eval_terminator b.terminator).run' o m) (fun _ m' =>
+        (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev) : MachineM Unit).run' o m') := by
+  simp only [stepBody, hend, ite_true, MachineM.run'_bind, bindK_bindK]
+
 end MiniRust

@@ -187,9 +187,15 @@ elab "minirust_exec" : tactic => withMainContext do
   -- `rfl` on a concrete machine; otherwise the rewrite fails and the goal is left as it was.
   try evalTactic (← `(tactic| rw [MiniRust.step_run'_single _ _ _ _ _ _ rfl rfl rfl rfl rfl]))
   catch _ => pure ()
+  -- The step's statement or terminator, for the profile (before the lemmas below rewrite it).
+  let desc ← if profile then
+      (try describeStep (← instantiateMVars (← getMainTarget))
+       catch e => return s!"? ({(← e.toMessageData.toString).take 120})")
+    else pure ""
   -- Statements whose cost is in their lookups (`StorageLive`, `StorageDead`): the lemma of
-  -- `Proof/Step.lean` for the statement, if its side conditions hold by `rfl` (otherwise nothing
-  -- changes and `simp` unfolds the statement).
+  -- `Proof/Step.lean` for the statement, if its side conditions hold by `rfl`; any other
+  -- statement: `stepBody_stmt`; a terminator: `stepBody_terminator`. Otherwise (not a
+  -- single-threaded step) nothing changes and `simp` unfolds `Machine.step`.
   try evalTactic (← `(tactic| (dsimp only; first
       | rw [MiniRust.stepBody_storageLive_fresh (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
           (hdead := rfl) (hty := rfl) (hl := rfl)]
@@ -198,18 +204,19 @@ elab "minirust_exec" : tactic => withMainContext do
       | rw [MiniRust.stepBody_storageDead_live (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
           (hlive := rfl) (hty := rfl) (hl := rfl)]
       | rw [MiniRust.stepBody_storageDead_dead (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
-          (hdead := rfl) (hty := rfl) (hl := rfl)])))
+          (hdead := rfl) (hty := rfl) (hl := rfl)]
+      -- any other statement: skip the statement lookup and `stepBody`'s dispatch
+      | rw [MiniRust.stepBody_stmt (hs := rfl)]
+      -- the block's terminator
+      | rw [MiniRust.stepBody_terminator (hend := rfl)])))
   catch _ => pure ()
-  let desc ← if profile then
-      (try describeStep (← instantiateMVars (← getMainTarget))
-       catch e => return s!"? ({(← e.toMessageData.toString).take 120})")
-    else pure ""
   -- One `minirust_exec` at a time (the `omega` facts and cache are global; see `execLock`).
   MiniRust.Simprocs.execLock.atomically do
     -- Time from here: waiting for the lock (another proof's step) is not this step's cost.
     let t0 ← IO.monoNanosNow
     MiniRust.Simprocs.omegaFacts.set (hyps.map (·.fvarId!))
     MiniRust.Simprocs.omegaCache.set {}
+    MiniRust.Simprocs.omegaStats.set (0, 0, 0, 0)
     try
       if minirust.collectSimp.get opts then evalTactic (← `(tactic| minirust_simp?))
       else if minirust.fullSimp.get opts then evalTactic (← `(tactic| minirust_simp_full))
@@ -218,7 +225,8 @@ elab "minirust_exec" : tactic => withMainContext do
       MiniRust.Simprocs.omegaFacts.set #[]
       MiniRust.Simprocs.omegaCache.set {}
     if profile then
-      logInfo m!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes, step {desc}"
+      let (c, ok, h, t) ← MiniRust.Simprocs.omegaStats.get
+      logInfo m!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes, step {desc}, omega {c} calls ({ok} proved, {h} cached) {t / 1000000} ms"
 
 end MiniRust.Tactic
 
