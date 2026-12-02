@@ -236,7 +236,14 @@ pointer projections inside the machine. Counting `simp`'s unification attempts
 (`*` turns `0 < a_10` into a rewrite rule), which matches the `instHAdd` count; but passing `simp`
 only the non-comparison hypotheses (the comparisons still reach the `omega` simprocs) changed the
 whole `factorial` file by 1% (162.4 → 160.6 s of symbolic execution): those attempts fail fast
-and are not the cost. Reverted. Next: find the lemmas whose patterns trigger the rest
+and are not the cost. Reverted. Lean's profiler puts the whole step in `simp` (13 s, of which
+`omega` ~1 s), and `trace.Meta.Tactic.simp.rewrite` counts only ~2000 successful rewrites per
+step (most: `imp_false` on the conditions of compiled `match`es, `List.length_cons`, unfoldings):
+~6 ms per rewrite. The cost is therefore the traversal of the large machine term that every
+rewrite produces anew (the state threaded through the step is a new term, so `simp`'s cache does
+not help), not lemma matching. This points to 4.3's "unchanged state" item (keep the machine as a
+variable with field equations, so that a step only rebuilds the fields it changes) as the next
+large gain; smaller ones: find the lemmas whose patterns trigger the rest
 (`collectSimp`, then removing candidates), and lemmas for `Load` of a local at an integer type.
 
 ### 4.3 Proofs: only if the measurements still show it
