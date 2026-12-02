@@ -231,7 +231,12 @@ reports the `omega` simprocs (calls, proved, cache hits, time): at most ~15% of 
 values): `set_option diagnostics true` on one of them shows ~16 000 `f a =?= f b` defeq
 heuristics on `instHAdd` and ~35 000 reducible unfoldings of `Prod.fst`, `Place.ptr`,
 `Pointer.thin_pointer`, `Size`, `Align`: `simp` unifying lemma patterns with arithmetic and
-pointer projections inside the machine. Next: find the lemmas whose patterns trigger them
+pointer projections inside the machine. Counting `simp`'s unification attempts
+(`trace.Meta.Tactic.simp.unify`) showed every comparison hypothesis tried ~800 times per step
+(`*` turns `0 < a_10` into a rewrite rule), which matches the `instHAdd` count; but passing `simp`
+only the non-comparison hypotheses (the comparisons still reach the `omega` simprocs) changed the
+whole `factorial` file by 1% (162.4 → 160.6 s of symbolic execution): those attempts fail fast
+and are not the cost. Reverted. Next: find the lemmas whose patterns trigger the rest
 (`collectSimp`, then removing candidates), and lemmas for `Load` of a local at an integer type.
 
 ### 4.3 Proofs: only if the measurements still show it
