@@ -5,27 +5,15 @@ import MiniRustLean.Lang.WellFormed
 # MiniRust abstract machine: initial state and transition function
 
 Port of the second part of `upstream/minirust/spec/lang/machine.md`: `Machine::new`,
-`Machine::step` and the helpers that need the evaluation functions (`new_thread`,
-`reset_data_race_tracking`).
+`Machine::step` and `reset_data_race_tracking`.
 
 `Machine::new` runs inside `MachineM`, starting from `Machine.empty prog`, so that every run
-has a machine state (even when `new` fails).
-
-Not ported yet: `prog.check_wf()` (spec/lang/well-formed.md); see `docs/DEVIATIONS.md`.
+has a machine state (even when `new` fails). `new_thread` is in `Lang/Step/Intrinsics.lean`
+(`Spawn` needs it).
 -/
 
 namespace MiniRust
 namespace Machine
-
-/-- `Machine::new_thread`: create a new thread whose first frame calls `func` with `args`. -/
-def new_thread (func : Function) (args : List (Val × Ty)) : MachineM ThreadId := do
-  -- The bottom of a stack must have a 1-ZST return type.
-  let init_frame ← create_frame func .BottomOfStack .C unit_type args
-  let thread : Thread := { state := .Enabled, stack := [init_frame], unwind_payloads := [] }
-  let m ← get
-  let thread_id := m.threads.length
-  set { m with threads := m.threads ++ [thread] }
-  pure thread_id
 
 /-- `Machine::new` (spec/lang/machine.md), run on `Machine.empty prog`. -/
 def init : MachineM Unit := do

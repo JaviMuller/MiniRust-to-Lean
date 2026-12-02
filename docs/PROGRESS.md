@@ -98,8 +98,13 @@ Developed in parallel with step 4 (Javier's request); to be merged into `main` w
 - minitest: **277 agree, 1 disagree** (`loading_uninhabited_enum_is_ub`: the type in the UB
   message, `docs/DEVIATIONS.md`), 1 nondeterministic, **64 unsupported** (threads, locks,
   atomics), 1 skipped. minirust unchanged (86 agree). `check_trusted.sh` ok.
-- Next in step 5: threads, locks and atomics (the 64 + 3 unsupported tests); `int2ptr` stays
-  unsupported (Javier, 2026-12-02).
+- Threads, locks and atomics ported (`Spawn`, `Join`, `Lock`, the atomic intrinsics):
+  minitest **339 agree**, 1 disagree (above), 3 nondeterministic (repeated-run assertions),
+  0 unsupported, 1 skipped; minirust **89 agree**, 52 unsupported (all Tree Borrows).
+  `int2ptr` stays unsupported (Javier, 2026-12-02).
+- Open: the new intrinsic helpers in `minirust_unfold` (rule 8; build was running at the end of
+  the session, uncommitted in `Proof/Unfold.lean`); regenerate `docs/COVERAGE.md`; then rebase
+  `step4c` and `step5` onto `main`.
 
 ## Next (in order)
 

@@ -10,7 +10,6 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 
 | Spec file / item | Lean definition | Difference | Why | Plan |
 | --- | --- | --- | --- | --- |
-| `lang/step/intrinsics.md`: `Spawn`, `Join`, `AtomicStore`, `AtomicLoad`, `AtomicCompareExchange`, `AtomicFetchAndOp`; `lang/step/locks.md` (`Lock`) | `eval_intrinsic` | `Outcome.unsupported` | Concurrency comes after the single-thread core | Plan step 4 (3 tests in `tests/minirust`) |
 | `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
 | `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 7 | Plan step 7 |
 | `mem/interface.md`: `Memory` trait | `Mem/Basic.lean`, `Mem/Concurrent.lean` | The machine is fixed to `BasicMemory<x86_64>`; there is no `Memory` typeclass yet. `retag_ptr` and `end_call` are the identity / no-op (the trait's default methods, as in the basic model). | One memory model so far | Introduce the abstraction with Tree Borrows (step 7) |
@@ -28,7 +27,7 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Machine` | extra field `choices : Nat` | Counts the `pick`s made so far; it indexes the oracle. Not observable by the program. |
 | `Machine::new` | `Machine.init`, run on `Machine.empty prog` inside the monad | So that every run has a machine state, even when `new` fails. |
 | `StackFrame::extra` (`M::FrameExtra`) | omitted | `()` for the basic memory model. |
-| `ThreadId`, `LockId` | `Nat` | List indices. |
+| `ThreadId`, `LockId` | `Nat` | List indices. The intrinsics take them as `Int` (`Join`, `Acquire`, `Release`); a negative one names no thread or lock, as libspecr `List::get` on a negative index. |
 | `ProvenanceFrag::position` | `Int` | As in the spec. |
 | `BigInt` `&`, `|`, `^` | `Int.land'`, `Int.lor'`, `Int.xor'` | Two's complement in a finite width large enough for both operands (`Int.bitwiseWidth`); equal to `BigInt`'s infinite two's complement. |
 | `BigInt` `/`, `%` | `Int.rdiv` (= `Int.tdiv`), `Int.rrem` (= `Int.tmod`) | Rust rounds towards zero; Lean's `/` on `Int` is Euclidean. |
@@ -38,6 +37,9 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `panic!`, `unwrap`, `assert!`, `expect` in the spec | `Outcome.specPanic` | A spec bug for well-formed programs. |
 | `Size::bytes().is_power_of_two()` (`IntType::check_wf`) | `isPowerOfTwo`, by halving (at most 128 times) | Structural, so that the well-formedness check reduces by `rfl`; equal to the spec below `2 ^ 128` (an `IntType` size is at most 16 bytes in practice; larger sizes fail `valid_size`). |
 | `sort_by_key` on fields (`Type::check_wf` for tuples) | `sortByOffset` (stable insertion sort) | Same order (both stable); structural, unlike `List.mergeSort`. |
+| `current == before` in `AtomicCompareExchange` (derived `PartialEq` on `Value`) | `expectInt current == expectInt before` | Both are values of the integer type `ret_ty` (checked just before), so both are `Value::Int`; `Value` has no `BEq` instance. |
+| `pick` in `lock_release` (which blocked thread gets the lock) | `MonadPick.pick` with the first blocked thread as the test oracle's hint | The hint has no semantic meaning (see `pick` above). |
+| libspecr `Set<ThreadId>` (`synchronized_threads`) | `List ThreadId` without duplicates (`syncThread`) | Only membership is used. |
 | `PartialEq` on `Type` and `Discriminator` (used by `check_wf`) | `Ty.beq`, `Discriminator.beq` and helpers | Structurally recursive (`termination_by structural`), so that proofs and `rfl` can evaluate them; same results as above. |
 
 ## Message texts
