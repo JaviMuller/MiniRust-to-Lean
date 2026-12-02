@@ -25,7 +25,7 @@ attribute [minirust_simps]
   sup_of_le_right Nat.cast_add tsub_zero add_tsub_cancel_left le_add_iff_nonneg_right lt_add_iff_pos_right
   Nat.one_lt_ofNat Int.ediv_one add_tsub_cancel_right add_lt_add_iff_left add_lt_add_iff_right le_max_iff
   UInt8.toNat_add Int.toNat_natCast_add_one UInt8.ofNat_add Nat.one_le_ofNat Nat.one_lt_cast add_lt_iff_neg_left
-  add_sub_cancel_left sub_zero IsEmpty.forall_iff  Nat.toString_eq_repr forall_exists_index
+  add_sub_cancel_left sub_zero  Nat.toString_eq_repr forall_exists_index
   -- the integer decode/encode path (u64 loop variables; collected from factorial/fibonacci)
   Int.natCast_emod sup_of_le_left Nat.cast_ofNat dvd_refl Nat.mod_mod_of_dvd Nat.mod_mod one_mul zero_mul pow_zero zero_add Except.ok.injEq forall_eq'
   ite_true ite_false dite_true dite_false if_true if_false
@@ -77,5 +77,14 @@ attribute [minirust_simps]
   Option.getD_none false_implies Bool.false_or Bool.or_false Bool.or_true
   Int.compare_eq_gt Int.sub_zero List.any_append Nat.div_self Nat.one_mod
   UInt8.ofNat_one imp_false not_exists
+  -- pointer values (collected from swap_spec, 2026-12-02): decoding the provenance of pointer
+  -- bytes (`head?`, `getLast?`), stack frames as arrays
+  List.head?_cons List.head?_nil List.getLast?_cons_cons List.getLast?_nil List.getLast?_singleton
+  Array.back?_push List.back?_toArray Int.zero_le_ofNat Nat.ofNat_lt_cast zero_lt_four
+  -- structs and enums (collected from point_spec, option_spec): field offsets (`take`/`drop`),
+  -- the discriminant written through `StateT`
+  List.all_cons List.all_nil List.length_drop List.length_take id_eq inf_eq_left ite_mul
+  List.append_nil List.find?_cons_of_pos List.find?_cons_of_neg StateT.run_bind StateT.run_modify
+  StateT.run_get StateT.run_set StateT.run_pure StateT.run_monadLift
 
 end MiniRust

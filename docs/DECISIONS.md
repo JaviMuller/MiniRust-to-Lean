@@ -279,3 +279,34 @@ Template:
   at every proof's first step (measured: more than 5 s, and it got stuck on the nested folds);
   with it, the factorial proof's first step costs the same as before the port (6.3 s against 5.9
   s). `simp` discharges `can_represent` from the theorem's bounds on `n`.
+
+## 2026-12-02: Lazy unfolding under `run'` by a simproc, not a congruence lemma
+- Decision: `minirust_simp` includes the pre-simproc `lazyRun'`, which advances the code of
+  `x.run' o m` one head step at a time (match, one rewrite, or the head's data arguments), so that
+  `run'_bind` splits it into the lazy `bindK` before `simp` would simplify the code as a value.
+  No `@[congr]` lemma for `MachineM.run'`.
+- Reason: `simp` simplified every operation's code twice (generically, with free variables, then
+  concretely); the simproc halves the slow steps with the same results. A congruence lemma gave
+  the same gain but is global: it would also stop `simp only [stepBody, …]` from unfolding under
+  `run'` in the proofs of the step lemmas.
+
+## 2026-12-02: Benchmark set of one example per construct; per-step target dropped
+- Decision: the proof benchmarks include `swap`, `point`, `option`, `heap` (one construct each
+  that the first examples lack) and `max3`, each proved for all inputs. Every proof-layer
+  optimisation is measured on all of them and must be general (no lemma or tactic tuned to one
+  program) and leave the semantics unchanged. The ≤ 2 s per step target is dropped (Javier).
+- Reason: lemmas and tactics collected from seven integer programs would otherwise be fitted to
+  them; the new examples each exposed a gap (`docs/PERFORMANCE.md`, "Benchmark set").
+
+## 2026-12-02: Case split on symbolic data when a step is stuck
+- Decision: `minirust_step` runs `minirust_exec_split`: when a step is stuck on control flow
+  that depends on symbolic data, split on the condition of an `if` in the goal (`by_cases`), then
+  run the step in both cases. No pushing of `if`s through every operation.
+- Reason: general (any data-dependent branch), and each branch then runs on concrete control
+  flow with the fast step lemmas. Splitting only when stuck keeps data that is never branched on
+  symbolic (no case explosion).
+
+## 2026-12-02: `minirust_program … abstracting k₁ as x₁, …, kₙ as xₙ`
+- Decision: several constants can be abstracted; every abstracted block/function takes all
+  parameters; `check_wf_eq` gets one representability hypothesis per parameter.
+- Reason: functions with several inputs (`max_3`) are specified for all inputs.

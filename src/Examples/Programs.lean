@@ -28,5 +28,18 @@ minirust_program factorialProg from "rust/factorial.json" abstracting 20 as n
 -- `rust/fibonacci.rs`: `print(fibonacci(50))`, dynamic programming keeping the last two values.
 -- `fibonacciProg n` calls `fibonacci(n)`; `fibonacciProg 50` is the file's.
 minirust_program fibonacciProg from "rust/fibonacci.json" abstracting 50 as n
+-- `rust/max3.rs`: `print(max_3(a, b, c))`, the largest of three `i32` with `if` statements.
+minirust_program max3Prog from "rust/max3.json" abstracting 1001 as a, 1002 as b, 1003 as c
+
+-- Benchmarks for the proof layer (plan step 4): one construct each that the examples above do
+-- not exercise. Every input the function under study receives is abstracted.
+-- `rust/swap.rs`: swaps two `i32` locals of `main` through `&mut` references, prints both.
+minirust_program swapProg from "rust/swap.json" abstracting 1001 as a, 1002 as b
+-- `rust/point.rs`: a struct passed and returned by value (`transpose`), prints both fields.
+minirust_program pointProg from "rust/point.json" abstracting 1001 as x, 1002 as y
+-- `rust/option.rs`: `match` on an `Option<i32>` (`unwrap_or`), once with `Some`, once with `None`.
+minirust_program optionProg from "rust/option.json" abstracting 1001 as v, 1002 as d₁, 1003 as d₂
+-- `rust/heap.rs`: stores a value in a heap allocation, reads it back, frees it.
+minirust_program heapProg from "rust/heap.json" abstracting 1001 as v
 
 end MiniRust.Examples

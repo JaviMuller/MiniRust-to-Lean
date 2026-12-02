@@ -35,7 +35,7 @@ attribute [minirust_unfold]
   ConcurrentMemory.reset_accesses ConcurrentMemory.check_data_races Allocation.size
   IntPtrCast.new
   -- types and layout
-  Ty.layout Ty.expectSize Ty.expectAlign TupleHeadLayout.head_size_and_align
+  Variant.ty Variant.tagger Ty.layout Ty.expectSize Ty.expectAlign TupleHeadLayout.head_size_and_align
   LayoutStrategy.size? LayoutStrategy.align? LayoutStrategy.is_sized unit_type unit_value
   PtrType.meta_kind PtrType.safe_pointee PtrType.as_wide_pair LayoutStrategy.meta_kind
   IntType.can_represent IntType.bring_in_bounds IntType.align
@@ -45,7 +45,7 @@ attribute [minirust_unfold]
   memDeallocate memStore memLoad memDeinit fn_from_ptr compute_size compute_align
   compute_size_and_align
   -- representation
-  Ty.encode Ty.decode decodeBool encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
+  Ty.encode Ty.decode encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
   check_value check_ptr check_ptr_metadata typed_store typed_load transmute
   writeSubsliceAtIndex subsliceWithLength
   -- operators, expressions, statements, intrinsics, terminators
@@ -101,6 +101,58 @@ variable {α β : Type}
   split <;> rfl
 
 end ExceptLemmas
+
+/-! `decodeBool` is not in `minirust_unfold`: it is evaluated by the following post lemmas of
+`minirust_simps`, which need the shape of the byte list. Unfolded as a definition, it would be
+unfolded too early (on a byte list not loaded yet, in code `simp` simplifies generically), and
+`decodeBool_ite` could no longer apply once the bytes are known. -/
+
+/-- `decodeBool` of the byte that `Ty.encode .Bool` writes for a boolean that is still symbolic
+(e.g. a comparison of two symbolic integers stored in a `bool` local): the boolean again,
+without a case split. Higher priority than `decodeBool_singleton`. -/
+@[minirust_simps high] theorem decodeBool_ite {P : Type} (c : Prop) [Decidable c]
+    (f : Option (ProvenanceFrag P)) :
+    decodeBool [AbstractByte.Init (if c then 1 else 0) f] = pure (some (Value.Bool (decide c))) := by
+  by_cases h : c <;> simp [h, decodeBool]
+
+@[minirust_simps] theorem decodeBool_singleton {P : Type} (x : AbstractByte P) :
+    decodeBool [x] = pure (match x with
+      | .Init 0 _ => some (.Bool false)
+      | .Init 1 _ => some (.Bool true)
+      | _ => none) := by
+  simp only [decodeBool, List.length_singleton, bne_self_eq_false, Bool.false_eq_true, ite_false]
+  congr 1
+  rcases x with _ | ⟨b, f⟩
+  · rfl
+  · by_cases h0 : b = 0
+    · subst h0; rfl
+    by_cases h1 : b = 1
+    · subst h1; rfl
+    split <;> simp_all
+
+@[minirust_simps] theorem decodeBool_nil {P : Type} :
+    decodeBool ([] : List (AbstractByte P)) = specPanic "decode of Type::Bool with invalid length" :=
+  rfl
+
+@[minirust_simps] theorem decodeBool_cons_cons {P : Type} (x y : AbstractByte P)
+    (l : List (AbstractByte P)) :
+    decodeBool (x :: y :: l) = specPanic "decode of Type::Bool with invalid length" := by
+  have h : ((x :: y :: l).length != 1) = true := by simp
+  simp only [decodeBool, h, ite_true]; rfl
+
+/-- The bound check of a decoded byte, e.g. of a stored comparison `if c then 1 else 0` read
+back as an integer. -/
+@[minirust_simps] theorem uint8_toNat_cast_lt (x : UInt8) : (((x.toNat : Nat) : Int) < 256) = True :=
+  eq_true (by have := x.toNat_lt; omega)
+
+/-- `liftResult` in a monad other than `MachineM` (which has `MachineM.run'_liftResult`), e.g. the
+`StateT` over the bytes that `Ty.encode` writes an enum's discriminant with. -/
+@[minirust_simps] theorem liftResult_ok {m : Type → Type} {α : Type} [Monad m]
+    [MonadExceptOf Outcome m] (a : α) : (liftResult (.ok a) : m α) = pure a := rfl
+
+@[minirust_simps] theorem liftResult_error {m : Type → Type} {α : Type} [Monad m]
+    [MonadExceptOf Outcome m] (e : Outcome) : (liftResult (.error e) : m α) = throwThe Outcome e :=
+  rfl
 
 /-- The hand-written equalities behind `==` on types and discriminators. -/
 @[minirust_unfold] theorem Ty.beq_eq (a b : Ty) : (a == b) = Ty.beq a b := rfl
@@ -231,6 +283,17 @@ overwrite each other's facts and read each other's cached `omega` results (seen 
 reaching the recursion limit in `factorial_spec`/`fibonacci_spec`). -/
 initialize execLock : Std.Mutex Unit ← Std.Mutex.new ()
 
+/-- Results of `omega` across symbolic steps (and proofs), keyed by the whole problem: the
+proposition and the facts given to `omega` (each fact's free variable and type). The same
+problem has the same answer, so a failure is reused anywhere; a proof only where its auxiliary
+theorem is in the environment (proofs are elaborated in parallel, each in its own environment).
+`omegaCache` (keyed by the proposition alone) is valid for one `minirust_exec` only, as the facts
+change from step to step; this memo lets the next steps skip the comparisons that `omega` already
+failed on, e.g. the bytes `x.toNat / 256 ^ k % 256` of a symbolic value stored in memory, met
+again by every step. -/
+initialize omegaMemo : IO.Ref (Std.HashMap (Expr × Array (FVarId × Expr)) (Option Expr)) ←
+  IO.mkRef {}
+
 /-- Whether `omega` may say something about `e`: it mentions a variable of type `Int` or `Nat`
 (an oracle answer, a loop counter) or the length of a list variable. Other terms with free
 variables (e.g. lists of allocations that mention addresses) are skipped: `omega` would fail on
@@ -250,11 +313,23 @@ preprocessing time.) -/
 def isArithFact (ty : Expr) : Bool :=
   let ty := ty.consumeMData
   let ty := if ty.isAppOfArity ``Not 1 then ty.appArg!.consumeMData else ty
-  let numTy (t : Expr) : Bool := t.isConstOf ``Int || t.isConstOf ``Nat
+  let numTy (t : Expr) : Bool := t.isConstOf ``Int || t.isConstOf ``Nat ||
+    t.isConstOf ``MiniRust.Address || t.isConstOf ``MiniRust.Size || t.isConstOf ``MiniRust.Offset
   if ty.isAppOfArity ``Eq 3 || ty.isAppOfArity ``Ne 3 then numTy ty.getAppArgs[0]!
   else if ty.isAppOfArity ``LE.le 4 || ty.isAppOfArity ``LT.lt 4 || ty.isAppOfArity ``GE.ge 4 ||
       ty.isAppOfArity ``GT.gt 4 then numTy ty.getAppArgs[0]!
   else false
+
+/-- An arithmetic fact (`isArithFact`: `=`, `≠`, `≤`, `<`, `≥`, `>` over `Int`/`Nat`, possibly
+negated) other than an equation with a free variable on one side. The `omega` simprocs decide
+every such proposition from the hypotheses, so `minirust_exec` does not also give these
+hypotheses to `simp` as rewrite rules: as such they only rewrite that exact proposition (or, for
+an equation like `a % 4 = 0`, that exact left side), and were tried, and failed, at each
+comparison `simp` visited. Equations `x = e`/`e = x` stay rewrite rules: they substitute. -/
+def isArithComparison (ty : Expr) : Bool :=
+  let ty := ty.consumeMData
+  isArithFact ty && !(ty.isAppOfArity ``Eq 3 &&
+    ((ty.getArg! 1).consumeMData.isFVar || (ty.getArg! 2).consumeMData.isFVar))
 
 /-- The facts `omega` gets for `p` (step 4): the arithmetic facts among `omegaFacts`, restricted to
 those connected to `p` through shared free variables (closure: a fact is taken if it mentions a
@@ -288,6 +363,16 @@ def omegaFactsFor (p : Expr) : MetaM (Array Expr) := do
 `omega`, how many succeeded, cache hits, nanoseconds in `omega`. Reset with `omegaFacts`. -/
 initialize omegaStats : IO.Ref (Nat × Nat × Nat × Nat) ← IO.mkRef (0, 0, 0, 0)
 
+/-- `e` with the spec's abbreviations of `Int` and `Nat` (`Address`, `Size`, `Offset`, `Align`)
+replaced by `Int`/`Nat`, definitionally equal: `omega` recognises comparisons by their type, so
+`a = 0` at type `Address` (the null-pointer test of a pointer value) would be an unknown atom. -/
+def unfoldNumAbbrevs (e : Expr) : Expr :=
+  e.replace fun s => match s with
+    | .const ``MiniRust.Address _ => some (mkConst ``Int)
+    | .const ``MiniRust.Size _ | .const ``MiniRust.Offset _ | .const ``MiniRust.Align _ =>
+      some (mkConst ``Nat)
+    | _ => none
+
 /-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails. -/
 def proveByOmega (p : Expr) : MetaM (Option Expr) := do
   let lctx ← getLCtx
@@ -297,7 +382,24 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
     omegaStats.modify fun (c, ok, h, t) => (c, ok, h + 1, t)
     return r
   let t0 ← IO.monoNanosNow
-  let facts ← omegaFactsFor p
+  let factVars ← omegaFactsFor p
+  let key := (p, ← factVars.mapM fun f => return (f.fvarId!, ← instantiateMVars (← inferType f)))
+  if let some r := (← omegaMemo.get).get? key then
+    let env ← getEnv
+    let usable := match r with
+      | some pr => match pr.getAppFn.constName? with
+        | some c => env.contains c
+        | none => false
+      | none => true
+    if usable then
+      omegaCache.modify (·.insert p r)
+      omegaStats.modify fun (c, ok, h, t) => (c, ok, h + 1, t)
+      return r
+  -- facts stated with `Address`/`Size`/…: restated over `Int`/`Nat` (see `unfoldNumAbbrevs`)
+  let facts ← factVars.mapM fun f => do
+    let ty ← instantiateMVars (← inferType f)
+    let ty' := unfoldNumAbbrevs ty
+    if ty' == ty then pure f else mkExpectedTypeHint f ty'
   let g ← mkFreshExprSyntheticOpaqueMVar p
   let r ← try
     let some g' ← g.mvarId!.falseOrByContra | pure none
@@ -310,6 +412,7 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
     pure (some (← mkAuxTheorem p (← instantiateMVars g) (zetaDelta := true)))
   catch _ => pure none
   omegaCache.modify (·.insert p r)
+  omegaMemo.modify (·.insert key r)
   let dt := (← IO.monoNanosNow) - t0
   omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
   return r
@@ -335,9 +438,15 @@ def decideByOmega (p : Expr) : MetaM (Option (Bool × Expr)) := do
 /-- Rewrite a comparison to `True`/`False` when `omega` decides it from the hypotheses. -/
 def omegaCmpStep (e : Expr) : MetaM Simp.Step := do
   unless e.hasFVar do return .continue
-  match ← decideByOmega e with
-  | some (true, h) => return .done { expr := mkConst ``True, proof? := some (← mkAppM ``eq_true #[h]) }
-  | some (false, h) => return .done { expr := mkConst ``False, proof? := some (← mkAppM ``eq_false #[h]) }
+  let e' := unfoldNumAbbrevs e
+  -- `h` proves `e'` or `¬e'`, definitionally `e` or `¬e`
+  match ← decideByOmega e' with
+  | some (true, h) =>
+    let h ← mkExpectedTypeHint h e
+    return .done { expr := mkConst ``True, proof? := some (← mkAppM ``eq_true #[h]) }
+  | some (false, h) =>
+    let h ← mkExpectedTypeHint h (mkNot e)
+    return .done { expr := mkConst ``False, proof? := some (← mkAppM ``eq_false #[h]) }
   | none => return .continue
 
 /-- Integer `≤` between terms with variables (addresses, offsets), decided by `omega` from the

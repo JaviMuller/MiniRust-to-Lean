@@ -41,6 +41,29 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
 - [x] Trusted base: `scripts/check_trusted.sh` ok (961 roots; `propext`, `Quot.sound`,
   `Classical.choice` only; no `sorry`/`native_decide`; no `partial def` under `interp`).
 
+### Step 4: the remaining large optimisations (2026-12-02, later)
+
+All 12 example proofs (`scripts/bench_proofs.py --jobs 4`, sum of wall times): **1145 s → ~490 s**.
+The main change: `simp` was still simplifying unevaluated continuations generically (a
+congruence lemma is ignored when the first computation does not change); the `lazyBindK` /
+`lazyCatchK` simprocs stop that (1086 → 576 s). Also: `forIn`/`mapM` one element at a time,
+an `omega` memo across steps, and only the hypotheses `omega` does not decide as `simp` rewrite
+rules. `interp`: integer bounds without big-number remainders (`@[csimp]`, found with `perf`),
+`fib_iter_1e5` 10.1 → 8.2 s, `loop_1e6` 85 → 72 s. Details and what was measured without
+effect: `docs/PERFORMANCE.md`, "Lazy continuations, loops, `omega` memo, hypotheses" and 4.4.
+
+### Step 4 addendum: benchmark set and `max3_spec` (2026-12-02)
+
+Five new examples, each proved for **all `i32` inputs**, by symbolic execution only
+(`src/Examples/Triples/`, programs in `rust/`):
+- `max3_spec` (Javier's example): `max_3(a, b, c)` with `if`s returns a value `≥` each
+  parameter and equal to one of them (three paths, split on the stored comparisons).
+- `swap_spec` (`&mut` references), `point_spec` (a struct by value), `option_spec` (`match` on
+  `Option<i32>`), `heap_spec` (`allocate`/`deallocate`, no leak): the step-4 benchmark set.
+They exposed five general gaps of the proof layer, all fixed (`docs/PERFORMANCE.md`,
+"Benchmark set"). `minirust_program … abstracting` takes several constants. Full build,
+`check_trusted.sh` (1349 roots) and the per-test gate ok.
+
 ### Step 3 addendum: proofs over a program's input (2026-12-01)
 
 Two new examples, proved for **every input whose result fits in a `u64`** (Javier's request):
@@ -84,9 +107,9 @@ Open: the cost of allocation steps in loop states (a `StorageLive` step ~14 s: t
 `pick` and its validity predicate over the allocation list), typed lemmas for `u64` values held as
 bytes, and B3 (the spec's overlap scan; needs a cached field visible in proofs, Javier to decide).
 
-### Step 5 (faithful spec coverage, branch `step5`): status (2026-12-02)
+### Step 5 (faithful spec coverage): status (2026-12-02)
 
-Developed in parallel with step 4 (Javier's request); to be merged into `main` with it.
+Developed in parallel with step 4 (Javier's request, branch `step5`), rebased onto it.
 - `tests/minitest` exported (`scripts/export_minitest_tests.py`, `patches/minitest-export.patch`):
   344 assertions from 341 tests; duplicates merged on the canonical program (maps sorted), so
   the IDs are stable across exports. New harness category `nondeterministic` (a test whose
@@ -103,14 +126,17 @@ Developed in parallel with step 4 (Javier's request); to be merged into `main` w
   0 unsupported, 1 skipped; minirust **89 agree**, 52 unsupported (all Tree Borrows).
   `int2ptr` stays unsupported (Javier, 2026-12-02).
 - The new intrinsic helpers are in `minirust_unfold` (rule 8); full build and `check_trusted.sh` ok.
-- Open: rebase `step4c` and `step5` onto `main`.
 
 ## Next (in order)
 
-1. Step 4: per-statement lemmas for `Assign` (local place, load, store), `Switch`, `Return`,
-   `Call` (the remaining hot steps of the profiles); typed `u64` value lemmas.
-2. Step 5: threads/locks/atomics (64 minitest + 3 minirust tests); `int2ptr` stays unsupported.
-3. Export the other suites (minitest first).
+1. Step 4: proofs and `interp` as fast as possible with general, semantics-preserving changes
+   (the ≤ 2 s per step target is dropped, Javier 2026-12-02), measured on the 12-example
+   benchmark set. Largest step kinds now: `Assign Load` (78 s of ~490 s, symbolic integers),
+   `StorageLive` (42 s over 135 steps), `Call`, `Return`, `Assign BinOp`; outside the steps,
+   kernel checking and invariant destructuring. `interp`: next gain needs a refinement of the
+   stack/locals representation. Then the bar's other items.
+2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
+3. Export the next suites (`tests/miri`, then rustc UI).
 
 ## Open questions for Javier
 
