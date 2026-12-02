@@ -69,4 +69,101 @@ theorem step_run'_single (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame
     hb, unwrapOr, stepBody, Int.toNat_zero, List.getElem?_cons_zero, MachineM.run'_pure, hact]
   simp only [pure_bind, hst, MachineM.bindK_ok, MachineM.run'_pure, hb, except_pure, except_bind_ok]
 
+/-! ## Statements whose cost is in their lookups (plan step 4.2, per-statement lemmas)
+
+`simp` spends most of a `StorageLive`/`StorageDead` step on the local's lookups, its layout and
+the error branches they create (a fresh `StorageLive` in `print42`: 5.1 s, of which the allocation
+itself is 0.2 s). These lemmas do the lookups once and for all: the step is the memory operation,
+then the frame update, the next-statement update and the data-race check, all left as they are
+in `stepBody`. Their side conditions are lookups in the concrete frame, proved by `rfl` in
+`minirust_exec`. Measured on the same step: 5.1 s → 0.29 s, same resulting goal. -/
+
+/-- The statement after the active frame's statement `stmt`: the frame update, the next-statement
+update and the data-race check of `stepBody`. -/
+abbrev afterStmt (f' : StackFrame) (prev : List ThreadId × List Access) : MachineM Unit :=
+  setCurFrame f' *>
+    tryMutateCurFrame (fun frame => pure ((), { frame with next_stmt := frame.next_stmt + 1 })) *>
+    (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev))
+
+theorem bindK_bindK {α β γ : Type} (r : Except Outcome α × Machine)
+    (k₁ : α → Machine → Except Outcome β × Machine) (k₂ : β → Machine → Except Outcome γ × Machine) :
+    MachineM.bindK (MachineM.bindK r k₁) k₂ = MachineM.bindK r (fun a m' => MachineM.bindK (k₁ a m') k₂) := by
+  rcases r with ⟨_ | _, _⟩ <;> rfl
+
+theorem next_stmt_lt {f : StackFrame} {b : BasicBlock} {s : Statement}
+    (hs : b.statements[f.next_stmt]? = some s) : (f.next_stmt == b.statements.length) = false := by
+  rcases List.getElem?_eq_some_iff.mp hs with ⟨h, _⟩
+  simp only [beq_eq_false_iff_ne, ne_eq]; omega
+
+/-- `StorageLive` of a local that is not live: allocate its storage. -/
+theorem stepBody_storageLive_fresh (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
+    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+    (ty : Ty) (sz : Size) (al : Align)
+    (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
+    (hs : b.statements[f.next_stmt]? = some (.StorageLive l))
+    (hdead : f.locals.get? l = none) (hty : f.func.locals.get? l = some ty)
+    (hl : ty.layout T = .Sized sz al) :
+    (stepBody f b prev).run' o m =
+      MachineM.bindK ((memAllocate .Stack sz al).run' o m) (fun ptr m' =>
+        (afterStmt { f with locals := f.locals.insert l ptr } prev).run' o m') := by
+  simp only [stepBody, next_stmt_lt hs, hs, Bool.false_eq_true, ite_false, unwrapOr,
+    eval_statement, tryMutateCurFrame, getCurFrame, curFrame, activeThread, Thread.curFrame, hth,
+    hst, hact, storage_live, storage_dead, hdead, hty, Ty.expectSize, Ty.expectAlign, hl,
+    LayoutStrategy.size?, LayoutStrategy.align?, MachineM.run'_liftResult, bind_assoc, pure_bind,
+    except_pure, except_bind_ok, List.getElem?_cons_zero, seqRight_eq_bind, MachineM.run'_bind,
+    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
+
+/-- `StorageLive` of a live local: deallocate the old storage, then allocate. -/
+theorem stepBody_storageLive_live (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
+    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+    (ty : Ty) (sz : Size) (al : Align) (ptr : TPtr)
+    (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
+    (hs : b.statements[f.next_stmt]? = some (.StorageLive l))
+    (hlive : f.locals.get? l = some ptr) (hty : f.func.locals.get? l = some ty)
+    (hl : ty.layout T = .Sized sz al) :
+    (stepBody f b prev).run' o m =
+      MachineM.bindK ((memDeallocate ptr .Stack sz al).run' o m) (fun _ m' =>
+        MachineM.bindK ((memAllocate .Stack sz al).run' o m') (fun ptr' m'' =>
+          (afterStmt { f with locals := (f.locals.remove l).insert l ptr' } prev).run' o m'')) := by
+  simp only [stepBody, next_stmt_lt hs, hs, Bool.false_eq_true, ite_false, unwrapOr,
+    eval_statement, tryMutateCurFrame, getCurFrame, curFrame, activeThread, Thread.curFrame, hth,
+    hst, hact, storage_live, storage_dead, hlive, hty, Ty.expectSize, Ty.expectAlign, hl,
+    LayoutStrategy.size?, LayoutStrategy.align?, MachineM.run'_liftResult, bind_assoc, pure_bind,
+    except_pure, except_bind_ok, List.getElem?_cons_zero, seqRight_eq_bind, MachineM.run'_bind,
+    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
+
+/-- `StorageDead` of a live local: deallocate its storage. -/
+theorem stepBody_storageDead_live (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
+    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+    (ty : Ty) (sz : Size) (al : Align) (ptr : TPtr)
+    (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
+    (hs : b.statements[f.next_stmt]? = some (.StorageDead l))
+    (hlive : f.locals.get? l = some ptr) (hty : f.func.locals.get? l = some ty)
+    (hl : ty.layout T = .Sized sz al) :
+    (stepBody f b prev).run' o m =
+      MachineM.bindK ((memDeallocate ptr .Stack sz al).run' o m) (fun _ m' =>
+        (afterStmt { f with locals := f.locals.remove l } prev).run' o m') := by
+  simp only [stepBody, next_stmt_lt hs, hs, Bool.false_eq_true, ite_false, unwrapOr,
+    eval_statement, tryMutateCurFrame, getCurFrame, curFrame, activeThread, Thread.curFrame, hth,
+    hst, hact, storage_dead, hlive, hty, Ty.expectSize, Ty.expectAlign, hl,
+    LayoutStrategy.size?, LayoutStrategy.align?, MachineM.run'_liftResult, bind_assoc, pure_bind,
+    except_pure, except_bind_ok, List.getElem?_cons_zero, seqRight_eq_bind, MachineM.run'_bind,
+    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
+
+/-- `StorageDead` of a local that is not live: only the frame bookkeeping. -/
+theorem stepBody_storageDead_dead (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
+    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+    (ty : Ty) (sz : Size) (al : Align)
+    (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
+    (hs : b.statements[f.next_stmt]? = some (.StorageDead l))
+    (hdead : f.locals.get? l = none) (hty : f.func.locals.get? l = some ty)
+    (hl : ty.layout T = .Sized sz al) :
+    (stepBody f b prev).run' o m = (afterStmt f prev).run' o m := by
+  simp only [stepBody, next_stmt_lt hs, hs, Bool.false_eq_true, ite_false, unwrapOr,
+    eval_statement, tryMutateCurFrame, getCurFrame, curFrame, activeThread, Thread.curFrame, hth,
+    hst, hact, storage_dead, hdead, hty, Ty.expectSize, Ty.expectAlign, hl,
+    LayoutStrategy.size?, LayoutStrategy.align?, MachineM.run'_liftResult, bind_assoc, pure_bind,
+    except_pure, except_bind_ok, List.getElem?_cons_zero, seqRight_eq_bind, MachineM.run'_bind,
+    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
+
 end MiniRust

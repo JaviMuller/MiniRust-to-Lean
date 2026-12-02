@@ -242,3 +242,12 @@ Template:
   recent allocation. B3 left open: it needs a cached field in `BasicMemory`, visible in proofs.
 - Why: 65 s → 9.6 s on an 8000-iteration loop with no semantic change (proved for B1; for B2 the
   hint has no semantic meaning and the gate is unchanged).
+
+## 2026-12-02: Step 4.2: per-statement lemmas applied by `rw`, not by `simp`
+- Decision: a statement's step lemma takes its facts about the concrete program and state (the
+  statement at `next_stmt`, the local's liveness, type and layout, the single thread) as
+  hypotheses, and `minirust_exec` applies it with `rw [lemma (h := rfl) …]` after `dsimp only`,
+  before the curated `simp` call. The lemmas are not `@[simp]`.
+- Reason: as `simp` lemmas their hypotheses would go through the discharger, which re-does the
+  lookups the lemma is meant to skip; `rfl` on the concrete program checks them in
+  milliseconds. Micro-benchmark: a `StorageLive` step 5.1 s → 0.29 s.

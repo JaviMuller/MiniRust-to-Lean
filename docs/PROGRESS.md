@@ -67,6 +67,10 @@ Diagnosis and plan: `docs/PERFORMANCE.md`; run time: `docs/perf/RUNTIME.md`; dec
 - 4.2 (first part): `step_run'_single`, the fixed part of `Machine.step` for one thread.
 - A lock around `minirust_exec`; `omega`-decided `=` simprocs; `omega` gets only the arithmetic
   facts connected to the comparison (it was ~58% of a step in loop states).
+- 4.2 (second part, 2026-12-02): per-statement step lemmas for `StorageLive`/`StorageDead`
+  (`stepBody_storageLive_fresh`/`_live`, `stepBody_storageDead_live`/`_dead`, `Proof/Step.lean`),
+  applied by `rw` with `rfl` side conditions in `minirust_exec`: a storage step 5.1 s → 0.3 s.
+  `lake build`: `factorial` 666 → 364 s, `fibonacci` 1272 → 609 s, `count` 212 s, `max` 142 s.
 - Run time (4.4, B1/B2): memory updated in place through proved `@[csimp]` replacements; O(1)
   allocation hint. An 8000-iteration loop 65 s → 9.6 s; the cheaper hint also helps proofs.
 
@@ -80,8 +84,8 @@ bytes, and B3 (the spec's overlap scan; needs a cached field visible in proofs, 
 
 ## Next (in order)
 
-1. Step 4: a `StorageLive` step lemma (allocation in loop states), typed `u64` value lemmas,
-   B3 if Javier agrees (`docs/perf/RUNTIME.md`).
+1. Step 4: per-statement lemmas for `Assign` (local place, load, store), `Switch`, `Return`,
+   `Call` (the remaining hot steps of the profiles); typed `u64` value lemmas.
 2. Step 5: `check_wf`, threads/locks/atomics (3 tests), `int2ptr` (after question 2 below).
 3. Export the other suites (minitest first).
 

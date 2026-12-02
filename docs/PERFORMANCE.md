@@ -205,6 +205,21 @@ enough; log every case that needs it as a missing lemma.
   printed proof state (50–100 lines). 4.2's step lemmas, and a tactic that generates the
   template from the state at the loop header, would remove most of it.
 
+### 4.2 status (2026-12-02): storage statements done
+
+Micro-benchmarks (one `minirust_exec` on a loop state of `factorial_spec`, other parts held fixed)
+showed that a storage step's 4–6 s were not the allocation itself: `simp` spent them on the
+generic path, looking up the frame, the local and its type through `Map.get?` on symbolic
+frames and closing the error branches one by one. The lemmas `stepBody_storageLive_fresh`,
+`stepBody_storageLive_live`, `stepBody_storageDead_live` and `stepBody_storageDead_dead`
+(`Proof/Step.lean`) state a storage step directly as its memory operation followed by
+`afterStmt` (frame update, `next_stmt + 1`, data-race check). `minirust_exec` tries them with
+`rw` after `step_run'_single`; their side conditions (the statement, whether the local is live,
+its type and layout) are closed by `rfl` on the concrete program. Measured: the same goal
+5.1 s → 0.29 s; `lake build` of `factorial` 666 → 364 s, `fibonacci` 1272 → 609 s. The other
+hot steps (assignments with `Load`/`BinOp`/`Tuple`, `Switch`, `Return`, `Call`) get the same
+treatment next.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a

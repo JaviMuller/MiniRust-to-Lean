@@ -187,6 +187,19 @@ elab "minirust_exec" : tactic => withMainContext do
   -- `rfl` on a concrete machine; otherwise the rewrite fails and the goal is left as it was.
   try evalTactic (← `(tactic| rw [MiniRust.step_run'_single _ _ _ _ _ _ rfl rfl rfl rfl rfl]))
   catch _ => pure ()
+  -- Statements whose cost is in their lookups (`StorageLive`, `StorageDead`): the lemma of
+  -- `Proof/Step.lean` for the statement, if its side conditions hold by `rfl` (otherwise nothing
+  -- changes and `simp` unfolds the statement).
+  try evalTactic (← `(tactic| (dsimp only; first
+      | rw [MiniRust.stepBody_storageLive_fresh (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hdead := rfl) (hty := rfl) (hl := rfl)]
+      | rw [MiniRust.stepBody_storageLive_live (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hlive := rfl) (hty := rfl) (hl := rfl)]
+      | rw [MiniRust.stepBody_storageDead_live (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hlive := rfl) (hty := rfl) (hl := rfl)]
+      | rw [MiniRust.stepBody_storageDead_dead (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hdead := rfl) (hty := rfl) (hl := rfl)])))
+  catch _ => pure ()
   let desc ← if profile then
       (try describeStep (← instantiateMVars (← getMainTarget))
        catch e => return s!"? ({(← e.toMessageData.toString).take 120})")
