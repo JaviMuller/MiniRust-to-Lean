@@ -308,4 +308,4 @@ test slower than 2× `minirun`.
 - The proof targets of 4.2 are met, and every statement, terminator and intrinsic in the
   examples has its step lemma.
 - The run-time target of 4.4 is met on `tests/minirust` and `tests/bench`.
-- `docs/perf/HISTORY.md` records the numbers before and after each change.
+- `docs/perf/HISTORY.md` records the numbers before and after each change (created 2026-12-02).
