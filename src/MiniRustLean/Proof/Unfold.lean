@@ -52,7 +52,8 @@ attribute [minirust_unfold]
   eval_un_op eval_bin_op eval_int_un_op eval_int_bin_op eval_cast_op eval_rel_op
   eval_constant place_load ptrOffsetInbounds eval_value eval_place
   place_store retag_val storage_live storage_dead eval_statement
-  exit eval_print eval_intrinsic
+  exit eval_print eval_intrinsic syncThread spawn join lock_create lock_acquire
+  lock_release expectInt
   check_abi_compatibility jump_to_block prepare_for_inplace_passing eval_argument create_frame
   eval_call terminate_active_thread deallocate_locals eval_terminator
   -- machine
