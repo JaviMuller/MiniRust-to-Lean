@@ -172,6 +172,49 @@ macro "minirust_simp" : tactic =>
        UInt8.reduceToNat, List.reduceReplicate,
        minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, *])
 
+/-- `minirust_simp` with the given hypotheses as rewrite rules instead of all of them (`*`):
+`minirust_exec` leaves out the comparisons over numbers, which the `omega` simprocs decide from
+the same hypotheses (`MiniRust.Simprocs.isArithComparison`). As rewrite rules they were tried, and
+failed, at every comparison `simp` visited: with ~70 such facts about oracle answers (addresses
+in range, aligned, non-null), ~20% of a step. -/
+syntax "minirust_simp_hyps " "[" term,* "]" : tactic
+
+macro_rules
+  | `(tactic| minirust_simp_hyps []) =>
+    `(tactic| simp (config := { maxSteps := 50000000, decide := true }) only
+      [minirust_simps, ↓minirust_unfold, ↓MachineM.run'_bind, ↓MachineM.run'_pure, ↓MachineM.run'_seqRight,
+       ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
+       ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
+       ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
+       ↓MachineM.run'_forIn_nil, ↓MachineM.run'_forIn_cons, ↓MachineM.run'_mapM_nil,
+       ↓MachineM.run'_mapM_cons,
+       -- the default simprocs (attached to the default simp set, so not active under `simp only`)
+       ↓reduceIte, ↓reduceDIte, reduceCtorEq, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul,
+       Nat.reduceDiv, Nat.reduceMod, Nat.reducePow, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceGT,
+       Nat.reduceBEq, Nat.reduceBNe, Nat.reduceEqDiff, Int.reduceAdd, Int.reduceSub, Int.reduceMul,
+       Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
+       Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
+       UInt8.reduceToNat, List.reduceReplicate,
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK])
+  | `(tactic| minirust_simp_hyps [$hs,*]) => do
+    let ls : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) ←
+      hs.getElems.mapM fun h => `(Lean.Parser.Tactic.simpLemma| $h:term)
+    `(tactic| simp (config := { maxSteps := 50000000, decide := true }) only
+      [minirust_simps, ↓minirust_unfold, ↓MachineM.run'_bind, ↓MachineM.run'_pure, ↓MachineM.run'_seqRight,
+       ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
+       ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
+       ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
+       ↓MachineM.run'_forIn_nil, ↓MachineM.run'_forIn_cons, ↓MachineM.run'_mapM_nil,
+       ↓MachineM.run'_mapM_cons,
+       -- the default simprocs (attached to the default simp set, so not active under `simp only`)
+       ↓reduceIte, ↓reduceDIte, reduceCtorEq, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul,
+       Nat.reduceDiv, Nat.reduceMod, Nat.reducePow, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceGT,
+       Nat.reduceBEq, Nat.reduceBNe, Nat.reduceEqDiff, Int.reduceAdd, Int.reduceSub, Int.reduceMul,
+       Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
+       Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
+       UInt8.reduceToNat, List.reduceReplicate,
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, $ls,*])
+
 /-- The previous `minirust_simp`: the same unfolding with the whole default simp set. Selected by
 `set_option minirust.fullSimp true` when the curated set `minirust_simps` misses a lemma (then
 add that lemma to `MiniRustLean.Proof.SimpSet`). -/

@@ -229,7 +229,13 @@ elab "minirust_exec" : tactic => withMainContext do
     try
       if minirust.collectSimp.get opts then evalTactic (← `(tactic| minirust_simp?))
       else if minirust.fullSimp.get opts then evalTactic (← `(tactic| minirust_simp_full))
-      else evalTactic (← `(tactic| minirust_simp))
+      else
+        -- the hypotheses as rewrite rules, except the comparisons the `omega` simprocs decide
+        let kept ← hyps.filterM fun h => do
+          let ty ← instantiateMVars (← inferType h)
+          return (← isProp ty) && !MiniRust.Simprocs.isArithComparison ty
+        let hs ← kept.mapM fun h => Term.exprToSyntax h
+        evalTactic (← `(tactic| minirust_simp_hyps [$hs,*]))
     finally
       MiniRust.Simprocs.omegaFacts.set #[]
       MiniRust.Simprocs.omegaCache.set {}

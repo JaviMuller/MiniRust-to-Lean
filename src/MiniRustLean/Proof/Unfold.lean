@@ -320,6 +320,17 @@ def isArithFact (ty : Expr) : Bool :=
       ty.isAppOfArity ``GT.gt 4 then numTy ty.getAppArgs[0]!
   else false
 
+/-- An arithmetic fact (`isArithFact`: `=`, `≠`, `≤`, `<`, `≥`, `>` over `Int`/`Nat`, possibly
+negated) other than an equation with a free variable on one side. The `omega` simprocs decide
+every such proposition from the hypotheses, so `minirust_exec` does not also give these
+hypotheses to `simp` as rewrite rules: as such they only rewrite that exact proposition (or, for
+an equation like `a % 4 = 0`, that exact left side), and were tried, and failed, at each
+comparison `simp` visited. Equations `x = e`/`e = x` stay rewrite rules: they substitute. -/
+def isArithComparison (ty : Expr) : Bool :=
+  let ty := ty.consumeMData
+  isArithFact ty && !(ty.isAppOfArity ``Eq 3 &&
+    ((ty.getArg! 1).consumeMData.isFVar || (ty.getArg! 2).consumeMData.isFVar))
+
 /-- The facts `omega` gets for `p` (step 4): the arithmetic facts among `omegaFacts`, restricted to
 those connected to `p` through shared free variables (closure: a fact is taken if it mentions a
 variable of `p` or of a fact already taken). Giving `omega` fewer facts can only make it prove
