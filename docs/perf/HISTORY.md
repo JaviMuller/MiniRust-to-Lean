@@ -30,6 +30,13 @@ All 12 example proofs, `scripts/bench_proofs.py --jobs 4` (sum of per-file wall 
 `max3` 75 s, `factorial` 61 s, `swap` 58 s, `option` 43 s, `heap` 36 s, `count` 29 s, `point`
 28 s, `max` 17 s, `checkedAdd` 12 s, `uncheckedAdd` 9 s, `print42` 5 s.
 
+Step 6 proof fixes (2026-12-02, `minirust_init` branching, `minirust_contra`, the `Int.land'`
+mask simproc, 15 lemmas in `minirust_simps`): A/B on the same machine at the same time,
+`count` + `factorial` + `max3` with `--jobs 3`: 190.5 s before, 195.1 s after (+2.4%). The
+whole set measured 639 s that evening against 481.7 s earlier the same day; the three files
+alone took 164 s then and 190.5 s (unchanged code) now, so the host (WSL) was ~16% slower.
+Compare benchmark runs only with an A/B made at the same time.
+
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
 6:54 (general step lemmas), 6:35 (integration), 3:40 (lazy unfolding).
 
