@@ -129,12 +129,19 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 ## Next (in order)
 
-1. Step 4: proofs and `interp` as fast as possible with general, semantics-preserving changes
-   (the ≤ 2 s per step target is dropped, Javier 2026-12-02), measured on the 12-example
-   benchmark set. Largest step kinds now: `Assign Load` (78 s of ~490 s, symbolic integers),
-   `StorageLive` (42 s over 135 steps), `Call`, `Return`, `Assign BinOp`; outside the steps,
-   kernel checking and invariant destructuring. `interp`: next gain needs a refinement of the
-   stack/locals representation. Then the bar's other items.
+1. **Step 6 (in progress, branch `step6`).** Step 4's bar is met (2026-12-02: `interp` faster
+   than `minirun` on every test of `tests/minirust`, `tests/minitest`, `tests/bench`; proof
+   targets met). `scripts/export_miri_tests.py` exports `tests/miri` (`pass/`, `fail/`,
+   `panic/`; `-dep` suites skipped: need crates.io deps). A full export was started
+   detached (log `build/export-miri.log`, checkpoint `build/miri-export-checkpoint.jsonl`;
+   if interrupted: `python3 -I scripts/export_miri_tests.py --resume --jobs 6`). An earlier
+   partial run: ~300 of ~1200 cases translated. Next: commit `tests/miri/{manifest.json,json/}`
+   (~6 MB), run `python3 -I scripts/coverage_report.py`, decide whether to record Miri
+   minimize failures by cause, add a DECISIONS.md entry (one manifest schema for all
+   suites; Miri compared on outcome + stdout; flag mapping), then rustc UI. Use the suites to
+   rank what the proof layer should cover next (Javier: the proof side is the main focus).
+   Run at most one heavy job at a time (an export + `lake build` + tests together ran out of
+   memory). Step 4 leftovers (optional): integer-load lemmas, time outside steps.
 2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
 3. Export the next suites (`tests/miri`, then rustc UI).
 
