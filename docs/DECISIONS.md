@@ -381,3 +381,19 @@ Template:
 - Reason: these tests exist to check rustc's MIR passes, which do not matter here; `minimize`
   keeps its own MIR settings (Miri's, which preserve UB), so passing `-Zmir-opt-level` or
   `-Zmir-enable-passes` would translate optimised MIR instead.
+
+## 2026-12-02: Proof priorities from the suites
+- Decision: what the proof layer gets next is ranked by two measurements over the suites, not
+  by the example proofs alone. `scripts/construct_census.py` counts the constructs of the 1836
+  programs where `interp` agrees with `minirun`; `scripts/proof_probe.py` tries, for a sample of
+  them (spread over program size), the theorem that every run ends with `minirun`'s result, by
+  plain symbolic execution with step profiling, and reports where it gets stuck. A stuck proof
+  is fixed only by general changes (lemmas true of all programs, tactic behaviour), never by
+  hints for the probed program (Javier's rule for step 4 applies). Order: (a) the cost of the
+  steps every program has (`Call`/`Return`, `StorageLive`/`Dead`, loads, `Validate`: 0.9–1.2 s
+  per step, growing with the machine state); (b) thread scheduling (1.4% of programs);
+  (c) `dyn` calls (0.1%).
+- Reason: Javier asked to decide from what real programs use. 53 of 55 probed programs already
+  prove without help after five general fixes, so the limit for real programs is the time per
+  step, not missing rules; concurrency is the one construct family with no rule at all.
+

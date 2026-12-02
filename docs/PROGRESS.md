@@ -2,10 +2,12 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-02, session 4)
+## Current state (2026-12-02, session 5)
 
-**Plan steps 1–3: done** (first milestone below). **Next: plan step 4, performance**
-(`docs/PERFORMANCE.md`), inserted into `docs/BRIEF.md` on 2026-12-01; the old steps 4–6 are now 5–7.
+**Plan steps 1–4: done; step 5 done except `int2ptr` (open question 2); step 6 (wider corpora)
+in progress on branch `step6`:** five suites exported and run (table under "Pass rates",
+`interp` disagrees with `minirun` nowhere), and the proof side probed on suite programs (below).
+The step sections further down are kept as history.
 
 Step 1 (unchanged): spec port in `src/MiniRustLean/` (single-threaded, basic memory model; not
 ported: `check_wf`, threads/locks/atomics, `int2ptr`, Tree Borrows, see `docs/DEVIATIONS.md`);
@@ -69,6 +71,24 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
 - Shared exporter code in `scripts/exportlib.py`; `scripts/construct_census.py` counts which
   constructs the translated programs use; `scripts/proof_probe.py` tries to prove `minirun`'s
   result for sample programs by symbolic execution (what the proof layer needs next).
+- **Proof probe on suite programs** (`docs/DECISIONS.md` 2026-12-02, "Proof priorities from the
+  suites"): for 55 agreeing programs from minirust, miri, rustc-ui and rustc-mir-opt (40 from
+  the smaller half by size, 15 from the larger half), the theorem "every run with any oracle
+  and fuel ends with `minirun`'s outcome and stdout", tried by plain `minirust_init; repeat'
+  minirust_step`. First run: 50 of 55 proved. Fixed with general changes only: `minirust_init`
+  branches like a step (globals with alignment > 1); `Int.land'` masks
+  (`addr & (align - 1)` = `addr % align`, simproc `reduceIntLandMask`); `minirust_contra`
+  closes branches with a contradictory small hypothesis; 15 general lemmas in
+  `minirust_simps` (bytes, options, lists). **Now 53 of 55 prove**: 40/40 small (4–45 s each,
+  561 s in all), 13/15 large (10–326 s; `two_pointers`, 121 steps, 326 s). Open: `locks`
+  (after a spawn the scheduler's pick of a thread needs a rule over all interleavings) and
+  `trait_object` (a `dyn` call; no result in 20 min). Example proofs: 12/12 build, no slower.
+- **Where proof time goes** (census of the 1836 agreeing programs + probe profiles): the
+  constructs in most programs are also the most expensive steps: `Call` (83% of programs),
+  `Return`, `StorageLive`/`StorageDead`, `Assign Load`, with unwind blocks (`Catch` 82%,
+  `Cleanup` 46%) and `Validate` (34%). A step costs 0.9 s on average below 1000 goal nodes and
+  1.2 s above (p90 1.5 s / 2.2 s): the cost grows with the machine state, which keeps every
+  allocation (also dead ones) and every frame's locals in the goal.
 
 ### Step 4: the remaining large optimisations (2026-12-02, later)
 
@@ -158,14 +178,21 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 ## Next (in order)
 
-1. **Step 6 (in progress, branch `step6`).** Miri suite done (above). Next: the rustc UI suite
-   (`scripts/export_rustc_ui_tests.py`, adaptation rules in `tests/rustc-ui/README.md`), then
-   rustc-mir-opt; then rank what the proof layer should cover next from the constructs the
-   translated programs use (Javier: the proof side is the main focus). Run at most one heavy job
-   at a time (an export + `lake build` + tests together ran out of memory). Step 4 leftovers
-   (optional): integer-load lemmas, time outside steps.
-2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
-3. Export the next suites (rustc UI, rustc-mir-opt).
+1. **Proof side (main focus), from the probe** (`scripts/proof_probe.py`, priorities in
+   `docs/DECISIONS.md` 2026-12-02):
+   a. Step cost of the common constructs on larger programs: dedicated step equations (like
+      `stepBody_storageLive_*`) for `Call`/`Return` with their frame push/pop, loads of locals,
+      and `Validate`; then the state-size growth (dead allocations, long `locals` lists). Measure
+      with the probe's large sample (`--quantiles 0.5 0.98`) and the 12 example proofs.
+   b. Thread scheduling (`Spawn`/`Join`/locks: 1.4% of programs, mostly minitest): a rule for
+      the scheduler's pick (case split over the enabled threads), then a first concurrent proof.
+   c. `dyn` calls (`trait_object`): find the slow step (rare in the suites: 0.1%).
+   Rerun the probe after each change; a program that stops proving is a regression.
+2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
+   `CLAUDE.md` says). Merge `step6` into main after the gate (compare_results, check_trusted,
+   bench).
+3. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7: 52
+   minirust + 67 miri tests are `unsupported` only for that).
 
 ## Open questions for Javier
 
