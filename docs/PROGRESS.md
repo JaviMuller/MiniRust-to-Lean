@@ -106,9 +106,9 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 ## Next (in order)
 
-1. Step 4: the slow steps are `simp` re-traversing the machine term (`docs/PERFORMANCE.md`, 4.2
-   status): 4.3 "unchanged state" (the machine as a variable with field equations); typed `u64`
-   value lemmas.
+1. Step 4: lazy unfolding under `run'` done (all examples 6.5 → 3.7 min, mean step 1.39 s on
+   `factorial`). Remaining over 2 s: `Return`, `Call`, `PrintStdout`, loads of symbolic `u64`
+   values (typed `u64` lemmas); then the bar's other items (`docs/PERFORMANCE.md`, "Bar").
 2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
 3. Export the next suites (`tests/miri`, then rustc UI).
 

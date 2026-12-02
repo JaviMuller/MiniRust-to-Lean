@@ -15,6 +15,72 @@ theorem spec : ∀ fuel oracle, PartialCorrect Q (interp fuel s oracle)
 ```
 -/
 
+namespace MiniRust.Simprocs
+open Lean Meta Simp
+
+/-- Simplify the arguments of the application `x` that are data (no function type, no forward
+dependencies); `none` if none changes. -/
+def simpDataArgs? (x : Expr) : SimpM (Option Simp.Result) := do
+  let f := x.getAppFn
+  let args := x.getAppArgs
+  let infos := (← getFunInfoNArgs f args.size).paramInfo
+  let mut r : Simp.Result := { expr := f }
+  let mut modified := false
+  for h : i in [0:args.size] do
+    let arg := args[i]
+    let isData := i < infos.size && !infos[i]!.hasFwdDeps && infos[i]!.isExplicit &&
+      !(← whnfD (← inferType arg)).isForall
+    if isData then
+      let argNew ← simp arg
+      if argNew.expr != arg then modified := true
+      r ← mkCongr r argNew
+    else
+      r ← mkCongrFun r arg
+  return if modified then some r else none
+
+/-- **Lazy unfolding under `run'`** (plan step 4.2): on `x.run' o m`, advance the code `x` by one
+head step before `simp` descends into it: reduce a `match` (after simplifying its
+discriminants), apply one rewrite of the `simp` set (an unfolding), or else simplify the
+head's data arguments (so that an unfolding applies next). The result is visited
+again, so `run'_bind` splits it into a lazy `bindK` at once. Without this, `simp` first
+unfolds `x` as a `MachineM` value and simplifies all of its code, continuations included,
+generically (with free variables for results not computed yet), then again concretely. The
+result of `simp` is the same; measured: a loop step of `factorial` 10.2 s → 5.1 s. -/
+simproc_decl lazyRun' (MachineM.run' _ _ _) := fun e => do
+  unless e.isAppOfArity ``MachineM.run' 4 do return .continue
+  let args := e.getAppArgs
+  let x0 := args[1]!
+  let x := x0.headBeta
+  let mut res : Option Simp.Result := none
+  if let .const n _ := x.getAppFn then
+    if let some info ← getMatcherInfo? n then
+      if let some r ← simpMatchDiscrs? info x then res := some r
+      else match ← simpMatchCore n x with
+        | .visit r | .done r => res := some r
+        | _ => pure ()
+    else
+      for thms in (← getContext).simpTheorems do
+        if res.isNone then
+          if let some r ← rewrite? x thms.pre thms.erased "lazyRun'" false then res := some r
+          else if let some r ← rewrite? x thms.post thms.erased "lazyRun'" false then res := some r
+      -- No head step: simplify the head's data arguments (e.g. `b.terminator` in
+      -- `eval_terminator b.terminator`), never its functions (continuations), then retry.
+      if res.isNone then
+        if let some r ← simpDataArgs? x then res := some r
+  let f := mkApp e.getAppFn args[0]!
+  match res with
+  | Option.none =>
+    if x != x0 then return .visit { expr := mkApp3 f x args[2]! args[3]! } else return .continue
+  | some r =>
+    let e' := mkApp3 f r.expr args[2]! args[3]!
+    match r.proof? with
+    | Option.none => return .visit { expr := e' }
+    | some p =>
+      let pf ← Meta.mkCongrFun (← Meta.mkCongrFun (← Meta.mkCongrArg f p) args[2]!) args[3]!
+      return .visit { expr := e', proof? := some pf }
+
+end MiniRust.Simprocs
+
 namespace MiniRust
 
 /-- `Q` holds of the outcome and the final machine, unless the run has no result
@@ -68,7 +134,7 @@ macro "minirust_simp" : tactic =>
        Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
        Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
        UInt8.reduceToNat, List.reduceReplicate,
-       minirust_unfold, *])
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', *])
 
 /-- The previous `minirust_simp`: the same unfolding with the whole default simp set. Selected by
 `set_option minirust.fullSimp true` when the curated set `minirust_simps` misses a lemma (then
@@ -79,7 +145,7 @@ macro "minirust_simp_full" : tactic =>
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
        ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
        ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
-       minirust_unfold, -Array.any_eq_true, *])
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
 
 /-- `minirust_simp` with `simp?`: reports the lemmas used (step 4.1, collecting the curated simp
 set; enabled by `set_option minirust.collectSimp true`). -/
@@ -89,6 +155,6 @@ macro "minirust_simp?" : tactic =>
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
        ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
        ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
-       minirust_unfold, -Array.any_eq_true, *])
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
 
 end MiniRust

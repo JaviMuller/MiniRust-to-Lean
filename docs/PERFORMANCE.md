@@ -246,6 +246,33 @@ variable with field equations, so that a step only rebuilds the fields it change
 large gain; smaller ones: find the lemmas whose patterns trigger the rest
 (`collectSimp`, then removing candidates), and lemmas for `Load` of a local at an integer type.
 
+### Lazy unfolding under `run'` (2026-12-02)
+
+Micro-benchmarks of one slow loop step (`Assign (Local 2) (Load (Field (Local 10) 0))`, 10.2 s)
+ruled out, one at a time: comparison hypotheses as rewrite rules (above), failed `IsEmpty`
+side conditions (6 800 discharger calls, cheap; the lemma is removed from `minirust_simps`
+anyway), `decide := true`, and continuations of `Except` binds. The pieces of the step were
+cheap alone (the place `Local 10` 0.2 s) but expensive together (`Field (Local 10) 0` 2.9 s), and
+the rewrite trace showed `simp` working on code of continuations with free variables
+(`List.lookup … frame.locals = some ptr → False`, `frame` bound). Cause: on
+`(eval_place F).run' o m`, `simp` descends into the argument `eval_place F` first, unfolds it to
+its `do` block and simplifies the whole block, continuations included, as a `MachineM` value;
+only afterwards does `run'_bind` split it into the lazy `bindK`. Every operation's code was
+simplified twice, generically and then concretely.
+
+Fix: the simproc `lazyRun'` (`Proof/Triple.lean`, a `↓` simproc of `minirust_simp`) advances the
+code of `x.run' o m` by one head step before `simp` descends: a `match` (after simplifying its
+discriminants), one rewrite of the `simp` set, or else the head's data arguments
+(`b.terminator` in `eval_terminator b.terminator`). Results are unchanged (same goals). A
+global `@[congr]` lemma that stops descent altogether gave the same gain in the benchmark but
+would also stop the `simp only [stepBody, …]` proofs of the step lemmas; it is not needed.
+
+Measured: the slow step 10.2 → 5.1 s; the `factorial` file 191 → 107 s, mean step 1.39 s (64
+steps, 15 over 2 s); `lake build` of all examples 6.5 → 3.7 min: `fibonacci` 376 → 216 s,
+`factorial` 221 → 120 s, `count` 120 → 66 s, `max` 83 → 53 s, `checkedAdd` 80 → 45 s,
+`uncheckedAdd` 49 → 31 s, `print42` 25 → 19 s. Remaining over 2 s: `Return` (9.5 s), `Call`
+(5.6 s), loads of symbolic `u64` values (decoding the bytes, ~2 s each), `PrintStdout` (5 s).
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a

@@ -25,7 +25,7 @@ attribute [minirust_simps]
   sup_of_le_right Nat.cast_add tsub_zero add_tsub_cancel_left le_add_iff_nonneg_right lt_add_iff_pos_right
   Nat.one_lt_ofNat Int.ediv_one add_tsub_cancel_right add_lt_add_iff_left add_lt_add_iff_right le_max_iff
   UInt8.toNat_add Int.toNat_natCast_add_one UInt8.ofNat_add Nat.one_le_ofNat Nat.one_lt_cast add_lt_iff_neg_left
-  add_sub_cancel_left sub_zero IsEmpty.forall_iff  Nat.toString_eq_repr forall_exists_index
+  add_sub_cancel_left sub_zero  Nat.toString_eq_repr forall_exists_index
   -- the integer decode/encode path (u64 loop variables; collected from factorial/fibonacci)
   Int.natCast_emod sup_of_le_left Nat.cast_ofNat dvd_refl Nat.mod_mod_of_dvd Nat.mod_mod one_mul zero_mul pow_zero zero_add Except.ok.injEq forall_eq'
   ite_true ite_false dite_true dite_false if_true if_false

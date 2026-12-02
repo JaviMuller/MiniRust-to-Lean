@@ -279,3 +279,13 @@ Template:
   at every proof's first step (measured: more than 5 s, and it got stuck on the nested folds);
   with it, the factorial proof's first step costs the same as before the port (6.3 s against 5.9
   s). `simp` discharges `can_represent` from the theorem's bounds on `n`.
+
+## 2026-12-02: Lazy unfolding under `run'` by a simproc, not a congruence lemma
+- Decision: `minirust_simp` includes the pre-simproc `lazyRun'`, which advances the code of
+  `x.run' o m` one head step at a time (match, one rewrite, or the head's data arguments), so that
+  `run'_bind` splits it into the lazy `bindK` before `simp` would simplify the code as a value.
+  No `@[congr]` lemma for `MachineM.run'`.
+- Reason: `simp` simplified every operation's code twice (generically, with free variables, then
+  concretely); the simproc halves the slow steps with the same results. A congruence lemma gave
+  the same gain but is global: it would also stop `simp only [stepBody, …]` from unfolding under
+  `run'` in the proofs of the step lemmas.
