@@ -143,6 +143,37 @@ def dagSize (e : Expr) : Nat :=
       | _ => seen
   (go e {} 100000).size
 
+/-- The elements of a list literal (after `whnfD`), for profiling output. -/
+partial def listElems (e : Expr) : MetaM (Array Expr) := do
+  let e ← whnfD e
+  if e.isAppOfArity ``List.cons 3 then return #[e.getArg! 1] ++ (← listElems (e.getArg! 2))
+  else return #[]
+
+/-- The constructor name of `e` after `whnfD`, without the namespace. -/
+def ctorName (e : Expr) : MetaM String := do
+  let e ← whnfD e
+  return match e.getAppFn.constName? with
+    | some n => n.componentsRev.head!.toString
+    | none => "?"
+
+/-- What the current step executes (statement kind, with the right-hand side of an assignment, or
+terminator kind), read from `stepBody f b _` in the goal: for `minirust.profileSteps`. -/
+def describeStep (goal : Expr) : MetaM String := do
+  let some e := goal.find? (·.isAppOfArity ``MiniRust.stepBody 3) | return "? (no stepBody)"
+  let f := e.getArg! 0
+  let b := e.getArg! 1
+  let i ← whnfD (mkApp (mkConst ``MiniRust.StackFrame.next_stmt) f)
+  let some i ← Meta.evalNat i | return s!"? (next_stmt {i})"
+  let stmts ← listElems (mkApp (mkConst ``MiniRust.BasicBlock.statements) b)
+  if h : i < stmts.size then
+    let st ← whnfD stmts[i]
+    let k ← ctorName st
+    if k == "Assign" then return s!"Assign {← ctorName (st.getArg! 1)}" else return k
+  else
+    let t ← whnfD (mkApp (mkConst ``MiniRust.BasicBlock.terminator) b)
+    let k ← ctorName t
+    if k == "Intrinsic" then return s!"Intrinsic {← ctorName (t.getArg! 0)}" else return k
+
 /-- Symbolic execution of the goal (`minirust_simp`), with the goal's hypotheses available to
 the `omega`-backed simprocs (`MiniRust.Simprocs.omegaFacts`). -/
 elab "minirust_exec" : tactic => withMainContext do
@@ -156,8 +187,14 @@ elab "minirust_exec" : tactic => withMainContext do
   -- `rfl` on a concrete machine; otherwise the rewrite fails and the goal is left as it was.
   try evalTactic (← `(tactic| rw [MiniRust.step_run'_single _ _ _ _ _ _ rfl rfl rfl rfl rfl]))
   catch _ => pure ()
+  let desc ← if profile then
+      (try describeStep (← instantiateMVars (← getMainTarget))
+       catch e => return s!"? ({(← e.toMessageData.toString).take 120})")
+    else pure ""
   -- One `minirust_exec` at a time (the `omega` facts and cache are global; see `execLock`).
   MiniRust.Simprocs.execLock.atomically do
+    -- Time from here: waiting for the lock (another proof's step) is not this step's cost.
+    let t0 ← IO.monoNanosNow
     MiniRust.Simprocs.omegaFacts.set (hyps.map (·.fvarId!))
     MiniRust.Simprocs.omegaCache.set {}
     try
@@ -167,8 +204,8 @@ elab "minirust_exec" : tactic => withMainContext do
     finally
       MiniRust.Simprocs.omegaFacts.set #[]
       MiniRust.Simprocs.omegaCache.set {}
-  if profile then
-    logInfo m!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes"
+    if profile then
+      logInfo m!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes, step {desc}"
 
 end MiniRust.Tactic
 
