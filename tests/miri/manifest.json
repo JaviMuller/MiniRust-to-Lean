@@ -1,9 +1,9 @@
 {
   "corpus": "miri",
-  "generated_at": "2026-12-02T18:29:18+00:00",
-  "reference_generated_at": "2026-12-02T18:38:04+00:00",
-  "reference_jobs": 4,
-  "repo_commit": "951d035d332c6722bcffb0b63dacb4ab521b16b7",
+  "generated_at": "2026-12-02T18:50:55+00:00",
+  "reference_generated_at": "2026-12-02T18:50:55+00:00",
+  "reference_jobs": 6,
+  "repo_commit": "dd3361cbea082107f5ea83fad2bd5c0e869716ba",
   "minirust_commit": "d55ab41f2988e481ccbd331cd187544f1c9b60ef",
   "rust_toolchain": "nightly-2026-05-01",
   "base_rustc_flags": [
@@ -222,10 +222,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 249
+        "time_ms": 163
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/align_repeat_into_well_aligned_array",
@@ -251,10 +251,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 12
+        "time_ms": 14
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/align_strange_enum_discriminant_offset",
@@ -903,10 +903,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 15
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/binary-heap",
@@ -1286,12 +1286,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (73845) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (94629) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected stop",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -1322,12 +1322,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (73867) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (94631) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected stop",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -1359,12 +1359,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (73877) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (94632) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected stop",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -1464,10 +1464,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 26
+        "time_ms": 18
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/both_borrows/smallvec.tree",
@@ -1495,10 +1495,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 35
+        "time_ms": 24
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/both_borrows/unsafe_pinned.stack",
@@ -1966,10 +1966,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/cast_fn_ptr_unsafe",
@@ -1993,10 +1993,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/catch",
@@ -2040,10 +2040,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/char",
@@ -2087,10 +2087,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 10
+        "time_ms": 6
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/closure-field-ty",
@@ -2871,10 +2871,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: storing to a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ub != expected stop",
       "mismatch_class": "Miri flag: -Zmiri-disable-alignment-check"
     },
@@ -2908,10 +2908,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: storing to a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ub != expected stop",
       "mismatch_class": "Miri flag: -Zmiri-disable-alignment-check"
     },
@@ -2946,10 +2946,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: storing to a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ub != expected stop",
       "mismatch_class": "Miri flag: -Zmiri-disable-alignment-check"
     },
@@ -3067,10 +3067,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/drop_on_array_elements",
@@ -3215,10 +3215,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: null safe pointer\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ub != expected stop",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -3456,10 +3456,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 11
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/enum-nullable-const-null-with-fields",
@@ -3483,10 +3483,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/enum_discriminant_ptr_value",
@@ -3514,10 +3514,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ub != expected stop",
       "mismatch_class": "Miri flag: -Zmiri-disable-validation"
     },
@@ -3563,10 +3563,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/extern_types.stack",
@@ -3894,10 +3894,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/function_calls/tail_call",
@@ -4442,10 +4442,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 7
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/intrinsics/type-id",
@@ -4575,10 +4575,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/issues/issue-15080",
@@ -4622,10 +4622,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 117
+        "time_ms": 73
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/issues/issue-17877",
@@ -4789,10 +4789,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/issues/issue-3200-packed-field-offset",
@@ -4878,8 +4878,8 @@
         "exit_code": 0,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/issues/issue-35815",
@@ -5083,10 +5083,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/issues/issue-miri-1909",
@@ -5306,10 +5306,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/issues/issue-miri-4793",
@@ -5546,10 +5546,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: return types are not compatible\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ub != expected stop",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -5948,10 +5948,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/observed_local_mut",
@@ -6134,10 +6134,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/overloaded-calls-simple",
@@ -6387,10 +6387,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/pointers",
@@ -6973,10 +6973,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 9
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/rfc1623",
@@ -8287,10 +8287,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 6
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/specialization",
@@ -8400,12 +8400,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74175) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (94940) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 13
+        "time_ms": 8
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected stop",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -8514,10 +8514,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 9
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/strange_references.tree",
@@ -8545,10 +8545,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 8
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/strange_references.tree_implicit_writes",
@@ -8578,10 +8578,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 13
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/strings",
@@ -8667,10 +8667,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/tag-align-dyn-u64",
@@ -8694,10 +8694,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 7
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/target-cpu-implies-target-feature",
@@ -9118,10 +9118,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/track-caller-attribute",
@@ -9397,10 +9397,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 43
+        "time_ms": 25
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/tree_borrows/cell-lazy-write-to-surrounding.tree_implicit_writes",
@@ -9430,10 +9430,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 34
+        "time_ms": 25
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/tree_borrows/copy-nonoverlapping",
@@ -9977,10 +9977,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/try-operator-custom",
@@ -10276,10 +10276,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass/vec-matching-fold",
@@ -10594,10 +10594,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 125
+        "time_ms": 94
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/alloc/alloc_error_handler_custom",
@@ -10975,10 +10975,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -11010,10 +11010,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/aliasing_mut1.stack",
@@ -11040,10 +11040,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -11075,10 +11075,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/aliasing_mut1.tree_iwrites",
@@ -11110,10 +11110,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/aliasing_mut2.stack",
@@ -11509,10 +11509,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 41
+        "time_ms": 24
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -11544,10 +11544,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 58
+        "time_ms": 34
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/illegal_read_despite_exposed1.stack",
@@ -11575,12 +11575,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74383) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95134) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
         "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -11612,12 +11612,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74394) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95148) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -11647,12 +11647,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74405) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95160) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -11684,12 +11684,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74416) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95171) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -11766,10 +11766,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -11801,10 +11801,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/illegal_write6.stack",
@@ -11831,10 +11831,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -11866,10 +11866,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/illegal_write_despite_exposed1.stack",
@@ -11897,12 +11897,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74486) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95233) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -11934,12 +11934,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74499) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95245) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -11968,10 +11968,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12003,10 +12003,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Frozen reference which had a local read\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/invalidate_against_protector3.stack",
@@ -12285,10 +12285,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12320,10 +12320,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/mut_exclusive_violation2.stack",
@@ -12350,10 +12350,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 10
+        "time_ms": 8
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12385,10 +12385,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 15
+        "time_ms": 8
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/newtype_pair_retagging.stack",
@@ -12559,10 +12559,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12594,10 +12594,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/pass_invalid_shr_option.stack",
@@ -12624,10 +12624,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12659,10 +12659,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/pass_invalid_shr_tuple.stack",
@@ -12689,10 +12689,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 7
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12726,8 +12726,8 @@
         "exit_code": 101,
         "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/retag_data_race_write.stack",
@@ -12808,10 +12808,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12843,10 +12843,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/return_invalid_shr_option.stack",
@@ -12873,10 +12873,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12908,10 +12908,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/return_invalid_shr_tuple.stack",
@@ -12938,10 +12938,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -12973,10 +12973,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/both_borrows/shr_frozen_violation1.stack",
@@ -13051,10 +13051,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -13086,10 +13086,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/box-cell-alias",
@@ -13527,10 +13527,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/dangling_pointers/dangling_primitive",
@@ -13578,12 +13578,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74711) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95476) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -13613,10 +13613,10 @@
         "stdout": "",
         "stderr": "fatal error: program not well-formed (this is a bug in minimize):\n    PlaceExpr::Field: expression does not match type\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ill_formed != expected ub",
       "mismatch_class": "minimize bug: program not well-formed"
     },
@@ -13646,10 +13646,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/dangling_pointers/dyn_size",
@@ -13719,10 +13719,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/dangling_pointers/out_of_bounds_project",
@@ -13752,10 +13752,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer outside the bounds of its allocation\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/dangling_pointers/out_of_bounds_read",
@@ -13868,12 +13868,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (74761) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95527) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -14939,10 +14939,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -14972,10 +14972,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
         "exit_code": 101,
-        "time_ms": 29
+        "time_ms": 21
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/environ-gets-deallocated",
@@ -15204,10 +15204,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Tuple { sized_fields: List([(Size(0 bytes), Int(IntType { signed: Signed, size: Size(4 bytes) }))]), sized_head_layout: TupleHeadLayout { end: Size(4 bytes), align: Align(4 bytes), packed_align: None }, unsized_field: None } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/arg_inplace_locals_alias_ret.tree",
@@ -15239,10 +15239,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Tuple { sized_fields: List([(Size(0 bytes), Int(IntType { signed: Signed, size: Size(4 bytes) }))]), sized_head_layout: TupleHeadLayout { end: Size(4 bytes), align: Align(4 bytes), packed_align: None }, unsized_field: None } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/arg_inplace_mutate.stack",
@@ -15316,10 +15316,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Int(IntType { signed: Signed, size: Size(4 bytes) }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/arg_inplace_observe_during.stack",
@@ -15347,10 +15347,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Tuple { sized_fields: List([(Size(0 bytes), Int(IntType { signed: Signed, size: Size(4 bytes) }))]), sized_head_layout: TupleHeadLayout { end: Size(4 bytes), align: Align(4 bytes), packed_align: None }, unsized_field: None } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/arg_inplace_observe_during.tree",
@@ -15380,10 +15380,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Tuple { sized_fields: List([(Size(0 bytes), Int(IntType { signed: Signed, size: Size(4 bytes) }))]), sized_head_layout: TupleHeadLayout { end: Size(4 bytes), align: Align(4 bytes), packed_align: None }, unsized_field: None } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/arg_inplace_observe_during.none",
@@ -15413,10 +15413,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Tuple { sized_fields: List([(Size(0 bytes), Int(IntType { signed: Signed, size: Size(4 bytes) }))]), sized_head_layout: TupleHeadLayout { end: Size(4 bytes), align: Align(4 bytes), packed_align: None }, unsized_field: None } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/check_arg_abi",
@@ -15794,8 +15794,8 @@
         "exit_code": 101,
         "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/return_pointer_aliasing_read.tree",
@@ -15825,10 +15825,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Int(IntType { signed: Signed, size: Size(4 bytes) }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/return_pointer_aliasing_read.none",
@@ -15858,10 +15858,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Int(IntType { signed: Signed, size: Size(4 bytes) }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_calls/return_pointer_aliasing_write.stack",
@@ -15888,10 +15888,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -15922,10 +15922,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -16089,10 +16089,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: argument types are not compatible\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/abi_mismatch_int_vs_float",
@@ -16139,10 +16139,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: argument types are not compatible\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/abi_mismatch_repr_C",
@@ -16168,10 +16168,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: argument types are not compatible\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/abi_mismatch_return_type",
@@ -16197,10 +16197,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: return types are not compatible\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/abi_mismatch_simple",
@@ -16226,10 +16226,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: argument types are not compatible\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/abi_mismatch_too_few_args",
@@ -16255,10 +16255,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: number of arguments does not agree\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/abi_mismatch_too_many_args",
@@ -16286,8 +16286,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/abi_mismatch_vector",
@@ -16359,10 +16359,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: invalid pointer for function lookup\n",
         "exit_code": 101,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/function_pointers/deref_fn_ptr",
@@ -16434,10 +16434,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: invalid pointer for function lookup\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsic_fallback_is_spec",
@@ -16484,10 +16484,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: `Assume` intrinsic called on condition that is violated\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/copy_overflow",
@@ -16639,10 +16639,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: division by zero\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/exact_div1",
@@ -16668,10 +16668,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: division by zero\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/exact_div2",
@@ -16697,10 +16697,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: non-zero remainder in exact division\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/exact_div3",
@@ -16726,10 +16726,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: non-zero remainder in exact division\n",
         "exit_code": 101,
-        "time_ms": 2
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/exact_div4",
@@ -16755,10 +16755,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in division\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/fast_math_both",
@@ -17419,10 +17419,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Ptr(Raw { meta_kind: ElementCount }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 6
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/ptr_metadata_uninit_slice_len",
@@ -17448,12 +17448,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75062) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95834) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -17483,10 +17483,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Ptr(Raw { meta_kind: None }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/ptr_offset_from_different_allocs",
@@ -17511,10 +17511,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -17541,10 +17541,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 15
+        "time_ms": 8
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -17571,10 +17571,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 10
+        "time_ms": 6
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -17602,10 +17602,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: PtrOffsetFrom: negative result with `nonneg` flag set\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 8
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/ptr_offset_int_plus_int",
@@ -17631,12 +17631,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75111) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (95886) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -17771,10 +17771,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer outside the bounds of its allocation\n",
         "exit_code": 101,
-        "time_ms": 21
+        "time_ms": 13
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/rem-by-zero",
@@ -17800,10 +17800,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: modulus of remainder is zero\n",
         "exit_code": 101,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/simd-div-by-zero",
@@ -18274,10 +18274,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked add\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_add2",
@@ -18303,10 +18303,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked add\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_div1",
@@ -18332,10 +18332,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in division\n",
         "exit_code": 101,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_mul1",
@@ -18361,10 +18361,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked mul\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_mul2",
@@ -18390,10 +18390,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked mul\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 5
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_shl",
@@ -18419,10 +18419,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked shift\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_shl2",
@@ -18450,8 +18450,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_shr",
@@ -18477,10 +18477,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked shift\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_sub1",
@@ -18506,10 +18506,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked sub\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 5
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/unchecked_sub2",
@@ -18535,10 +18535,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: overflow in unchecked sub\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/intrinsics/uninit_uninhabited_type",
@@ -18715,8 +18715,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/match/closures/partial-pattern",
@@ -18742,10 +18742,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/match/closures/uninhabited-variant1",
@@ -18834,10 +18834,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/match/single_variant_uninit",
@@ -18863,10 +18863,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 8
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/memleak",
@@ -19006,10 +19006,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: reached unreachable code\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/never_say_never",
@@ -19039,8 +19039,8 @@
         "exit_code": 101,
         "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/never_transmute_humans",
@@ -19068,10 +19068,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/never_transmute_void",
@@ -19099,10 +19099,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/no_main",
@@ -19150,8 +19150,8 @@
         "exit_code": 0,
         "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -19178,10 +19178,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -19251,10 +19251,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: unwinding from a function where the caller did not specify an unwind_block\n",
         "exit_code": 101,
-        "time_ms": 21
+        "time_ms": 14
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ub != expected abort",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -19307,10 +19307,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/panic/panic_abort2",
@@ -19338,10 +19338,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 14
+        "time_ms": 9
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/panic/panic_abort3",
@@ -19369,10 +19369,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 13
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/panic/panic_abort4",
@@ -19400,10 +19400,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 13
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/panic/tls_macro_const_drop_panic",
@@ -19496,10 +19496,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/provenance/int_copy_looses_provenance1",
@@ -19525,10 +19525,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/provenance/int_copy_looses_provenance2",
@@ -19554,10 +19554,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 16
+        "time_ms": 13
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/provenance/int_copy_looses_provenance3",
@@ -19673,10 +19673,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 15
+        "time_ms": 10
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/provenance/ptr_copy_loses_partial_provenance0",
@@ -19767,10 +19767,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/provenance/ptr_invalid_offset",
@@ -19798,10 +19798,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/provenance/strict_provenance_cast",
@@ -19827,12 +19827,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75474) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96218) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected miri_unsupported",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -19904,10 +19904,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Int(IntType { signed: Signed, size: Size(4 bytes) }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/reading_half_a_pointer",
@@ -19933,10 +19933,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/rustc-error",
@@ -20129,10 +20129,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -20159,10 +20159,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -20408,8 +20408,8 @@
         "exit_code": 0,
         "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20436,10 +20436,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 9
+        "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20466,10 +20466,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20497,12 +20497,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75552) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96312) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -20529,10 +20529,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20559,10 +20559,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 7
+        "time_ms": 6
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20610,10 +20610,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20640,10 +20640,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20691,10 +20691,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20742,10 +20742,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20772,10 +20772,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 10
+        "time_ms": 7
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20802,10 +20802,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20832,10 +20832,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20862,10 +20862,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20894,8 +20894,8 @@
         "exit_code": 0,
         "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20924,8 +20924,8 @@
         "exit_code": 0,
         "time_ms": 9
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20952,10 +20952,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 17
+        "time_ms": 11
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -20982,10 +20982,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21035,10 +21035,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21065,10 +21065,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21095,10 +21095,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21173,10 +21173,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 7
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21203,10 +21203,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 6
+        "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21233,10 +21233,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21263,10 +21263,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 15
+        "time_ms": 10
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21314,10 +21314,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21344,10 +21344,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21374,10 +21374,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21405,12 +21405,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75809) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96554) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -21439,8 +21439,8 @@
         "exit_code": 0,
         "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -21517,8 +21517,8 @@
         "exit_code": 0,
         "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -21547,10 +21547,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -21578,10 +21578,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: access to a dead local\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/storage-live-resets-var",
@@ -21609,8 +21609,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tail_calls/cc-mismatch",
@@ -21793,8 +21793,8 @@
         "exit_code": 101,
         "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/cell-inside-struct.tree",
@@ -21874,10 +21874,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 42
+        "time_ms": 27
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/fnentry_invalidation",
@@ -21905,10 +21905,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/frozen-lazy-write-to-surrounding",
@@ -21936,10 +21936,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/implicit_writes/as_mut_ptr",
@@ -21993,10 +21993,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -22131,8 +22131,8 @@
         "exit_code": 0,
         "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "aliasing model (Stacked/Tree Borrows)"
     },
@@ -22162,10 +22162,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Reserved reference which had a local read\n",
         "exit_code": 101,
-        "time_ms": 10
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/parent_read_freezes_raw_mut",
@@ -22218,8 +22218,8 @@
         "exit_code": 101,
         "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/protector-write-lazy",
@@ -22270,10 +22270,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
         "exit_code": 101,
-        "time_ms": 20
+        "time_ms": 12
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/reserved/cell-protected-write",
@@ -22407,10 +22407,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/tree_borrows/spurious_read",
@@ -22512,12 +22512,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75972) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96707) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 18
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22547,12 +22547,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75974) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96717) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22582,12 +22582,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75997) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96742) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22617,12 +22617,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (75998) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96751) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22652,12 +22652,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76019) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96761) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
         "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22687,12 +22687,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76023) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96768) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22722,12 +22722,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76040) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96784) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22757,12 +22757,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76041) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96797) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22792,12 +22792,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76047) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96798) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22877,12 +22877,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76071) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96811) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22912,12 +22912,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76073) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96826) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22947,12 +22947,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76077) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96841) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -22982,12 +22982,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76102) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96843) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23017,12 +23017,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76103) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96856) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23052,12 +23052,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76110) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96869) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23087,12 +23087,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76119) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96880) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23122,12 +23122,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76137) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96887) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 5
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23157,12 +23157,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76142) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96891) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 6
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23192,12 +23192,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76146) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96901) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 8
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23227,12 +23227,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76150) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96915) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23262,12 +23262,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76175) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96920) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23297,12 +23297,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76186) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96950) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
         "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23332,12 +23332,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76197) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96951) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23392,12 +23392,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76203) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96958) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
         "time_ms": 3
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23427,12 +23427,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76205) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (96971) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -23506,10 +23506,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: storing to a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/atomic_unaligned",
@@ -23562,10 +23562,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/dyn_alignment",
@@ -23595,10 +23595,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
         "exit_code": 101,
-        "time_ms": 30
+        "time_ms": 20
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/field_requires_parent_struct_alignment",
@@ -23624,10 +23624,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/field_requires_parent_struct_alignment2",
@@ -23653,10 +23653,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 23
+        "time_ms": 16
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/intptrcast_alignment_check",
@@ -23710,10 +23710,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
         "exit_code": 101,
-        "time_ms": 11
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/promise_alignment.call_unaligned_ptr",
@@ -23814,10 +23814,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
         "exit_code": 101,
-        "time_ms": 42
+        "time_ms": 21
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/unaligned_ptr1",
@@ -23848,10 +23848,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 27
+        "time_ms": 15
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/unaligned_ptr2",
@@ -23882,10 +23882,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/unaligned_ptr3",
@@ -23916,10 +23916,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 42
+        "time_ms": 20
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/unaligned_ptr4",
@@ -23950,10 +23950,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 28
+        "time_ms": 33
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/unaligned_ptr_zst",
@@ -23983,10 +23983,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 20
+        "time_ms": 15
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unaligned_pointers/unaligned_ref_addr_of",
@@ -24016,10 +24016,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
         "exit_code": 101,
-        "time_ms": 58
+        "time_ms": 14
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/uninit/padding-enum",
@@ -24087,10 +24087,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Tuple { sized_fields: List([(Size(0 bytes), Array { elem: Int(IntType { signed: Unsigned, size: Size(1 bytes) }), count: 8 })]), sized_head_layout: TupleHeadLayout { end: Size(8 bytes), align: Align(1 bytes), packed_align: None }, unsized_field: None } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/uninit/padding-struct",
@@ -24116,10 +24116,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Int(IntType { signed: Unsigned, size: Size(1 bytes) }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/uninit/padding-union",
@@ -24145,10 +24145,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Array { elem: Int(IntType { signed: Unsigned, size: Size(1 bytes) }), count: 4 } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/uninit/padding-wide-ptr",
@@ -24218,8 +24218,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/uninit/uninit_alloc_diagnostic",
@@ -24314,10 +24314,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: reached unreachable code\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/unsupported_foreign_function",
@@ -24365,8 +24365,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/box-custom-alloc-dangling-ptr",
@@ -24394,10 +24394,10 @@
         "stdout": "",
         "stderr": "fatal error: program not well-formed (this is a bug in minimize):\n    PlaceExpr::Field: expression does not match type\n",
         "exit_code": 101,
-        "time_ms": 54
+        "time_ms": 56
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ill_formed != expected ub",
       "mismatch_class": "minimize bug: program not well-formed"
     },
@@ -24427,10 +24427,10 @@
         "stdout": "",
         "stderr": "fatal error: program not well-formed (this is a bug in minimize):\n    PlaceExpr::Field: expression does not match type\n",
         "exit_code": 101,
-        "time_ms": 59
+        "time_ms": 31
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ill_formed != expected ub",
       "mismatch_class": "minimize bug: program not well-formed"
     },
@@ -24458,12 +24458,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76420) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (97180) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -24491,10 +24491,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: call ABI violation: return types are not compatible\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/cast_fn_ptr_invalid_caller_arg",
@@ -24541,12 +24541,12 @@
         "outcome": "minirun_crash",
         "message": "not implemented",
         "stdout": "",
-        "stderr": "\nthread 'main' (76444) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (97204) panicked at /home/jmuller/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libspecr-0.1.41/src/nondet.rs:31:65:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome minirun_crash != expected ub",
       "mismatch_class": "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
     },
@@ -24576,10 +24576,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/dangling_ref2",
@@ -24607,10 +24607,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/dangling_ref3",
@@ -24638,9 +24638,8 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
       "reference_runs": 10,
       "reference_alternatives": [
         {
@@ -24649,7 +24648,8 @@
           "stdout": ""
         }
       ],
-      "nondeterministic": "minirun's runs gave different results (random addresses or scheduling)"
+      "nondeterministic": "minirun's runs gave different results (random addresses or scheduling)",
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/dyn-transmute-inner-binder",
@@ -24675,10 +24675,10 @@
         "stdout": "",
         "stderr": "fatal error: program not well-formed (this is a bug in minimize):\n    Program: vtable has not the right set of methods\n",
         "exit_code": 101,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome ill_formed != expected ub",
       "mismatch_class": "minimize bug: program not well-formed"
     },
@@ -24708,8 +24708,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_bool_op",
@@ -24762,8 +24762,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_char",
@@ -24788,10 +24788,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 10
+        "time_ms": 8
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -24822,10 +24822,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "Miri flag: -Zmiri-disable-alignment-check, -Zmiri-disable-validation"
     },
@@ -24856,10 +24856,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "Miri flag: -Zmiri-disable-alignment-check, -Zmiri-disable-validation"
     },
@@ -24890,10 +24890,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 11
+        "time_ms": 7
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "Miri flag: -Zmiri-disable-alignment-check, -Zmiri-disable-validation"
     },
@@ -24921,10 +24921,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Array { elem: Int(IntType { signed: Unsigned, size: Size(4 bytes) }), count: 1 } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_enum_cast",
@@ -24954,10 +24954,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Enum { variants: Map({0: Variant { ty: Tuple { sized_fields: List([]), sized_head_layout: TupleHeadLayout { end: Size(1 bytes), align: Align(1 bytes), packed_align: None }, unsized_field: None }, tagger: Map({Size(0 bytes): (IntType { signed: Unsigned, size: Size(1 bytes) }, 0)}) }, 1: Variant { ty: Tuple { sized_fields: List([]), sized_head_layout: TupleHeadLayout { end: Size(1 bytes), align: Align(1 bytes), packed_align: None }, unsized_field: None }, tagger: Map({Size(0 bytes): (IntType { signed: Unsigned, size: Size(1 bytes) }, 1)}) }, 2: Variant { ty: Tuple { sized_fields: List([]), sized_head_layout: TupleHeadLayout { end: Size(1 bytes), align: Align(1 bytes), packed_align: None }, unsized_field: None }, tagger: Map({Size(0 bytes): (IntType { signed: Unsigned, size: Size(1 bytes) }, 2)}) }}), discriminant_ty: IntType { signed: Signed, size: Size(8 bytes) }, discriminator: Branch { offset: Size(0 bytes), value_type: IntType { signed: Unsigned, size: Size(1 bytes) }, fallback: Invalid, children: Map({(0, 1): Known(0), (1, 2): Known(1), (2, 3): Known(2)}) }, size: Size(1 bytes), align: Align(1 bytes) } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_enum_op",
@@ -24987,10 +24987,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_enum_op_discr_uninhabited",
@@ -25019,10 +25019,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "Miri flag: -Zmiri-disable-alignment-check, -Zmiri-disable-validation"
     },
@@ -25054,10 +25054,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_enum_tag",
@@ -25083,10 +25083,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_fnptr_null",
@@ -25112,10 +25112,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: null function pointer\n",
         "exit_code": 101,
-        "time_ms": 2
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_fnptr_uninit",
@@ -25143,8 +25143,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_int_op",
@@ -25174,10 +25174,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Int(IntType { signed: Signed, size: Size(4 bytes) }) but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/invalid_wide_raw",
@@ -25268,10 +25268,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: null safe pointer\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 4
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/nonzero",
@@ -25296,10 +25296,10 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": false,
       "reference_runs": 10,
+      "minirun_verified": false,
       "minirun_mismatch": "outcome stop != expected ub",
       "mismatch_class": "MiniRust semantics differ from Miri"
     },
@@ -25354,8 +25354,8 @@
         "exit_code": 101,
         "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/ref_to_uninhabited1",
@@ -25381,10 +25381,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: safe pointer to uninhabited type\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/ref_to_uninhabited2",
@@ -25412,8 +25412,8 @@
         "exit_code": 101,
         "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/too-big-slice",
@@ -25502,10 +25502,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/uninit_float",
@@ -25552,10 +25552,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Array { elem: Int(IntType { signed: Unsigned, size: Size(8 bytes) }), count: 1 } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/uninit_raw_ptr",
@@ -25581,10 +25581,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: load at type Array { elem: Ptr(Raw { meta_kind: None }), count: 1 } but the data in memory violates the language invariant\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 3
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/wrong-dyn-trait-assoc-type",
@@ -25631,10 +25631,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: invalid vtable in metadata\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/validity/wrong-dyn-trait",
@@ -25660,10 +25660,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: invalid vtable in metadata\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "fail/weak_memory/weak_uninit",
@@ -25714,10 +25714,10 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer outside the bounds of its allocation\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/alloc_error_handler_hook",
@@ -25763,10 +25763,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/function_calls/exported_symbol_good_unwind",
@@ -25836,10 +25836,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 21
+        "time_ms": 11
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/overflowing-lsh-neg",
@@ -25864,10 +25864,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/overflowing-rsh-1",
@@ -25892,10 +25892,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 1
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/overflowing-rsh-2",
@@ -25920,10 +25920,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/panic1",
@@ -25953,10 +25953,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 11
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/panic2",
@@ -25981,10 +25981,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 14
+        "time_ms": 9
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/panic3",
@@ -26009,10 +26009,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 7
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/panic4",
@@ -26037,10 +26037,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 15
+        "time_ms": 8
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "panic/transmute_fat2",
@@ -26065,10 +26065,10 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 3
+        "time_ms": 2
       },
-      "minirun_verified": true,
-      "reference_runs": 10
+      "reference_runs": 10,
+      "minirun_verified": true
     },
     {
       "id": "pass-dep/concurrency/apple-futex",

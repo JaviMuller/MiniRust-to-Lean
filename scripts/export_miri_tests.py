@@ -40,28 +40,21 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import concurrent.futures as cf
-import importlib.util
 import json
 import os
 import re
-import resource
 import shlex
 import shutil
 import subprocess
 import sys
-import threading
-import time
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location("export_minirust_tests",
-                                               REPO / "scripts" / "export_minirust_tests.py")
-mr = importlib.util.module_from_spec(_spec)
-sys.modules["export_minirust_tests"] = mr  # its dataclasses look the module up
-_spec.loader.exec_module(mr)
+sys.path.insert(0, str(REPO / "scripts"))
+import exportlib as xl  # noqa: E402
+from exportlib import mr  # noqa: E402
 
 UPSTREAM = REPO / "tests" / "miri" / "upstream"
 OUT = REPO / "tests" / "miri"
@@ -237,56 +230,12 @@ def collect(filter_: str | None) -> list[dict]:
     return cases
 
 
-def translation_cause(err: str) -> str:
-    """A short, normalised cause for a `minimize` failure, to rank MiniRust's gaps.
-
-    `minimize` reports what it cannot translate as an ICE (`internal compiler error:
-    minimize/src/<file>.rs:L:C: <message>`); the message is kept, without the numbers and type
-    details that make every instance distinct (DefIds, layouts, MIR operands)."""
-    m = re.search(r"internal compiler error: (?:\S+\.rs:\d+:\d+: )?([^\n]*)", err)
-    if m:
-        msg = m[1]
-        for pat, repl in [
-            (r"^unsupported Rust intrinsic `(\w+)`.*", r"unsupported intrinsic `\1`"),
-            (r"^cannot call foreign function (\S+).*", r"foreign function `\1`"),
-            (r"^(?:cells_in_sized_ty: )?TyKind not supported: (\w+).*", r"type not supported: \1"),
-            (r"^NonDivergingIntrinsic not supported: (\w+).*", r"MIR intrinsic not supported: \1"),
-            (r"^Invalid aggregate type: (\w+)\((\w+).*", r"invalid aggregate type: \1(\2)"),
-            (r"^encountered unimplemented unsized type: .*", "unsized type not supported"),
-            (r"^rvalue not supported: (\w+).*", r"rvalue not supported: \1"),
-            (r"^can't type-check body of.*", "rustc: can't type-check body"),
-            (r"^\S+/compiler/(\w+)/\S+: (.*)", r"rustc ICE in \1: \2"),
-        ]:
-            msg, n = re.subn(pat, repl, msg)
-            if n:
-                break
-        return msg[:100]
-    m = re.search(r"thread 'rustc' \(\d+\) panicked at (?:\S+/)?([\w.]+\.rs):\d+:\d+:\n([^\n]*)", err)
-    if m:
-        return f"minimize panic in {m[1]}: {m[2][:80]}"
-    m = re.search(r"^error(?:\[\w+\])?: ([^\n]*)", err, re.M)
-    if m:
-        return f"rustc error: {re.sub(r'`[^`]*`', '`…`', m[1])[:90]}"
-    return err.strip().splitlines()[-1][:100] if err.strip() else "unknown"
-
-
-def limit_memory(gib: float):
-    """A `preexec_fn` capping the child's address space: a few tests (e.g. `fail/type-too-large`)
-    make rustc allocate until the machine runs out of memory."""
-    def set_limit() -> None:
-        n = int(gib * 2**30)
-        resource.setrlimit(resource.RLIMIT_AS, (n, n))
-    return set_limit
-
-
 def export_one(c: dict, minimize: Path, env: dict[str, str], timeout: float,
-               memory_gib: float = 8) -> dict:
+               memory_gib: float) -> dict:
     if c.get("skipped"):
         c["translation"] = "skipped"
         c["json"] = None
         return c
-    json_path = OUT / "json" / (c["id"] + ".json")
-    json_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = BUILD / "minimize-out" / "miri" / c["id"]
     tmp.mkdir(parents=True, exist_ok=True)
     cenv = dict(env)
@@ -295,75 +244,8 @@ def export_one(c: dict, minimize: Path, env: dict[str, str], timeout: float,
         cenv[k] = v
     cmd = [str(minimize), "--minimize-dump=json", *BASE_FLAGS, "--out-dir", str(tmp),
            *c["rustc_flags"], str(REPO / c["source"])]
-    t0 = time.monotonic()
-    try:
-        p = subprocess.run(cmd, cwd=UPSTREAM, env=cenv, capture_output=True, text=True,
-                           timeout=timeout, preexec_fn=limit_memory(memory_gib))
-    except subprocess.TimeoutExpired:
-        c["json"] = None
-        c["translation"] = "failed"
-        c["translation_error"] = f"minimize timed out after {timeout:.0f} s"
-        c["translation_cause"] = "minimize timed out"
-        return c
-    c["translation_ms"] = round((time.monotonic() - t0) * 1000)
-    if p.returncode == 0 and p.stdout.strip():
-        json_path.write_text(p.stdout)
-        c["json"] = str(json_path.relative_to(OUT))
-        c["translation"] = "ok"
-    else:
-        c["json"] = None
-        c["translation"] = "failed"
-        err = p.stderr[-4000:]
-        if p.returncode < 0:
-            err += f"\nminimize killed by signal {-p.returncode}"
-        c["translation_error"] = err
-        c["translation_cause"] = (translation_cause(p.stderr) if p.returncode > 0 or p.stderr.strip()
-                                  else f"minimize killed by signal {-p.returncode}")
-        if "memory allocation of" in p.stderr or "out of memory" in p.stderr.lower():
-            c["translation_cause"] = f"minimize out of memory (limit {memory_gib:g} GiB)"
-    return c
-
-
-def reference_one(e: dict, minirun: Path, env: dict[str, str], timeout: float) -> dict | None:
-    if e.get("translation") != "ok":
-        return None
-    cmd = [str(minirun), *e["machine_flags"], str(OUT / e["json"])]
-    t0 = time.monotonic()
-    try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return {"outcome": "timeout", "time_ms": round((time.monotonic() - t0) * 1000)}
-    ms = round((time.monotonic() - t0) * 1000)
-    # Any run of minirun without `fatal error:` stopped normally, unless it crashed (a Rust panic
-    # in minirun: no `fatal error:` line, nonzero exit).
-    r = mr.parse_outcome(p.stderr, "pass")
-    if r["outcome"] == "stop" and p.returncode != 0:
-        m = re.search(r"panicked at [^\n]*\n([^\n]*)", p.stderr)
-        r = {"outcome": "minirun_crash", "message": m[1] if m else p.stderr[-300:]}
-    return {**r, "stdout": p.stdout, "stderr": p.stderr, "exit_code": p.returncode,
-            "time_ms": ms}
-
-
-def result_key(r: dict) -> tuple:
-    """What two runs are compared on (the runner's `resultMatches`)."""
-    return (r.get("outcome"), r.get("ub_message"), r.get("message"), r.get("stdout"))
-
-
-def reference_runs(e: dict, minirun: Path, env: dict[str, str], timeout: float,
-                   runs: int) -> tuple[dict | None, list[dict]]:
-    """`minirun` run `runs` times: the first result and the other distinct results. `minirun`
-    picks allocation addresses and thread schedules at random (libspecr `pick` uses
-    `thread_rng`), so one run is one sample of the program's behaviours."""
-    first = reference_one(e, minirun, env, timeout)
-    if first is None or first["outcome"] == "timeout":
-        return first, []
-    seen, alts = {result_key(first)}, []
-    for _ in range(runs - 1):
-        r = reference_one(e, minirun, env, timeout)
-        if r["outcome"] != "timeout" and result_key(r) not in seen:
-            seen.add(result_key(r))
-            alts.append({k: r[k] for k in ("outcome", "ub_message", "message", "stdout") if k in r})
-    return first, alts
+    return xl.translate(c, cmd, UPSTREAM, cenv, OUT / "json" / (c["id"] + ".json"), OUT,
+                        timeout, memory_gib)
 
 
 def compare(e: dict) -> str | None:
@@ -401,46 +283,6 @@ def mismatch_class(e: dict) -> str:
     if exp.get("outcome") == "miri_unsupported":
         return "Miri unsupported operation"
     return "MiniRust semantics differ from Miri"
-
-
-MINIRUN_NONDET = "minirun's runs gave different results (random addresses or scheduling)"
-
-
-def add_references(entries: list[dict], minirun: Path, env: dict[str, str], jobs: int,
-                   timeout: float, runs: int) -> None:
-    with cf.ThreadPoolExecutor(jobs) as ex:
-        refs = list(ex.map(lambda e: reference_runs(e, minirun, env, timeout, runs), entries))
-    for e, (ref, alts) in zip(entries, refs):
-        e.pop("minirun_mismatch", None)
-        e.pop("mismatch_class", None)
-        e.pop("reference_alternatives", None)
-        if e.get("nondeterministic") == MINIRUN_NONDET:
-            e.pop("nondeterministic")
-        if e.get("translation") != "ok":
-            e.pop("reference", None)
-            e.pop("minirun_verified", None)
-            continue
-        e["reference"] = ref
-        e["reference_runs"] = runs
-        if alts:
-            e["reference_alternatives"] = alts
-            e.setdefault("nondeterministic", MINIRUN_NONDET)
-        why = compare(e)
-        e["minirun_verified"] = why is None
-        if why:
-            e["minirun_mismatch"] = why
-            e["mismatch_class"] = mismatch_class(e)
-
-
-def summary(entries: list[dict]) -> None:
-    from collections import Counter
-    c = Counter("skipped" if e.get("skipped") else e.get("translation") for e in entries)
-    print(f"cases {len(entries)}: {dict(c)}", file=sys.stderr)
-    ok = [e for e in entries if e.get("translation") == "ok"]
-    v = sum(1 for e in ok if e.get("minirun_verified"))
-    print(f"minirun matches Miri's expectation on {v}/{len(ok)} translated", file=sys.stderr)
-    for k, n in Counter(e["mismatch_class"] for e in ok if e.get("mismatch_class")).most_common():
-        print(f"  {n:4} {k}", file=sys.stderr)
 
 
 def write_manifest(entries: list[dict], args, reference_jobs: int) -> None:
@@ -497,57 +339,29 @@ def main() -> None:
         path = OUT / "manifest.json"
         manifest = json.loads(path.read_text())
         entries = [e for e in manifest["tests"] if not args.filter or args.filter in e["id"]]
-        add_references(entries, minirun, env, args.jobs, args.timeout, args.reference_runs)
+        xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout,
+                          args.reference_runs, compare, mismatch_class)
         manifest["reference_generated_at"] = mr.now()
         manifest["reference_jobs"] = args.jobs
         path.write_text(json.dumps(manifest, indent=2) + "\n")
-        summary(manifest["tests"])
+        xl.summary(manifest["tests"], "Miri")
         return
 
     # Translation results are checkpointed one line per case (the full export takes about an
     # hour); `--resume` reuses them for cases whose inputs (source, flags) are unchanged.
-    ckpt = BUILD / "miri-export-checkpoint.jsonl"
-    done_before: dict[str, dict] = {}
-    if args.resume and ckpt.exists():
-        for line in ckpt.read_text().splitlines():
-            e = json.loads(line)
-            if e.get("translation") == "failed" and not (e.get("translation_error") or "").strip():
-                continue  # killed without a diagnostic (before the memory limit): retry
-            if e.get("translation") != "ok" or (OUT / e["json"]).exists():
-                if e.get("translation") == "failed" and "translation_cause" not in e:
-                    e["translation_cause"] = translation_cause(e.get("translation_error") or "")
-                done_before[e["id"]] = e
-    elif not args.filter and (OUT / "json").exists():
+    if not args.resume and not args.filter and (OUT / "json").exists():
         shutil.rmtree(OUT / "json")
-    if not args.resume:
-        ckpt.unlink(missing_ok=True)
-    BUILD.mkdir(exist_ok=True)
+    ckpt = xl.Checkpoint(BUILD / "miri-export-checkpoint.jsonl", OUT, args.resume,
+                         ("source", "revision", "rustc_flags", "rustc_env", "skipped"))
     cases = collect(args.filter)
     print(f"exporting {len(cases)} cases ({sum(1 for c in cases if c.get('skipped'))} skipped)",
           file=sys.stderr)
-    done = [0]
-
-    keys = ("source", "revision", "rustc_flags", "rustc_env", "skipped")
-    lock = threading.Lock()
-
-    def one(c: dict) -> dict:
-        prev = done_before.get(c["id"])
-        if prev is not None and all(prev.get(k) == c.get(k) for k in keys):
-            r = prev
-        else:
-            r = export_one(c, minimize, env, args.minimize_timeout, args.minimize_memory)
-            with lock, open(ckpt, "a") as f:
-                f.write(json.dumps(r) + "\n")
-        done[0] += 1
-        if done[0] % 50 == 0:
-            print(f"  {done[0]}/{len(cases)}", file=sys.stderr)
-        return r
-
-    with cf.ThreadPoolExecutor(args.jobs) as ex:
-        entries = list(ex.map(one, cases))
-    add_references(entries, minirun, env, args.jobs, args.timeout, args.reference_runs)
+    entries = xl.run_parallel(cases, args.jobs, lambda c: export_one(
+        c, minimize, env, args.minimize_timeout, args.minimize_memory), ckpt)
+    xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout, args.reference_runs,
+                      compare, mismatch_class)
     write_manifest(entries, args, args.jobs)
-    summary(entries)
+    xl.summary(entries, "Miri")
 
 
 if __name__ == "__main__":

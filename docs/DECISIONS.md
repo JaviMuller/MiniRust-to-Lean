@@ -316,7 +316,9 @@ Template:
   the schema of `tests/minirust/manifest.json` (`tests/README.md`), and the one runner reads
   them all. Per-suite information lives in optional fields: `oracle`, `skipped`/`reason`,
   `dropped_flags`, `translation_cause`, `reference_alternatives`, `mismatch_class`. Exporters
-  share code by importing `export_minirust_tests.py` (build, environment, `parse_outcome`).
+  share code through `scripts/exportlib.py` (translation with limits and causes, repeated
+  `minirun` runs, checkpoints), which builds on `export_minirust_tests.py` (build, environment,
+  `parse_outcome`).
 - Miri's expectation (`expected`) is taken from the directory (`pass/` → `stop`, `panic/` →
   `abort`, as MiniRust ends an uncaught panic) and, for `fail/`, from the first `error:` of
   Miri's `.stderr`. It has no `ub_message` (Miri words UB differently), so the suite's result is
