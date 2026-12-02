@@ -86,5 +86,9 @@ attribute [minirust_simps]
   List.all_cons List.all_nil List.length_drop List.length_take id_eq inf_eq_left ite_mul
   List.append_nil List.find?_cons_of_pos List.find?_cons_of_neg StateT.run_bind StateT.run_modify
   StateT.run_get StateT.run_set StateT.run_pure StateT.run_monadLift
+  -- found by scripts/proof_probe.py on suite programs (2026-12-02): array stores, failed loads,
+  -- the first allocation's address hint
+  List.flatten_cons List.flatten_nil List.range_zero List.isEmpty_cons Option.map_none
+  not_lt_zero getElem!_neg IsEmpty.forall_iff UInt64.ofNat_one UInt64.one_mul
 
 end MiniRust

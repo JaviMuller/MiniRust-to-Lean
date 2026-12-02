@@ -334,15 +334,17 @@ macro "minirust_branches" : tactic =>
              all_goals (try (first | omega | ((repeat minirust_intro1); exfalso; omega)))))
 
 /-- Symbolically execute `Machine.init` in a `partialCorrect_of_init` goal and move to the
-`Leads` goal of the initial machine (straight-line form, `Exec.of_leads_false`). -/
+`Leads` goal of the initial machine (straight-line form, `Exec.of_leads_false`). Branches like a
+step (`minirust_branches`): storing a global with alignment > 1 tests that its address is
+aligned, and the impossible branch is closed by the address's validity facts. -/
 macro "minirust_init" : tactic =>
-  `(tactic| (minirust_exec; repeat minirust_intro1; minirust_gen_picks; minirust_clean;
+  `(tactic| (minirust_exec; minirust_branches;
              refine Exec.of_leads_false ?_; intro m hm; subst hm))
 
 /-- `Machine.init` without committing to straight-line code: leaves `Exec o (· = m) Q` for the
 initial machine (continue with `minirust_xstep`, then a loop invariant). -/
 macro "minirust_init_exec" : tactic =>
-  `(tactic| (minirust_exec; repeat minirust_intro1; minirust_gen_picks; minirust_clean))
+  `(tactic| (minirust_exec; minirust_branches))
 
 /-- One `Machine.step` of an `Exec o (· = m) Q` goal (`Exec.step`). -/
 macro "minirust_xstep" : tactic =>
