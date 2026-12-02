@@ -90,5 +90,6 @@ attribute [minirust_simps]
   -- the first allocation's address hint
   List.flatten_cons List.flatten_nil List.range_zero List.isEmpty_cons Option.map_none
   not_lt_zero getElem!_neg IsEmpty.forall_iff UInt64.ofNat_one UInt64.one_mul
+  AbstractByte.Init.injEq Option.isNone_some Option.isNone_none Option.isSome_some Option.isSome_none
 
 end MiniRust

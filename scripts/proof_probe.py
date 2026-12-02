@@ -11,8 +11,8 @@ trusted base or of `lake build`; the files go to build/probe/.
   python3 -I scripts/proof_probe.py --results build/results-miri.json [...] [--per-suite 8]
       [--jobs 3] [--timeout 900] [--out build/probe/summary.json]
 
-`--per-suite` programs from each suite, spread evenly over the smaller half by JSON size,
-skipping tests marked nondeterministic.
+`--per-suite` programs from each suite, spread evenly by JSON size between the `--quantiles`
+(default: the smaller half), skipping tests marked nondeterministic.
 """
 
 from __future__ import annotations
@@ -107,6 +107,8 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", nargs="+", required=True)
     ap.add_argument("--per-suite", type=int, default=8)
+    ap.add_argument("--quantiles", type=float, nargs=2, default=(0.0, 0.5), metavar=("LO", "HI"),
+                    help="sample between these quantiles of program size (default 0 0.5)")
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--out", default=str(PROBE / "summary.json"))
@@ -120,9 +122,11 @@ def main() -> None:
                  if r["category"] == "agree" and not tests[r["id"]].get("nondeterministic")
                  and tests[r["id"]].get("json")]
         agree.sort(key=lambda t: (mdir / t["json"]).stat().st_size)
-        # Spread over the smaller half by size (the smallest are often a trivial `main`).
+        # Spread over the size quantiles asked for (default: the smaller half; the smallest are
+        # often a trivial `main`).
         k = args.per_suite
-        half = agree[:max(k, len(agree) // 2)]
+        lo, hi = (int(q * len(agree)) for q in args.quantiles)
+        half = agree[lo:max(lo + k, hi)]
         picks = [half[i * len(half) // k] for i in range(min(k, len(half)))]
         n = 0
         for t in picks:

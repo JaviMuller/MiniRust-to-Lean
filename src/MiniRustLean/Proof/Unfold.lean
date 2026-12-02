@@ -261,6 +261,52 @@ def noOverlap (mem : BasicMemory) (a : Int) (size : Size) : Bool :=
     cases Align.isAligned align a <;> cases Int.inBounds (a + size) .Unsigned T.PTR_SIZE <;>
       cases mem.allocations.arr.any (fun x => x.live && x.overlaps a size) <;> simp
 
+/-- For non-negative operands, `BigInt` `&` (`Int.land'`, computed in a `BitVec` wide enough for
+both operands) is `Nat`'s `&&&`. -/
+theorem Int.land'_of_nonneg {a b : Int} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    Int.land' a b = ((a.toNat &&& b.toNat : Nat) : Int) := by
+  unfold Int.land' Int.bitwise
+  generalize hw : Int.bitwiseWidth a b = w
+  obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le ha
+  obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hb
+  have hm : 2 * m < 2 ^ w := by
+    have := @Nat.lt_log2_self m
+    have : m.log2 + 2 ≤ w := by
+      rw [← hw]; unfold Int.bitwiseWidth; simp only [Int.natAbs_natCast]; omega
+    calc 2 * m < 2 * 2 ^ (m.log2 + 1) := by omega
+      _ = 2 ^ (m.log2 + 2) := by rw [Nat.pow_succ 2 (m.log2 + 1), Nat.mul_comm]
+      _ ≤ 2 ^ w := Nat.pow_le_pow_right (by omega) this
+  have hm' : m < 2 ^ w := by omega
+  have hn : n < 2 ^ w := by
+    have hl := @Nat.lt_log2_self n
+    have hw' : n.log2 + 2 ≤ w := by
+      rw [← hw]; unfold Int.bitwiseWidth; simp only [Int.natAbs_natCast]; omega
+    calc n < 2 ^ (n.log2 + 1) := hl
+      _ ≤ 2 ^ w := Nat.pow_le_pow_right (by omega) (by omega)
+  rw [BitVec.ofInt_natCast, BitVec.ofInt_natCast, BitVec.toInt_eq_toNat_of_lt]
+  · simp only [BitVec.toNat_and, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hm', Nat.mod_eq_of_lt hn,
+      Int.toNat_natCast]
+  · simp only [BitVec.toNat_and, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hm', Nat.mod_eq_of_lt hn]
+    have := @Nat.and_le_left m n
+    omega
+
+/-- `BigInt` `&` with a mask `n = 2 ^ k - 1` on a non-negative integer is `% 2 ^ k` (alignment
+checks `addr & (align - 1)`); the form `Simprocs.reduceIntLandMask` uses. -/
+theorem Int.land'_mask (x n m : Int) (k : Nat) (hx : 0 ≤ x) (hn : n + 1 = m) (hm : m = 2 ^ k) :
+    Int.land' x n = x % m := by
+  subst hm
+  have hn0 : 0 ≤ n := by
+    have : (1 : Int) ≤ 2 ^ k := by exact_mod_cast Nat.one_le_two_pow
+    omega
+  rw [Int.land'_of_nonneg hx hn0, ← hn]
+  have : n.toNat = 2 ^ k - 1 := by
+    have h : ((2 ^ k : Nat) : Int) = 2 ^ k := by push_cast; rfl
+    omega
+  rw [hn, this, Nat.and_two_pow_sub_one_eq_mod]
+  obtain ⟨y, rfl⟩ := Int.eq_ofNat_of_zero_le hx
+  simp only [Int.toNat_natCast]
+  push_cast; rfl
+
 end MiniRust
 
 namespace MiniRust.Simprocs
@@ -427,6 +473,25 @@ simproc [minirust_unfold] reduceIntEmodBounded ((_ : Int) % _) := fun e => do
   let some h1 ← proveByOmega (← mkAppM ``LE.le #[zero, x]) | return .continue
   let some h2 ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
   return .done { expr := x, proof? := some (← mkAppM ``Int.emod_eq_of_lt #[h1, h2]) }
+
+/-- `Int.land' x n = x % (n + 1)` for an integer literal `n` with `n + 1 = 2 ^ k`, when
+`0 ≤ x` follows from the hypotheses by `omega` (`Int.land'_mask`): alignment checks
+`addr & (align - 1)` on symbolic addresses, which `omega` cannot see through as a bitwise `&`. -/
+simproc [minirust_unfold] reduceIntLandMask (Int.land' _ _) := fun e => do
+  unless e.isAppOfArity ``Int.land' 2 do return .continue
+  let x := e.appFn!.appArg!
+  let n := e.appArg!
+  let some nv := n.int? | return .continue
+  if nv < 0 || x.int?.isSome then return .continue
+  let m := (nv + 1).toNat
+  unless m &&& (m - 1) == 0 do return .continue
+  let some hx ← proveByOmega (← mkAppM ``LE.le #[mkIntLit 0, x]) | return .continue
+  let mE := mkIntLit (m : Int)
+  let k := mkNatLit m.log2
+  let hn ← mkDecideProof (← mkEq (← mkAppM ``HAdd.hAdd #[n, mkIntLit 1]) mE)
+  let hm ← mkDecideProof (← mkEq mE (← mkAppM ``HPow.hPow #[mkIntLit 2, k]))
+  return .done { expr := ← mkAppM ``HMod.hMod #[x, mE],
+                 proof? := some (mkAppN (mkConst ``Int.land'_mask) #[x, n, mE, k, hx, hn, hm]) }
 
 /-- Decide the proposition `p` with `omega` from the local hypotheses: `some (true, proof of p)`,
 `some (false, proof of ¬p)`, or `none`. -/

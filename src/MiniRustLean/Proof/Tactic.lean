@@ -315,6 +315,33 @@ def execSplit (depth : Nat) : TacticM Unit := do
 /-- `minirust_exec` with case splits on symbolic data when a step is stuck (`execSplit`). -/
 elab "minirust_exec_split" : tactic => execSplit 8
 
+/-- Close the goal when a small hypothesis that is not an arithmetic comparison simplifies to
+`False` with `minirust_simps` and the default simp set (e.g. `(some v).isNone = true`: a case split made while a value
+was symbolic, before the step computed it). `omega` covers the arithmetic ones; hypotheses larger
+than `maxSize` subterms (the address facts over whole allocation lists) are skipped. Fails if
+there is none. -/
+def contra (maxSize : Nat := 64) : TacticM Unit := withMainContext do
+  let g ← getMainGoal
+  let some ext ← getSimpExtension? `minirust_simps | throwError "minirust_contra: no simp set"
+  -- the hypotheses are small, so the whole default simp set is affordable here
+  let ctx ← Simp.mkContext (config := { decide := true })
+    (simpTheorems := #[← ext.getTheorems, ← getSimpTheorems]) (congrTheorems := ← getSimpCongrTheorems)
+  let simprocs ← Simp.getSimprocs
+  for h in ← getLocalHyps do
+    let ty ← instantiateMVars (← inferType h)
+    unless ← isProp ty do continue
+    if MiniRust.Simprocs.isArithComparison ty || dagSize ty > maxSize then continue
+    let (r, _) ← Meta.simp ty ctx (simprocs := #[simprocs])
+    if r.expr.isFalse then
+      let pf ← mkEqMP (← r.getProof) h
+      g.assign (← mkFalseElim (← g.getType) pf)
+      replaceMainGoal []
+      return
+  throwError "minirust_contra: no hypothesis simplifies to False"
+
+/-- `contra` as a tactic. -/
+elab "minirust_contra" : tactic => contra
+
 end MiniRust.Tactic
 
 namespace MiniRust
@@ -327,11 +354,13 @@ macro "minirust_clean" : tactic => `(tactic| minirust_clear_loops)
 /-- After `minirust_exec`: split the `if` tree of a step into one goal per branch, with the
 branch conditions as hypotheses; generalise oracle answers; then simplify every branch again
 with its hypotheses, which closes the impossible ones (e.g. a misaligned freshly allocated
-local, when the allocation's validity condition says it is aligned). -/
+local, when the allocation's validity condition says it is aligned), with `omega` or
+`minirust_contra`. -/
 macro "minirust_branches" : tactic =>
   `(tactic| (all_goals (repeat (first | minirust_intro1 | refine ⟨?_, ?_⟩));
              all_goals (minirust_gen_picks; minirust_clean; try minirust_exec);
-             all_goals (try (first | omega | ((repeat minirust_intro1); exfalso; omega)))))
+             all_goals (try (first | omega | minirust_contra |
+               ((repeat minirust_intro1); exfalso; omega)))))
 
 /-- Symbolically execute `Machine.init` in a `partialCorrect_of_init` goal and move to the
 `Leads` goal of the initial machine (straight-line form, `Exec.of_leads_false`). Branches like a
