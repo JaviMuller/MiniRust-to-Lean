@@ -207,7 +207,10 @@ class Checkpoint:
     (`--resume`). A case is reused when the fields in `keys` are unchanged, its JSON still
     exists, and it was not killed without a diagnostic (those are retried)."""
 
-    def __init__(self, path: Path, out_dir: Path, resume: bool, keys: tuple[str, ...]):
+    def __init__(self, path: Path, out_dir: Path, resume: bool, keys: tuple[str, ...],
+                 keep: bool = False):
+        """`keep` (a filtered run): neither reuse nor delete the file, only append to it (a
+        later line for a case supersedes earlier ones)."""
         self.path, self.keys, self.lock = path, keys, threading.Lock()
         self.done: dict[str, dict] = {}
         if resume and path.exists():
@@ -219,11 +222,13 @@ class Checkpoint:
                     if e.get("translation") == "failed" and "translation_cause" not in e:
                         e["translation_cause"] = translation_cause(e.get("translation_error") or "")
                     self.done[e["id"]] = e
-        if not resume:
+        if not resume and not keep:
             path.unlink(missing_ok=True)
         path.parent.mkdir(parents=True, exist_ok=True)
 
     def get(self, c: dict) -> dict | None:
+        if c.get("skipped"):
+            return None  # skipped before translation: nothing to reuse
         prev = self.done.get(c["id"])
         if prev is not None and all(prev.get(k) == c.get(k) for k in self.keys):
             return prev

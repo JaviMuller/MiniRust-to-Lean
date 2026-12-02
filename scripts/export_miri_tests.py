@@ -324,6 +324,8 @@ def main() -> None:
                     help="(re)build minimize and minirun first (export_minirust_tests.py's build)")
     ap.add_argument("--resume", action="store_true",
                     help="reuse the translations checkpointed by an interrupted export")
+    ap.add_argument("--retry-timeouts", type=float, metavar="SECONDS",
+                    help="with --reference-only: re-run only minirun's timeouts, with this limit")
     ap.add_argument("--reference-only", action="store_true",
                     help="only re-run minirun on the JSON in the manifest")
     args = ap.parse_args()
@@ -339,7 +341,12 @@ def main() -> None:
         path = OUT / "manifest.json"
         manifest = json.loads(path.read_text())
         entries = [e for e in manifest["tests"] if not args.filter or args.filter in e["id"]]
-        xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout,
+        timeout = args.timeout
+        if args.retry_timeouts:
+            # Only the tests whose minirun run timed out, with a longer limit.
+            entries = [e for e in entries if (e.get("reference") or {}).get("outcome") == "timeout"]
+            timeout = args.retry_timeouts
+        xl.add_references(entries, OUT, minirun, env, args.jobs, timeout,
                           args.reference_runs, compare, mismatch_class)
         manifest["reference_generated_at"] = mr.now()
         manifest["reference_jobs"] = args.jobs
@@ -352,7 +359,8 @@ def main() -> None:
     if not args.resume and not args.filter and (OUT / "json").exists():
         shutil.rmtree(OUT / "json")
     ckpt = xl.Checkpoint(BUILD / "miri-export-checkpoint.jsonl", OUT, args.resume,
-                         ("source", "revision", "rustc_flags", "rustc_env", "skipped"))
+                         ("source", "revision", "rustc_flags", "rustc_env", "skipped"),
+                         keep=bool(args.filter) and not args.resume)
     cases = collect(args.filter)
     print(f"exporting {len(cases)} cases ({sum(1 for c in cases if c.get('skipped'))} skipped)",
           file=sys.stderr)
