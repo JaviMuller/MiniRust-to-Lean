@@ -79,6 +79,40 @@ simproc_decl lazyRun' (MachineM.run' _ _ _) := fun e => do
       let pf ← Meta.mkCongrFun (← Meta.mkCongrFun (← Meta.mkCongrArg f p) args[2]!) args[3]!
       return .visit { expr := e', proof? := some pf }
 
+/-- **Lazy continuations** (plan step 4): on `bindK r k` (and `catchK r h`), simplify only the
+first computation `r`, then apply the context's rewrite rules for the result (`bindK_ok`,
+`bindK_error`, `bindK_ite`, …). If none applies (`r` is stuck, e.g. on a symbolic value),
+stop: `simp` does not visit `k`. `bindK_congr` alone does not ensure this: when `r` does not
+change, `simp` drops the congruence lemma and falls back to simplifying every argument, so
+continuations were simplified generically (with bound variables for results not computed yet)
+each time a `bindK` was revisited. The result of `simp` on a run that completes is the same. -/
+def lazyK (e : Expr) (nTypes : Nat) : SimpM Step := do
+  let args := e.getAppArgs
+  let r := args[nTypes]!
+  let k := args[nTypes + 1]!
+  let rr ← simp r
+  let f := mkAppN e.getAppFn args[:nTypes]
+  let e' := mkApp2 f rr.expr k
+  let r₁ : Simp.Result ← match rr.proof? with
+    | Option.none => pure { expr := e' }
+    | some p => pure { expr := e', proof? := some (← Meta.mkCongrFun (← Meta.mkCongrArg f p) k) }
+  for thms in (← getContext).simpTheorems do
+    if let some r₂ ← rewrite? e' thms.post thms.erased "lazyK" false then
+      return .visit (← r₁.mkEqTrans r₂)
+    if let some r₂ ← rewrite? e' thms.pre thms.erased "lazyK" false then
+      return .visit (← r₁.mkEqTrans r₂)
+  return .done r₁
+
+/-- `lazyK` on `bindK` (see `lazyK`). -/
+simproc_decl lazyBindK (MachineM.bindK _ _) := fun e => do
+  unless e.isAppOfArity ``MachineM.bindK 4 do return .continue
+  lazyK e 2
+
+/-- `lazyK` on `catchK` (see `lazyK`). -/
+simproc_decl lazyCatchK (MachineM.catchK _ _) := fun e => do
+  unless e.isAppOfArity ``MachineM.catchK 3 do return .continue
+  lazyK e 1
+
 end MiniRust.Simprocs
 
 namespace MiniRust
@@ -127,6 +161,8 @@ macro "minirust_simp" : tactic =>
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
        ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
        ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
+       ↓MachineM.run'_forIn_nil, ↓MachineM.run'_forIn_cons, ↓MachineM.run'_mapM_nil,
+       ↓MachineM.run'_mapM_cons,
        -- the default simprocs (attached to the default simp set, so not active under `simp only`)
        ↓reduceIte, ↓reduceDIte, reduceCtorEq, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMul,
        Nat.reduceDiv, Nat.reduceMod, Nat.reducePow, Nat.reduceLT, Nat.reduceLeDiff, Nat.reduceGT,
@@ -134,7 +170,7 @@ macro "minirust_simp" : tactic =>
        Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
        Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
        UInt8.reduceToNat, List.reduceReplicate,
-       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', *])
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, *])
 
 /-- The previous `minirust_simp`: the same unfolding with the whole default simp set. Selected by
 `set_option minirust.fullSimp true` when the curated set `minirust_simps` misses a lemma (then
@@ -145,8 +181,10 @@ macro "minirust_simp_full" : tactic =>
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
        ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
        ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
+       ↓MachineM.run'_forIn_nil, ↓MachineM.run'_forIn_cons, ↓MachineM.run'_mapM_nil,
+       ↓MachineM.run'_mapM_cons,
        minirust_unfold, decodeBool_ite, decodeBool_singleton, decodeBool_nil,
-       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
+       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, -Array.any_eq_true, *])
 
 /-- `minirust_simp` with `simp?`: reports the lemmas used (step 4.1, collecting the curated simp
 set; enabled by `set_option minirust.collectSimp true`). -/
@@ -156,7 +194,9 @@ macro "minirust_simp?" : tactic =>
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
        ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
        ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
+       ↓MachineM.run'_forIn_nil, ↓MachineM.run'_forIn_cons, ↓MachineM.run'_mapM_nil,
+       ↓MachineM.run'_mapM_cons,
        minirust_unfold, decodeBool_ite, decodeBool_singleton, decodeBool_nil,
-       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
+       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, -Array.any_eq_true, *])
 
 end MiniRust
