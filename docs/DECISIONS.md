@@ -251,3 +251,16 @@ Template:
 - Reason: as `simp` lemmas their hypotheses would go through the discharger, which re-does the
   lookups the lemma is meant to skip; `rfl` on the concrete program checks them in
   milliseconds. Micro-benchmark: a `StorageLive` step 5.1 s → 0.29 s.
+
+## 2026-12-02: minitest export through a patched copy; a `nondeterministic` category
+- Decision: `patches/minitest-export.patch` makes minitest's assertion helpers (`lib.rs`) write
+  each program as JSON with its expectation; `scripts/export_minitest_tests.py` applies it to a
+  copy under `build/` (upstream untouched), runs `cargo test`, and records `minirun`'s result as
+  the reference, like the other suites (one manifest schema; `expected` may omit `stdout`, then it
+  is not compared). Tests that expect an outcome over repeated runs, or whose runs differ in
+  minitest itself, are marked in the manifest; the harness puts a difference with `minirun` on
+  them in a new category `nondeterministic` instead of `disagree`.
+- Why: patching the helpers exports every assertion (345 programs) with no change to the 50 test
+  modules. `minirun` samples thread schedules and addresses at random, the Lean test oracle is
+  fixed: on these tests a single-run difference is not an interpreter bug (CLAUDE.md, "Fixed
+  seed").

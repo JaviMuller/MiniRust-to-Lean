@@ -120,6 +120,7 @@ python3 -I scripts/setup_toolchain.py                         # install nightly-
 python3 -I scripts/export_minirust_tests.py --verify         # build, export, check with minirun
 python3 -I scripts/export_minirust_tests.py --skip-build --filter ub/ --verify
 python3 -I scripts/export_minirust_tests.py --reference-only  # re-run minirun only, refresh `reference` + wall times
+python3 -I scripts/export_minitest_tests.py [--filter ill_formed/]  # patch + run minitest, export tests/minitest, minirun reference
 build/minirust-target/release/minirun [--minirust-tree-borrows] tests/minirust/json/pass/bool.json
 scripts/minimize.sh --minimize-dump=json file.rs > file.json   # any Rust file -> MiniRust JSON
 scripts/minimize.sh [--minirust-tree-borrows] file.rs          # translate and run with minirun's semantics
@@ -141,7 +142,7 @@ Details and status: `tests/README.md` and each `tests/<suite>/README.md`.
 | # | Suite | Oracle | Exported? |
 |---|-------|--------|-----------|
 | 1 | `tests/minirust`: MiniRust Rust-level tests (141 cases) | `.stdout`/`.stderr`, verified with `minirun` | **yes**, 141/141, `minirun` agrees 141/141 |
-| 2 | `tests/minitest`: MiniRust spec-level tests (50 modules) | minitest's own assertions | **you**: patch + `scripts/export_minitest_tests.py` |
+| 2 | `tests/minitest`: MiniRust spec-level tests (50 modules, 345 programs) | minitest's own assertions, `minirun` | **yes**: `patches/minitest-export.patch` + `scripts/export_minitest_tests.py` |
 | 3 | `tests/miri`: Miri tests (pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13) | Miri's `.stdout`/`.stderr`, `minirun`, native | **you**: `scripts/export_miri_tests.py` |
 | 4 | `tests/rustc-ui`: rustc UI run-pass (3,697) / run-fail (173), adapted | native rustc binary, `minirun` | **you**: `scripts/export_rustc_ui_tests.py` |
 | 5 | `tests/rustc-mir-opt`: rustc MIR tests (270 of 390 have `fn main`; 65 `custom_mir`) | native binary, `minirun`, Miri | **you**: `scripts/export_mir_opt_tests.py` |
