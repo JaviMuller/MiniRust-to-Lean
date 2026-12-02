@@ -72,32 +72,37 @@ def addDef (name : Name) (type value : Expr) : CommandElabM Unit :=
   liftCoreM <| addAndCompile <| .defnDecl {
     name, levelParams := [], type, value, hints := .regular 0, safety := .safe }
 
-/-- Add the theorem `name : lhs = rhs` (true by `rfl`) to the `minirust_unfold` simp set. With a
-parameter (`lhs`/`rhs` mention the loose bound variable `#0`), the theorem is
-`∀ x : Int, lhs = rhs`. -/
-def addFieldLemma (name : Name) (ty lhs rhs : Expr) (param : Option Name := none) :
+/-- `∀ x₁ … xₙ : Int, e` (or `fun`), binding the loose bound variables `#(n-1) … #0` of `e`. -/
+def bindParams (params : List Name) (e : Expr) (lam : Bool) : Expr :=
+  params.foldr (fun x acc => if lam then .lam x (mkConst ``Int) acc .default
+    else .forallE x (mkConst ``Int) acc .default) e
+
+/-- `f #(n-1) … #0`: `f` applied to the parameters, as loose bound variables. -/
+def applyParams (f : Expr) (n : Nat) : Expr :=
+  (List.range n).foldl (fun acc i => mkApp acc (mkBVar (n - 1 - i))) f
+
+/-- Add the theorem `name : lhs = rhs` (true by `rfl`) to the `minirust_unfold` simp set. With
+parameters (`lhs`/`rhs` mention the loose bound variables `#(n-1) … #0`), the theorem is
+`∀ x₁ … xₙ : Int, lhs = rhs`. -/
+def addFieldLemma (name : Name) (ty lhs rhs : Expr) (params : List Name := []) :
     CommandElabM Unit := do
   let eq := mkApp3 (mkConst ``Eq [1]) ty lhs rhs
   let refl := mkApp2 (mkConst ``Eq.refl [1]) ty lhs
-  let (type, value) := match param with
-    | some x => if eq.hasLooseBVars then
-        (Expr.forallE x (mkConst ``Int) eq .default, Expr.lam x (mkConst ``Int) refl .default)
-      else (eq, refl)
-    | none => (eq, refl)
+  let (type, value) := if eq.hasLooseBVars then
+      (bindParams params eq false, bindParams params refl true)
+    else (eq, refl)
   liftCoreM <| addDecl <| .thmDecl { name, levelParams := [], type, value }
   elabCommand (← `(attribute [minirust_unfold] $(mkIdent name)))
 
-/-- Define `name : type := value`, or `name : Int → type := fun x => value` when `value` mentions
-the parameter (the loose bound variable `#0`). Returns how to refer to it: `name` or `name #0`. -/
-def addParamDef (name : Name) (type value : Expr) (param : Option Name) : CommandElabM Expr := do
-  match param with
-  | some x =>
-    if value.hasLooseBVars then
-      addDef name (.forallE x (mkConst ``Int) type .default) (.lam x (mkConst ``Int) value .default)
-      return mkApp (mkConst name) (mkBVar 0)
-    addDef name type value
-    return mkConst name
-  | none => addDef name type value; return mkConst name
+/-- Define `name : type := value`, or `name : Int → … → Int → type := fun x₁ … xₙ => value` when
+`value` mentions the parameters (the loose bound variables `#(n-1) … #0`; then it takes all of
+them). Returns how to refer to it: `name` or `name #(n-1) … #0`. -/
+def addParamDef (name : Name) (type value : Expr) (params : List Name) : CommandElabM Expr := do
+  if value.hasLooseBVars then
+    addDef name (bindParams params type false) (bindParams params value true)
+    return applyParams (mkConst name) params.length
+  addDef name type value
+  return mkConst name
 
 /-- The number of occurrences of `t` in `e` (as a tree). -/
 partial def countOcc (t e : Expr) : Nat :=
@@ -121,49 +126,67 @@ def addWfLemma (name : Name) (progE : Expr) : CommandElabM Unit := do
   liftCoreM <| addDecl <| .thmDecl { name, levelParams := [], type, value }
   elabCommand (← `(attribute [minirust_unfold] $(mkIdent name)))
 
-/-- For a program abstracted over `x` (`progFn : Int → Program`, the constant at type `.Int ity`):
-add `name : ∀ x, ity.can_represent x = true → (progFn x).check_wf = .ok ()`. The check is
-evaluated once with `x` free (`Meta.reduce`); the only place it depends on `x` is the constant's
-representability test, which the hypothesis decides. The proof is
-`(congrArg (fun b => R[b]) h).trans rfl`, where `R[c]` is the evaluated check with the test
-abstracted (both as evaluated and as written, since the `if` passes `Decidable` proofs about it); the kernel re-checks both conversions. -/
-def addWfLemmaAbstracted (name : Name) (progFn ity : Expr) (x : Name) : CommandElabM Unit := do
+/-- For a program abstracted over `x₁ … xₙ` (`progFn : Int → … → Int → Program`, constant `i` at
+type `.Int ityᵢ`): add `name : ∀ x₁ … xₙ, ity₁.can_represent x₁ = true → … →
+(progFn x₁ … xₙ).check_wf = .ok ()`. The check is evaluated once with the `xᵢ` free
+(`Meta.reduce`); the only places it depends on them are the constants' representability tests,
+which the hypotheses decide. The proof rewrites the tests one at a time,
+`congrArg (fun b => R[true, …, b, testᵢ₊₁, …]) hᵢ`, and ends with `rfl`, where `R[c₁, …, cₙ]` is
+the evaluated check with the tests abstracted (both as evaluated and as written, since the `if`
+passes `Decidable` proofs about them); the kernel re-checks the conversions. -/
+def addWfLemmaAbstracted (name : Name) (progFn : Expr) (params : List (Name × Expr)) :
+    CommandElabM Unit := do
   let (type, value) ← liftTermElabM do
-    Meta.withLocalDeclD x (mkConst ``Int) fun xv => do
-      let lhs := mkApp (mkConst ``Program.check_wf) (mkApp progFn xv)
+    let xDecls := params.toArray.map fun (x, _) => (x, fun (_ : Array Expr) => pure (mkConst ``Int))
+    Meta.withLocalDeclsD xDecls fun xvs => do
+      let lhs := mkAppN progFn xvs |> mkApp (mkConst ``Program.check_wf)
       let lhsTy ← Meta.whnfR (← Meta.inferType lhs)
       let .app (.app (.const ``Except us) ε) α := lhsTy | throwError "unexpected type {lhsTy}"
       let okE := mkApp3 (mkConst ``Except.ok us) ε α (mkConst ``Unit.unit)
-      let test := mkApp2 (mkConst ``IntType.can_represent) ity xv
+      let tests := (params.toArray.zip xvs).map fun ((_, ity), xv) =>
+        mkApp2 (mkConst ``IntType.can_represent) ity xv
       let R ← Meta.reduce lhs
-      let C ← Meta.reduce test
-      Meta.withLocalDeclD `b (mkConst ``Bool) fun bv => do
-        -- both forms: the evaluated test (the `if`'s scrutinee) and the test itself (in the
-        -- types of the `Decidable` proofs the `if` passes along)
-        let R' := R.replace fun e => if e == C || e == test then some bv else none
-        unless R'.containsFVar bv.fvarId! do
-          throwError "minirust_program: the well-formedness check of the abstracted program \
-            does not reduce to a test of the constant's representability"
-        let motive ← Meta.mkLambdaFVars #[bv] R'
-        unless ← Meta.isDefEq (motive.beta #[mkConst ``Bool.true]) okE do
+      let Cs ← tests.mapM fun t => (Meta.reduce t : MetaM Expr)
+      let bDecls := tests.map fun _ => (`b, fun (_ : Array Expr) => pure (mkConst ``Bool))
+      Meta.withLocalDeclsD bDecls fun bvs => do
+        let mut R' := R
+        for i in [0:tests.size] do
+          R' := R'.replace fun e => if e == Cs[i]! || e == tests[i]! then some bvs[i]! else none
+          unless R'.containsFVar bvs[i]!.fvarId! do
+            throwError "minirust_program: the well-formedness check of the abstracted program \
+              does not reduce to a test of constant {i}'s representability"
+        let motive ← Meta.mkLambdaFVars bvs R'
+        let trues := tests.map fun _ => mkConst ``Bool.true
+        unless ← Meta.isDefEq (motive.beta trues) okE do
           throwError "minirust_program: the abstracted program is not well-formed"
-        let hTy ← Meta.mkEq test (mkConst ``Bool.true)
-        Meta.withLocalDeclD `h hTy fun hv => do
-          -- `congrArg motive h : motive test = motive true`, read as `lhs = motive true`
-          let congr := mkAppN (mkConst ``congrArg [1, 1])
-            #[mkConst ``Bool, lhsTy, test, mkConst ``Bool.true, motive, hv]
-          let refl ← Meta.mkEqRefl okE
-          let pf := mkAppN (mkConst ``Eq.trans [1])
-            #[lhsTy, lhs, motive.beta #[mkConst ``Bool.true], okE, congr, refl]
+        let hTys ← tests.mapM fun t => Meta.mkEq t (mkConst ``Bool.true)
+        let hDecls := hTys.map fun t => (`h, fun (_ : Array Expr) => pure t)
+        Meta.withLocalDeclsD hDecls fun hvs => do
+          -- `pf : lhs = motive true … true testᵢ₊₁ …`, one test at a time
+          let mut pf := mkApp2 (mkConst ``Eq.refl [1]) lhsTy lhs
+          let mut cur := lhs
+          for i in [0:tests.size] do
+            let fArgs (b : Expr) : Array Expr :=
+              (trues.extract 0 i).push b ++ tests.extract (i + 1) tests.size
+            let f ← Meta.withLocalDeclD `b (mkConst ``Bool) fun b =>
+              Meta.mkLambdaFVars #[b] (motive.beta (fArgs b))
+            let congr := mkAppN (mkConst ``congrArg [1, 1])
+              #[mkConst ``Bool, lhsTy, tests[i]!, mkConst ``Bool.true, f, hvs[i]!]
+            let next := mkApp f (mkConst ``Bool.true)
+            pf := mkAppN (mkConst ``Eq.trans [1]) #[lhsTy, lhs, cur, next, pf, congr]
+            cur := next
+          pf := mkAppN (mkConst ``Eq.trans [1])
+            #[lhsTy, lhs, cur, okE, pf, ← Meta.mkEqRefl okE]
           let eq ← Meta.mkEq lhs okE
-          return (← Meta.mkForallFVars #[xv, hv] eq, ← Meta.mkLambdaFVars #[xv, hv] pf)
+          return (← Meta.mkForallFVars (xvs ++ hvs) eq, ← Meta.mkLambdaFVars (xvs ++ hvs) pf)
   liftCoreM <| addDecl <| .thmDecl { name, levelParams := [], type, value }
   elabCommand (← `(attribute [minirust_unfold] $(mkIdent name)))
 
-/-- The command behind `minirust_program`. With `abstr := some (k, x)`, the program is a function
-of `x : Int`: the integer constant `Constant.Int k` (which must occur exactly once) is replaced by
-`Constant.Int x`, so that theorems can quantify over the value a program is run with. -/
-def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : CommandElabM Unit := do
+/-- The command behind `minirust_program`. With `abstr := [(k₁, x₁), …, (kₙ, xₙ)]`, the program
+is a function of `x₁ … xₙ : Int`: each integer constant `Constant.Int kᵢ` (which must occur
+exactly once) is replaced by `Constant.Int xᵢ`, so that theorems can quantify over the values a
+program is run with. -/
+def elabProgram (id : Ident) (path : String) (abstr : List (Int × Name)) : CommandElabM Unit := do
   let file := (← getFileName)
   let dir := (System.FilePath.mk file).parent.getD "."
   let p := dir / path
@@ -172,13 +195,15 @@ def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : Co
     | .error e => throwError "cannot import {p}: {e}"
     | .ok prog => pure prog
   let param := abstr.map (·.2)
-  -- `Constant.Int k` becomes `Constant.Int #0`; `toExpr` produces closed terms without binders,
-  -- so `#0` refers to the parameter's binder that `addParamDef`/`addFieldLemma` add.
-  let target : Option Expr := abstr.map fun (k, _) => toExpr (Constant.Int k)
-  let mut occurrences := 0
-  let abst (e : Expr) : Expr := match target with
-    | some t => e.replace fun s => if s == t then some (mkApp (mkConst ``Constant.Int) (mkBVar 0)) else none
-    | none => e
+  let n := abstr.length
+  -- `Constant.Int kᵢ` becomes `Constant.Int #(n-1-i)`; `toExpr` produces closed terms without
+  -- binders, so the bound variables refer to the parameters' binders that
+  -- `addParamDef`/`addFieldLemma` add.
+  let targets : List Expr := abstr.map fun (k, _) => toExpr (Constant.Int k)
+  let abst (e : Expr) : Expr := e.replace fun s =>
+    match targets.idxOf? s with
+    | some i => some (mkApp (mkConst ``Constant.Int) (mkBVar (n - 1 - i)))
+    | none => none
   let base := (← getCurrNamespace) ++ id.getId
   let mut fnEntries : List (Expr × Expr) := []
   for (fnName, f) in prog.functions do
@@ -187,7 +212,6 @@ def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : Co
     for (bbName, b) in f.blocks do
       let bbConstName := fnBase ++ Name.mkSimple s!"bb_{bbName.id}"
       let bv := abst (toExpr b)
-      if bv.hasLooseBVars then occurrences := occurrences + 1
       let c ← addParamDef bbConstName (mkConst ``BasicBlock) bv param
       addFieldLemma (bbConstName ++ `statements_eq) (mkApp (mkConst ``List [0]) (mkConst ``Statement))
         (mkApp (mkConst ``BasicBlock.statements) c) (abst (toExpr b.statements)) param
@@ -212,12 +236,12 @@ def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : Co
     fld `start (mkConst ``BbName) (toExpr f.start)
     fld `implicit_writes (mkConst ``Bool) (toExpr f.implicit_writes)
     fnEntries := fnEntries ++ [(toExpr fnName, c)]
-  if let some t := target then
-    let n : Nat := prog.functions.foldl (fun acc (_, f) =>
+  for t in targets, (k, _) in abstr do
+    let c : Nat := prog.functions.foldl (fun acc (_, f) =>
       f.blocks.foldl (fun acc (_, b) => acc + countOcc t (toExpr b)) acc) 0
-    unless n == 1 && occurrences == 1 do
-      throwError "minirust_program: the constant to abstract must occur exactly once in the \
-        program (found {n} times)"
+    unless c == 1 do
+      throwError "minirust_program: the constant {k} to abstract must occur exactly once in the \
+        program (found {c} times)"
   let functions := mkPairList (mkConst ``FnName) (mkConst ``Function) fnEntries
   let progVal := mkAppN (mkConst ``Program.mk)
     #[functions, toExpr prog.start, toExpr prog.globals, toExpr prog.traits, toExpr prog.vtables]
@@ -235,9 +259,10 @@ def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : Co
   | .error e =>
     logWarning m!"minirust_program: {p} is not well-formed ({repr e}); no `check_wf_eq` lemma"
   | .ok () =>
-    match abstr, target with
-    | some (_, x), some t =>
-      -- the type of the abstracted constant: `ValueExpr.Constant (Constant.Int k) (Ty.Int ity)`
+    if abstr.isEmpty then addWfLemma (base ++ `check_wf_eq) (mkConst base) else
+    -- the types of the abstracted constants: `ValueExpr.Constant (Constant.Int k) (Ty.Int ity)`
+    let mut ps : List (Name × Expr) := []
+    for t in targets, (k, x) in abstr do
       let mut ityE : Option Expr := none
       for (_, f) in prog.functions do
         for (_, b) in f.blocks do
@@ -245,10 +270,10 @@ def elabProgram (id : Ident) (path : String) (abstr : Option (Int × Name)) : Co
               e.isAppOfArity ``ValueExpr.Constant 2 && e.appFn!.appArg! == t then
             if e.appArg!.isAppOfArity ``Ty.Int 1 then ityE := some e.appArg!.appArg!
       match ityE with
-      | some ity => addWfLemmaAbstracted (base ++ `check_wf_eq) (mkConst base) ity x
-      | none => logWarning m!"minirust_program: the abstracted constant is not an integer \
+      | some ity => ps := ps ++ [(x, ity)]
+      | none => logWarning m!"minirust_program: the abstracted constant {k} is not an integer \
           constant of integer type; no `check_wf_eq` lemma"
-    | _, _ => addWfLemma (base ++ `check_wf_eq) (mkConst base)
+    if ps.length == n then addWfLemmaAbstracted (base ++ `check_wf_eq) (mkConst base) ps
 
 /-- `minirust_program name from "file.json"`: define `name : MiniRust.Program` from a
 `minimize` JSON dump.
@@ -258,14 +283,16 @@ block `name.fn_<id>.bb_<id>`; the fields of these constants are available as `rf
 (`name.functions_eq`, `name.fn_0.blocks_eq`, `name.fn_0.bb_2.terminator_eq`, …) in the
 `minirust_unfold` simp set. -/
 elab "minirust_program " id:ident " from " path:str : command =>
-  elabProgram id path.getString none
+  elabProgram id path.getString []
 
-/-- `minirust_program name from "file.json" abstracting k as x`: as above, but `name : Int →
-MiniRust.Program`, with the integer constant `k` (it must occur exactly once in the program,
-e.g. the argument `main` passes to the function under study) replaced by the parameter. Only the
-blocks and functions that contain it take the parameter. `name k` is the program in the file. -/
-elab "minirust_program " id:ident " from " path:str " abstracting " k:num " as " x:ident :
-    command =>
-  elabProgram id path.getString (some (k.getNat, x.getId))
+/-- `minirust_program name from "file.json" abstracting k₁ as x₁, …, kₙ as xₙ`: as above, but
+`name : Int → … → Int → MiniRust.Program`, with each integer constant `kᵢ` (it must occur exactly
+once in the program, e.g. an argument `main` passes to the function under study) replaced by the
+parameter `xᵢ`. Only the blocks and functions that contain one take the parameters (all of them).
+`name k₁ … kₙ` is the program in the file. -/
+elab "minirust_program " id:ident " from " path:str " abstracting "
+    ks:sepBy1(group(num " as " ident), ", ") : command => do
+  let abstr := ks.getElems.toList.map fun stx => (Int.ofNat stx.raw[0].toNat, stx.raw[2].getId)
+  elabProgram id path.getString abstr
 
 end MiniRust
