@@ -77,5 +77,14 @@ attribute [minirust_simps]
   Option.getD_none false_implies Bool.false_or Bool.or_false Bool.or_true
   Int.compare_eq_gt Int.sub_zero List.any_append Nat.div_self Nat.one_mod
   UInt8.ofNat_one imp_false not_exists
+  -- pointer values (collected from swap_spec, 2026-12-02): decoding the provenance of pointer
+  -- bytes (`head?`, `getLast?`), stack frames as arrays
+  List.head?_cons List.head?_nil List.getLast?_cons_cons List.getLast?_nil List.getLast?_singleton
+  Array.back?_push List.back?_toArray Int.zero_le_ofNat Nat.ofNat_lt_cast zero_lt_four
+  -- structs and enums (collected from point_spec, option_spec): field offsets (`take`/`drop`),
+  -- the discriminant written through `StateT`
+  List.all_cons List.all_nil List.length_drop List.length_take id_eq inf_eq_left ite_mul
+  List.append_nil List.find?_cons_of_pos List.find?_cons_of_neg StateT.run_bind StateT.run_modify
+  StateT.run_get StateT.run_set StateT.run_pure StateT.run_monadLift
 
 end MiniRust

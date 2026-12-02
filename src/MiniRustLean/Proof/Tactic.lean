@@ -174,6 +174,15 @@ def describeStep (goal : Expr) : MetaM String := do
     let k ← ctorName t
     if k == "Intrinsic" then return s!"Intrinsic {← ctorName (t.getArg! 0)}" else return k
 
+/-- The condition of an `if` (`ite`/`dite`) in `e` that is closed (no bound variables, no
+metavariables) and not decided by a hypothesis (`c`, `¬c` among `known`), first in pre-order. -/
+def dataIteCond? (e : Expr) (known : Array Expr) : Option Expr :=
+  let isCand (s : Expr) : Bool :=
+    (s.isAppOfArity ``ite 5 || s.isAppOfArity ``dite 5) &&
+      let c := s.getArg! 1
+      !c.hasLooseBVars && !c.hasMVar && !known.contains c && !known.contains (mkNot c)
+  (e.find? isCand).map (·.getArg! 1)
+
 /-- Symbolic execution of the goal (`minirust_simp`), with the goal's hypotheses available to
 the `omega`-backed simprocs (`MiniRust.Simprocs.omegaFacts`). -/
 elab "minirust_exec" : tactic => withMainContext do
@@ -228,6 +237,78 @@ elab "minirust_exec" : tactic => withMainContext do
       let (c, ok, h, t) ← MiniRust.Simprocs.omegaStats.get
       logInfo m!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes, step {desc}, omega {c} calls ({ok} proved, {h} cached) {t / 1000000} ms"
 
+/-- Whether symbolic execution of a step is stuck: the goal still contains interpreter code
+(`MachineM.run'`/`MachineM.bindK`). -/
+def isStuck (tgt : Expr) : Bool :=
+  (tgt.find? fun e => e.isConstOf ``MachineM.run' || e.isConstOf ``MachineM.bindK).isSome
+
+/-- `minirust_exec` on `g`, and when that leaves the step stuck on control flow that depends on
+symbolic data: go back to the goal before the step, split cases on the condition of an `if` in
+the stuck goal (`dataIteCond?`, e.g. a stored comparison `Init (if b ≤ a then 1 else 0)` that a
+`Switch` reads back), and execute the step again in both cases, where `simp` resolves the `if`
+with the hypothesis `c` or `¬c`. Going back is cheaper than simplifying the stuck goal again: it
+contains the code of every alternative the step could not choose between. -/
+partial def execSplitCore (g : MVarId) (depth : Nat) : TacticM (List MVarId) := do
+  setGoals [g]
+  let s ← saveState
+  let splitOn (c : Expr) : TacticM (List MVarId) := do
+    let (pos, neg) ← g.byCases c `hdata
+    let mut out := []
+    for b in [pos.mvarId, neg.mvarId] do
+      setGoals [b]
+      -- resolve the `if`s in the machine state first, so that the step lemmas apply (`rfl`)
+      try evalTactic (← `(tactic| simp (config := { decide := true }) only [$(mkIdent `hdata):ident,
+          minirust_simps, ↓reduceIte, ↓reduceDIte, UInt8.reduceToNat, UInt8.reduceOfNat,
+          Nat.cast_ofNat, Int.reduceToNat, Int.reduceEq, Int.reduceNe, Nat.reduceEqDiff]))
+      catch _ => pure ()
+      for b' in ← getGoals do
+        out := out ++ (← execSplitCore b' (depth - 1))
+    return out
+  if depth > 0 then
+    -- Stuck before starting: the fixed part of the step (`step_run'_single`) does not apply
+    -- because the threads' control state (e.g. the next block after a `Switch` on a symbolic
+    -- condition) contains an `if`. Split on it right away instead of running the generic step.
+    let fast ← try
+        Term.withoutErrToSorry <| evalTactic
+          (← `(tactic| rw [MiniRust.step_run'_single _ _ _ _ _ _ rfl rfl rfl rfl rfl]))
+        pure true
+      catch _ => pure false
+    s.restore
+    unless fast do
+      let tgt ← instantiateMVars (← g.getType)
+      let known ← g.withContext do
+        (← getLocalHyps).mapM fun h => do instantiateMVars (← inferType h)
+      let threads := (tgt.find? (·.isAppOf ``Machine.mk)).map (·.getArg! 3)
+      if let some c := threads.bind (dataIteCond? · known) then
+        return ← splitOn c
+  evalTactic (← `(tactic| minirust_exec))
+  let after ← getGoals
+  if depth == 0 then return after
+  let mut cond : Option Expr := none
+  for g' in after do
+    if cond.isSome then break
+    let tgt ← instantiateMVars (← g'.getType)
+    if isStuck tgt then
+      let known ← g'.withContext do
+        (← getLocalHyps).mapM fun h => do instantiateMVars (← inferType h)
+      cond := dataIteCond? tgt known
+  let some c := cond | return after
+  -- the condition must make sense before the step (it is built from the step's inputs)
+  unless (← g.withContext do try Meta.check c; pure true catch _ => pure false) do return after
+  s.restore
+  splitOn c
+
+/-- `minirust_exec`, and when that leaves the step stuck on control flow that depends on
+symbolic data: split cases on the condition and execute the step in both cases
+(`execSplitCore`). Works on the main goal; the other goals are kept. -/
+def execSplit (depth : Nat) : TacticM Unit := do
+  let g :: rest ← getGoals | throwError "minirust_exec_split: no goals"
+  let gs ← execSplitCore g depth
+  setGoals (gs ++ rest)
+
+/-- `minirust_exec` with case splits on symbolic data when a step is stuck (`execSplit`). -/
+elab "minirust_exec_split" : tactic => execSplit 8
+
 end MiniRust.Tactic
 
 namespace MiniRust
@@ -259,10 +340,10 @@ macro "minirust_init_exec" : tactic =>
 
 /-- One `Machine.step` of an `Exec o (· = m) Q` goal (`Exec.step`). -/
 macro "minirust_xstep" : tactic =>
-  `(tactic| (refine Exec.step ?_; minirust_exec; minirust_branches))
+  `(tactic| (refine Exec.step ?_; minirust_exec_split; minirust_branches))
 
 /-- One `Machine.step` of a `Leads` goal. Closes the goal when the step ends the run. -/
 macro "minirust_step" : tactic =>
-  `(tactic| (refine Leads.step ?_; minirust_exec; minirust_branches))
+  `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches))
 
 end MiniRust

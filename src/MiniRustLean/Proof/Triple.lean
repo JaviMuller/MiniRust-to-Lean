@@ -145,7 +145,8 @@ macro "minirust_simp_full" : tactic =>
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
        ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
        ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
-       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
+       minirust_unfold, decodeBool_ite, decodeBool_singleton, decodeBool_nil,
+       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
 
 /-- `minirust_simp` with `simp?`: reports the lemmas used (step 4.1, collecting the curated simp
 set; enabled by `set_option minirust.collectSimp true`). -/
@@ -155,6 +156,7 @@ macro "minirust_simp?" : tactic =>
        ↓MachineM.run'_map, ↓MachineM.run'_throw, ↓MachineM.run'_throw', ↓MachineM.run'_get,
        ↓MachineM.run'_set, ↓MachineM.run'_modify, ↓MachineM.run'_modifyGet, ↓MachineM.run'_read,
        ↓MachineM.run'_liftResult, ↓MachineM.run'_tryCatch, ↓MachineM.run'_ite,
-       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
+       minirust_unfold, decodeBool_ite, decodeBool_singleton, decodeBool_nil,
+       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', -Array.any_eq_true, *])
 
 end MiniRust
