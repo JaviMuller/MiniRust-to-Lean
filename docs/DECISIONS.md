@@ -242,3 +242,40 @@ Template:
   recent allocation. B3 left open: it needs a cached field in `BasicMemory`, visible in proofs.
 - Why: 65 s → 9.6 s on an 8000-iteration loop with no semantic change (proved for B1; for B2 the
   hint has no semantic meaning and the gate is unchanged).
+
+## 2026-12-02: Step 4.2: per-statement lemmas applied by `rw`, not by `simp`
+- Decision: a statement's step lemma takes its facts about the concrete program and state (the
+  statement at `next_stmt`, the local's liveness, type and layout, the single thread) as
+  hypotheses, and `minirust_exec` applies it with `rw [lemma (h := rfl) …]` after `dsimp only`,
+  before the curated `simp` call. The lemmas are not `@[simp]`.
+- Reason: as `simp` lemmas their hypotheses would go through the discharger, which re-does the
+  lookups the lemma is meant to skip; `rfl` on the concrete program checks them in
+  milliseconds. Micro-benchmark: a `StorageLive` step 5.1 s → 0.29 s.
+
+## 2026-12-02: minitest export through a patched copy; a `nondeterministic` category
+- Decision: `patches/minitest-export.patch` makes minitest's assertion helpers (`lib.rs`) write
+  each program as JSON with its expectation; `scripts/export_minitest_tests.py` applies it to a
+  copy under `build/` (upstream untouched), runs `cargo test`, and records `minirun`'s result as
+  the reference, like the other suites (one manifest schema; `expected` may omit `stdout`, then it
+  is not compared). Tests that expect an outcome over repeated runs, or whose runs differ in
+  minitest itself, are marked in the manifest; the harness puts a difference with `minirun` on
+  them in a new category `nondeterministic` instead of `disagree`.
+- Why: patching the helpers exports every assertion (345 programs) with no change to the 50 test
+  modules. `minirun` samples thread schedules and addresses at random, the Lean test oracle is
+  fixed: on these tests a single-run difference is not an interpreter bug (CLAUDE.md, "Fixed
+  seed").
+
+## 2026-12-02: `check_wf` ported; proofs get it from a lemma generated per program
+- Decision: `Machine.init` runs `Program.check_wf` (spec `Machine::new`), ported in full in
+  `Lang/WellFormed.lean`. Everything it uses (`Ty.beq`, `Discriminator.beq`, the power-of-two
+  test, the field sort) is structurally recursive, so the check reduces by evaluation. The
+  `minirust_program` elaborator evaluates the check on the imported program; if it passes, it adds
+  `name.check_wf_eq : name.check_wf = .ok ()` (by `rfl`) to `minirust_unfold`. For a program
+  abstracted over a constant `x` of type `.Int ity`, the lemma is
+  `∀ x, ity.can_represent x = true → (name x).check_wf = .ok ()`: the check is evaluated once with
+  `x` free (`Meta.reduce`), the representability test is abstracted, and the kernel checks
+  `(congrArg R h).trans rfl`. The well-formedness definitions are not in `minirust_unfold`.
+- Reason: without the lemma, `simp` would have to evaluate a 700-line check over the whole program
+  at every proof's first step (measured: more than 5 s, and it got stuck on the nested folds);
+  with it, the factorial proof's first step costs the same as before the port (6.3 s against 5.9
+  s). `simp` discharges `can_represent` from the theorem's bounds on `n`.

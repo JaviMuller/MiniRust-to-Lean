@@ -14,6 +14,7 @@ test oracle `Oracle.test` and a fuel bound) and compares outcome, UB message and
 the reference result: the manifest's `reference` (minirun's result, recorded by the exporter)
 if present, otherwise `expected` when `minirun_verified` is true. Each test lands in one
 category: `not-translated`, `skipped`, `import-error`, `unsupported`, `agree`, `disagree`,
+`nondeterministic` (a difference on a test marked `repeated`/`nondeterministic`),
 `out-of-fuel`, `timeout`.
 
 Each test runs in its own child process (`minirust-lean run-one`, which prints its result as one
@@ -115,6 +116,8 @@ structure TestResult where
   refTimeMs : Option Nat := none
   minirunMatchesSuite : Option Bool := none
   interpMatchesSuite : Option Bool := none
+  /-- The result depends on nondeterministic choices (see `isNondeterministic`). -/
+  nondeterministic : Bool := false
 
 def TestResult.json (r : TestResult) : Json :=
   Json.mkObj [("id", r.id), ("category", r.category), ("detail", r.detail),
@@ -132,7 +135,12 @@ expected-result object of the manifest? -/
 def resultMatches (exp got : Json) : Bool :=
   getStr exp "outcome" == getStr got "outcome" &&
     getStr exp "ub_message" == getStr got "ub_message" &&
-    (getStr exp "stdout").getD "" == (getStr got "stdout").getD ""
+    -- the message of an ill-formed program (`TerminationInfo::IllFormed`)
+    (getStr exp "outcome" != some "ill_formed" || getStr exp "message" == getStr got "message") &&
+    -- an expectation without `stdout` does not check it (minitest's `assert_*`)
+    (match getStr exp "stdout" with
+      | some s => s == (getStr got "stdout").getD ""
+      | none => true)
 
 /-- What a test needs before its child process runs: either its final result (skipped,
 not translated, unsupported flag, no JSON) or the program to run and what to compare with. -/
@@ -142,6 +150,12 @@ inductive Prepared where
   the test as `unsupported` for that machine flag. -/
   | run (base : TestResult) (json : System.FilePath) (expected reference : Json)
       (unsupportedFlag : Option String)
+
+/-- A test whose result depends on nondeterministic choices (minitest's repeated-run assertions
+and thread scheduling): `minirun` picks at random and `interp` with the fixed test oracle, so a
+difference is reported as `nondeterministic`, not `disagree`. -/
+def isNondeterministic (t : Json) : Bool :=
+  (t.getObjVal? "repeated").toOption.isSome || (t.getObjVal? "nondeterministic").toOption.isSome
 
 def prepare (manifestDir : System.FilePath) (t : Json) : Prepared :=
   let id := (getStr t "id").getD "?"
@@ -159,7 +173,8 @@ def prepare (manifestDir : System.FilePath) (t : Json) : Prepared :=
       else some (resultMatches exp reference)
     let base : TestResult :=
       { id, category := "", refOutcome := (getStr reference "outcome").getD "",
-        refTimeMs := getNat reference "time_ms", minirunMatchesSuite := minirunSuite }
+        refTimeMs := getNat reference "time_ms", minirunMatchesSuite := minirunSuite,
+        nondeterministic := isNondeterministic t }
     let flags := ((t.getObjValAs? (List String) "machine_flags").toOption).getD []
     match getStr t "json" with
     | none => .done { base with category := "import-error", detail := "no json" }
@@ -184,6 +199,9 @@ def classify (base : TestResult) (exp reference got : Json) (unsupportedFlag : O
     | o =>
       if reference.isNull then { base with category := "disagree", detail := "no reference result" }
       else if resultMatches reference got then { base with category := "agree" }
+      else if base.nondeterministic then
+        { base with category := "nondeterministic",
+                    detail := s!"got {o} {repr base.ubMessage}, minirun's run {reference.compress.take 200}" }
       else
         let detail := match o with
           | "spec_panic" => s!"spec panic: {msg}"
@@ -272,8 +290,8 @@ def cmdTest (manifest : String) (filter : Option String) (fuel : Nat) (out : Opt
         still := still.push r
     running := still
   let all := results.filterMap id
-  let cats := ["agree", "disagree", "unsupported", "out-of-fuel", "timeout", "import-error",
-    "skipped", "not-translated"]
+  let cats := ["agree", "disagree", "nondeterministic", "unsupported", "out-of-fuel", "timeout",
+    "import-error", "skipped", "not-translated"]
   IO.println "---"
   for c in cats do
     IO.println s!"{c}: {(all.filter (·.category == c)).size}"

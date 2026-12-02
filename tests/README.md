@@ -20,7 +20,7 @@ Never write them by hand.
 | Suite | Upstream | Size | Oracle | Exported |
 | --- | --- | --- | --- | --- |
 | [`minirust/`](minirust/README.md) | MiniRust `tooling/minimize/tests` | 77 pass + 54 ub + 6 panic files = 141 cases | `.stdout`/`.stderr`, checked with `minirun` | **yes**: 141/141 translated, `minirun` agrees 141/141 |
-| [`minitest/`](minitest/README.md) | MiniRust `tooling/minitest` | 50 test modules | minitest's own assertions | no |
+| [`minitest/`](minitest/README.md) | MiniRust `tooling/minitest` | 50 test modules (335 tests, 345 programs) | minitest's own assertions, `minirun` | yes |
 | [`miri/`](miri/README.md) | rust-lang/rust `src/tools/miri/tests` | pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13 | Miri's `.stdout`/`.stderr`, `minirun`, native | no |
 | [`rustc-ui/`](rustc-ui/README.md) | rust-lang/rust `tests/ui` | 20,292 files; 3,697 run-pass, 173 run-fail | native rustc binary, `minirun` | no |
 | [`rustc-mir-opt/`](rustc-mir-opt/README.md) | rust-lang/rust `tests/mir-opt` | 390 files; 270 with `fn main` | native rustc binary, `minirun`, Miri | no |

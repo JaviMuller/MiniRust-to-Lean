@@ -49,15 +49,139 @@ def overlaps (a : Allocation) (other_addr : Address) (other_size : Size) : Bool 
 
 end Allocation
 
+/-! ## The allocation list, with the highest end address cached (plan step 4.4, B3)
+
+The spec's allocation list is an array indexed by `AllocId`. `allocate`'s validity predicate
+scans it for overlap, which makes long runs quadratic. `AllocList` keeps the array together with
+the highest end address of its allocations, and a proof that the cached value equals the fold over
+the array (`top_eq`): the cache is determined by the array, so every `AllocList` is
+`AllocList.ofArray l.arr` (`AllocList.eq_ofArray`). Proofs only see `ofArray arr`; `push`/`set`
+are *defined* through `ofArray` (recomputing the fold), and their O(1) versions are `@[csimp]`
+replacements, as is the overlap check (`BasicMemory.allocPred_eq_fast`): an address above the
+cached top overlaps nothing. -/
+
+/-- The highest end address of the allocations (`0` if there is none). -/
+def topOf (arr : Array Allocation) : Int :=
+  arr.foldl (fun acc a => max acc (a.addr + (a.size : Int))) 0
+
+theorem topOf_push (arr : Array Allocation) (a : Allocation) :
+    topOf (arr.push a) = max (topOf arr) (a.addr + (a.size : Int)) := by
+  simp [topOf]
+
+theorem foldl_max_ge_init (l : List Allocation) (init : Int) :
+    init ≤ l.foldl (fun acc a => max acc (a.addr + (a.size : Int))) init := by
+  induction l generalizing init with
+  | nil => simp
+  | cons x xs ih => exact Int.le_trans (Int.le_max_left _ _) (ih _)
+
+theorem le_foldl_max (l : List Allocation) (init : Int) (a : Allocation) (h : a ∈ l) :
+    a.addr + (a.size : Int) ≤ l.foldl (fun acc a => max acc (a.addr + (a.size : Int))) init := by
+  induction l generalizing init with
+  | nil => simp at h
+  | cons x xs ih =>
+    rcases List.mem_cons.mp h with rfl | h
+    · exact Int.le_trans (Int.le_max_right _ _) (foldl_max_ge_init _ _)
+    · exact ih _ h
+
+theorem le_topOf (arr : Array Allocation) (a : Allocation) (h : a ∈ arr) :
+    a.addr + (a.size : Int) ≤ topOf arr := by
+  rw [topOf, ← Array.foldl_toList]
+  exact le_foldl_max _ _ _ (Array.mem_toList_iff.mpr h)
+
+theorem foldl_max_set (l : List Allocation) (init : Int) (i : Nat) (old a : Allocation)
+    (hi : l[i]? = some old) (he : a.addr + (a.size : Int) = old.addr + (old.size : Int)) :
+    (l.set i a).foldl (fun acc a => max acc (a.addr + (a.size : Int))) init =
+      l.foldl (fun acc a => max acc (a.addr + (a.size : Int))) init := by
+  induction l generalizing i init with
+  | nil => simp at hi
+  | cons x xs ih =>
+    cases i with
+    | zero =>
+      simp at hi; subst hi
+      simp [List.set, he]
+    | succ i =>
+      simp at hi
+      simp [List.set, ih _ _ hi]
+
+theorem topOf_set (arr : Array Allocation) (i : Nat) (old a : Allocation)
+    (hi : arr[i]? = some old) (he : a.addr + (a.size : Int) = old.addr + (old.size : Int)) :
+    topOf (arr.set! i a) = topOf arr := by
+  rw [topOf, topOf, ← Array.foldl_toList, ← Array.foldl_toList]
+  simp only [Array.set!_eq_setIfInBounds, Array.toList_setIfInBounds]
+  exact foldl_max_set _ _ _ old a (by simpa using hi) he
+
+
+/-- The allocation list with its highest end address cached. -/
+structure AllocList where
+  arr : Array Allocation
+  top : Int
+  top_eq : top = topOf arr
+
+namespace AllocList
+
+/-- The list with the cache computed from the array (the normal form proofs see). -/
+def ofArray (arr : Array Allocation) : AllocList := ⟨arr, topOf arr, rfl⟩
+
+@[simp] theorem ofArray_arr (arr : Array Allocation) : (ofArray arr).arr = arr := rfl
+
+/-- Every list is `ofArray` of its array: the cache carries no information of its own. -/
+theorem eq_ofArray (l : AllocList) : l = ofArray l.arr := by
+  cases l with | mk arr top h => subst h; rfl
+
+instance : Inhabited AllocList := ⟨ofArray #[]⟩
+
+instance : Repr AllocList := ⟨fun l n => reprPrec l.arr n⟩
+
+/-- `Array.push` (spec). -/
+def push (l : AllocList) (a : Allocation) : AllocList := ofArray (l.arr.push a)
+
+/-- `push` with the cache updated in O(1). -/
+def pushFast (l : AllocList) (a : Allocation) : AllocList :=
+  ⟨l.arr.push a, max l.top (a.addr + (a.size : Int)), by rw [topOf_push, l.top_eq]⟩
+
+@[csimp] theorem push_eq_fast : @push = @pushFast := by
+  funext l a
+  simp only [push, pushFast, ofArray]
+  congr 1
+  rw [topOf_push, l.top_eq]
+
+/-- `Array.set!` (spec). -/
+def set (l : AllocList) (i : Nat) (a : Allocation) : AllocList := ofArray (l.arr.set! i a)
+
+/-- `set` with the cache kept when the replaced allocation has the same end address (every use:
+`store` changes the data, `deallocate` the liveness), recomputed otherwise. -/
+def setFast (l : AllocList) (i : Nat) (a : Allocation) : AllocList :=
+  match h : l.arr[i]? with
+  | some old =>
+    if he : a.addr + (a.size : Int) = old.addr + (old.size : Int) then
+      ⟨l.arr.set! i a, l.top, by rw [topOf_set _ _ _ _ h he, l.top_eq]⟩
+    else ofArray (l.arr.set! i a)
+  | none => ofArray (l.arr.set! i a)
+
+@[csimp] theorem set_eq_fast : @set = @setFast := by
+  funext l i a
+  simp only [set, setFast]
+  split
+  · rename_i old h
+    split
+    · rename_i he
+      simp only [ofArray]
+      congr 1
+      rw [topOf_set _ _ _ _ h he, l.top_eq]
+    · rfl
+  · rfl
+
+end AllocList
+
 /-- `BasicMemory` (spec/mem/basic.md): the allocations, indexed by `AllocId`. -/
 structure BasicMemory where
-  allocations : Array Allocation
+  allocations : AllocList
   deriving Repr, Inhabited
 
 namespace BasicMemory
 
 /-- `BasicMemory::new`. -/
-def new : BasicMemory := { allocations := #[] }
+def new : BasicMemory := { allocations := AllocList.ofArray #[] }
 
 /-- The distribution of `allocate`'s address `pick`. -/
 def allocDistr (T : Target) (align : Align) : IntDistribution :=
@@ -73,8 +197,44 @@ def allocPred (T : Target) (mem : BasicMemory) (size : Size) (align : Align) (ad
   -- ... such that addr+size is in-bounds of a `usize`...
   else if !Int.inBounds (addr + size) .Unsigned T.PTR_SIZE then false
   -- ... and it does not overlap with any existing live allocation.
-  else if mem.allocations.any (fun a => a.live && a.overlaps addr size) then false
+  else if mem.allocations.arr.any (fun a => a.live && a.overlaps addr size) then false
   else true
+
+/-- `allocPred` with the overlap scan skipped for an address above every allocation (O(1) for the
+test oracle's fresh addresses). Equal to `allocPred` (`allocPred_eq_fast`, `@[csimp]`). -/
+def allocPredFast (T : Target) (mem : BasicMemory) (size : Size) (align : Align) (addr : Address) :
+    Bool :=
+  if addr ≤ 0 then false
+  else if !Align.isAligned align addr then false
+  else if !Int.inBounds (addr + size) .Unsigned T.PTR_SIZE then false
+  else if mem.allocations.top < addr then true
+  else if mem.allocations.arr.any (fun a => a.live && a.overlaps addr size) then false
+  else true
+
+/-- No allocation overlaps an address above the highest end address. -/
+theorem any_overlaps_above (l : AllocList) (addr : Address) (size : Size) (h : l.top < addr) :
+    l.arr.any (fun a => a.live && a.overlaps addr size) = false := by
+  rw [Array.any_eq_false]
+  intro i hi
+  have hmem : l.arr[i] ∈ l.arr := Array.getElem_mem hi
+  generalize l.arr[i] = x at hmem ⊢
+  have hle := le_topOf l.arr x hmem
+  rw [← l.top_eq] at hle
+  have hs : (0 : Int) ≤ (x.size : Int) := Int.natCast_nonneg _
+  -- (Plain `Int` lemmas: `omega` does not use facts whose arithmetic is elaborated at the
+  -- abbreviation `Address`.)
+  have hlt : x.addr + (x.size : Int) < addr := Int.lt_of_le_of_lt hle h
+  have h1 : x.addr + (x.size : Int) ≤ addr := Int.le_of_lt hlt
+  have h2 : x.addr ≠ addr :=
+    Int.ne_of_lt (Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right hs) hlt)
+  simp [Allocation.overlaps, h1, h2]
+
+@[csimp] theorem allocPred_eq_fast : @allocPred = @allocPredFast := by
+  funext T mem size align addr
+  simp only [allocPred, allocPredFast]
+  by_cases h : mem.allocations.top < addr
+  · simp only [h, ite_true, any_overlaps_above _ _ _ h, Bool.false_eq_true, ite_false]
+  · simp only [h, ite_false]
 
 /-- A hint for the test oracle (no semantic meaning): the first suitably aligned address after
 the most recent allocation (a bump allocator; with the test oracle, which follows the hint, that is
@@ -85,7 +245,7 @@ def allocHint (mem : BasicMemory) (align : Align) : Int :=
   -- at the hint, so this is the highest address in use; for any other oracle the hint is only
   -- advice and does not affect the semantics (plan step 4.4; it used to be a fold over all
   -- allocations, O(N) per allocation).
-  let top : Int := match mem.allocations.back? with
+  let top : Int := match mem.allocations.arr.back? with
     | some a => a.addr + (a.size : Int)
     | none => 0
   let base : Nat := (top + 16).toNat
@@ -104,7 +264,7 @@ def allocate {m : Type → Type} [Monad m] [MonadPick m] [MonadExceptOf Outcome 
   let allocation : Allocation :=
     { addr, align, kind, live := true, data := Array.replicate size .Uninit }
   -- Insert it into list, and remember where.
-  let id : AllocId := ⟨mem.allocations.size⟩
+  let id : AllocId := ⟨mem.allocations.arr.size⟩
   let mem := { mem with allocations := mem.allocations.push allocation }
   pure ({ addr, provenance := some id }, mem)
 
@@ -113,7 +273,7 @@ def deallocate (mem : BasicMemory) (ptr : ThinPointer BasicProvenance) (kind : A
     (size : Size) (align : Align) : Result BasicMemory := do
   let some id := ptr.provenance | throwUB "deallocating invalid pointer"
   -- This lookup will definitely work, since AllocId cannot be faked.
-  let some allocation := mem.allocations[id.id]? | specPanic "invalid AllocId"
+  let some allocation := mem.allocations.arr[id.id]? | specPanic "invalid AllocId"
   -- Check a bunch of things.
   if !allocation.live then throwUB "double-free"
   if ptr.addr != allocation.addr then
@@ -123,7 +283,7 @@ def deallocate (mem : BasicMemory) (ptr : ThinPointer BasicProvenance) (kind : A
   if size != allocation.size then throwUB "deallocating with incorrect size information"
   if align != allocation.align then throwUB "deallocating with incorrect alignment information"
   -- Mark it as dead.
-  pure { mem with allocations := mem.allocations.set! id.id { allocation with live := false } }
+  pure { mem with allocations := mem.allocations.set id.id { allocation with live := false } }
 
 /-- `BasicMemory::check_ptr` (spec/mem/basic.md): for a non-zero-sized access, return the
 allocation ID and the offset. -/
@@ -132,7 +292,7 @@ def check_ptr (mem : BasicMemory) (ptr : ThinPointer BasicProvenance) (len : Siz
   -- For zero-sized accesses, there is nothing to check.
   if len = 0 then return none
   let some id := ptr.provenance | throwUB "dereferencing pointer without provenance"
-  let some allocation := mem.allocations[id.id]? | specPanic "invalid AllocId"
+  let some allocation := mem.allocations.arr[id.id]? | specPanic "invalid AllocId"
   if !allocation.live then throwUB "dereferencing pointer to dead allocation"
   -- Compute relative offset, and ensure we are in-bounds.
   let offset_in_alloc := ptr.addr - allocation.addr
@@ -145,17 +305,17 @@ def store (mem : BasicMemory) (ptr : ThinPointer BasicProvenance)
     (bytes : Array (AbstractByte BasicProvenance)) (align : Align) : Result BasicMemory := do
   if !Align.isAligned align ptr.addr then throwUB "store to a misaligned pointer"
   let some (id, offset) ← check_ptr mem ptr bytes.size | return mem
-  let some allocation := mem.allocations[id.id]? | specPanic "invalid AllocId"
+  let some allocation := mem.allocations.arr[id.id]? | specPanic "invalid AllocId"
   -- Slice into the contents, and put the new bytes there.
   let data := (List.range bytes.size).foldl (fun d i => d.set! (offset + i) bytes[i]!) allocation.data
-  pure { mem with allocations := mem.allocations.set! id.id { allocation with data } }
+  pure { mem with allocations := mem.allocations.set id.id { allocation with data } }
 
 /-- `BasicMemory::load` (spec/mem/basic.md). -/
 def load (mem : BasicMemory) (ptr : ThinPointer BasicProvenance) (len : Size) (align : Align) :
     Result (Array (AbstractByte BasicProvenance)) := do
   if !Align.isAligned align ptr.addr then throwUB "load from a misaligned pointer"
   let some (id, offset) ← check_ptr mem ptr len | return #[]
-  let some allocation := mem.allocations[id.id]? | specPanic "invalid AllocId"
+  let some allocation := mem.allocations.arr[id.id]? | specPanic "invalid AllocId"
   pure (allocation.data.extract offset (offset + len))
 
 /-- `Memory::dereferenceable` for the basic memory model. -/
@@ -176,7 +336,7 @@ def signed_dereferenceable (mem : BasicMemory) (ptr : ThinPointer BasicProvenanc
 
 /-- `BasicMemory::leak_check` (spec/mem/basic.md). -/
 def leak_check (mem : BasicMemory) : Result Unit :=
-  if mem.allocations.any (fun a => a.live && a.kind == .Heap) then throwMemoryLeak
+  if mem.allocations.arr.any (fun a => a.live && a.kind == .Heap) then throwMemoryLeak
   else pure ()
 
 end BasicMemory

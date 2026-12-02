@@ -1,0 +1,195 @@
+--- a/tooling/minitest/Cargo.toml
++++ b/tooling/minitest/Cargo.toml
+@@ -8,4 +8,4 @@
+ [dependencies]
+ minirust-rs = { path = "../minirust-rs" }
+ miniutil = { path = "../miniutil" }
+-
++serde_json = "1.0"
+--- a/tooling/minitest/src/lib.rs
++++ b/tooling/minitest/src/lib.rs
+@@ -21,13 +21,104 @@
+ 
+ mod tests;
+ 
++/// Export for the Lean interpreter (MiniRust-to-Lean, `patches/minitest-export.patch`): when
++/// `MINITEST_EXPORT_DIR` is set, every assertion also writes its program as JSON
++/// (`<dir>/<test>.<n>.json`, the format of `minimize --minimize-dump=json`) and what the
++/// assertion expects (`<dir>/<test>.<n>.meta.json`). `<test>` is the test's name (the name of
++/// the thread `cargo test` runs it on), `<n>` counts the assertions within one test.
++mod export {
++    use super::*;
++    use std::cell::Cell;
++
++    thread_local! { static INDEX: Cell<usize> = Cell::new(0); }
++
++    pub struct Export { dir: std::path::PathBuf, base: std::string::String, meta: serde_json::Value }
++
++    fn outcome_json(t: &TerminationInfo) -> serde_json::Value {
++        match t {
++            TerminationInfo::Ub(msg) => serde_json::json!({"outcome": "ub", "ub_message": msg.get_internal()}),
++            TerminationInfo::MachineStop => serde_json::json!({"outcome": "stop"}),
++            TerminationInfo::Abort => serde_json::json!({"outcome": "abort"}),
++            TerminationInfo::IllFormed(msg) => serde_json::json!({"outcome": "ill_formed", "message": msg.get_internal()}),
++            TerminationInfo::Deadlock => serde_json::json!({"outcome": "deadlock"}),
++            TerminationInfo::MemoryLeak => serde_json::json!({"outcome": "memory_leak"}),
++        }
++    }
++
++    impl Export {
++        /// Write the program; `kind` is the assertion, `expected` what it expects (if known
++        /// before the run).
++        #[track_caller]
++        pub fn start<M: Memory>(prog: &Program, kind: &str, expected: serde_json::Value) -> Option<Export> {
++            let dir = std::path::PathBuf::from(std::env::var_os("MINITEST_EXPORT_DIR")?);
++            let test = std::thread::current().name().unwrap_or("unknown").to_string();
++            let test = test.strip_prefix("tests::").unwrap_or(&test).replace("::", "/");
++            let n = INDEX.with(|i| { let n = i.get(); i.set(n + 1); n });
++            let base = format!("{test}.{n}");
++            let path = dir.join(format!("{base}.json"));
++            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
++            std::fs::write(&path, serde_json::to_vec(prog).unwrap()).unwrap();
++            let loc = std::panic::Location::caller();
++            let mem = std::any::type_name::<M>();
++            let meta = serde_json::json!({
++                "test": test, "index": n, "kind": kind,
++                "location": format!("{}:{}", loc.file(), loc.line()),
++                "memory": mem,
++                "machine_flags": if mem.contains("TreeBorrows") { vec!["--minirust-tree-borrows"] } else { vec![] },
++                "expected": expected,
++            });
++            let e = Export { dir, base, meta };
++            e.write();
++            Some(e)
++        }
++
++        fn write(&self) {
++            let path = self.dir.join(format!("{}.meta.json", self.base));
++            std::fs::write(path, serde_json::to_vec_pretty(&self.meta).unwrap()).unwrap();
++        }
++
++        /// Record the result minitest's own run produced.
++        pub fn result(mut self, t: &TerminationInfo, stdout: Option<&Vec<std::string::String>>) {
++            let mut r = outcome_json(t);
++            if let Some(out) = stdout { r["stdout_lines"] = serde_json::json!(out); }
++            self.meta["minitest_result"] = r;
++            self.write();
++        }
++
++        pub fn set(mut self, key: &str, v: serde_json::Value) -> Self { self.meta[key] = v; self }
++    }
++
++    pub fn exp(t: &TerminationInfo) -> serde_json::Value { outcome_json(t) }
++}
++use export::Export;
++
++/// `miniutil::run::get_stdout`, exported (shadows the glob import above).
++#[track_caller]
++pub fn get_stdout<M: Memory>(prog: Program) -> std::result::Result<Vec<std::string::String>, TerminationInfo> {
++    let e = Export::start::<M>(&prog, "get_stdout", serde_json::Value::Null);
++    let r = miniutil::run::get_stdout::<M>(prog);
++    if let Some(e) = e {
++        match &r {
++            Ok(out) => e.result(&TerminationInfo::MachineStop, Some(out)),
++            Err(t) => e.result(t, None),
++        }
++    }
++    r
++}
++
+ #[track_caller]
+ pub fn assert_stop<M: Memory>(prog: Program) {
+-    assert_eq!(run_program::<M>(prog), TerminationInfo::MachineStop);
++    let e = Export::start::<M>(&prog, "assert_stop", export::exp(&TerminationInfo::MachineStop));
++    let r = run_program::<M>(prog);
++    if let Some(e) = e { e.result(&r, None) }
++    assert_eq!(r, TerminationInfo::MachineStop);
+ }
+ 
+ #[track_caller]
+ pub fn assert_stop_always<M: Memory>(prog: Program, attempts: usize) {
++    if let Some(e) = Export::start::<M>(&prog, "assert_stop_always", export::exp(&TerminationInfo::MachineStop)) {
++        e.set("repeated", serde_json::json!(attempts)).result(&run_program::<M>(prog), None);
++    }
+     for _ in 0..attempts {
+         assert_eq!(run_program::<M>(prog), TerminationInfo::MachineStop);
+     }
+@@ -35,20 +126,27 @@
+ 
+ #[track_caller]
+ pub fn assert_abort<M: Memory>(prog: Program) {
+-    assert_eq!(run_program::<M>(prog), TerminationInfo::Abort);
++    let e = Export::start::<M>(&prog, "assert_abort", export::exp(&TerminationInfo::Abort));
++    let r = run_program::<M>(prog);
++    if let Some(e) = e { e.result(&r, None) }
++    assert_eq!(r, TerminationInfo::Abort);
+ }
+ 
+ #[track_caller]
+ pub fn assert_ub<M: Memory>(prog: Program, msg: &str) {
+-    assert_eq!(
+-        run_program::<M>(prog),
+-        TerminationInfo::Ub(minirust_rs::prelude::String::from_internal(msg.to_string()))
+-    );
++    let expected = TerminationInfo::Ub(minirust_rs::prelude::String::from_internal(msg.to_string()));
++    let e = Export::start::<M>(&prog, "assert_ub", export::exp(&expected));
++    let r = run_program::<M>(prog);
++    if let Some(e) = e { e.result(&r, None) }
++    assert_eq!(r, expected);
+ }
+ 
+ #[track_caller]
+ pub fn assert_ub_eventually<M: Memory>(prog: Program, attempts: usize, msg: &str) {
+     let msg = minirust_rs::prelude::String::from_internal(msg.to_string());
++    if let Some(e) = Export::start::<M>(&prog, "assert_ub_eventually", export::exp(&TerminationInfo::Ub(msg))) {
++        e.set("repeated", serde_json::json!(attempts)).result(&run_program::<M>(prog), None);
++    }
+     for _ in 0..attempts {
+         match run_program::<M>(prog) {
+             TerminationInfo::MachineStop => continue,
+@@ -83,7 +181,11 @@
+ 
+ #[track_caller]
+ pub fn assert_ill_formed<M: Memory>(prog: Program, msg: &str) {
+-    let TerminationInfo::IllFormed(info) = run_program::<M>(prog) else {
++    let expected = TerminationInfo::IllFormed(minirust_rs::prelude::String::from_internal(msg.to_string()));
++    let e = Export::start::<M>(&prog, "assert_ill_formed", export::exp(&expected));
++    let r = run_program::<M>(prog);
++    if let Some(e) = e { e.result(&r, None) }
++    let TerminationInfo::IllFormed(info) = r else {
+         panic!("program is not ill formed!")
+     };
+     assert_eq!(info.get_internal(), msg, "program is ill-formed with a different error message");
+@@ -91,12 +193,18 @@
+ 
+ #[track_caller]
+ pub fn assert_deadlock<M: Memory>(prog: Program) {
+-    assert_eq!(run_program::<M>(prog), TerminationInfo::Deadlock);
++    let e = Export::start::<M>(&prog, "assert_deadlock", export::exp(&TerminationInfo::Deadlock));
++    let r = run_program::<M>(prog);
++    if let Some(e) = e { e.result(&r, None) }
++    assert_eq!(r, TerminationInfo::Deadlock);
+ }
+ 
+ #[track_caller]
+ pub fn assert_memory_leak<M: Memory>(prog: Program) {
+-    assert_eq!(run_program::<M>(prog), TerminationInfo::MemoryLeak);
++    let e = Export::start::<M>(&prog, "assert_memory_leak", export::exp(&TerminationInfo::MemoryLeak));
++    let r = run_program::<M>(prog);
++    if let Some(e) = e { e.result(&r, None) }
++    assert_eq!(r, TerminationInfo::MemoryLeak);
+ }
+ 
+ /// Run the program multiple times. Checks if we get a data race in some execution
+@@ -104,6 +212,11 @@
+ #[track_caller]
+ pub fn has_data_race<M: Memory>(prog: Program) -> bool {
+     let data_race_string = minirust_rs::prelude::String::from_internal("Data race".to_string());
++    // Exported with the result of one run; whether the test expects a race is decided by the
++    // test's own assertion on the returned bool, so `expected` stays unknown (null).
++    if let Some(e) = Export::start::<M>(&prog, "has_data_race", serde_json::Value::Null) {
++        e.set("repeated", serde_json::json!(32)).result(&run_program::<M>(prog), None);
++    }
+ 
+     for _ in 0..32 {
+         match run_program::<M>(prog) {

@@ -5,52 +5,14 @@ import MiniRustLean.Lang.Step.Intrinsics
 
 Port of `upstream/minirust/spec/lang/step/terminators.md`.
 
+`check_abi_compatibility` and `create_frame` are in `Lang/Step/Intrinsics.lean` (`Spawn` needs
+them).
+
 Map equality: libspecr's `Map` equality ignores order, so `tagger`s are compared with
 `Map.beqUnordered` (and `Discriminator`s with `Discriminator.beq`, spec/lang/types.md).
 -/
 
 namespace MiniRust
-
-/-- `check_abi_compatibility` (spec/lang/step/terminators.md). -/
-def check_abi_compatibility : Ty → Ty → Bool
-  | .Int caller_ty, .Int callee_ty => caller_ty == callee_ty
-  | .Bool, .Bool => true
-  | .Ptr caller_ty, .Ptr callee_ty => caller_ty.meta_kind == callee_ty.meta_kind
-  | .Tuple caller_fields caller_head_layout _, .Tuple callee_fields callee_head_layout _ =>
-    let (caller_size, caller_align) := caller_head_layout.head_size_and_align
-    let (callee_size, callee_align) := callee_head_layout.head_size_and_align
-    caller_fields.length == callee_fields.length &&
-      (caller_fields.attach.zip callee_fields).all (fun (⟨(co, cty), _⟩, (eo, ety)) =>
-        co == eo && check_abi_compatibility cty ety) &&
-      caller_size == callee_size && caller_align == callee_align
-  | .Array caller_elem caller_count, .Array callee_elem callee_count =>
-    check_abi_compatibility caller_elem callee_elem && caller_count == callee_count
-  | .Union caller_fields caller_chunks caller_size caller_align,
-    .Union callee_fields callee_chunks callee_size callee_align =>
-    caller_fields.length == callee_fields.length &&
-      (caller_fields.attach.zip callee_fields).all (fun (⟨(co, cty), _⟩, (eo, ety)) =>
-        co == eo && check_abi_compatibility cty ety) &&
-      caller_chunks == callee_chunks && caller_size == callee_size && caller_align == callee_align
-  | .Enum caller_variants caller_discriminant_ty caller_discriminator caller_size caller_align,
-    .Enum callee_variants callee_discriminant_ty callee_discriminator callee_size callee_align =>
-    caller_variants.length == callee_variants.length &&
-      caller_variants.attach.all (fun ⟨(d, .mk caller_ty caller_tagger), _⟩ =>
-        match List.lookup d callee_variants with
-        | some callee_variant =>
-          check_abi_compatibility caller_ty callee_variant.ty &&
-            Map.beqUnordered caller_tagger callee_variant.tagger
-        | none => false) &&
-      caller_discriminator == callee_discriminator &&
-      caller_discriminant_ty == callee_discriminant_ty &&
-      caller_size == callee_size && caller_align == callee_align
-  | _, _ => false
-termination_by caller => sizeOf caller
-decreasing_by
-  all_goals simp_wf
-  all_goals first
-    | omega
-    | (have := sizeOf_field_lt (by assumption); omega)
-    | (have := sizeOf_variant_ty_lt (by assumption); omega)
 
 namespace Machine
 
@@ -74,37 +36,6 @@ def eval_argument : ArgumentExpr → MachineM (Val × Ty)
     -- Make sure we can use it in-place.
     prepare_for_inplace_passing place ty
     pure (value, ty)
-
-/-- `Machine::create_frame`. -/
-def create_frame (func : Function) (stack_pop_action : StackPopAction)
-    (caller_conv : CallingConvention) (caller_ret_ty : Ty) (caller_args : List (Val × Ty)) :
-    MachineM StackFrame := do
-  let mut frame : StackFrame :=
-    { func, locals := [], stack_pop_action, next_block := func.start, next_stmt := 0 }
-  -- Allocate all the initially live locals.
-  frame ← storage_live frame func.ret
-  for arg_local in func.args do
-    frame ← storage_live frame arg_local
-  -- Check calling convention.
-  if caller_conv != func.calling_convention then
-    throwUB "call ABI violation: calling conventions are not the same"
-  -- Check return place compatibility.
-  let callee_ret_ty ← unwrapOr "return local does not exist" (func.locals.get? func.ret)
-  if !check_abi_compatibility caller_ret_ty callee_ret_ty then
-    throwUB "call ABI violation: return types are not compatible"
-  -- Pass arguments and check their compatibility.
-  if func.args.length != caller_args.length then
-    throwUB "call ABI violation: number of arguments does not agree"
-  for (callee_local, (caller_val, caller_ty)) in func.args.zip caller_args do
-    let callee_ty ← unwrapOr "argument local does not exist" (func.locals.get? callee_local)
-    if !check_abi_compatibility caller_ty callee_ty then
-      throwUB "call ABI violation: argument types are not compatible"
-    let align ← liftResult (caller_ty.expectAlign "WF ensures function arguments are sized")
-    let ptr ← unwrapOr "argument local is not live" (frame.locals.get? callee_local)
-    -- The local is freshly allocated so there should be no reason the store can fail.
-    tryCatch (typed_store ptr caller_val caller_ty align .None)
-      (fun _ => specPanic "create_frame: storing an argument failed")
-  pure frame
 
 /-- `Machine::eval_call`. -/
 def eval_call (callee : Function) (caller_conv : CallingConvention) (arguments : List (Val × Ty))

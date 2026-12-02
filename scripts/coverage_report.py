@@ -26,7 +26,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SUITES = ["minirust", "minitest", "miri", "rustc-ui", "rustc-mir-opt", "miri-test-libstd"]
-CATS = ["agree", "disagree", "unsupported", "out-of-fuel", "timeout", "import-error", "skipped",
+CATS = ["agree", "disagree", "nondeterministic", "unsupported", "out-of-fuel", "timeout", "import-error", "skipped",
         "not-translated"]
 
 

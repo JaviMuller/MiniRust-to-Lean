@@ -1,0 +1,1 @@
+{"functions":[[0,{"locals":[[0,{"Tuple":{"sized_fields":[],"sized_head_layout":{"end":0,"align":1,"packed_align":null},"unsized_field":null}}]],"args":[],"ret":0,"calling_convention":"C","blocks":[[0,{"statements":[],"terminator":"Unreachable","kind":"Regular"}]],"start":0,"implicit_writes":true}]],"start":0,"globals":[],"traits":[],"vtables":[]}

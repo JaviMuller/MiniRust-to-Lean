@@ -49,7 +49,7 @@ def FibInv (n : Int) (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21
       mem :=
         { memory :=
             { allocations :=
-                List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true },
+                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true },
                   { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true },
                   { data := #[], addr := a_2, align := 1, kind := AllocationKind.Function, live := true },
                   { data := #[], addr := a_3, align := 1, kind := AllocationKind.Stack, live := true },
@@ -80,7 +80,7 @@ def FibInv (n : Int) (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21
                   { data := ab, addr := a_41, align := 8, kind := AllocationKind.Stack, live := true },
                   { data := bb, addr := a_44, align := 8, kind := AllocationKind.Stack, live := true },
                   { data := ib, addr := a_47, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_50, align := 1, kind := AllocationKind.Stack, live := true }] ++ tail) },
+                  { data := #[], addr := a_50, align := 1, kind := AllocationKind.Stack, live := true }] ++ tail)) },
           accesses := [] },
       intptrcast := { exposed := [] },
       threads :=

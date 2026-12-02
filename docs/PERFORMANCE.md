@@ -205,6 +205,47 @@ enough; log every case that needs it as a missing lemma.
   printed proof state (50–100 lines). 4.2's step lemmas, and a tactic that generates the
   template from the state at the loop header, would remove most of it.
 
+### 4.2 status (2026-12-02): storage statements done
+
+Micro-benchmarks (one `minirust_exec` on a loop state of `factorial_spec`, other parts held fixed)
+showed that a storage step's 4–6 s were not the allocation itself: `simp` spent them on the
+generic path, looking up the frame, the local and its type through `Map.get?` on symbolic
+frames and closing the error branches one by one. The lemmas `stepBody_storageLive_fresh`,
+`stepBody_storageLive_live`, `stepBody_storageDead_live` and `stepBody_storageDead_dead`
+(`Proof/Step.lean`) state a storage step directly as its memory operation followed by
+`afterStmt` (frame update, `next_stmt + 1`, data-race check). `minirust_exec` tries them with
+`rw` after `step_run'_single`; their side conditions (the statement, whether the local is live,
+its type and layout) are closed by `rfl` on the concrete program. Measured: the same goal
+5.1 s → 0.29 s; `lake build` of `factorial` 666 → 364 s, `fibonacci` 1272 → 609 s. The other
+hot steps (assignments with `Load`/`BinOp`/`Tuple`, `Switch`, `Return`, `Call`) get the same
+treatment next.
+
+Then (same day) two general lemmas: `stepBody_stmt` (any other statement: its evaluation, then
+`next_stmt + 1` and the data-race check) and `stepBody_terminator`. The first loop assignment of
+`factorial` 7.4 s → 2.9 s; the terminator lemma saves ~10% (a terminator's cost is in its
+evaluation). `lake build` (with another build running): `print42` 40 → 19 s, `factorial` 364 →
+229 s, `fibonacci` 609 → 410 s, `count` 212 → 112 s, `max` 142 → 79 s. The profile line now also
+reports the `omega` simprocs (calls, proved, cache hits, time): at most ~15% of a step.
+
+**What is left** in the slow loop steps (8–14 s: assignments and switches on symbolic `u64`
+values): `set_option diagnostics true` on one of them shows ~16 000 `f a =?= f b` defeq
+heuristics on `instHAdd` and ~35 000 reducible unfoldings of `Prod.fst`, `Place.ptr`,
+`Pointer.thin_pointer`, `Size`, `Align`: `simp` unifying lemma patterns with arithmetic and
+pointer projections inside the machine. Counting `simp`'s unification attempts
+(`trace.Meta.Tactic.simp.unify`) showed every comparison hypothesis tried ~800 times per step
+(`*` turns `0 < a_10` into a rewrite rule), which matches the `instHAdd` count; but passing `simp`
+only the non-comparison hypotheses (the comparisons still reach the `omega` simprocs) changed the
+whole `factorial` file by 1% (162.4 → 160.6 s of symbolic execution): those attempts fail fast
+and are not the cost. Reverted. Lean's profiler puts the whole step in `simp` (13 s, of which
+`omega` ~1 s), and `trace.Meta.Tactic.simp.rewrite` counts only ~2000 successful rewrites per
+step (most: `imp_false` on the conditions of compiled `match`es, `List.length_cons`, unfoldings):
+~6 ms per rewrite. The cost is therefore the traversal of the large machine term that every
+rewrite produces anew (the state threaded through the step is a new term, so `simp`'s cache does
+not help), not lemma matching. This points to 4.3's "unchanged state" item (keep the machine as a
+variable with field equations, so that a step only rebuilds the fields it changes) as the next
+large gain; smaller ones: find the lemmas whose patterns trigger the rest
+(`collectSimp`, then removing candidates), and lemmas for `Load` of a local at an integer type.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a
