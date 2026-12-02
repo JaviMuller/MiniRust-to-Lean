@@ -69,6 +69,141 @@ def Int.bringInBounds (i : Int) (signed : Signedness) (size : Size) : Int :=
 def Int.inBounds (i : Int) (signed : Signedness) (size : Size) : Bool :=
   i == Int.bringInBounds i signed size
 
+/-! ## Integer bounds for the compiled interpreter (plan step 4, run time)
+
+`Int.bringInBounds`/`Int.inBounds` as the spec writes them take a remainder by `2 ^ (8 * size)`,
+recomputed with big-number arithmetic at every integer operation, load and store (~30% of the run
+time of `fib_iter_1e5`, measured with `perf`). The `@[csimp]` theorems below replace them, in
+compiled code only, by equal functions that compare with the bounds of the type (powers taken from
+a table for the sizes of MiniRust's integer types, `Size.pow2Bits`). Proofs still see the spec's
+definitions. -/
+
+/-- `2 ^ (Size.bits size)`, a constant for the sizes 1, 2, 4, 8 and 16. -/
+def Size.pow2Bits (size : Size) : Int :=
+  match size with
+  | 1 => 256
+  | 2 => 65536
+  | 4 => 4294967296
+  | 8 => 18446744073709551616
+  | 16 => 340282366920938463463374607431768211456
+  | s => 2 ^ (Size.bits s)
+
+/-- `Size.pow2Bits` is `2 ^ bits`. -/
+theorem Size.pow2Bits_eq (s : Size) : Size.pow2Bits s = 2 ^ (Size.bits s) := by
+  unfold Size.pow2Bits; split <;> rfl
+
+/-- `2 ^ bits` is positive. -/
+theorem pow2Bits_pos (s : Size) : 0 < (2 : Int) ^ (Size.bits s) := Int.pow_pos (by decide)
+
+/-- `2 ^ bits` is even for a non-zero size. -/
+theorem pow2Bits_even {s : Size} (h : s ≠ 0) : (2 : Int) ^ (Size.bits s) % 2 = 0 := by
+  cases s with
+  | zero => exact absurd rfl h
+  | succ n =>
+    have hb : Size.bits (n + 1) = (n * 8 + 7) + 1 := by unfold Size.bits; omega
+    rw [hb, Int.pow_succ]; exact Int.mul_emod_left _ _
+
+/-- `i % m = i + m` for `-m ≤ i < 0`. -/
+theorem emod_of_neg_bound {i m : Int} (h0 : -m ≤ i) (h1 : i < 0) : i % m = i + m := by
+  rw [← Int.add_emod_right]; exact Int.emod_eq_of_lt (by omega) (by omega)
+
+/-- In the signed range `[-(m/2), m/2)`, the signed reduction modulo `m` is the identity. -/
+theorem signed_fix {i m : Int} (h1 : -(m / 2) ≤ i) (h2 : i < m / 2) :
+    (if i % m ≥ m / 2 then i % m - m else i % m) = i := by
+  by_cases hi : 0 ≤ i
+  · have he : i % m = i := Int.emod_eq_of_lt hi (by omega)
+    have hn : ¬ (i ≥ m / 2) := by omega
+    rw [he]; exact ite_eq_right hn
+  · have he : i % m = i + m := emod_of_neg_bound (by omega) (by omega)
+    have hp : i + m ≥ m / 2 := by omega
+    rw [he, ite_eq_left hp]; omega
+
+/-- Outside the signed range (for even `m`), the signed reduction modulo `m` moves `i`. -/
+theorem signed_moves {i m : Int} (hm : 0 < m) (hev : m % 2 = 0)
+    (h : ¬ (-(m / 2) ≤ i ∧ i < m / 2)) : (if i % m ≥ m / 2 then i % m - m else i % m) ≠ i := by
+  have hr0 := Int.emod_nonneg i (Int.ne_of_gt hm)
+  have hr1 := Int.emod_lt_of_pos i hm
+  intro he; apply h
+  by_cases hc : i % m ≥ m / 2
+  · rw [ite_eq_left hc] at he; omega
+  · rw [ite_eq_right hc] at he; omega
+
+/-- `Int.bringInBounds` without the remainder when `i` is already in range. -/
+def Int.bringInBoundsFast (i : Int) (signed : Signedness) (size : Size) : Int :=
+  let m := Size.pow2Bits size
+  match signed with
+  | .Unsigned => if 0 ≤ i ∧ i < m then i else i % m
+  | .Signed =>
+    if -(m / 2) ≤ i ∧ i < m / 2 then i
+    else let rem := i % m; if rem ≥ m / 2 then rem - m else rem
+
+/-- `Int.bringInBoundsFast` computes `Int.bringInBounds`. -/
+@[csimp] theorem Int.bringInBounds_eq_fast : @Int.bringInBounds = @Int.bringInBoundsFast := by
+  funext i signed size
+  have hm := pow2Bits_pos size
+  cases signed with
+  | Unsigned =>
+    show i % 2 ^ Size.bits size = Int.bringInBoundsFast i .Unsigned size
+    simp only [Int.bringInBoundsFast, Size.pow2Bits_eq]
+    split
+    · next h => exact Int.emod_eq_of_lt h.1 h.2
+    · rfl
+  | Signed =>
+    show (if i % 2 ^ Size.bits size ≥ 2 ^ Size.bits size / 2 then i % 2 ^ Size.bits size - 2 ^ Size.bits size
+      else i % 2 ^ Size.bits size) = Int.bringInBoundsFast i .Signed size
+    simp only [Int.bringInBoundsFast, Size.pow2Bits_eq]
+    by_cases h : -(2 ^ Size.bits size / 2) ≤ i ∧ i < 2 ^ Size.bits size / 2
+    · rw [ite_eq_left h]; exact signed_fix h.1 h.2
+    · rw [ite_eq_right h]
+
+/-- `Int.inBounds` as two comparisons (the spec's formula for a signed type of size 0, where
+the range is `{-1}`). -/
+def Int.inBoundsFast (i : Int) (signed : Signedness) (size : Size) : Bool :=
+  let m := Size.pow2Bits size
+  match signed with
+  | .Unsigned => decide (0 ≤ i) && decide (i < m)
+  | .Signed => if size = 0 then i == Int.bringInBounds i .Signed size
+    else decide (-(m / 2) ≤ i) && decide (i < m / 2)
+
+/-- `Int.inBoundsFast` computes `Int.inBounds`. -/
+@[csimp] theorem Int.inBounds_eq_fast : @Int.inBounds = @Int.inBoundsFast := by
+  funext i signed size
+  have hm := pow2Bits_pos size
+  cases signed with
+  | Unsigned =>
+    show (i == i % 2 ^ Size.bits size) = Int.inBoundsFast i .Unsigned size
+    simp only [Int.inBoundsFast, Size.pow2Bits_eq]
+    have hr0 := Int.emod_nonneg i (Int.ne_of_gt hm)
+    have hr1 := Int.emod_lt_of_pos i hm
+    generalize (2 : Int) ^ Size.bits size = m at *
+    by_cases h : 0 ≤ i ∧ i < m
+    · rw [Int.emod_eq_of_lt h.1 h.2]; simp [h.1, h.2]
+    · have hne : (i == i % m) = false := by
+        rw [beq_eq_false_iff_ne]; intro he; apply h; omega
+      rw [hne]; symm; rw [Bool.and_eq_false_iff]
+      by_cases h0 : 0 ≤ i
+      · exact Or.inr (decide_eq_false (fun h1 => h ⟨h0, h1⟩))
+      · exact Or.inl (decide_eq_false h0)
+  | Signed =>
+    simp only [Int.inBoundsFast]
+    split
+    · rfl
+    · next hs =>
+      show (i == if i % 2 ^ Size.bits size ≥ 2 ^ Size.bits size / 2 then i % 2 ^ Size.bits size - 2 ^ Size.bits size
+        else i % 2 ^ Size.bits size) = _
+      have hev := pow2Bits_even hs
+      simp only [Size.pow2Bits_eq]
+      generalize (2 : Int) ^ Size.bits size = m at *
+      by_cases h : -(m / 2) ≤ i ∧ i < m / 2
+      · rw [signed_fix h.1 h.2]; simp [h.1, h.2]
+      · have hne : (i == if i % m ≥ m / 2 then i % m - m else i % m) = false := by
+          rw [beq_eq_false_iff_ne]; exact fun he => signed_moves hm hev h he.symm
+        rw [hne]; symm; rw [Bool.and_eq_false_iff]
+        by_cases h0 : -(m / 2) ≤ i
+        · exact Or.inr (decide_eq_false (fun h1 => h ⟨h0, h1⟩))
+        · exact Or.inl (decide_eq_false h0)
+
+
 /-- Rust's truncating integer division (`BigInt` `/`), used where the spec writes `/` on `Int`. -/
 def Int.rdiv (a b : Int) : Int := Int.tdiv a b
 
@@ -120,6 +255,19 @@ def Endianness.encode (e : Endianness) (signed : Signedness) (size : Size) (int 
   -- big-endian byte list of `u` in `size` bytes
   let be := (List.range size).reverse.map (fun j => UInt8.ofNat ((u >>> (j * 8)) % 256))
   some (match e with | .LittleEndian => be.reverse | .BigEndian => be)
+
+/-- `Endianness.encode` with `2 ^ bits` from `Size.pow2Bits` (compiled code only). -/
+def Endianness.encodeFast (e : Endianness) (signed : Signedness) (size : Size) (int : Int) :
+    Option (List UInt8) :=
+  if !Int.inBounds int signed size then none else
+  let u : Nat := (int % Size.pow2Bits size).toNat
+  let be := (List.range size).reverse.map (fun j => UInt8.ofNat ((u >>> (j * 8)) % 256))
+  some (match e with | .LittleEndian => be.reverse | .BigEndian => be)
+
+/-- `Endianness.encodeFast` computes `Endianness.encode`. -/
+@[csimp] theorem Endianness.encode_eq_fast : @Endianness.encode = @Endianness.encodeFast := by
+  funext e signed size int
+  simp only [Endianness.encode, Endianness.encodeFast, Size.pow2Bits_eq]
 
 /-! ## `Map` (libspecr `Map`) as an association list -/
 
