@@ -169,6 +169,33 @@ theorem run'_pick_start1 (e a : Int) (hint : Int) (pred : Int → Bool) :
             { m with choices := m.choices + 1 }) :=
   run'_pick _ hint pred
 
+/-! ### Loops
+
+`for x in l do …` (`forIn`) and `List.mapM` on a list, one element at a time, as lazy `bindK`s
+(plan step 4): applied top-down, so that `simp` runs each iteration with its element instead of
+first simplifying the loop body generically (with the element as a bound variable), which
+doubled the cost of `create_frame`'s and `Return`'s loops. -/
+
+@[simp] theorem run'_forIn_nil {γ : Type} (b : β) (f : γ → β → MachineM (ForInStep β)) :
+    (forIn ([] : List γ) b f).run' o m = (.ok b, m) := rfl
+
+@[simp] theorem run'_forIn_cons {γ : Type} (a : γ) (l : List γ) (b : β)
+    (f : γ → β → MachineM (ForInStep β)) :
+    (forIn (a :: l) b f).run' o m =
+      bindK ((f a b).run' o m) (fun r m' => match r with
+        | .done b => (.ok b, m')
+        | .yield b => (forIn l b f).run' o m') := by
+  rw [List.forIn_cons, run'_bind]; congr 1; funext r m'; cases r <;> rfl
+
+@[simp] theorem run'_mapM_nil {γ : Type} (f : γ → MachineM β) :
+    (List.mapM f []).run' o m = (.ok [], m) := rfl
+
+@[simp] theorem run'_mapM_cons {γ : Type} (a : γ) (l : List γ) (f : γ → MachineM β) :
+    (List.mapM f (a :: l)).run' o m =
+      bindK ((f a).run' o m) (fun b m' =>
+        bindK ((List.mapM f l).run' o m') (fun bs m'' => (.ok (b :: bs), m''))) := by
+  rw [List.mapM_cons, run'_bind]; congr 1; funext b m'; rw [run'_bind]; rfl
+
 end MachineM
 
 /-- `interp` in terms of `run'`. -/
