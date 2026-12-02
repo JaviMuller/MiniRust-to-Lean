@@ -17,4 +17,5 @@ if grep -rnE '\bsorry\b|native_decide|^\s*(private |protected )?partial def|^\s*
 fi
 out=$(lake env lean scripts/CheckTrusted.lean 2>&1)
 echo "$out"
-if echo "$out" | grep -q "error"; then exit 1; fi
+# Lean error messages only (`file:line:col: error`): theorem names such as `bindK_error` are not
+if echo "$out" | grep -qE ":[0-9]+:[0-9]+: error"; then exit 1; fi

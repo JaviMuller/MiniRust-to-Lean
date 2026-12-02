@@ -401,16 +401,20 @@ def omegaStructural : Std.HashSet Name := Std.HashSet.ofList
 /-- The atoms of an arithmetic proposition as `omega` sees them: the maximal subterms that are
 not arithmetic or logical structure (`omegaStructural`) and that contain a free variable, e.g.
 `a_5`, `xs.length`, or a whole oracle answer `o.pick k … pred` (`omega` cannot look inside it,
-however many addresses its predicate mentions). Instance and type arguments are skipped. -/
-partial def omegaAtoms (e : Expr) (acc : Std.HashSet Expr := {}) : Std.HashSet Expr :=
+however many addresses its predicate mentions). Subterms without free variables are skipped.
+Below depth `depth` a subterm counts as one atom (fewer connections, so only fewer facts). -/
+def omegaAtoms (e : Expr) (acc : Std.HashSet Expr := {}) (depth : Nat := 64) :
+    Std.HashSet Expr :=
   let e := e.consumeMData
   if !e.hasFVar then acc
-  else match e.getAppFn with
-    | .const c _ =>
-      if omegaStructural.contains c then
-        e.getAppArgs.foldl (fun acc a => omegaAtoms a acc) acc
-      else acc.insert e
-    | _ => acc.insert e
+  else match depth with
+    | 0 => acc.insert e
+    | d + 1 => match e.getAppFn with
+      | .const c _ =>
+        if omegaStructural.contains c then
+          e.getAppArgs.foldl (fun acc a => omegaAtoms a acc d) acc
+        else acc.insert e
+      | _ => acc.insert e
 
 /-- The arithmetic facts among `omegaFacts` with their atoms (`omegaAtoms`), for the current fact
 set; recomputed when `omegaFacts` changes. -/
