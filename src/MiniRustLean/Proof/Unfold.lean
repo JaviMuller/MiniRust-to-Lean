@@ -283,6 +283,17 @@ overwrite each other's facts and read each other's cached `omega` results (seen 
 reaching the recursion limit in `factorial_spec`/`fibonacci_spec`). -/
 initialize execLock : Std.Mutex Unit ← Std.Mutex.new ()
 
+/-- Results of `omega` across symbolic steps (and proofs), keyed by the whole problem: the
+proposition and the facts given to `omega` (each fact's free variable and type). The same
+problem has the same answer, so a failure is reused anywhere; a proof only where its auxiliary
+theorem is in the environment (proofs are elaborated in parallel, each in its own environment).
+`omegaCache` (keyed by the proposition alone) is valid for one `minirust_exec` only, as the facts
+change from step to step; this memo lets the next steps skip the comparisons that `omega` already
+failed on, e.g. the bytes `x.toNat / 256 ^ k % 256` of a symbolic value stored in memory, met
+again by every step. -/
+initialize omegaMemo : IO.Ref (Std.HashMap (Expr × Array (FVarId × Expr)) (Option Expr)) ←
+  IO.mkRef {}
+
 /-- Whether `omega` may say something about `e`: it mentions a variable of type `Int` or `Nat`
 (an oracle answer, a loop counter) or the length of a list variable. Other terms with free
 variables (e.g. lists of allocations that mention addresses) are skipped: `omega` would fail on
@@ -360,8 +371,21 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
     omegaStats.modify fun (c, ok, h, t) => (c, ok, h + 1, t)
     return r
   let t0 ← IO.monoNanosNow
+  let factVars ← omegaFactsFor p
+  let key := (p, ← factVars.mapM fun f => return (f.fvarId!, ← instantiateMVars (← inferType f)))
+  if let some r := (← omegaMemo.get).get? key then
+    let env ← getEnv
+    let usable := match r with
+      | some pr => match pr.getAppFn.constName? with
+        | some c => env.contains c
+        | none => false
+      | none => true
+    if usable then
+      omegaCache.modify (·.insert p r)
+      omegaStats.modify fun (c, ok, h, t) => (c, ok, h + 1, t)
+      return r
   -- facts stated with `Address`/`Size`/…: restated over `Int`/`Nat` (see `unfoldNumAbbrevs`)
-  let facts ← (← omegaFactsFor p).mapM fun f => do
+  let facts ← factVars.mapM fun f => do
     let ty ← instantiateMVars (← inferType f)
     let ty' := unfoldNumAbbrevs ty
     if ty' == ty then pure f else mkExpectedTypeHint f ty'
@@ -377,6 +401,7 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
     pure (some (← mkAuxTheorem p (← instantiateMVars g) (zetaDelta := true)))
   catch _ => pure none
   omegaCache.modify (·.insert p r)
+  omegaMemo.modify (·.insert key r)
   let dt := (← IO.monoNanosNow) - t0
   omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
   return r
