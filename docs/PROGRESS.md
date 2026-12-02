@@ -61,8 +61,8 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
   `tests/rustc-ui/README.md`, `docs/DECISIONS.md` 2026-12-02): 4177 run cases, 602 skipped,
   **1021 of 3575 translated**; expectation = the native binary (outcome + stdout); `minirun` =
   native on 946 (52 of the rest: UB that rustc's run-time checks turn into a panic). **`interp` =
-  `minirun` on 1012/1021**, 8 unsupported (int2ptr), 0 real disagreements (`long-while` waits for
-  a `minirun` reference: > 5 min in `minirun`, 30 s in `interp`).
+  `minirun` on 1012/1021**, 8 unsupported (int2ptr), 0 real disagreements (`long-while` has no
+  `minirun` reference: > 1 h in `minirun`, 30 s in `interp`).
 - `tests/rustc-mir-opt` exported (`scripts/export_mir_opt_tests.py`): 273 cases, **183 of 268
   translated**; **`interp` = `minirun` on 177/183**, 1 unsupported, 5 non-terminating programs
   (`out-of-fuel`; `minirun` times out too).

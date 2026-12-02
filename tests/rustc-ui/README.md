@@ -49,8 +49,8 @@ UB that rustc's run-time checks turn into a panic (`precondition-checks/`, `mir/
 `mir/null/`, `mir/enum/*_break`: MiniRust reports the UB itself); 8 `minirun` crashes (int2ptr);
 5 `main` returning a value (Termination trait, unsupported by `minimize`); 5 ill-formed
 programs (`minimize` bugs); 2 + 2 real differences; 1 `minirun` timeout
-(`for-loop-while/long-while`, a 10⁶-iteration loop: over 5 minutes in `minirun`, 30 s in
+(`for-loop-while/long-while`, a 10⁶-iteration loop: over an hour in `minirun`, 30 s in
 `interp`).
 
 **`interp` = `minirun` on 1012/1021**, 0 real disagreements (the one listed is `long-while`'s
-missing reference), 8 `unsupported` (int2ptr).
+missing reference: `minirun` gives up after an hour), 8 `unsupported` (int2ptr).

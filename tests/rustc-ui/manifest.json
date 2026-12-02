@@ -1,8 +1,8 @@
 {
   "corpus": "rustc-ui",
   "generated_at": "2026-12-02T19:20:35+00:00",
-  "reference_generated_at": "2026-12-02T19:20:35+00:00",
-  "reference_jobs": 6,
+  "reference_generated_at": "2026-12-02T20:28:14+00:00",
+  "reference_jobs": 1,
   "repo_commit": "c0c9921adcd04263e94e815ac993be6f680da7c6",
   "minirust_commit": "d55ab41f2988e481ccbd331cd187544f1c9b60ef",
   "rust_toolchain": "nightly-2026-05-01",
@@ -41423,7 +41423,7 @@
       "translation": "ok",
       "reference": {
         "outcome": "timeout",
-        "time_ms": 300151
+        "time_ms": 3600234
       },
       "reference_runs": 1,
       "minirun_verified": false,
