@@ -134,7 +134,10 @@ def getNat (j : Json) (k : String) : Option Nat := (j.getObjValAs? Nat k).toOpti
 expected-result object of the manifest? -/
 def resultMatches (exp got : Json) : Bool :=
   getStr exp "outcome" == getStr got "outcome" &&
-    getStr exp "ub_message" == getStr got "ub_message" &&
+    -- an expectation without the key `ub_message` does not check it (Miri's expectations: Miri
+    -- words UB differently from MiniRust); `"ub_message": null` still requires no message
+    ((exp.getObjVal? "ub_message").toOption.isNone && getStr exp "outcome" == some "ub" ||
+      getStr exp "ub_message" == getStr got "ub_message") &&
     -- the message of an ill-formed program (`TerminationInfo::IllFormed`)
     (getStr exp "outcome" != some "ill_formed" || getStr exp "message" == getStr got "message") &&
     -- an expectation without `stdout` does not check it (minitest's `assert_*`)
