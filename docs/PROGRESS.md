@@ -102,9 +102,8 @@ Developed in parallel with step 4 (Javier's request); to be merged into `main` w
   minitest **339 agree**, 1 disagree (above), 3 nondeterministic (repeated-run assertions),
   0 unsupported, 1 skipped; minirust **89 agree**, 52 unsupported (all Tree Borrows).
   `int2ptr` stays unsupported (Javier, 2026-12-02).
-- Open: the new intrinsic helpers in `minirust_unfold` (rule 8; build was running at the end of
-  the session, uncommitted in `Proof/Unfold.lean`); regenerate `docs/COVERAGE.md`; then rebase
-  `step4c` and `step5` onto `main`.
+- The new intrinsic helpers are in `minirust_unfold` (rule 8); full build and `check_trusted.sh` ok.
+- Open: rebase `step4c` and `step5` onto `main`.
 
 ## Next (in order)
 

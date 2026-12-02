@@ -6,13 +6,13 @@
    "translated": 141,
    "minirun_matches_suite": 141,
    "minirun_compared": 141,
-   "agree": 86,
-   "interp_matches_suite": 86,
+   "agree": 89,
+   "interp_matches_suite": 89,
    "categories": {
-    "agree": 86,
+    "agree": 89,
     "disagree": 0,
     "nondeterministic": 0,
-    "unsupported": 55,
+    "unsupported": 52,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -21,8 +21,8 @@
    },
    "jobs": 16,
    "timed_tests": 89,
-   "interp_time_ms": 5232,
-   "interp_run_ms": 837,
+   "interp_time_ms": 5553,
+   "interp_run_ms": 953,
    "minirun_time_ms": 3646
   },
   {
@@ -31,13 +31,13 @@
    "translated": 344,
    "minirun_matches_suite": 333,
    "minirun_compared": 333,
-   "agree": 277,
-   "interp_matches_suite": 277,
+   "agree": 339,
+   "interp_matches_suite": 331,
    "categories": {
-    "agree": 277,
+    "agree": 339,
     "disagree": 1,
-    "nondeterministic": 1,
-    "unsupported": 64,
+    "nondeterministic": 3,
+    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -46,8 +46,8 @@
    },
    "jobs": 8,
    "timed_tests": 343,
-   "interp_time_ms": 12676,
-   "interp_run_ms": 124,
+   "interp_time_ms": 13517,
+   "interp_run_ms": 240,
    "minirun_time_ms": 2325
   }
  ],
@@ -58,45 +58,33 @@
     [
      "machine flag --minirust-tree-borrows",
      52
-    ],
-    [
-     "intrinsic AtomicLoad",
-     1
-    ],
-    [
-     "intrinsic Lock (locks.md)",
-     1
-    ],
-    [
-     "intrinsic Spawn (threads)",
-     1
     ]
    ],
    "timeout": [],
    "out_of_fuel": [],
    "slowest": [
     [
-     377,
+     413,
      842,
      "ub/ptr_byte_order_matters"
     ],
     [
-     285,
+     294,
      689,
      "pass/stdlib_mir"
     ],
     [
-     104,
+     106,
      300,
      "pass/slice"
     ],
     [
-     85,
+     95,
      285,
      "pass/closure_iterator_combinator"
     ],
     [
-     85,
+     95,
      194,
      "pass/ops"
     ]
@@ -109,63 +97,34 @@
      "got ub some \"load at type Enum { .. } but the data in memory violates the language invariant\" / stdout \"\", reference {\"exit_code\":101,\"outcome\":\"ub\",\"stderr\":\"fatal error: UB: load at type Enum { variants: Map({}), discriminant_ty: IntType { signed: Unsigned, size: Size(1 bytes) }, discriminator: Invalid, size: Size(0 bytes), align: Align(1 bytes) } but the data in memory violates the language invariant\\n\",\"stdout"
     ]
    ],
-   "unsupported": [
-    [
-     "intrinsic Spawn (threads)",
-     21
-    ],
-    [
-     "intrinsic Lock (locks.md)",
-     15
-    ],
-    [
-     "intrinsic AtomicCompareExchange",
-     7
-    ],
-    [
-     "intrinsic AtomicStore",
-     6
-    ],
-    [
-     "intrinsic AtomicFetchAndOp",
-     6
-    ],
-    [
-     "intrinsic AtomicLoad",
-     5
-    ],
-    [
-     "intrinsic Join (threads)",
-     4
-    ]
-   ],
+   "unsupported": [],
    "timeout": [],
    "out_of_fuel": [],
    "slowest": [
     [
-     48,
-     8,
-     "align/manual_align.0"
+     73,
+     10,
+     "unreachable/reach_unreachable.0"
     ],
     [
-     46,
-     9,
-     "align/addr_of_misaligned_ref.0"
+     70,
+     7,
+     "trait_object/ub_dangling_vtable_in_wide_pointer.0"
     ],
     [
-     45,
-     8,
-     "int/bit_xor_int_works.0"
+     67,
+     11,
+     "unsized_struct/ill_aggregate_unsized.0"
     ],
     [
-     45,
-     5,
-     "enum_representation/ill_formed_discriminant_value.0"
+     63,
+     6,
+     "heap_intrinsics/mem_dealloc_wrong_size.0"
     ],
     [
-     45,
-     5,
-     "align/deref_misaligned_ref.0"
+     61,
+     7,
+     "unsized_struct/ill_align_larger_than_packed.0"
     ]
    ]
   }

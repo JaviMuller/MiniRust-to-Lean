@@ -6,8 +6,8 @@ Agreement = `interp` matches `minirun` on outcome, UB message and stdout, among 
 
 | Suite | Cases | Translated by minimize | minirun = suite | interp = minirun (agreement) | interp = suite | agree | disagree | nondeterministic | unsupported | out-of-fuel | timeout | import-error | skipped | not-translated | interp time | interp import+run | minirun time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 86/141 (61.0%) | 86/141 (61.0%) | 86 | 0 | 0 | 55 | 0 | 0 | 0 | 0 | 0 | 5.2 s | 0.8 s | 3.6 s |
-| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 277/344 (80.5%) | 277/344 (80.5%) | 277 | 1 | 1 | 64 | 0 | 0 | 0 | 1 | 0 | 12.7 s | 0.1 s | 2.3 s |
+| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 89/141 (63.1%) | 89/141 (63.1%) | 89 | 0 | 0 | 52 | 0 | 0 | 0 | 0 | 0 | 5.6 s | 1.0 s | 3.6 s |
+| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 339/344 (98.5%) | 331/344 (96.2%) | 339 | 1 | 3 | 0 | 0 | 0 | 0 | 1 | 0 | 13.5 s | 0.2 s | 2.3 s |
 
 Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 89 tests, 16 jobs, minitest 343 tests, 8 jobs.
 
@@ -18,37 +18,24 @@ Disagreements: none.
 Unsupported, by missing feature:
 
 - 52 × machine flag --minirust-tree-borrows
-- 1 × intrinsic AtomicLoad
-- 1 × intrinsic Lock (locks.md)
-- 1 × intrinsic Spawn (threads)
 
 Slowest (interp / minirun wall time):
 
-- `ub/ptr_byte_order_matters`: 377 ms / 842 ms
-- `pass/stdlib_mir`: 285 ms / 689 ms
-- `pass/slice`: 104 ms / 300 ms
-- `pass/closure_iterator_combinator`: 85 ms / 285 ms
-- `pass/ops`: 85 ms / 194 ms
+- `ub/ptr_byte_order_matters`: 413 ms / 842 ms
+- `pass/stdlib_mir`: 294 ms / 689 ms
+- `pass/slice`: 106 ms / 300 ms
+- `pass/closure_iterator_combinator`: 95 ms / 285 ms
+- `pass/ops`: 95 ms / 194 ms
 
 ## minitest
 
 Disagreements:
 - `enum_representation/loading_uninhabited_enum_is_ub.0`: got ub some "load at type Enum { .. } but the data in memory violates the language invariant" / stdout "", reference {"exit_code":101,"outcome":"ub","stderr":"fatal error: UB: load at type Enum { variants: Map({}), discriminant_ty: IntType { signed: Unsigned, size: Size(1 bytes) }, discriminator: Invalid, size: Size(0 bytes), align: Align(1 bytes) } but the data in memory violates the language invariant\n","stdout
 
-Unsupported, by missing feature:
-
-- 21 × intrinsic Spawn (threads)
-- 15 × intrinsic Lock (locks.md)
-- 7 × intrinsic AtomicCompareExchange
-- 6 × intrinsic AtomicStore
-- 6 × intrinsic AtomicFetchAndOp
-- 5 × intrinsic AtomicLoad
-- 4 × intrinsic Join (threads)
-
 Slowest (interp / minirun wall time):
 
-- `align/manual_align.0`: 48 ms / 8 ms
-- `align/addr_of_misaligned_ref.0`: 46 ms / 9 ms
-- `int/bit_xor_int_works.0`: 45 ms / 8 ms
-- `enum_representation/ill_formed_discriminant_value.0`: 45 ms / 5 ms
-- `align/deref_misaligned_ref.0`: 45 ms / 5 ms
+- `unreachable/reach_unreachable.0`: 73 ms / 10 ms
+- `trait_object/ub_dangling_vtable_in_wide_pointer.0`: 70 ms / 7 ms
+- `unsized_struct/ill_aggregate_unsized.0`: 67 ms / 11 ms
+- `heap_intrinsics/mem_dealloc_wrong_size.0`: 63 ms / 6 ms
+- `unsized_struct/ill_align_larger_than_packed.0`: 61 ms / 7 ms
