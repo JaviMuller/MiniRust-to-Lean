@@ -5,7 +5,7 @@ _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file
 ## Current state (2026-12-02, session 5)
 
 **Plan steps 1–4: done; step 5 done except `int2ptr` (open question 2); step 6 (wider corpora)
-in progress on branch `step6`:** five suites exported and run (table under "Pass rates",
+in progress (branch `step6`, merged into main 2026-12-02):** five suites exported and run (table under "Pass rates",
 `interp` disagrees with `minirun` nowhere), and the proof side probed on suite programs (below).
 The step sections further down are kept as history.
 
@@ -189,8 +189,9 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    c. `dyn` calls (`trait_object`): find the slow step (rare in the suites: 0.1%).
    Rerun the probe after each change; a program that stops proving is a regression.
 2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
-   `CLAUDE.md` says). Merge `step6` into main after the gate (compare_results, check_trusted,
-   bench).
+   `CLAUDE.md` says). `step6` was fast-forwarded into main on 2026-12-02 after the gate
+   (minirust 89 agree vs baseline 86, minitest 341/0 disagree, `check_trusted.sh` ok, all 12
+   proofs build, +2.4% proof time in a same-time A/B; `docs/perf/HISTORY.md`).
 3. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7: 52
    minirust + 67 miri tests are `unsupported` only for that).
 
