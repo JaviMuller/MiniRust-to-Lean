@@ -2,7 +2,7 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-01, session 3)
+## Current state (2026-12-02, session 4)
 
 **Plan steps 1–3: done** (first milestone below). **Next: plan step 4, performance**
 (`docs/PERFORMANCE.md`), inserted into `docs/BRIEF.md` on 2026-12-01; the old steps 4–6 are now 5–7.
@@ -40,6 +40,35 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
   `Std.Do` triple or `mvcgen`** (see open question 7).
 - [x] Trusted base: `scripts/check_trusted.sh` ok (961 roots; `propext`, `Quot.sound`,
   `Classical.choice` only; no `sorry`/`native_decide`; no `partial def` under `interp`).
+
+### Step 6 (wider corpora): status (2026-12-02, branch `step6`)
+
+- `tests/miri` exported and committed (`scripts/export_miri_tests.py`, `tests/miri/README.md`;
+  decisions of 2026-12-02 in `docs/DECISIONS.md`): 1196 cases, 164 skipped (`-dep` suites,
+  target gates), **298 of 1032 translated** (28.9%; `translation_cause` ranks `minimize`'s gaps:
+  unsized types, `cttz_nonzero`, `__rust_alloc` and friends, `CopyNonOverlapping`, floats, …).
+- `minirun` = Miri on 180/298; every mismatch classified (`mismatch_class`): 47 aliasing model,
+  44 `minirun` crashes (libspecr `predict` = int2ptr), 15 MiniRust semantics, 8 Miri flags that
+  disable a check, 4 `minimize` bugs (ill-formed).
+- **`interp` = `minirun` on 217/298, 0 disagree, 81 unsupported** (67 Tree Borrows, 14 int2ptr).
+  The first run had 19 disagreements, all fixed: the exact Rust `{:?}` of types in the
+  `typed_load` UB message (also fixes minitest's one disagreement), test-oracle addresses spread
+  like `minirun`'s random ones (`allocHint`), the ill-formed message, and `minirun`'s own
+  randomness (10 runs per test, any of its results counts).
+- Gate: minirust 89 agree; minitest 341 agree, 0 disagree; proofs build (bench 481.7 s);
+  `check_trusted.sh` ok; run time unchanged.
+- `tests/rustc-ui` exported (`scripts/export_rustc_ui_tests.py`; adaptation rules in
+  `tests/rustc-ui/README.md`, `docs/DECISIONS.md` 2026-12-02): 4177 run cases, 602 skipped,
+  **1021 of 3575 translated**; expectation = the native binary (outcome + stdout); `minirun` =
+  native on 946 (52 of the rest: UB that rustc's run-time checks turn into a panic). **`interp` =
+  `minirun` on 1012/1021**, 8 unsupported (int2ptr), 0 real disagreements (`long-while` has no
+  `minirun` reference: > 1 h in `minirun`, 30 s in `interp`).
+- `tests/rustc-mir-opt` exported (`scripts/export_mir_opt_tests.py`): 273 cases, **183 of 268
+  translated**; **`interp` = `minirun` on 177/183**, 1 unsupported, 5 non-terminating programs
+  (`out-of-fuel`; `minirun` times out too).
+- Shared exporter code in `scripts/exportlib.py`; `scripts/construct_census.py` counts which
+  constructs the translated programs use; `scripts/proof_probe.py` tries to prove `minirun`'s
+  result for sample programs by symbolic execution (what the proof layer needs next).
 
 ### Step 4: the remaining large optimisations (2026-12-02, later)
 
@@ -129,14 +158,14 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 ## Next (in order)
 
-1. Step 4: proofs and `interp` as fast as possible with general, semantics-preserving changes
-   (the ≤ 2 s per step target is dropped, Javier 2026-12-02), measured on the 12-example
-   benchmark set. Largest step kinds now: `Assign Load` (78 s of ~490 s, symbolic integers),
-   `StorageLive` (42 s over 135 steps), `Call`, `Return`, `Assign BinOp`; outside the steps,
-   kernel checking and invariant destructuring. `interp`: next gain needs a refinement of the
-   stack/locals representation. Then the bar's other items.
+1. **Step 6 (in progress, branch `step6`).** Miri suite done (above). Next: the rustc UI suite
+   (`scripts/export_rustc_ui_tests.py`, adaptation rules in `tests/rustc-ui/README.md`), then
+   rustc-mir-opt; then rank what the proof layer should cover next from the constructs the
+   translated programs use (Javier: the proof side is the main focus). Run at most one heavy job
+   at a time (an export + `lake build` + tests together ran out of memory). Step 4 leftovers
+   (optional): integer-load lemmas, time outside steps.
 2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
-3. Export the next suites (`tests/miri`, then rustc UI).
+3. Export the next suites (rustc UI, rustc-mir-opt).
 
 ## Open questions for Javier
 
@@ -180,9 +209,9 @@ _From `docs/COVERAGE.md` (regenerate with `python3 -I scripts/coverage_report.py
 
 | Suite | Translated by minimize | minirun = suite expectation | interp = minirun (agreement) | interp = suite expectation |
 | --- | --- | --- | --- | --- |
-| minirust | 141/141 | 141/141 | 86/141 (0 disagree, 55 unsupported, 0 import errors) | 86/141 |
-| minitest | — | — | — | — |
-| miri | — | — | — | — |
-| rustc-ui | — | — | — | — |
-| rustc-mir-opt | — | — | — | — |
+| minirust | 141/141 | 141/141 | 89/141 (0 disagree, 52 unsupported, 0 import errors) | 89/141 |
+| minitest | 344/344 | 333/333 | 341/344 (0 disagree, 2 nondeterministic, 1 skipped) | 333/344 |
+| miri | 298/1032 (164 skipped) | 180/298 | 217/298 (0 disagree, 81 unsupported) | 148/298 |
+| rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (0 disagree, 8 unsupported) | 947/1021 |
+| rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 unsupported, 5 out-of-fuel) | 172/183 |
 | miri-test-libstd | — | — | — | — |

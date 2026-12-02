@@ -236,10 +236,28 @@ theorem any_overlaps_above (l : AllocList) (addr : Address) (size : Size) (h : l
   · simp only [h, ite_true, any_overlaps_above _ _ _ h, Bool.false_eq_true, ite_false]
   · simp only [h, ite_false]
 
-/-- A hint for the test oracle (no semantic meaning): the first suitably aligned address after
-the most recent allocation (a bump allocator; with the test oracle, which follows the hint, that is
-after every allocation made so far). Allocations keep a gap of 16 bytes so that no two
-allocations are adjacent. -/
+/-- The splitmix64 finalizer of `n + 1`: a fixed pseudo-random 64-bit number for the `n`-th
+allocation, for `allocHint` (not part of the spec). -/
+def allocHintMix (n : Nat) : Nat :=
+  -- `UInt64`: splitmix64 is arithmetic modulo 2^64, and `Nat` products would be big numbers.
+  let x : UInt64 := (n + 1).toUInt64 * 0x9E3779B97F4A7C15
+  let x := (x ^^^ (x >>> 30)) * 0xBF58476D1CE4E5B9
+  let x := (x ^^^ (x >>> 27)) * 0x94D049BB133111EB
+  (x ^^^ (x >>> 31)).toNat
+
+/-- A hint for the test oracle (no semantic meaning): an address after the most recent allocation
+(a bump allocator; with the test oracle, which follows the hint, that is after every allocation
+made so far), aligned to `align` and placed pseudo-randomly among the next `4096 / align`
+multiples of `align`, so that its residue modulo 4096 is spread like a random address's. Allocations keep a gap of at least 16 bytes so that no two
+allocations are adjacent.
+
+Why pseudo-random: `minirun` picks a uniformly random address, so an allocation is aligned to
+`2 * align` only half of the time. Programs whose behaviour depends on more alignment than they
+ask for (Miri's `fail/unaligned_pointers` tests, which try 20 times "as this might work by
+chance") then show UB almost surely; a bump allocator that always rounds up to `align` would
+instead often be more aligned than asked, and one that always avoids `2 * align` would miss the
+opposite case (`unaligned_ptr4`). Spreading the low bits like `minirun` does matches its almost-sure
+result in both (`docs/DECISIONS.md`, 2026-12-02). -/
 def allocHint (mem : BasicMemory) (align : Align) : Int :=
   -- The end of the most recent allocation (O(1)). With the test oracle every allocation is placed
   -- at the hint, so this is the highest address in use; for any other oracle the hint is only
@@ -248,8 +266,11 @@ def allocHint (mem : BasicMemory) (align : Align) : Int :=
   let top : Int := match mem.allocations.arr.back? with
     | some a => a.addr + (a.size : Int)
     | none => 0
-  let base : Nat := (top + 16).toNat
-  (Size.alignTo base align : Int)
+  let base : Nat := Size.alignTo (top + 16).toNat align
+  -- `4096 / align` multiples of `align` (none when `align > 4096`).
+  let slots := 4096 / align
+  let offset := if slots = 0 then 0 else allocHintMix mem.allocations.arr.size % slots
+  ((base + align * offset : Nat) : Int)
 
 /-- `BasicMemory::allocate` (spec/mem/basic.md). -/
 def allocate {m : Type → Type} [Monad m] [MonadPick m] [MonadExceptOf Outcome m]

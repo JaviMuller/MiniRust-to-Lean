@@ -196,7 +196,8 @@ def parse_outcome(stderr: str, suite: str) -> dict:
     if msg == "program leaked memory":
         return {"outcome": "memory_leak"}
     if msg.startswith("program not well-formed"):
-        return {"outcome": "ill_formed", "message": msg}
+        # `TerminationInfo::IllFormed(msg)`: keep `msg`, without cli.rs's fixed first line.
+        return {"outcome": "ill_formed", "message": msg.split("\n    ", 1)[-1]}
     return {"outcome": "unknown", "message": msg}
 
 
