@@ -354,3 +354,30 @@ Template:
   (`fail/unaligned_pointers/*`) stopped normally under `interp`. Always avoiding extra alignment
   fails the opposite test (`unaligned_ptr4`: "missed if u8 allocations are *always* at odd
   addresses"). Only a spread of the low bits matches `minirun`'s almost-sure result in both cases.
+
+## 2026-12-02: rustc UI tests: the native binary is the expectation; out-of-scope tests skipped
+- Decision: `scripts/export_rustc_ui_tests.py` exports every `run-pass`/`run-fail`/`run-crash`/
+  `run-fail-or-crash` case (per revision). The expectation is the native binary built with the
+  pinned nightly (run twice; `native_runs_differ` when the runs differ): outcome (exit 0 → `stop`,
+  panic exit 101 or `SIGABRT`/`SIGILL` → `abort`, other signals → `crash`) and stdout.
+  compiletest's own checks (panic messages, `.stderr`, `error-pattern`) are not compared. No test
+  source is changed (no `adapted/` yet). A case is `skipped` with its reason when a target gate
+  excludes x86_64 Linux or it needs what MiniRust does not model (processes, FFI, inline asm,
+  the environment, files, network, OS APIs, the clock, SIMD/target intrinsics, proc macros,
+  program arguments, run-time environment variables, the `#[test]` harness, linker flags), or
+  it prints addresses. `aux-build`/`aux-crate` crates are built with rustc (native) and with
+  `minimize` as rustc (`MINIMIZE_BE_RUSTC=1`, MIR encoded) for the translation.
+- Reason: Javier asked to remove implementation-specific details; the observable behaviour
+  (outcome, stdout) is what MiniRust defines, while message formatting belongs to the
+  implementation. Filtering by source pattern is coarse but recorded per test, so it can be
+  revised without losing track.
+
+## 2026-12-02: rustc MIR tests: run as programs, only semantic flags kept
+- Decision: `scripts/export_mir_opt_tests.py` exports the tests with a `fn main` like the rustc UI
+  tests (same filters, native expectation). Of the test's `compile-flags`, only those that change
+  what the program does go to both rustc and `minimize`: `-O`/`-C opt-level` (overflow checks and
+  debug assertions follow it), `-C overflow-checks`, `-C debug-assertions`, `-C panic`, `--cfg`,
+  `--edition`; MIR-pass, dump, debuginfo and coverage flags are dropped (`dropped_flags`).
+- Reason: these tests exist to check rustc's MIR passes, which do not matter here; `minimize`
+  keeps its own MIR settings (Miri's, which preserve UB), so passing `-Zmir-opt-level` or
+  `-Zmir-enable-passes` would translate optimised MIR instead.

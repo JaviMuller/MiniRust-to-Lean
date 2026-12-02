@@ -57,6 +57,18 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
   randomness (10 runs per test, any of its results counts).
 - Gate: minirust 89 agree; minitest 341 agree, 0 disagree; proofs build (bench 481.7 s);
   `check_trusted.sh` ok; run time unchanged.
+- `tests/rustc-ui` exported (`scripts/export_rustc_ui_tests.py`; adaptation rules in
+  `tests/rustc-ui/README.md`, `docs/DECISIONS.md` 2026-12-02): 4177 run cases, 602 skipped,
+  **1021 of 3575 translated**; expectation = the native binary (outcome + stdout); `minirun` =
+  native on 946 (52 of the rest: UB that rustc's run-time checks turn into a panic). **`interp` =
+  `minirun` on 1012/1021**, 8 unsupported (int2ptr), 0 real disagreements (`long-while` waits for
+  a `minirun` reference: > 5 min in `minirun`, 30 s in `interp`).
+- `tests/rustc-mir-opt` exported (`scripts/export_mir_opt_tests.py`): 273 cases, **183 of 268
+  translated**; **`interp` = `minirun` on 177/183**, 1 unsupported, 5 non-terminating programs
+  (`out-of-fuel`; `minirun` times out too).
+- Shared exporter code in `scripts/exportlib.py`; `scripts/construct_census.py` counts which
+  constructs the translated programs use; `scripts/proof_probe.py` tries to prove `minirun`'s
+  result for sample programs by symbolic execution (what the proof layer needs next).
 
 ### Step 4: the remaining large optimisations (2026-12-02, later)
 
@@ -200,6 +212,6 @@ _From `docs/COVERAGE.md` (regenerate with `python3 -I scripts/coverage_report.py
 | minirust | 141/141 | 141/141 | 89/141 (0 disagree, 52 unsupported, 0 import errors) | 89/141 |
 | minitest | 344/344 | 333/333 | 341/344 (0 disagree, 2 nondeterministic, 1 skipped) | 333/344 |
 | miri | 298/1032 (164 skipped) | 180/298 | 217/298 (0 disagree, 81 unsupported) | 148/298 |
-| rustc-ui | — | — | — | — |
-| rustc-mir-opt | — | — | — | — |
+| rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (0 disagree, 8 unsupported) | 947/1021 |
+| rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 unsupported, 5 out-of-fuel) | 172/183 |
 | miri-test-libstd | — | — | — | — |
