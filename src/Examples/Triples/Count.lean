@@ -21,7 +21,7 @@ def CountInv (a_0 a_1 a_2 a_4 a_6 a_8 a_10 a_12 a_15 a_18 : Int) (m : Machine) :
       mem :=
         { memory :=
             { allocations :=
-                List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true },
+                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true },
                   { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true },
                   { data := #[], addr := a_2, align := 1, kind := AllocationKind.Stack, live := true },
                   { data := #[], addr := a_4, align := 1, kind := AllocationKind.Stack, live := true },
@@ -33,7 +33,7 @@ def CountInv (a_0 a_1 a_2 a_4 a_6 a_8 a_10 a_12 a_15 a_18 : Int) (m : Machine) :
                   { data := #[AbstractByte.Init (UInt8.ofNat k.toNat) none, AbstractByte.Init 0 none,
                       AbstractByte.Init 0 none, AbstractByte.Init 0 none],
                     addr := a_15, align := 4, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_18, align := 1, kind := AllocationKind.Stack, live := true }] ++ tail) },
+                  { data := #[], addr := a_18, align := 1, kind := AllocationKind.Stack, live := true }] ++ tail)) },
           accesses := [] },
       intptrcast := { exposed := [] },
       threads :=

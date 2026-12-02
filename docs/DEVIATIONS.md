@@ -44,3 +44,4 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | --- | --- |
 | `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | `{ty:?}` is rendered by `Ty.debug`, which follows Rust's `Debug` format only for integers and booleans and abbreviates other types. No exported test has this message. |
 | `deallocate`: `"deallocating {:?} memory with {:?} deallocation operation"` | Same text (`AllocationKind.debug` renders the Rust `Debug` names). |
+| `mem/basic.md`: `BasicMemory { allocations: List<Allocation> }` | `Mem/Basic.lean` (`AllocList`) | The allocation list also caches the highest end address, with a proof that it equals the fold over the list | O(1) allocation for fresh addresses (`docs/perf/RUNTIME.md`, B3); the cache is determined by the list, so `AllocList.ofArray` shows a list exactly as the spec's | Permanent (proved equivalent: `AllocList.eq_ofArray`, `allocPred_eq_fast`) |

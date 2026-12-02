@@ -294,7 +294,7 @@ def memAllocateFast (kind : AllocationKind) (size : Size) (align : Align) : Mach
   let mem ← modifyGet fun m => (m.mem, { m with mem := default })
   let allocation : Allocation :=
     { addr, align, kind, live := true, data := Array.replicate size .Uninit }
-  let id : AllocId := ⟨mem.memory.allocations.size⟩
+  let id : AllocId := ⟨mem.memory.allocations.arr.size⟩
   modify fun m => { m with
     mem := { mem with memory := { mem.memory with allocations := mem.memory.allocations.push allocation } } }
   pure { addr, provenance := some id }
@@ -340,7 +340,7 @@ def memStoreFast (ptr : TPtr) (bytes : List Byte) (align : Align) (atomicity : A
   | .error e => (.error e, s)
   | .ok none => (.ok (), { s with mem := { memory := s.mem.memory, accesses := s.mem.accesses ++ [access] } })
   | .ok (some (id, offset)) =>
-    match s.mem.memory.allocations[id.id]? with
+    match s.mem.memory.allocations.arr[id.id]? with
     | none => (.error (.specPanic "invalid AllocId"), s)
     | some allocation =>
       -- Take the memory out of the state, so that its arrays are uniquely owned.
@@ -348,7 +348,7 @@ def memStoreFast (ptr : TPtr) (bytes : List Byte) (align : Align) (atomicity : A
       let s := { s with mem := default }
       let data := (List.range bs.size).foldl (fun d i => d.set! (offset + i) bs[i]!) allocation.data
       let memory : BasicMemory :=
-        { mem.memory with allocations := mem.memory.allocations.set! id.id { allocation with data } }
+        { mem.memory with allocations := mem.memory.allocations.set id.id { allocation with data } }
       (.ok (), { s with mem := { memory, accesses := mem.accesses ++ [access] } })
 
 theorem memStore_eq_fast : @memStore = @memStoreFast := by
@@ -359,7 +359,7 @@ theorem memStore_eq_fast : @memStore = @memStoreFast := by
   · rcases hc : s.mem.memory.check_ptr ptr bytes.length with e | _ | ⟨id, offset⟩
     · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, bind, Except.bind, pure, Except.pure]
     · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, bind, Except.bind, pure, Except.pure]
-    · rcases hl : s.mem.memory.allocations[id.id]? with _ | allocation
+    · rcases hl : s.mem.memory.allocations.arr[id.id]? with _ | allocation
       · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, hl, bind, Except.bind, pure,
           Except.pure, specPanic, throwThe, MonadExceptOf.throw]
       · simp [ConcurrentMemory.store, BasicMemory.store, ha, hc, hl, bind, Except.bind, pure,
@@ -384,7 +384,7 @@ def memDeallocateFast (ptr : TPtr) (kind : AllocationKind) (size : Size) (align 
   match ptr.provenance with
   | none => (.error (.term (.Ub "deallocating invalid pointer")), s)
   | some id =>
-    match s.mem.memory.allocations[id.id]? with
+    match s.mem.memory.allocations.arr[id.id]? with
     | none => (.error (.specPanic "invalid AllocId"), s)
     | some allocation =>
       if !allocation.live then (.error (.term (.Ub "double-free")), s)
@@ -400,7 +400,7 @@ def memDeallocateFast (ptr : TPtr) (kind : AllocationKind) (size : Size) (align 
         let mem := s.mem
         let s := { s with mem := default }
         (.ok (), { s with mem := { mem with memory := { mem.memory with
-          allocations := mem.memory.allocations.set! id.id { allocation with live := false } } } })
+          allocations := mem.memory.allocations.set id.id { allocation with live := false } } } })
 
 theorem memDeallocate_eq_fast : @memDeallocate = @memDeallocateFast := by
   funext ptr kind size align o s
@@ -409,7 +409,7 @@ theorem memDeallocate_eq_fast : @memDeallocate = @memDeallocateFast := by
   rcases hp : ptr.provenance with _ | id
   · simp [ConcurrentMemory.deallocate, BasicMemory.deallocate, hp, bind, Except.bind, throwUB,
       throwThe, MonadExceptOf.throw]
-  · rcases hl : s.mem.memory.allocations[id.id]? with _ | allocation
+  · rcases hl : s.mem.memory.allocations.arr[id.id]? with _ | allocation
     · simp [ConcurrentMemory.deallocate, BasicMemory.deallocate, hp, hl, bind, Except.bind,
         specPanic, throwThe, MonadExceptOf.throw]
     · simp only [ConcurrentMemory.deallocate, BasicMemory.deallocate, hp, hl]

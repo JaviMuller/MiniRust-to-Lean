@@ -68,12 +68,21 @@ Three O(N) costs per step, each needed for linear time:
   (the hint was a fold over the symbolic allocation list): factorial 749 → 666 s, fibonacci
   1936 → 1272 s of `lake build`.
 
-## Open: B3
+## Done: B3 (2026-12-02)
 
-The overlap scan is the spec's validity predicate. Making it O(1) for fresh addresses needs the
-highest address in use cached in `BasicMemory` (an invariant-carrying field, proved equal to the
-fold over the allocations). That field would appear in every symbolic machine state, and loop
-invariants would have to state it: a cost for proof writers. Decision pending (Javier).
+`BasicMemory.allocations` is an `AllocList`: the array, the highest end address, and a proof that
+the cached value equals the fold over the array. The cache is determined by the array, so every
+`AllocList` is `AllocList.ofArray l.arr`; proofs only ever see `ofArray arr` (`push`/`set` are
+defined through `ofArray` and unfolded to it; `ofArray` itself stays folded, so the cache is never
+computed in a proof). The O(1) `push`/`set` and the fast overlap check (an address above the
+cached top overlaps nothing) are proved `@[csimp]` replacements. The only change to proofs: loop
+invariants write `allocations := AllocList.ofArray (…)`.
+
+Result (`interp` import + run): the counting loop is **linear** (8000 iterations 0.64 s, from 65 s),
+and every benchmark finishes: `loop_1e6` 85 s, `fib_iter_1e5` 10.0 s, `alloc_1e4` 0.96 s,
+`recursion_1e4` 0.73 s, `array_1e4` 1.0 s. Proof times unchanged within noise (B3 cannot simplify
+what a proof knows about a fresh address: the oracle may choose any valid address). Gate
+unchanged; `check_trusted.sh` ok.
 
 ## Plan (4.4)
 

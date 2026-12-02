@@ -25,6 +25,9 @@ attribute [minirust_unfold]
   -- memory
   AbstractByte.data AbstractByte.provenance_frag Option.bind
   ConcurrentMemory.new BasicMemory.new ConcurrentMemory.allocate BasicMemory.allocate
+  -- the allocation list: push/set unfold to `ofArray` of the updated array; `ofArray` itself stays
+  -- folded (its cached top is never computed in proofs)
+  AllocList.push AllocList.set AllocList.ofArray_arr
   BasicMemory.allocDistr BasicMemory.allocHint ConcurrentMemory.deallocate BasicMemory.deallocate
   ConcurrentMemory.store BasicMemory.store ConcurrentMemory.load BasicMemory.load
   ConcurrentMemory.deinit ConcurrentMemory.dereferenceable BasicMemory.dereferenceable
@@ -189,7 +192,7 @@ attribute [minirust_unfold] uint8_toNat_ofNat Nat.shiftRight_eq_div_pow Int.shif
 need the arithmetic facts of `allocPred_eq_true`, and unfolding this costs a case split per
 allocation). -/
 def noOverlap (mem : BasicMemory) (a : Int) (size : Size) : Bool :=
-  !mem.allocations.any (fun x => x.live && x.overlaps a size)
+  !mem.allocations.arr.any (fun x => x.live && x.overlaps a size)
 
 @[minirust_unfold] theorem allocPred_eq_true (T : Target) (mem : BasicMemory) (size : Size)
     (align : Align) (a : Int) :
@@ -202,7 +205,7 @@ def noOverlap (mem : BasicMemory) (a : Int) (size : Size) : Bool :=
   · have h1' : 0 < a := by omega
     simp only [h1, ite_false, h1', true_and]
     cases Align.isAligned align a <;> cases Int.inBounds (a + size) .Unsigned T.PTR_SIZE <;>
-      cases mem.allocations.any (fun x => x.live && x.overlaps a size) <;> simp
+      cases mem.allocations.arr.any (fun x => x.live && x.overlaps a size) <;> simp
 
 end MiniRust
 
