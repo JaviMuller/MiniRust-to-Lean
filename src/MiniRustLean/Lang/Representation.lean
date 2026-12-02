@@ -32,28 +32,159 @@ def writeSubsliceAtIndex {α : Type} (l : List α) (start : Nat) (src : List α)
 
 variable {P : Type} [DecidableEq P]
 
+/-! ## Rust's `{:?}` of types
+
+The UB message of `typed_load` prints the type with Rust's `{:?}`: the `Debug` derived for the
+spec's types (`Name { field: value, .. }` for struct-like variants, `Name(value)` for tuple-like
+ones, `Name` for unit variants), plus libspecr's own `Debug` impls: `Size(n bytes)`,
+`Align(n bytes)`, `Int` as a number, `List([a, b])`, `Map({k: v})`, `Name(n)`. libspecr's `Map`
+is an `im::HashMap`, whose `Debug` (with the `specialization` that `minirun`'s nightly build
+enables) prints the entries sorted by key (`Ord`). -/
+
 /-- Rust `{:?}` of a `Size` (libspecr: `Size(n bytes)`). -/
 def Size.debug (s : Size) : String := s!"Size({s} bytes)"
+
+/-- Rust `{:?}` of an `Align` (libspecr: `Align(n bytes)`). -/
+def Align.debug (a : Align) : String := s!"Align({a} bytes)"
+
+/-- Rust `{:?}` of a `bool`. -/
+def debugBool (b : Bool) : String := if b then "true" else "false"
+
+/-- Rust `{:?}` of an `Option`, given the `{:?}` of its content. -/
+def debugOption {α : Type} (f : α → String) : Option α → String
+  | none => "None"
+  | some a => s!"Some({f a})"
+
+/-- libspecr `List`'s `{:?}`, given the `{:?}` of each element. -/
+def debugList (elems : List String) : String := "List([" ++ ", ".intercalate elems ++ "])"
+
+/-- libspecr `Map`'s `{:?}`: entries sorted by key (`le` is Rust's `Ord` on the keys), given
+the `{:?}` of each key and value. -/
+def debugMap {K : Type} (le : K → K → Bool) (key : K → String) (entries : List (K × String)) :
+    String :=
+  let sorted := entries.mergeSort (fun a b => le a.1 b.1)
+  "Map({" ++ ", ".intercalate (sorted.map fun (k, v) => key k ++ ": " ++ v) ++ "})"
 
 /-- Rust `{:?}` of an `IntType`. -/
 def IntType.debug (it : IntType) : String :=
   let sg := match it.signed with | .Signed => "Signed" | .Unsigned => "Unsigned"
-  s!"IntType \{ signed: {sg}, size: {it.size.debug} }"
+  s!"IntType \{ signed: {sg}, size: {Size.debug it.size} }"
 
-/-- An approximation of Rust's `{:?}` rendering of a type, used in the UB message of
-`typed_load`. It follows the Debug format for integers, booleans and the outer shape of the
-other types, but abbreviates their contents, so the message can differ from `minirun`'s
-(logged in `docs/DEVIATIONS.md`; no exported test has this message). -/
+/-- Rust `{:?}` of a `TraitName` (a newtype around libspecr's `Name`). -/
+def TraitName.debug (n : TraitName) : String := s!"TraitName(Name({n.id}))"
+
+/-- Rust `{:?}` of a `TupleHeadLayout`. -/
+def TupleHeadLayout.debug (h : TupleHeadLayout) : String :=
+  s!"TupleHeadLayout \{ end: {Size.debug h.end}, align: {Align.debug h.align}, \
+    packed_align: {debugOption Align.debug h.packed_align} }"
+
+/-- Rust `{:?}` of a `LayoutStrategy`. -/
+def LayoutStrategy.debug : LayoutStrategy → String
+  | .Sized s a => s!"Sized({Size.debug s}, {Align.debug a})"
+  | .Slice s a => s!"Slice({Size.debug s}, {Align.debug a})"
+  | .TraitObject n => s!"TraitObject({n.debug})"
+  | .Tuple head tail => s!"Tuple \{ head: {head.debug}, tail: {tail.debug} }"
+
+/-- Rust `{:?}` of a list of `(Offset, Size)` pairs (unsafe cells, union chunks). -/
+def debugCells (cells : List (Offset × Size)) : String :=
+  debugList (cells.map fun (o, s) => s!"({Size.debug o}, {Size.debug s})")
+
+/-- Rust `{:?}` of an `UnsafeCellStrategy`. -/
+def UnsafeCellStrategy.debug : UnsafeCellStrategy → String
+  | .Sized cells => s!"Sized \{ cells: {debugCells cells} }"
+  | .Slice cells => s!"Slice \{ element_cells: {debugCells cells} }"
+  | .TraitObject => "TraitObject"
+  | .Tuple head tail => s!"Tuple \{ head_cells: {debugCells head}, tail_cells: {tail.debug} }"
+
+/-- Rust `{:?}` of a `PointeeInfo`. -/
+def PointeeInfo.debug (p : PointeeInfo) : String :=
+  s!"PointeeInfo \{ layout: {p.layout.debug}, inhabited: {debugBool p.inhabited}, \
+    unsafe_cells: {p.unsafe_cells.debug}, freeze: {debugBool p.freeze}, unpin: {debugBool p.unpin} }"
+
+/-- Rust `{:?}` of a `PointerMetaKind`. -/
+def PointerMetaKind.debug : PointerMetaKind → String
+  | .None => "None"
+  | .ElementCount => "ElementCount"
+  | .VTablePointer n => s!"VTablePointer({n.debug})"
+
+/-- Rust `{:?}` of a `PtrType`. -/
+def PtrType.debug : PtrType → String
+  | .Ref m p =>
+    let m := match m with | .Mutable => "Mutable" | .Immutable => "Immutable"
+    s!"Ref \{ mutbl: {m}, pointee: {p.debug} }"
+  | .Box p => s!"Box \{ pointee: {p.debug} }"
+  | .Raw k => s!"Raw \{ meta_kind: {k.debug} }"
+  | .Fn => "Fn"
+  | .VTable n => s!"VTable({n.debug})"
+
+/-- Rust's `Ord` on `(Int, Int)` (lexicographic), as `≤`. -/
+def intPairLe (a b : Int × Int) : Bool := a.1 < b.1 || (a.1 == b.1 && a.2 ≤ b.2)
+
+mutual
+/-- Rust `{:?}` of a `Discriminator`. -/
+def Discriminator.debug : Discriminator → String
+  | .Known d => s!"Known({d})"
+  | .Invalid => "Invalid"
+  | .Branch o vt fb children =>
+    s!"Branch \{ offset: {Size.debug o}, value_type: {vt.debug}, fallback: {fb.debug}, \
+      children: {debugMap intPairLe (fun (a, b) => s!"({a}, {b})") (Discriminator.childrenDebug children)} }"
+termination_by structural d => d
+
+/-- The children of a `Branch`, each with its `{:?}` (unsorted). -/
+def Discriminator.childrenDebug :
+    List ((Int × Int) × Discriminator) → List ((Int × Int) × String)
+  | [] => []
+  | (r, d) :: rest => (r, d.debug) :: Discriminator.childrenDebug rest
+termination_by structural l => l
+end
+
+mutual
+/-- Rust `{:?}` of a `Type`, as in the UB message of `typed_load` (`minirun` prints
+`format!("load at type {ty:?} …")`). -/
 def Ty.debug : Ty → String
   | .Int it => s!"Int({it.debug})"
   | .Bool => "Bool"
-  | .Ptr _ => "Ptr(..)"
-  | .Tuple fields _ _ => s!"Tuple \{ sized_fields: [{fields.length} fields], .. }"
+  | .Ptr p => s!"Ptr({p.debug})"
+  | .Tuple fields head unsized =>
+    s!"Tuple \{ sized_fields: {debugList (Ty.fieldsDebug fields)}, sized_head_layout: {head.debug}, \
+      unsized_field: {Ty.optDebug unsized} }"
   | .Array elem count => s!"Array \{ elem: {elem.debug}, count: {count} }"
   | .Slice elem => s!"Slice \{ elem: {elem.debug} }"
-  | .Union .. => "Union { .. }"
-  | .Enum .. => "Enum { .. }"
-  | .TraitObject n => s!"TraitObject(TraitName({n.id}))"
+  | .Union fields chunks size align =>
+    s!"Union \{ fields: {debugList (Ty.fieldsDebug fields)}, chunks: {debugCells chunks}, \
+      size: {Size.debug size}, align: {Align.debug align} }"
+  | .Enum variants dty discr size align =>
+    s!"Enum \{ variants: {debugMap (· ≤ ·) toString (Ty.variantsDebug variants)}, \
+      discriminant_ty: {dty.debug}, discriminator: {discr.debug}, size: {Size.debug size}, \
+      align: {Align.debug align} }"
+  | .TraitObject n => s!"TraitObject({n.debug})"
+termination_by structural t => t
+
+/-- The `(offset, type)` pairs of `Fields`, each as `{:?}`. -/
+def Ty.fieldsDebug : List (Offset × Ty) → List String
+  | [] => []
+  | (o, t) :: rest => s!"({Size.debug o}, {t.debug})" :: Ty.fieldsDebug rest
+termination_by structural l => l
+
+/-- An optional (unsized) field. -/
+def Ty.optDebug : Option Ty → String
+  | none => "None"
+  | some t => s!"Some({t.debug})"
+termination_by structural o => o
+
+/-- The variants of an enum, each with its `{:?}` (unsorted). -/
+def Ty.variantsDebug : List (Int × Variant) → List (Int × String)
+  | [] => []
+  | (k, v) :: rest => (k, Variant.debug v) :: Ty.variantsDebug rest
+termination_by structural l => l
+
+/-- Rust `{:?}` of a `Variant`. -/
+def Variant.debug : Variant → String
+  | .mk ty tagger =>
+    s!"Variant \{ ty: {ty.debug}, tagger: {debugMap (· ≤ ·) Size.debug
+      (tagger.map fun (o, it, v) => (o, s!"({it.debug}, {v})"))} }"
+termination_by structural v => v
+end
 
 /-! ## Integers and thin pointers -/
 

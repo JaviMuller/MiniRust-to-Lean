@@ -310,3 +310,45 @@ Template:
 - Decision: several constants can be abstracted; every abstracted block/function takes all
   parameters; `check_wf_eq` gets one representability hypothesis per parameter.
 - Reason: functions with several inputs (`max_3`) are specified for all inputs.
+
+## 2026-12-02: One manifest schema for every suite; Miri compared on outcome and stdout
+- Decision: every suite is normalised by its own exporter (`scripts/export_<suite>_tests.py`) into
+  the schema of `tests/minirust/manifest.json` (`tests/README.md`), and the one runner reads
+  them all. Per-suite information lives in optional fields: `oracle`, `skipped`/`reason`,
+  `dropped_flags`, `translation_cause`, `reference_alternatives`, `mismatch_class`. Exporters
+  share code by importing `export_minirust_tests.py` (build, environment, `parse_outcome`).
+- Miri's expectation (`expected`) is taken from the directory (`pass/` → `stop`, `panic/` →
+  `abort`, as MiniRust ends an uncaught panic) and, for `fail/`, from the first `error:` of
+  Miri's `.stderr`. It has no `ub_message` (Miri words UB differently), so the suite's result is
+  compared on outcome and stdout only; `interp` is still compared with `minirun` on the message.
+- Flags: `-Zmiri-tree-borrows*` → `--minirust-tree-borrows`; every other `-Zmiri-*` flag is
+  dropped and recorded. A mismatch between `minirun` and Miri is classified (`mismatch_class`):
+  aliasing model (Stacked/Tree Borrows tests and messages), a dropped flag that changes which UB
+  Miri reports (`-Zmiri-disable-validation`, `-Zmiri-disable-alignment-check`, provenance modes,
+  …), `minimize` bug (ill-formed program), `minirun` crash (libspecr `predict`, i.e.
+  int-to-pointer casts, is `unimplemented!()`), or a real difference of MiniRust's semantics.
+- `pass-dep/`, `fail-dep/` (crates.io dependencies) are skipped for now; each `minimize` run has
+  a 120 s timeout and an 8 GiB address-space limit (`fail/type-too-large` exhausted the machine).
+- Reason: one runner and one report for all suites; the flags and Miri's messages have no
+  MiniRust counterpart, and classifying the mismatches keeps model differences apart from gaps.
+
+## 2026-12-02: `minirun` runs 10 times per test; any of its results counts as agreement
+- Decision: the Miri exporter runs `minirun` 10 times on every translated program
+  (`--reference-runs`). `reference` is the first result; other distinct results go to
+  `reference_alternatives`, and the test is marked `nondeterministic`. The runner counts a result
+  equal to any of `minirun`'s results as `agree`.
+- Reason: `minirun` picks allocation addresses and schedules with an unseeded `thread_rng`
+  (libspecr `pick`), so one run is one sample. `fail/validity/dangling_ref3` reports
+  "unaligned safe pointer" in ~75% of runs and "non-dereferenceable safe pointer" in ~25%.
+  Any result `minirun` itself produces is a behaviour of the program that the spec allows.
+
+## 2026-12-02: The test oracle's allocation addresses are spread like random ones
+- Decision: `allocHint` (the address the test oracle takes) is a bump allocator that places each
+  allocation at a pseudo-random multiple of its alignment among the next `4096 / align` ones
+  (splitmix64 of the allocation's index). Theorems quantify over the oracle, so this changes no
+  semantics, only which execution the tests run.
+- Reason: rounding up to the alignment made addresses more aligned than requested, so the Miri
+  tests that rely on `minirun`'s random addresses being misaligned in at least one of 20 tries
+  (`fail/unaligned_pointers/*`) stopped normally under `interp`. Always avoiding extra alignment
+  fails the opposite test (`unaligned_ptr4`: "missed if u8 allocations are *always* at odd
+  addresses"). Only a spread of the low bits matches `minirun`'s almost-sure result in both cases.

@@ -28,7 +28,7 @@ attribute [minirust_unfold]
   -- the allocation list: push/set unfold to `ofArray` of the updated array; `ofArray` itself stays
   -- folded (its cached top is never computed in proofs)
   AllocList.push AllocList.set AllocList.ofArray_arr
-  BasicMemory.allocDistr BasicMemory.allocHint ConcurrentMemory.deallocate BasicMemory.deallocate
+  BasicMemory.allocDistr BasicMemory.allocHint BasicMemory.allocHintMix ConcurrentMemory.deallocate BasicMemory.deallocate
   ConcurrentMemory.store BasicMemory.store ConcurrentMemory.load BasicMemory.load
   ConcurrentMemory.deinit ConcurrentMemory.dereferenceable BasicMemory.dereferenceable
   BasicMemory.check_ptr ConcurrentMemory.leak_check BasicMemory.leak_check

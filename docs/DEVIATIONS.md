@@ -46,6 +46,6 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 
 | Spec item | Difference |
 | --- | --- |
-| `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | `{ty:?}` is rendered by `Ty.debug`, which follows Rust's `Debug` format only for integers and booleans and abbreviates other types. One exported test has this message with an enum type (`tests/minitest`: `enum_representation/loading_uninhabited_enum_is_ub`), so it disagrees on the message only. |
+| `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | Same text: `Ty.debug` renders Rust's derived `Debug` of the spec types with libspecr's `Debug` for `Size`, `Align`, `Int`, `List` and `Map` (entries sorted by key, as `im::HashMap` prints them on nightly). Checked on 11 exported tests (minitest `loading_uninhabited_enum_is_ub`, 10 Miri `fail/` tests); it was an abbreviation until 2026-12-02. |
 | `deallocate`: `"deallocating {:?} memory with {:?} deallocation operation"` | Same text (`AllocationKind.debug` renders the Rust `Debug` names). |
 | `mem/basic.md`: `BasicMemory { allocations: List<Allocation> }` | `Mem/Basic.lean` (`AllocList`) | The allocation list also caches the highest end address, with a proof that it equals the fold over the list | O(1) allocation for fresh addresses (`docs/perf/RUNTIME.md`, B3); the cache is determined by the list, so `AllocList.ofArray` shows a list exactly as the spec's | Permanent (proved equivalent: `AllocList.eq_ofArray`, `allocPred_eq_fast`) |
