@@ -21,14 +21,15 @@ Never write them by hand.
 | --- | --- | --- | --- | --- |
 | [`minirust/`](minirust/README.md) | MiniRust `tooling/minimize/tests` | 77 pass + 54 ub + 6 panic files = 141 cases | `.stdout`/`.stderr`, checked with `minirun` | **yes**: 141/141 translated, `minirun` agrees 141/141 |
 | [`minitest/`](minitest/README.md) | MiniRust `tooling/minitest` | 50 test modules (335 tests, 345 programs) | minitest's own assertions, `minirun` | yes |
-| [`miri/`](miri/README.md) | rust-lang/rust `src/tools/miri/tests` | pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13 | Miri's `.stdout`/`.stderr`, `minirun`, native | no |
+| [`miri/`](miri/README.md) | rust-lang/rust `src/tools/miri/tests` | pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13 | Miri's `.stdout`/`.stderr` (outcome + stdout), `minirun` | **yes**: 1196 cases, 298 translated, `minirun` = Miri on 180, `interp` = `minirun` on 217 (0 disagree) |
 | [`rustc-ui/`](rustc-ui/README.md) | rust-lang/rust `tests/ui` | 20,292 files; 3,697 run-pass, 173 run-fail | native rustc binary, `minirun` | no |
 | [`rustc-mir-opt/`](rustc-mir-opt/README.md) | rust-lang/rust `tests/mir-opt` | 390 files; 270 with `fn main` | native rustc binary, `minirun`, Miri | no |
 | [`miri-test-libstd/`](miri-test-libstd/README.md) | rust-lang/miri-test-libstd + rust-lang/rust `library` | coretests ~1.4k, alloctests ~0.8k `#[test]`s, plus alloc/std unit tests and doctests | Miri (the tests' own asserts) | no |
 
 ## Manifest format
 
-How the suites get normalised and run in Lean is the agent's decision. CLAUDE.md, "Making the
+Every suite uses this one schema, written by its exporter (`docs/DECISIONS.md`, 2026-12-02,
+"One manifest schema for every suite"). CLAUDE.md, "Making the
 test suites runnable in Lean", lists what every suite must provide: the translated program, the
 suite's own expected result, `minirun`'s reference result, and a skip/adapt reason where one
 applies. `tests/minirust/manifest.json` is the existing example; its shape is:
@@ -48,7 +49,10 @@ applies. `tests/minirust/manifest.json` is the existing example; its shape is:
     "reference": { "outcome": "ub", "ub_message": "…", "stdout": "", "stderr": "fatal error: UB: …",
                    "exit_code": 101, "time_ms": 12 },   // minirun's own result on json/: what interp is compared against
     "minirun_verified": true                            // reference == expected (else "minirun_mismatch": why)
-    // other suites add: "oracle", "skipped"/"adapted" + "reason", "translation_error"
+    // other suites add: "oracle", "skipped"/"adapted" + "reason", "translation_error",
+    // "translation_cause" (normalised minimize failure), "dropped_flags" (Miri flags without a
+    // MiniRust counterpart), "reference_alternatives" (minirun's other results over repeated
+    // runs; "nondeterministic" is then set), "mismatch_class" (why minirun ≠ the suite)
   }]
 }
 ```

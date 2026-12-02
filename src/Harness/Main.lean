@@ -12,7 +12,9 @@ lake exe minirust-lean test <manifest.json> [--filter S] [--fuel N] [--timeout S
 `test` runs the one `interp` on every translated test of a manifest (with the deterministic
 test oracle `Oracle.test` and a fuel bound) and compares outcome, UB message and stdout with
 the reference result: the manifest's `reference` (minirun's result, recorded by the exporter)
-if present, otherwise `expected` when `minirun_verified` is true. Each test lands in one
+if present, otherwise `expected` when `minirun_verified` is true; a result that equals one of
+`reference_alternatives` (minirun's other results on the same program, from repeated runs) also
+counts as `agree`. Each test lands in one
 category: `not-translated`, `skipped`, `import-error`, `unsupported`, `agree`, `disagree`,
 `nondeterministic` (a difference on a test marked `repeated`/`nondeterministic`),
 `out-of-fuel`, `timeout`.
@@ -172,8 +174,13 @@ def prepare (manifestDir : System.FilePath) (t : Json) : Prepared :=
     let reference := match (t.getObjVal? "reference").toOption with
       | some r => r
       | none => if getBool t "minirun_verified" == some true then exp else Json.null
+    -- minirun's other results on the same program (it picks addresses and schedules at random;
+    -- the exporter runs it several times): carried inside `reference` as `alternatives`.
+    let alts := ((t.getObjValAs? (Array Json) "reference_alternatives").toOption).getD #[]
+    let reference := if alts.isEmpty || reference.isNull then reference
+      else reference.setObjVal! "alternatives" (Json.arr alts)
     let minirunSuite := if exp.isNull || reference.isNull then none
-      else some (resultMatches exp reference)
+      else some (resultMatches exp reference || alts.any (resultMatches exp ·))
     let base : TestResult :=
       { id, category := "", refOutcome := (getStr reference "outcome").getD "",
         refTimeMs := getNat reference "time_ms", minirunMatchesSuite := minirunSuite,
@@ -202,6 +209,9 @@ def classify (base : TestResult) (exp reference got : Json) (unsupportedFlag : O
     | o =>
       if reference.isNull then { base with category := "disagree", detail := "no reference result" }
       else if resultMatches reference got then { base with category := "agree" }
+      else if (((reference.getObjValAs? (Array Json) "alternatives").toOption).getD #[]).any
+          (resultMatches · got) then
+        { base with category := "agree", detail := "matches another of minirun's runs" }
       else if base.nondeterministic then
         { base with category := "nondeterministic",
                     detail := s!"got {o} {repr base.ubMessage}, minirun's run {reference.compress.take 200}" }

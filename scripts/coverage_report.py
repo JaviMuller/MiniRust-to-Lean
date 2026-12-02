@@ -75,9 +75,19 @@ def main() -> None:
             "interp_time_ms": time_ms, "interp_run_ms": run_ms, "minirun_time_ms": ref_time_ms,
         })
         unsupported = collections.Counter(r["detail"] for r in results if r["category"] == "unsupported")
+        # From the manifest: why minimize failed, and why minirun differs from the suite.
+        tests = json.loads(manifest.read_text())["tests"]
+        causes = collections.Counter(t.get("translation_cause", "(no cause recorded)") for t in tests
+                                     if t.get("translation") == "failed")
+        mismatches = collections.Counter(t["mismatch_class"] for t in tests if t.get("mismatch_class"))
+        nondet_ok = sum(1 for r in results if r["category"] == "agree"
+                        and r.get("detail") == "matches another of minirun's runs")
         details[suite] = {
             "disagree": [(r["id"], r["detail"]) for r in results if r["category"] == "disagree"],
             "unsupported": unsupported.most_common(),
+            "translation_causes": causes.most_common(),
+            "minirun_mismatch_classes": mismatches.most_common(),
+            "agree_with_another_minirun_run": nondet_ok,
             "timeout": [r["id"] for r in results if r["category"] == "timeout"],
             "out_of_fuel": [r["id"] for r in results if r["category"] == "out-of-fuel"],
             "slowest": sorted(((r["wall_ms"], r.get("reference_time_ms"), r["id"]) for r in both),
@@ -113,6 +123,19 @@ def main() -> None:
             lines += ["", "Unsupported, by missing feature:", ""]
             for feat, n in d["unsupported"]:
                 lines.append(f"- {n} × {feat}")
+        if d["agree_with_another_minirun_run"]:
+            lines += ["", f"Agree with another of minirun's runs (not its first): "
+                          f"{d['agree_with_another_minirun_run']}."]
+        if d["minirun_mismatch_classes"]:
+            lines += ["", "minirun ≠ suite, by reason (the exporter's `mismatch_class`):", ""]
+            for why, n in d["minirun_mismatch_classes"]:
+                lines.append(f"- {n} × {why}")
+        if d["translation_causes"]:
+            n_causes = len(d["translation_causes"])
+            lines += ["", f"Not translated by minimize, top causes ({n_causes} distinct; all in "
+                          "`docs/coverage.json`):", ""]
+            for why, n in d["translation_causes"][:25]:
+                lines.append(f"- {n} × {why}")
         for cat, key in (("Timeouts", "timeout"), ("Out of fuel", "out_of_fuel")):
             if d[key]:
                 lines += ["", f"{cat}: " + ", ".join(f"`{t}`" for t in d[key])]
