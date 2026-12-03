@@ -189,13 +189,18 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
       still costs 1–5 s on a 1500-node goal (`Call`, `Assign AddrOf`, `Validate` the
       dearest), and `minirust_exec` runs `simp` over the whole machine at every step. Long
       programs are now the limit, not stuck proofs: `trait_object` has 324 steps (not a slow
-      `dyn` call, as first thought). The general remedy for length is compositional: a call
+      `dyn` call, as first thought) and **proves** in 2038 s without a time limit (342
+      `minirust_exec` calls, 529 s in total; step cost rises 86 → 193 s per quarter as the
+      state grows; peak RSS 9.5 GB). So ~75% of a long proof is outside the steps, presumably
+      instantiating and kernel-checking one proof term over all steps. A general remedy to try
+      first: close every k steps as an auxiliary theorem (checkpoint), so no single term spans
+      the whole run. The general remedy for length is compositional: a call
       rule that uses a proved triple of the callee instead of executing its body again at
       every call (std helpers are called many times). Proposed as the next proof-side step.
    b. Thread scheduling: deferred. The brief puts "concurrency beyond what MiniRust's
       single-thread tests need" out of scope (`docs/BRIEF.md`, Scope); the options are kept in
       open question 8 for when it comes back.
-   c. ~~`dyn` calls~~: no special cost, see a.
+   c. ~~`dyn` calls~~: no special cost; `trait_object` proves, see a.
    Rerun the probe after each change; a program that stops proving is a regression.
 2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
    `CLAUDE.md` says). `step6` was fast-forwarded into main on 2026-12-02 after the gate

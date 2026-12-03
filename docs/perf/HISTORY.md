@@ -48,7 +48,8 @@ probed proof; same-time A/Bs):
 
 Profile of the whole proof after both (`-Dprofiler=true`): interpretation (the `simp` calls of
 `minirust_exec`) 108 s, kernel type checking 49 s, tactic execution 21 s, `simp` 13 s,
-typeclass inference 7.6 s. Not helpful: clearing the `noOverlap` facts (−5%), list indexing as
+typeclass inference 7.6 s. `minirust/pass/trait_object` (324 steps, the probe's timeout) proves without a limit:
+2038 s wall, of which 529 s in the 342 `minirust_exec` calls; peak RSS 9.5 GB. Not helpful: clearing the `noOverlap` facts (−5%), list indexing as
 dsimprocs (2× slower steps).
 
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
