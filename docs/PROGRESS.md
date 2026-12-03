@@ -205,7 +205,10 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
    `CLAUDE.md` says). `step6` was fast-forwarded into main on 2026-12-02 after the gate
    (minirust 89 agree vs baseline 86, minitest 341/0 disagree, `check_trusted.sh` ok, all 12
-   proofs build, +2.4% proof time in a same-time A/B; `docs/perf/HISTORY.md`).
+   proofs build, +2.4% proof time in a same-time A/B; `docs/perf/HISTORY.md`). `step6-proof`
+   (the step-cost round) was fast-forwarded into main on 2026-12-03 after the gate (minirust
+   89 agree vs baseline 86, `check_trusted.sh` ok, 12 proofs −13% in a same-time A/B, probe
+   samples 53/55 as before).
 3. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7: 52
    minirust + 67 miri tests are `unsupported` only for that).
 
