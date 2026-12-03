@@ -501,3 +501,32 @@ Template:
   no pin outside upstream's is introduced.
 - Expected result: `stop`, or `abort` for `#[should_panic]` (nothing catches a panic in a
   MiniRust program); stdout is not compared.
+
+## 2026-12-03: Function summaries: `Leads` up to the callee's return, composed by `Leads.bind`
+- Done last, as decided (Javier, entry "Deferred" above). `Leads o I Q m` is now partial
+  correctness up to a target (every run from `m`, up to the first state in `I`, satisfies `Q`
+  if it ends before), defined by a fuel-indexed `LeadsN`; the old introduction rules are
+  theorems with the same statements, so every proof built unchanged. That makes the call rule a
+  theorem, `Leads.bind`: a run up to `R`, then runs from every `R`-state. The old inductive
+  `Leads` (a finite symbolic execution) could not be composed with a summary that is itself a
+  `Leads` up to an exit.
+- A summary of `f` (`Proof/Call.lean`) is a `Leads` from the machine right after the `Call` step
+  to `CallExit`, with everything that belongs to the callers a variable: their allocations `pre`,
+  frames `cf :: callers`, the oracle's choice counter, the output. It is proved once by symbolic
+  execution of `f`'s body in that symbolic context (recursion: by induction, the hypothesis
+  applied at the inner call), and applied at each call by `minirust_call` (regroup the
+  allocations as `pre ++ callee's`, unify, close the side conditions).
+- No separate frame theorem for `Machine.step` (that a callee's steps do not look at its
+  callers' state), against what the "Deferred" entry assumed: it would be a large proof about
+  every statement and terminator, and it is not needed, because the summary's own symbolic
+  execution would get stuck on the variables if a step looked at them. `minirust_step` now fails
+  (and leaves the goal) when symbolic execution cannot finish a step, which is where a summary's
+  execution reaches its return into the variable caller frame; that case never occurred in the
+  existing proofs (all 13 build unchanged).
+- Smallest scope that covers the examples, kept open: one thread, the basic memory model,
+  callees that do not stop the program (postcondition `False`), the caller's return place a
+  whole local (`RetSlot`). The same `Leads.bind` takes summaries with a stopping postcondition
+  (UB, panic) or for Tree Borrows when a program needs them; the definitions in `Proof/Call.lean`
+  are what would be generalised.
+- Measured on `max(max(a, b), c)`: the summary of `max` plus `main` 34 s, against 84 s by
+  symbolic execution through both calls (whose 2 × 2 paths each run the rest of `main`).

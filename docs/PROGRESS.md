@@ -2,7 +2,24 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-03, session 6)
+## Current state (2026-12-03, session 7)
+
+**Function summaries (the last item, Javier): done on branch `function-summaries`**
+(`docs/DECISIONS.md` 2026-12-03, "Function summaries"). `Leads` is partial correctness up to a
+target, with the call rule `Leads.bind`; `Proof/Call.lean` has the summary vocabulary
+(`soloMachine`, `RetSlot`, `CallExit`) and the tactics `minirust_call`, `minirust_return`,
+`minirust_no_leak` (plus `minirust_split_allocs` in `Proof/Tactic.lean`). Two new example proofs:
+- `sumTo_spec` (`Triples/SumTo.lean`, recursive `sum_to`): the summary `sumTo_summary` by
+  induction, the hypothesis applied at the recursive call; `main` prints `n (n + 1) / 2` for
+  every `n` without overflow.
+- `maxTwice_spec` (`Triples/MaxTwice.lean`): `max_summary` proved once, used at both calls of
+  `max(max(a, b), c)`; 34 s against 84 s by plain symbolic execution through both calls.
+- Gate: full `lake build` ok (15 example proofs; the 13 old ones unchanged), `check_trusted.sh`
+  ok (1766 roots). The interpreter did not change, so the suites did not either.
+- Scope (smallest that keeps the options open): one thread, basic memory model, callees that do
+  not stop the program, return place a whole local of the caller.
+
+### Earlier state (2026-12-03, session 6)
 
 **Step 7 (Tree Borrows): done, merged into main 2026-12-03 (branch `step7-tree-borrows`, fast-forward).** The memory model is
 generic, as in the spec (`docs/DECISIONS.md` 2026-12-03, Javier): `class Memory` in
@@ -227,7 +244,11 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
       single-thread tests need" out of scope (`docs/BRIEF.md`, Scope); the options are kept in
       open question 8 for when it comes back.
    c. ~~`dyn` calls~~: no special cost; `trait_object` proves, see a.
-   d. Last, after everything else (Javier): function summaries, `docs/DECISIONS.md` 2026-12-03.
+   d. Last, after everything else (Javier): function summaries. **Done 2026-12-03** (branch
+      `function-summaries`, `docs/DECISIONS.md` 2026-12-03).
+      Possible follow-ups, if a program needs them: summaries for callees that stop the program
+      (UB, panic), under Tree Borrows, or with a return place inside a local; applying them in
+      the probe's long programs (`scripts/proof_probe.py`) to cut their step cost.
    Rerun the probe after each change; a program that stops proving is a regression.
 2. **Step 6 leftovers:** none. `tests/miri-test-libstd` exported 2026-12-03
    (`scripts/export_libstd_tests.py`, `docs/DECISIONS.md` 2026-12-03): 3766 tests, 369
@@ -239,8 +260,8 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    samples 53/55 as before).
 3. Step 5: done except `int2ptr` (stays unsupported, Javier). Tree Borrows (step 7): done
    (2026-12-03).
-4. Next: function summaries (last item, Javier), unless the suites show something more
-   pressing. The most common `minimize` gaps across the suites (`cttz_nonzero`,
+4. Function summaries: done (2026-12-03). Next: ask Javier; nothing in the plan is left open
+   except `int2ptr` (stays unsupported) and the follow-ups under 1d. The most common `minimize` gaps across the suites (`cttz_nonzero`,
    `compare_bytes`, `miri_promise_symbolic_alignment`, `is_val_statically_known`, unsized
    types, floats, `__rust_dealloc`) are MiniRust's, not ours.
 
