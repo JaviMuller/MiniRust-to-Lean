@@ -3,10 +3,10 @@
 
 For a sample of tests where `interp` agrees with `minirun`, generate a Lean theorem that the
 program, under every oracle and fuel, ends with `minirun`'s outcome and stdout, and try to prove
-it by symbolic execution alone (`minirust_init`, then `minirust_step` until done), with
-`minirust.profileSteps`. Records per program: proved or not, wall time, the steps by kind, and
-for a failure the first error (where symbolic execution got stuck). Nothing here is part of the
-trusted base or of `lake build`; the files go to build/probe/.
+it by symbolic execution alone (`minirust_init`, then `minirust_run`: steps until done, with
+checkpoints), with `minirust.profileSteps`. Records per program: proved or not, wall time, the
+steps by kind, and for a failure the first error (where symbolic execution got stuck). Nothing
+here is part of the trusted base or of `lake build`; the files go to build/probe/.
 
   python3 -I scripts/proof_probe.py --results build/results-miri.json [...] [--per-suite 8]
       [--jobs 3] [--timeout 900] [--out build/probe/summary.json]
@@ -75,7 +75,7 @@ theorem probe (fuel : Nat) (o : Oracle) :
       (interp fuel prog o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
-  repeat' minirust_step
+  minirust_run
 
 end MiniRust.Probe
 """)

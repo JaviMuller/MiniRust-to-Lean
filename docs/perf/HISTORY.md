@@ -45,11 +45,14 @@ probed proof; same-time A/Bs):
 | Start | 78.7 s (`omega` 25.4 s) | 326 s | 668 s |
 | `omega` facts by shared atoms, facts' atoms cached, shape memo, recomposition by lemmas | 55.5 s (`omega` 5.4 s) | 236 s | 587 s |
 | list-literal dsimprocs, step lemma chosen by statement kind | 51.0 s | 213 s | 549.5 → 479.6 s |
+| `minirust_run` (checkpoints), close attempts only around new hypotheses | | 142 s | 467.3 → 448.6 s |
 
 Profile of the whole proof after both (`-Dprofiler=true`): interpretation (the `simp` calls of
 `minirust_exec`) 108 s, kernel type checking 49 s, tactic execution 21 s, `simp` 13 s,
 typeclass inference 7.6 s. `minirust/pass/trait_object` (324 steps, the probe's timeout) proves without a limit:
-2038 s wall, of which 529 s in the 342 `minirust_exec` calls; peak RSS 9.5 GB. Not helpful: clearing the `noOverlap` facts (−5%), list indexing as
+2038 s wall, of which 529 s in the 342 `minirust_exec` calls; peak RSS 9.5 GB. With
+checkpoints every 24 steps 1354 s (kernel 130 s), and with close attempts only around new
+hypotheses 763 s (`simp` 466 s, kernel 129 s, other tactic work 116 s instead of 683 s). Not helpful: clearing the `noOverlap` facts (−5%), list indexing as
 dsimprocs (2× slower steps).
 
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),

@@ -185,22 +185,22 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
       dsimprocs; the step lemma chosen by statement kind (`docs/perf/HISTORY.md`). Largest probed
       proof `two_pointers` 326 → 213 s; probe samples 561 → 436 s (40 small) and 1027 → 754 s
       (13 large), nothing lost; example proofs −13% and −12% in two same-time A/Bs.
-      **Left:** the kernel checks each proof term for ~21% of the time (49 s of 213 s), a step
-      still costs 1–5 s on a 1500-node goal (`Call`, `Assign AddrOf`, `Validate` the
-      dearest), and `minirust_exec` runs `simp` over the whole machine at every step. Long
-      programs are now the limit, not stuck proofs: `trait_object` has 324 steps (not a slow
-      `dyn` call, as first thought) and **proves** in 2038 s without a time limit (342
-      `minirust_exec` calls, 529 s in total; step cost rises 86 → 193 s per quarter as the
-      state grows; peak RSS 9.5 GB). So ~75% of a long proof is outside the steps, presumably
-      instantiating and kernel-checking one proof term over all steps. A general remedy to try
-      first: close every k steps as an auxiliary theorem (checkpoint), so no single term spans
-      the whole run. The general remedy for length is compositional: a call
-      rule that uses a proved triple of the callee instead of executing its body again at
-      every call (std helpers are called many times). Proposed as the next proof-side step.
+      **Long programs (2026-12-03):** most of a long proof was outside the steps' `simp`
+      (`trait_object`, 324 steps: 529 s of 2038 s). Fixed generally: `minirust_run`
+      (checkpoint theorem every 24 steps; the kernel's check of one deeply nested term grew
+      faster than the run) and close attempts only around the hypotheses a step adds
+      (`docs/DECISIONS.md` 2026-12-03). `trait_object` 2038 → 763 s; probe samples 40/40 in
+      436 → 408 s and **14/15** in 754 → 598 s on the 13 common ones (`trait_object` now within
+      the limit: 786 s; only `locks`, threads, fails); example proofs −4%.
+      **Left:** the steps' `simp` is now ~60% of a long proof (1–5 s per step on a 1500–2400-node
+      goal, `Call`, `Assign AddrOf`, `Assign Load` the dearest, growing with the state), kernel
+      ~17%. Function summaries (reusing a proved callee at each call) are deferred to the end
+      (Javier, 2026-12-03).
    b. Thread scheduling: deferred. The brief puts "concurrency beyond what MiniRust's
       single-thread tests need" out of scope (`docs/BRIEF.md`, Scope); the options are kept in
       open question 8 for when it comes back.
    c. ~~`dyn` calls~~: no special cost; `trait_object` proves, see a.
+   d. Last, after everything else (Javier): function summaries, `docs/DECISIONS.md` 2026-12-03.
    Rerun the probe after each change; a program that stops proving is a regression.
 2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
    `CLAUDE.md` says). `step6` was fast-forwarded into main on 2026-12-02 after the gate

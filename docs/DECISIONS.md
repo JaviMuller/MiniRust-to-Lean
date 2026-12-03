@@ -397,3 +397,24 @@ Template:
   prove without help after five general fixes, so the limit for real programs is the time per
   step, not missing rules; concurrency is the one construct family with no rule at all.
 
+## 2026-12-03: Checkpoints in long symbolic executions; close attempts only around new facts
+- Decision: `minirust_run k` (default 24) replaces `repeat' minirust_step` for running to the
+  end: the same steps, depth-first, but every goal reached after `k` steps is proved as a
+  separate theorem whose statement is the goal closed over its context (a checkpoint). And
+  `minirust_step` closes an impossible `Leads` branch only from the hypotheses the step added:
+  `omega` gets them plus the hypotheses connected to them through shared atoms, and
+  `minirust_contra` tries only the new ones; with no new hypothesis nothing is tried. Goals that
+  are not `Leads` goals keep the full `minirust_close`.
+- Reason: on long programs most of the time was outside the steps' `simp` (`trait_object`, 324
+  steps: 529 s of 2038 s in `simp`). One proof term nested under the binders of every step made
+  the kernel's check grow faster than the run (checkpoints: 2038 → 1354 s), and two failing
+  `omega` calls over all hypotheses (the allocations' address facts) plus `minirust_contra` ran
+  after every step (2.2 s of a 3.7 s step; 1354 → 763 s). Nothing provable is lost: the old
+  hypotheses were tried when they were added (`simp` is deterministic, so `minirust_contra`
+  gives the same answer on them); a set of linear facts with no solution has such a subset whose
+  facts are connected through shared atoms, and one inside the old hypotheses would have been
+  found already; a `Leads` target gives neither tactic anything.
+- Deferred (Javier, 2026-12-03): function summaries (prove a callee once and reuse the result at
+  each call instead of executing its body again). They need a frame property of `Machine.step`
+  (a callee's steps do not look at the caller's frames) and a call rule; to be done after
+  everything else.
