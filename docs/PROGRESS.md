@@ -2,7 +2,29 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-02, session 5)
+## Current state (2026-12-03, session 6)
+
+**Step 7 (Tree Borrows) on branch `step7-tree-borrows`, not merged yet.** The memory model is
+generic, as in the spec (`docs/DECISIONS.md` 2026-12-03, Javier): `class Memory` in
+`Mem/Memory.lean`, the basic model and Tree Borrows (`Mem/TreeBorrows/`) as instances, `interp M
+params`. The harness runs `--minirust-tree-borrows[-implicit-writes]` on the Tree Borrows model.
+- Suites: **minirust 141/141 agree** (was 89, plus the 52 Tree Borrows tests); **miri 254/298**
+  (was 217; the 44 left are `int2ptr`); minitest 343/343 non-skipped (was 341 + 2
+  nondeterministic); rustc-ui and rustc-mir-opt unchanged. 0 real disagreements anywhere.
+- The test oracle now schedules threads round-robin (the hint of `Machine::step`'s `pick`; no
+  semantic change): four spin-waiting Tree Borrows tests ran out of fuel before. Side effect:
+  interp finds the race in all five racy minitest `data_race` programs (each asserts
+  `has_data_race`); the minitest exporter now runs `minirun` 32 times on such programs, as
+  minitest does, and records its other results (`reference_alternatives`).
+- Proof side: `Proof/TreeBorrows.lean` puts the Tree Borrows definitions and its instance's
+  methods (one equation each) in `minirust_unfold`, and the lemmas they need in
+  `minirust_simps`. Example `frozenWrite_spec` (13th example proof, 15 s): UB under Tree Borrows.
+- Measured on the generic basic model before Tree Borrows: example proofs +0.7%, probe +5.3%
+  wall (`docs/DECISIONS.md` 2026-12-03).
+- Before merging into main: the gate (suites against `build/pre-tb/` results: done, no
+  regression; full build; `check_trusted.sh`; the 12 example proofs).
+
+### Earlier state (2026-12-02, session 5)
 
 **Plan steps 1–4: done; step 5 done except `int2ptr` (open question 2); step 6 (wider corpora)
 in progress (branch `step6`, merged into main 2026-12-02):** five suites exported and run (table under "Pass rates",
@@ -209,8 +231,10 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    (the step-cost round) was fast-forwarded into main on 2026-12-03 after the gate (minirust
    89 agree vs baseline 86, `check_trusted.sh` ok, 12 proofs −13% in a same-time A/B, probe
    samples 53/55 as before).
-3. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7: 52
-   minirust + 67 miri tests are `unsupported` only for that).
+3. Step 5: done except `int2ptr` (stays unsupported, Javier). Tree Borrows (step 7): ported on
+   `step7-tree-borrows` (2026-12-03); merge after the gate.
+4. After Tree Borrows: `tests/miri-test-libstd` with the approach Javier approved (feasibility
+   check first), then function summaries (last).
 
 ## Open questions for Javier
 
@@ -264,9 +288,9 @@ _From `docs/COVERAGE.md` (regenerate with `python3 -I scripts/coverage_report.py
 
 | Suite | Translated by minimize | minirun = suite expectation | interp = minirun (agreement) | interp = suite expectation |
 | --- | --- | --- | --- | --- |
-| minirust | 141/141 | 141/141 | 89/141 (0 disagree, 52 unsupported, 0 import errors) | 89/141 |
-| minitest | 344/344 | 333/333 | 341/344 (0 disagree, 2 nondeterministic, 1 skipped) | 333/344 |
-| miri | 298/1032 (164 skipped) | 180/298 | 217/298 (0 disagree, 81 unsupported) | 148/298 |
-| rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (0 disagree, 8 unsupported) | 947/1021 |
+| minirust | 141/141 | 141/141 | 141/141 (0 disagree, 0 unsupported, 0 import errors) | 141/141 |
+| minitest | 344/344 | 333/333 | 343/344 (0 disagree, 0 nondeterministic, 1 skipped) | 333/344 |
+| miri | 298/1032 (164 skipped) | 180/298 | 254/298 (0 disagree, 44 unsupported: int2ptr) | 180/298 |
+| rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (1 "disagree": `long-while`, where `minirun` timed out after 1 h; 8 unsupported) | 947/1021 |
 | rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 unsupported, 5 out-of-fuel) | 172/183 |
 | miri-test-libstd | — | — | — | — |

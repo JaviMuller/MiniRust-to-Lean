@@ -6,41 +6,39 @@ Translated: among the cases given to minimize (cases skipped before translation,
 
 | Suite | Cases | Translated by minimize | minirun = suite | interp = minirun (agreement) | interp = suite | agree | disagree | nondeterministic | unsupported | out-of-fuel | timeout | import-error | skipped | not-translated | interp time | interp import+run | minirun time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 89/141 (63.1%) | 89/141 (63.1%) | 89 | 0 | 0 | 52 | 0 | 0 | 0 | 0 | 0 | 3.6 s | 0.6 s | 3.6 s |
-| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 341/344 (99.1%) | 333/344 (96.8%) | 341 | 0 | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 12.1 s | 0.1 s | 2.3 s |
-| miri | 1196 | 298/1032 (28.9%) | 180/298 (60.4%) | 217/298 (72.8%) | 148/298 (49.7%) | 217 | 0 | 0 | 81 | 0 | 0 | 0 | 164 | 734 | 8.2 s | 0.2 s | 2.2 s |
-| rustc-ui | 4177 | 1021/3575 (28.6%) | 946/1021 (92.7%) | 1012/1021 (99.1%) | 947/1021 (92.8%) | 1012 | 1 | 0 | 8 | 0 | 0 | 0 | 602 | 2554 | 116.5 s | 54.2 s | 421.4 s |
-| rustc-mir-opt | 273 | 183/268 (68.3%) | 172/183 (94.0%) | 177/183 (96.7%) | 172/183 (94.0%) | 177 | 0 | 0 | 1 | 5 | 0 | 0 | 5 | 85 | 352.7 s | 340.6 s | 1511.2 s |
+| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6.4 s | 0.8 s | 4.7 s |
+| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 343/344 (99.7%) | 333/344 (96.8%) | 343 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 13.7 s | 0.1 s | 3.8 s |
+| miri | 1196 | 298/1032 (28.9%) | 180/298 (60.4%) | 254/298 (85.2%) | 180/298 (60.4%) | 254 | 0 | 0 | 44 | 0 | 0 | 0 | 164 | 734 | 12.7 s | 0.4 s | 1.7 s |
+| rustc-ui | 4177 | 1021/3575 (28.6%) | 946/1021 (92.7%) | 1012/1021 (99.1%) | 947/1021 (92.8%) | 1012 | 1 | 0 | 8 | 0 | 0 | 0 | 602 | 2554 | 66.9 s | 33.8 s | 3721.5 s |
+| rustc-mir-opt | 273 | 183/268 (68.3%) | 172/183 (94.0%) | 177/183 (96.7%) | 172/183 (94.0%) | 177 | 0 | 0 | 1 | 5 | 0 | 0 | 5 | 85 | 213.1 s | 205.8 s | 1511.2 s |
 
-Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 89 tests, 16 jobs, minitest 343 tests, 8 jobs, miri 231 tests, 6 jobs, rustc-ui 1021 tests, 6 jobs, rustc-mir-opt 183 tests, 6 jobs.
+Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 141 tests, 16 jobs, minitest 343 tests, 16 jobs, miri 298 tests, 6 jobs, rustc-ui 1021 tests, 1 jobs, rustc-mir-opt 183 tests, 6 jobs.
 
 ## minirust
 
 Disagreements: none.
 
-Unsupported, by missing feature:
-
-- 52 × machine flag --minirust-tree-borrows
-
 Slowest (interp / minirun wall time):
 
-- `ub/ptr_byte_order_matters`: 307 ms / 842 ms
-- `pass/stdlib_mir`: 180 ms / 689 ms
-- `pass/slice`: 62 ms / 300 ms
-- `pass/closure_iterator_combinator`: 57 ms / 285 ms
-- `pass/catch_unwind`: 53 ms / 55 ms
+- `ub/ptr_byte_order_matters`: 376 ms / 842 ms
+- `pass/stdlib_mir`: 215 ms / 689 ms
+- `pass/slice`: 79 ms / 300 ms
+- `pass/closure_iterator_combinator`: 72 ms / 285 ms
+- `pass/ops`: 59 ms / 194 ms
 
 ## minitest
 
 Disagreements: none.
 
+Agree with another of minirun's runs (not its first): 4.
+
 Slowest (interp / minirun wall time):
 
-- `enum_representation/ill_formed_discriminator_overlaps.0`: 49 ms / 7 ms
-- `compute_align/mismatched_meta_ill_formed.0`: 46 ms / 5 ms
-- `compute_size/mismatched_meta_ill_formed_sized.0`: 45 ms / 7 ms
-- `blocks/unwind_block_non_exist.0`: 44 ms / 11 ms
-- `call/call_arg_abi.0`: 44 ms / 10 ms
+- `enum_representation/larger_sized_tag_works.0`: 51 ms / 17 ms
+- `expose/requires_pointer.0`: 49 ms / 11 ms
+- `atomic/atomic_load_success.0`: 48 ms / 6 ms
+- `align/deref_overaligned.0`: 48 ms / 6 ms
+- `trait_object/dynamic_dispatch.0`: 47 ms / 9 ms
 
 ## miri
 
@@ -48,8 +46,7 @@ Disagreements: none.
 
 Unsupported, by missing feature:
 
-- 67 × machine flag --minirust-tree-borrows
-- 14 × int2ptr (PointerWithExposedProvenance): angelic predict
+- 44 × int2ptr (PointerWithExposedProvenance): angelic predict
 
 minirun ≠ suite, by reason (the exporter's `mismatch_class`):
 
@@ -91,16 +88,16 @@ Not translated by minimize, top causes (139 distinct; all in `docs/coverage.json
 
 Slowest (interp / minirun wall time):
 
-- `fail/alloc/alloc_error_handler`: 58 ms / 125 ms
-- `pass/align_repeat_into_packed_field`: 52 ms / 249 ms
-- `fail/validity/box-custom-alloc-invalid-alloc`: 47 ms / 59 ms
-- `fail/validity/box-custom-alloc-dangling-ptr`: 47 ms / 54 ms
-- `fail/unaligned_pointers/unaligned_ptr4`: 46 ms / 28 ms
+- `fail/alloc/alloc_error_handler`: 73 ms / 94 ms
+- `fail/dangling_pointers/deref_dangling_box`: 72 ms / 1 ms
+- `fail/both_borrows/return_invalid_shr_tuple.tree`: 70 ms / 3 ms
+- `fail/dangling_pointers/deref_dangling_ref`: 68 ms / 3 ms
+- `fail/both_borrows/shr_frozen_violation2.tree`: 68 ms / 2 ms
 
 ## rustc-ui
 
 Disagreements:
-- `for-loop-while/long-while`: got stop none / stdout "", reference {"outcome":"timeout","time_ms":300151}
+- `for-loop-while/long-while`: got stop none / stdout "", reference {"outcome":"timeout","time_ms":3600234}
 
 Unsupported, by missing feature:
 
@@ -146,11 +143,11 @@ Not translated by minimize, top causes (116 distinct; all in `docs/coverage.json
 
 Slowest (interp / minirun wall time):
 
-- `for-loop-while/long-while`: 50485 ms / 300151 ms
-- `closures/many-closures`: 2113 ms / 113445 ms
-- `parser/slowparse-string`: 234 ms / 83 ms
-- `parser/slowparse-bstring`: 226 ms / 92 ms
-- `delegation/generics/mapping/trait-to-trait-pass`: 168 ms / 874 ms
+- `for-loop-while/long-while`: 31786 ms / 3600234 ms
+- `closures/many-closures`: 1083 ms / 113445 ms
+- `parser/slowparse-bstring`: 115 ms / 92 ms
+- `parser/slowparse-string`: 104 ms / 83 ms
+- `consts/const-bitshift-rhs-inference`: 90 ms / 684 ms
 
 ## rustc-mir-opt
 
@@ -199,8 +196,8 @@ Out of fuel: `early_otherwise_branch`, `inline/cycle`, `inline/inline_cycle`, `i
 
 Slowest (interp / minirun wall time):
 
-- `inline/cycle`: 112743 ms / 300118 ms
-- `inline/inline_cycle`: 78640 ms / 300121 ms
-- `inline/inline_cycle_generic`: 75869 ms / 300120 ms
-- `early_otherwise_branch`: 46998 ms / 300105 ms
-- `inline/issue_106141`: 25637 ms / 300089 ms
+- `inline/cycle`: 70242 ms / 300118 ms
+- `inline/inline_cycle_generic`: 46381 ms / 300120 ms
+- `inline/inline_cycle`: 46180 ms / 300121 ms
+- `early_otherwise_branch`: 28075 ms / 300105 ms
+- `inline/issue_106141`: 14366 ms / 300089 ms

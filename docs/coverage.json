@@ -7,13 +7,13 @@
    "translated": 141,
    "minirun_matches_suite": 141,
    "minirun_compared": 141,
-   "agree": 89,
-   "interp_matches_suite": 89,
+   "agree": 141,
+   "interp_matches_suite": 141,
    "categories": {
-    "agree": 89,
+    "agree": 141,
     "disagree": 0,
     "nondeterministic": 0,
-    "unsupported": 52,
+    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -21,10 +21,10 @@
     "not-translated": 0
    },
    "jobs": 16,
-   "timed_tests": 89,
-   "interp_time_ms": 3633,
-   "interp_run_ms": 597,
-   "minirun_time_ms": 3646
+   "timed_tests": 141,
+   "interp_time_ms": 6425,
+   "interp_run_ms": 834,
+   "minirun_time_ms": 4682
   },
   {
    "suite": "minitest",
@@ -33,12 +33,12 @@
    "translated": 344,
    "minirun_matches_suite": 333,
    "minirun_compared": 333,
-   "agree": 341,
+   "agree": 343,
    "interp_matches_suite": 333,
    "categories": {
-    "agree": 341,
+    "agree": 343,
     "disagree": 0,
-    "nondeterministic": 2,
+    "nondeterministic": 0,
     "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
@@ -46,11 +46,11 @@
     "skipped": 1,
     "not-translated": 0
    },
-   "jobs": 8,
+   "jobs": 16,
    "timed_tests": 343,
-   "interp_time_ms": 12108,
-   "interp_run_ms": 131,
-   "minirun_time_ms": 2325
+   "interp_time_ms": 13685,
+   "interp_run_ms": 120,
+   "minirun_time_ms": 3815
   },
   {
    "suite": "miri",
@@ -59,13 +59,13 @@
    "translated": 298,
    "minirun_matches_suite": 180,
    "minirun_compared": 298,
-   "agree": 217,
-   "interp_matches_suite": 148,
+   "agree": 254,
+   "interp_matches_suite": 180,
    "categories": {
-    "agree": 217,
+    "agree": 254,
     "disagree": 0,
     "nondeterministic": 0,
-    "unsupported": 81,
+    "unsupported": 44,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -73,10 +73,10 @@
     "not-translated": 734
    },
    "jobs": 6,
-   "timed_tests": 231,
-   "interp_time_ms": 8194,
-   "interp_run_ms": 242,
-   "minirun_time_ms": 2152
+   "timed_tests": 298,
+   "interp_time_ms": 12661,
+   "interp_run_ms": 400,
+   "minirun_time_ms": 1711
   },
   {
    "suite": "rustc-ui",
@@ -98,11 +98,11 @@
     "skipped": 602,
     "not-translated": 2554
    },
-   "jobs": 6,
+   "jobs": 1,
    "timed_tests": 1021,
-   "interp_time_ms": 116506,
-   "interp_run_ms": 54245,
-   "minirun_time_ms": 421448
+   "interp_time_ms": 66919,
+   "interp_run_ms": 33830,
+   "minirun_time_ms": 3721531
   },
   {
    "suite": "rustc-mir-opt",
@@ -126,54 +126,13 @@
    },
    "jobs": 6,
    "timed_tests": 183,
-   "interp_time_ms": 352726,
-   "interp_run_ms": 340640,
+   "interp_time_ms": 213100,
+   "interp_run_ms": 205812,
    "minirun_time_ms": 1511218
   }
  ],
  "details": {
   "minirust": {
-   "disagree": [],
-   "unsupported": [
-    [
-     "machine flag --minirust-tree-borrows",
-     52
-    ]
-   ],
-   "translation_causes": [],
-   "minirun_mismatch_classes": [],
-   "agree_with_another_minirun_run": 0,
-   "timeout": [],
-   "out_of_fuel": [],
-   "slowest": [
-    [
-     307,
-     842,
-     "ub/ptr_byte_order_matters"
-    ],
-    [
-     180,
-     689,
-     "pass/stdlib_mir"
-    ],
-    [
-     62,
-     300,
-     "pass/slice"
-    ],
-    [
-     57,
-     285,
-     "pass/closure_iterator_combinator"
-    ],
-    [
-     53,
-     55,
-     "pass/catch_unwind"
-    ]
-   ]
-  },
-  "minitest": {
    "disagree": [],
    "unsupported": [],
    "translation_causes": [],
@@ -183,29 +142,65 @@
    "out_of_fuel": [],
    "slowest": [
     [
+     376,
+     842,
+     "ub/ptr_byte_order_matters"
+    ],
+    [
+     215,
+     689,
+     "pass/stdlib_mir"
+    ],
+    [
+     79,
+     300,
+     "pass/slice"
+    ],
+    [
+     72,
+     285,
+     "pass/closure_iterator_combinator"
+    ],
+    [
+     59,
+     194,
+     "pass/ops"
+    ]
+   ]
+  },
+  "minitest": {
+   "disagree": [],
+   "unsupported": [],
+   "translation_causes": [],
+   "minirun_mismatch_classes": [],
+   "agree_with_another_minirun_run": 4,
+   "timeout": [],
+   "out_of_fuel": [],
+   "slowest": [
+    [
+     51,
+     17,
+     "enum_representation/larger_sized_tag_works.0"
+    ],
+    [
      49,
-     7,
-     "enum_representation/ill_formed_discriminator_overlaps.0"
-    ],
-    [
-     46,
-     5,
-     "compute_align/mismatched_meta_ill_formed.0"
-    ],
-    [
-     45,
-     7,
-     "compute_size/mismatched_meta_ill_formed_sized.0"
-    ],
-    [
-     44,
      11,
-     "blocks/unwind_block_non_exist.0"
+     "expose/requires_pointer.0"
     ],
     [
-     44,
-     10,
-     "call/call_arg_abi.0"
+     48,
+     6,
+     "atomic/atomic_load_success.0"
+    ],
+    [
+     48,
+     6,
+     "align/deref_overaligned.0"
+    ],
+    [
+     47,
+     9,
+     "trait_object/dynamic_dispatch.0"
     ]
    ]
   },
@@ -213,12 +208,8 @@
    "disagree": [],
    "unsupported": [
     [
-     "machine flag --minirust-tree-borrows",
-     67
-    ],
-    [
      "int2ptr (PointerWithExposedProvenance): angelic predict",
-     14
+     44
     ]
    ],
    "translation_causes": [
@@ -814,29 +805,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     58,
-     125,
+     73,
+     94,
      "fail/alloc/alloc_error_handler"
     ],
     [
-     52,
-     249,
-     "pass/align_repeat_into_packed_field"
+     72,
+     1,
+     "fail/dangling_pointers/deref_dangling_box"
     ],
     [
-     47,
-     59,
-     "fail/validity/box-custom-alloc-invalid-alloc"
+     70,
+     3,
+     "fail/both_borrows/return_invalid_shr_tuple.tree"
     ],
     [
-     47,
-     54,
-     "fail/validity/box-custom-alloc-dangling-ptr"
+     68,
+     3,
+     "fail/dangling_pointers/deref_dangling_ref"
     ],
     [
-     46,
-     28,
-     "fail/unaligned_pointers/unaligned_ptr4"
+     68,
+     2,
+     "fail/both_borrows/shr_frozen_violation2.tree"
     ]
    ]
   },
@@ -844,7 +835,7 @@
    "disagree": [
     [
      "for-loop-while/long-while",
-     "got stop none / stdout \"\", reference {\"outcome\":\"timeout\",\"time_ms\":300151}"
+     "got stop none / stdout \"\", reference {\"outcome\":\"timeout\",\"time_ms\":3600234}"
     ]
    ],
    "unsupported": [
@@ -1354,29 +1345,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     50485,
-     300151,
+     31786,
+     3600234,
      "for-loop-while/long-while"
     ],
     [
-     2113,
+     1083,
      113445,
      "closures/many-closures"
     ],
     [
-     234,
-     83,
-     "parser/slowparse-string"
-    ],
-    [
-     226,
+     115,
      92,
      "parser/slowparse-bstring"
     ],
     [
-     168,
-     874,
-     "delegation/generics/mapping/trait-to-trait-pass"
+     104,
+     83,
+     "parser/slowparse-string"
+    ],
+    [
+     90,
+     684,
+     "consts/const-bitshift-rhs-inference"
     ]
    ]
   },
@@ -1519,27 +1510,27 @@
    ],
    "slowest": [
     [
-     112743,
+     70242,
      300118,
      "inline/cycle"
     ],
     [
-     78640,
-     300121,
-     "inline/inline_cycle"
-    ],
-    [
-     75869,
+     46381,
      300120,
      "inline/inline_cycle_generic"
     ],
     [
-     46998,
+     46180,
+     300121,
+     "inline/inline_cycle"
+    ],
+    [
+     28075,
      300105,
      "early_otherwise_branch"
     ],
     [
-     25637,
+     14366,
      300089,
      "inline/issue_106141"
     ]
