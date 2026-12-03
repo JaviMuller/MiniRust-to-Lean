@@ -1,4 +1,5 @@
 import MiniRustLean.Interp
+import MiniRustLean.Mem.TreeBorrows.Memory
 import MiniRustLean.Frontend.Json
 
 /-!
@@ -6,6 +7,13 @@ import MiniRustLean.Frontend.Json
 
 ```
 lake exe minirust-lean run <program.json> [machine flags] [--fuel N]   # run one program, minirun-style
+```
+
+Machine flags are `minirun`'s: `--minirust-tree-borrows` runs the Tree Borrows memory model
+(`interp TreeBorrowsMemory`), `--minirust-tree-borrows-implicit-writes` (after it) enables its
+implicit writes; without them the basic model runs (`interp BasicMemory ()`).
+
+```
 lake exe minirust-lean test <manifest.json> [--filter S] [--fuel N] [--timeout S] [--jobs N] [--out F]
 ```
 
@@ -30,9 +38,36 @@ open MiniRust Lean
 
 namespace Harness
 
-/-- Machine flags we support: none yet. Tree Borrows is plan step 7. -/
+/-- `MinirustMachineConfig::consume_arg` (`tooling/miniutil/src/cli.rs`) over a test's machine
+flags: `none` for the basic memory model, the Tree Borrows parameters otherwise. -/
+def parseMachineFlags (flags : List String) : Except String (Option TreeBorrowsParams) :=
+  flags.foldlM (init := none) fun cfg f =>
+    match f with
+    | "" => pure cfg
+    | "--minirust-tree-borrows" => pure (some {})
+    | "--minirust-tree-borrows-implicit-writes" =>
+      match cfg with
+      | some params => pure (some { params with implicit_writes := true })
+      | none =>
+        throw "--minirust-tree-borrows must be set before --minirust-tree-borrows-implicit-writes"
+    | f => throw s!"unknown machine flag {f}"
+
+/-- The machine flags we cannot run, if any. -/
 def unsupportedFlag? (flags : List String) : Option String :=
-  flags.find? (fun f => f != "")
+  match parseMachineFlags flags with
+  | .error e => some e
+  | .ok _ => none
+
+/-- Run `prog` with the memory model of the machine flags: the outcome, stdout and stderr. -/
+def runInterp (cfg : Option TreeBorrowsParams) (fuel : Nat) (prog : Program) :
+    Outcome × String × String :=
+  match cfg with
+  | none =>
+    let (o, m) := interp BasicMemory () fuel prog Oracle.test
+    (o, m.stdout, m.stderr)
+  | some params =>
+    let (o, m) := interp TreeBorrowsMemory params fuel prog Oracle.test
+    (o, m.stdout, m.stderr)
 
 /-- minirun's rendering of an outcome (`tooling/miniutil/src/cli.rs`). -/
 def renderOutcome : Outcome → String
@@ -73,15 +108,15 @@ def loadProgram (path : System.FilePath) : IO (Except String Program) := do
   pure (MiniRust.Json.parseProgram s)
 
 def cmdRun (path : String) (flags : List String) (fuel : Nat) : IO UInt32 := do
-  if let some f := unsupportedFlag? flags then
-    IO.eprintln s!"interp: unsupported machine flag {f}"
-    return 2
+  let cfg ← match parseMachineFlags flags with
+    | .ok cfg => pure cfg
+    | .error e => IO.eprintln s!"interp: {e}"; return 2
   match ← loadProgram path with
   | .error e => IO.eprintln s!"import error: {e}"; return 2
   | .ok prog =>
-    let (o, m) := interp BasicMemory () fuel prog (Oracle.test)
-    IO.print m.stdout
-    IO.eprint m.stderr
+    let (o, stdout, stderr) := runInterp cfg fuel prog
+    IO.print stdout
+    IO.eprint stderr
     match o with
     | .term .MachineStop => return 0
     | o => IO.eprintln (renderOutcome o); return 101
@@ -89,18 +124,20 @@ def cmdRun (path : String) (flags : List String) (fuel : Nat) : IO UInt32 := do
 /-- `run-one`: run one program and print the result as a JSON object (for `test`). With
 `--import-only`, only import it (for tests whose machine flags are not supported yet, so that
 the importer is still checked on them). -/
-def cmdRunOne (path : String) (fuel : Nat) (importOnly : Bool) : IO UInt32 := do
+def cmdRunOne (path : String) (flags : List String) (fuel : Nat) (importOnly : Bool) :
+    IO UInt32 := do
   let t0 ← IO.monoMsNow
+  let cfg := (parseMachineFlags flags).toOption.join
   let r ← match ← loadProgram path with
     | .error e => pure (Json.mkObj [("import_error", e)])
     | .ok prog =>
       if importOnly then pure (Json.mkObj [("imported", true)]) else
-      let (o, m) := interp BasicMemory () fuel prog (Oracle.test)
+      let (o, stdout, stderr) := runInterp cfg fuel prog
       let msg : Option String := match o with
         | .unsupported f | .noBehavior f | .specPanic f | .term (.IllFormed f) => some f
         | _ => none
       pure (Json.mkObj [("outcome", outcomeName o), ("ub_message", Lean.toJson (ubMessageOf o)),
-        ("message", Lean.toJson msg), ("stdout", m.stdout), ("stderr", m.stderr)])
+        ("message", Lean.toJson msg), ("stdout", stdout), ("stderr", stderr)])
   -- `interp` is pure: the JSON above is only built once its result has been computed.
   let r := r.setObjVal! "time_ms" (Lean.toJson ((← IO.monoMsNow) - t0))
   IO.println r.compress
@@ -154,7 +191,7 @@ inductive Prepared where
   /-- Run the program in a child process. `unsupportedFlag`: only import it, then report
   the test as `unsupported` for that machine flag. -/
   | run (base : TestResult) (json : System.FilePath) (expected reference : Json)
-      (unsupportedFlag : Option String)
+      (flags : List String) (unsupportedFlag : Option String)
 
 /-- A test whose result depends on nondeterministic choices (minitest's repeated-run assertions
 and thread scheduling): `minirun` picks at random and `interp` with the fixed test oracle, so a
@@ -188,7 +225,7 @@ def prepare (manifestDir : System.FilePath) (t : Json) : Prepared :=
     let flags := ((t.getObjValAs? (List String) "machine_flags").toOption).getD []
     match getStr t "json" with
     | none => .done { base with category := "import-error", detail := "no json" }
-    | some j => .run base (manifestDir / j) exp reference (unsupportedFlag? flags)
+    | some j => .run base (manifestDir / j) exp reference flags (unsupportedFlag? flags)
 
 /-- Classify the result `got` that `run-one` printed. -/
 def classify (base : TestResult) (exp reference got : Json) (unsupportedFlag : Option String) :
@@ -236,11 +273,13 @@ structure Running where
   start : Nat
 
 def spawnTest (exe : System.FilePath) (fuel : Nat) (idx : Nat) (base : TestResult)
-    (json : System.FilePath) (exp reference : Json) (unsupportedFlag : Option String) :
-    IO Running := do
+    (json : System.FilePath) (exp reference : Json) (flags : List String)
+    (unsupportedFlag : Option String) : IO Running := do
   let importOnly := if unsupportedFlag.isSome then #["--import-only"] else #[]
+  let machineFlags := (flags.filter (· != "")).toArray
   let child ← IO.Process.spawn
-    { cmd := exe.toString, args := #["run-one", json.toString, "--fuel", toString fuel] ++ importOnly,
+    { cmd := exe.toString,
+      args := #["run-one", json.toString, "--fuel", toString fuel] ++ importOnly ++ machineFlags,
       stdout := .piped, stderr := .null, stdin := .null }
   let start ← IO.monoMsNow
   let out ← IO.asTask (prio := .dedicated) do
@@ -274,19 +313,21 @@ def cmdTest (manifest : String) (filter : Option String) (fuel : Nat) (out : Opt
   let report (r : TestResult) : IO Unit :=
     IO.println s!"{r.category}\t{r.id}\t{r.wallMs}ms\t{r.detail.take 160}"
   let mut results : Array (Option TestResult) := Array.replicate tests.size none
-  let mut pending : List (Nat × TestResult × System.FilePath × Json × Json × Option String) := []
+  let mut pending :
+      List (Nat × TestResult × System.FilePath × Json × Json × List String × Option String) := []
   for h : i in [0:tests.size] do
     match prepare dir tests[i] with
     | .done r => results := results.set! i (some r); report r
-    | .run base json exp reference f => pending := pending ++ [(i, base, json, exp, reference, f)]
+    | .run base json exp reference flags f =>
+      pending := pending ++ [(i, base, json, exp, reference, flags, f)]
   let mut running : Array Running := #[]
   while !pending.isEmpty || !running.isEmpty do
     while running.size < max jobs 1 do
       match pending with
       | [] => break
-      | (i, base, json, exp, reference, f) :: rest =>
+      | (i, base, json, exp, reference, flags, f) :: rest =>
         pending := rest
-        running := running.push (← spawnTest exe fuel i base json exp reference f)
+        running := running.push (← spawnTest exe fuel i base json exp reference flags f)
     IO.sleep 2
     let now ← IO.monoMsNow
     let mut still : Array Running := #[]
@@ -346,8 +387,10 @@ def main (args : List String) : IO UInt32 := do
   | "run-one" :: rest =>
     let o := parseFlags rest {}
     match o.rest with
-    | [path] => cmdRunOne path o.fuel o.importOnly
-    | _ => IO.eprintln "usage: minirust-lean run-one <program.json> [--fuel N] [--import-only]"; return 2
+    | path :: flags => cmdRunOne path flags o.fuel o.importOnly
+    | _ =>
+      IO.eprintln "usage: minirust-lean run-one <program.json> [machine flags] [--fuel N] [--import-only]"
+      return 2
   | "test" :: rest =>
     let o := parseFlags rest {}
     match o.rest with

@@ -11,7 +11,6 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | Spec file / item | Lean definition | Difference | Why | Plan |
 | --- | --- | --- | --- | --- |
 | `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
-| `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 7 | Plan step 7 |
 
 ## Performance reformulations (proved equivalent)
 
@@ -47,9 +46,16 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Size::bytes().is_power_of_two()` (`IntType::check_wf`) | `isPowerOfTwo`, by halving (at most 128 times) | Structural, so that the well-formedness check reduces by `rfl`; equal to the spec below `2 ^ 128` (an `IntType` size is at most 16 bytes in practice; larger sizes fail `valid_size`). |
 | `sort_by_key` on fields (`Type::check_wf` for tuples) | `sortByOffset` (stable insertion sort) | Same order (both stable); structural, unlike `List.mergeSort`. |
 | `current == before` in `AtomicCompareExchange` (derived `PartialEq` on `Value`) | `expectInt current == expectInt before` | Both are values of the integer type `ret_ty` (checked just before), so both are `Value::Int`; `Value` has no `BEq` instance. |
+| `pick` of the next thread in `Machine::step` | `MonadPick.pick` with the thread after the active one (cyclically) as the test oracle's hint | The hint has no semantic meaning (see `pick` above). With it, `Oracle.test` schedules the enabled threads round-robin, so that a thread spinning on an atomic cannot starve the others (until 2026-12-03 the hint was the active thread, which never switched while it stayed enabled). |
 | `pick` in `lock_release` (which blocked thread gets the lock) | `MonadPick.pick` with the first blocked thread as the test oracle's hint | The hint has no semantic meaning (see `pick` above). |
 | libspecr `Set<ThreadId>` (`synchronized_threads`) | `List ThreadId` without duplicates (`syncThread`) | Only membership is used. |
 | `PartialEq` on `Type` and `Discriminator` (used by `check_wf`) | `Ty.beq`, `Discriminator.beq` and helpers | Structurally recursive (`termination_by structural`), so that proofs and `rfl` can evaluate them; same results as above. |
+| Tree Borrows `&mut self` methods of `Node` and `Permission` (`mem/tree_borrows/tree.md`, `state_machine.md`) | Pure functions returning the new node or permission (`Result Node`, `Result Permission`) | When an access finds UB partway, the spec has already changed part of the tree; the Lean function returns only the error, so the machine keeps the tree from before the access. Not observable: UB ends the execution. `TreeBorrowsMemory.reborrow` and `release_protector` write the allocation back once at the end, likewise. |
+| The loops over `self.children` in `Node::access`, `Node::release_protector` and `contains_strong_protector_preventing_deallocation` | Mutually recursive helpers on the child list (`accessChildren`, `releaseChildren`, `anyChildPreventsDeallocation`) | Same order (child 0 first) and the same `sub_path`; structural recursion instead of `partial`. |
+| Tree Borrows `Node::permissions: List<Permission>` | `Array Permission` | One entry per byte of the allocation; `mutate_at` out of range panics in both (`Outcome.specPanic`). |
+| `TreeBorrowsProvenance = (AllocId, Path)` | `BasicProvenance Path` (a pair `AllocId × Path`) | The basic model's provenance with the path as its extra. |
+| `TreeBorrowsParams` (`memory.md`) | Defined in `Mem/TreeBorrows/ReborrowSettings.lean` | `ReborrowSettings::new` takes it, and that module comes first. |
+| `ReborrowSettings::new`'s `vtable_lookup: impl Fn(ThinPointer) -> VTable` | `ThinPointer P → Result VTable` | The closure `Memory.retag_ptr` receives, passed on (see `vtable_lookup` above). |
 
 ## Message texts
 
