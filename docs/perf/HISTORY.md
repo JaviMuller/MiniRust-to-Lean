@@ -68,6 +68,12 @@ same-time A/B): 40/40 proved on both; 385.9 s on `main`, 406.4 s generic (+5.3%)
 symbolic steps 215.5 → 217.0 s (+0.7%): the rest (≈ 1–2 s per program) is outside the steps,
 presumably checking the larger terms (`extra` fields, the `M` and instance arguments).
 
+Tree Borrows on top (2026-12-03, `--jobs 4`, against the generic run above, not same-time): the
+12 basic-model examples 426.2 s (436.7 s; −2.4%, within noise), so the Tree Borrows lemmas added
+to `minirust_simps` and the arity guards of the list dsimprocs cost nothing measurable;
+`frozenWrite_spec` (Tree Borrows, 15 steps) 16.6 s. Suites (import + run): minirust 834 ms with
+its 52 Tree Borrows tests now running (769 ms before them), Miri 400 ms (359 ms).
+
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
 6:54 (general step lemmas), 6:35 (integration), 3:40 (lazy unfolding).
 

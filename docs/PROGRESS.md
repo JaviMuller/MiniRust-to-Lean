@@ -4,7 +4,7 @@ _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file
 
 ## Current state (2026-12-03, session 6)
 
-**Step 7 (Tree Borrows) on branch `step7-tree-borrows`, not merged yet.** The memory model is
+**Step 7 (Tree Borrows): done, merged into main 2026-12-03 (branch `step7-tree-borrows`, fast-forward).** The memory model is
 generic, as in the spec (`docs/DECISIONS.md` 2026-12-03, Javier): `class Memory` in
 `Mem/Memory.lean`, the basic model and Tree Borrows (`Mem/TreeBorrows/`) as instances, `interp M
 params`. The harness runs `--minirust-tree-borrows[-implicit-writes]` on the Tree Borrows model.
@@ -21,8 +21,10 @@ params`. The harness runs `--minirust-tree-borrows[-implicit-writes]` on the Tre
   `minirust_simps`. Example `frozenWrite_spec` (13th example proof, 15 s): UB under Tree Borrows.
 - Measured on the generic basic model before Tree Borrows: example proofs +0.7%, probe +5.3%
   wall (`docs/DECISIONS.md` 2026-12-03).
-- Before merging into main: the gate (suites against `build/pre-tb/` results: done, no
-  regression; full build; `check_trusted.sh`; the 12 example proofs).
+- Gate before the merge: suites against the results before Tree Borrows (no test stopped
+  agreeing; minirust also against `docs/perf/baseline-minirust.json`: 86 → 141), full build,
+  `check_trusted.sh` ok (1576 roots, both memory instances among them), the 12 basic-model
+  proofs 426.2 s vs 436.7 s before (`docs/perf/HISTORY.md`).
 
 ### Earlier state (2026-12-02, session 5)
 
@@ -231,8 +233,8 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    (the step-cost round) was fast-forwarded into main on 2026-12-03 after the gate (minirust
    89 agree vs baseline 86, `check_trusted.sh` ok, 12 proofs −13% in a same-time A/B, probe
    samples 53/55 as before).
-3. Step 5: done except `int2ptr` (stays unsupported, Javier). Tree Borrows (step 7): ported on
-   `step7-tree-borrows` (2026-12-03); merge after the gate.
+3. Step 5: done except `int2ptr` (stays unsupported, Javier). Tree Borrows (step 7): done
+   (2026-12-03).
 4. After Tree Borrows: `tests/miri-test-libstd` with the approach Javier approved (feasibility
    check first), then function summaries (last).
 
