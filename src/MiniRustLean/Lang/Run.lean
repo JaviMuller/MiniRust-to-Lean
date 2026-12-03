@@ -70,7 +70,10 @@ def step : MachineM M Unit := do
   -- Update current thread.
   let m ← get
   let distr : IntDistribution := { start := 0, «end» := m.threads.length, divisor := 1 }
-  let active ← MonadPick.pick distr m.active_thread (fun id =>
+  -- The hint (no semantic meaning, `docs/DEVIATIONS.md`) is the thread after the active one,
+  -- so that the deterministic test oracle schedules the enabled threads round-robin (fairly: a
+  -- thread spinning on an atomic cannot starve the others).
+  let active ← MonadPick.pick distr (((m.active_thread + 1) % m.threads.length : Nat) : Int) (fun id =>
     if id < 0 then false else
     match m.threads[id.toNat]? with
     | some thread => thread.state == .Enabled

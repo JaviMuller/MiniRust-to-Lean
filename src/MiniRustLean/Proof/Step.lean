@@ -59,7 +59,7 @@ theorem step_run'_single (o : Oracle) (m : Machine M) (t : Thread M) (f : StackF
   simp only [Machine.step, MachineM.run'_bind, MachineM.run'_get, MachineM.bindK_ok, hany,
     Bool.not_true, Bool.false_eq_true, ite_false, reset_data_race_tracking, MachineM.run'_set,
     MachineM.run'_pure, ConcurrentMemory.reset_accesses, hlen, hact]
-  rw [show ((1 : Nat) : Int) = 1 from rfl, show ((0 : Nat) : Int) = 0 from rfl,
+  rw [show ((1 : Nat) : Int) = 1 from rfl, show (((0 + 1) % 1 : Nat) : Int) = 0 from rfl,
     MachineM.run'_pick_zero]
   dsimp only
   rw [MachineM.bindK_ite]
