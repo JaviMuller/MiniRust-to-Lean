@@ -192,7 +192,9 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
       `dyn` call, as first thought). The general remedy for length is compositional: a call
       rule that uses a proved triple of the callee instead of executing its body again at
       every call (std helpers are called many times). Proposed as the next proof-side step.
-   b. Thread scheduling: needs a design decision first (open question 8).
+   b. Thread scheduling: deferred. The brief puts "concurrency beyond what MiniRust's
+      single-thread tests need" out of scope (`docs/BRIEF.md`, Scope); the options are kept in
+      open question 8 for when it comes back.
    c. ~~`dyn` calls~~: no special cost, see a.
    Rerun the probe after each change; a program that stops proving is a regression.
 2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
@@ -234,7 +236,8 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    (locks, atomics, spawn/join) need splitting; (c) invariant-based reasoning (rely-guarantee
    or Owicki–Gries) over the step logic. (b) keeps proofs automatic and is the closest to the
    current tactics; (c) is the general method. 1.4% of the agreeing suite programs use threads
-   (almost all in minitest). Which direction, and is it a priority now?
+   (almost all in minitest). Which direction, when it is in scope? (Deferred for now: the
+   brief's Scope puts concurrency out of scope.)
 
 ## Environment (2026-12-01: x86_64 Linux under WSL, 16 cores; 2026-11-28: arm64 macOS)
 
