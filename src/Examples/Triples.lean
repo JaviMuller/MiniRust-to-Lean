@@ -11,6 +11,8 @@ import Examples.Triples.Point
 import Examples.Triples.Option
 import Examples.Triples.Heap
 import Examples.Triples.FrozenWrite
+import Examples.Triples.SumTo
+import Examples.Triples.MaxTwice
 
 /-!
 # Example triples (plan steps 1–2)
@@ -23,5 +25,8 @@ The proofs go through the program logic of `MiniRustLean.Proof.Exec`, never thro
 `partialCorrect_of_init` runs `Machine.init`, then `minirust_step` takes one `Machine.step` at a
 time (`Leads.step`), with every oracle answer generalised to a variable `a_k` whose validity
 condition (range, alignment, no overlap) is a hypothesis.
+
+`SumTo` and `MaxTwice` use function summaries (`MiniRustLean.Proof.Call`): a callee proved once
+(`sumTo_summary` by induction, `max_summary`) and applied at each call by `minirust_call`.
 -/
 

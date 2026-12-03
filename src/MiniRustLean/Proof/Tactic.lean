@@ -33,14 +33,27 @@ partial def innermostPick (e : Expr) : Option Expr := do
     if let some q := innermostPick a then return q
   return p
 
-/-- The name `a_k` for the answer to the `k`-th pick. -/
+/-- A choice index `base + n₁ + n₂ + …` (numerals `nᵢ`): its base and the sum of the numerals. -/
+partial def splitOffset (k : Expr) : Expr × Nat :=
+  match k.nat? <|> k.rawNatLit? with
+  | some n => (mkNatLit 0, n)
+  | none =>
+    if k.isAppOfArity ``HAdd.hAdd 6 then
+      match k.appArg!.nat? <|> k.appArg!.rawNatLit? with
+      | some n => let (b, m) := splitOffset k.appFn!.appArg!; (b, m + n)
+      | none => (k, 0)
+    else (k, 0)
+
+/-- The name `a_k` for the answer to the `k`-th pick; `a_c_n` for the pick at `c + n` when the
+choice counter is a variable `c` (in a summary or a loop invariant). -/
 def pickName (p : Expr) : MetaM Name := do
   let k ← instantiateMVars p.getAppArgs[1]!
-  match k.nat? with
-  | some n => return Name.mkSimple s!"a_{n}"
-  | none => match k.rawNatLit? with
-    | some n => return Name.mkSimple s!"a_{n}"
-    | none => return `a
+  let (base, n) := splitOffset k
+  if base.nat? == some 0 || base.rawNatLit? == some 0 then return Name.mkSimple s!"a_{n}"
+  if base.isFVar then
+    let b := (← base.fvarId!.getDecl).userName.eraseMacroScopes
+    return Name.mkSimple s!"a_{b}_{n}"
+  return `a
 
 /-- Generalise one innermost oracle answer; `none` if there is none. -/
 def genOnePick (g : MVarId) : MetaM (Option MVarId) := g.withContext do
@@ -477,13 +490,24 @@ the step is closed from the hypotheses (`minirust_close`); for a goal that is st
 goal, only around the hypotheses the step added (`closeNew`), and not at all if it added none:
 its target gives `omega` and `minirust_contra` nothing, and the older hypotheses were tried when
 they were added. On long runs the attempts over all hypotheses (the allocations' address facts)
-cost more than the step's `simp`. -/
+cost more than the step's `simp`. Fails, leaving the goal as it was, when symbolic execution
+cannot finish the step (the step's code is left in the goal), e.g. a return into a caller whose
+frame is a variable at the end of a function summary (`Proof/Call.lean`), so that
+`repeat' minirust_step` stops there. -/
 elab "minirust_step" : tactic => do
   let g :: rest ← getGoals | throwError "minirust_step: no goals"
   let before ← g.withContext do
     return (← getLCtx).foldl (init := ({} : Std.HashSet FVarId)) fun s d => s.insert d.fvarId
   setGoals [g]
+  let s ← saveState
   evalTactic (← `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches_open)))
+  -- A step that symbolic execution cannot finish (e.g. into a caller whose frame is a variable,
+  -- after a summarised callee returned) fails, so that `repeat minirust_step` stops before it.
+  for g' in ← getGoals do
+    unless ← g'.isAssigned do
+      if isStuck (← instantiateMVars (← g'.getType)) then
+        s.restore
+        throwError "minirust_step: symbolic execution of the step is stuck"
   let mut out := #[]
   for g' in ← getGoals do
     if ← g'.isAssigned then continue
@@ -583,5 +607,67 @@ elab "minirust_run" k:(num)? : tactic => do
   for g in gs do
     rest := rest ++ (← runSegments k g)
   setGoals rest.toList
+
+-- Function summaries (`Proof/Call.lean`) --------------------------------------------------
+
+/-- The elements of a list literal `[a, b, …]`, with the element type (`none` if `e` is not one). -/
+partial def listLit? (e : Expr) : MetaM (Option (Expr × List Expr)) := do
+  let e ← instantiateMVars e
+  if e.isAppOfArity ``List.nil 1 then return some (e.appArg!, [])
+  if e.isAppOfArity ``List.cons 3 then
+    match ← listLit? e.appArg! with
+    | some (ty, xs) => return some (ty, e.appFn!.appArg! :: xs)
+    | none => return none
+  return none
+
+/-- Regroup the allocation list of the goal's machine, `h₁ :: … :: hₘ :: (l ++ [x₁, …, xₙ])` or a
+literal `[x₁, …, xₙ]`, as `pre ++ [xₙ₋ₖ₊₁, …, xₙ]`: the callee's `k` entry allocations last, as in
+the entry machine of a summary (`pre ++ [entry allocations]`), so that the two unify. (The first
+form is what a caller's allocations look like after an earlier summarised call: the caller's,
+then the dead `junk` of that call, then the new ones.) -/
+elab "minirust_split_allocs " k:num : tactic => withMainContext do
+  let k := k.getNat
+  let tgt ← instantiateMVars (← getMainTarget)
+  let some ofArr := tgt.find? (fun e => e.isAppOfArity ``AllocList.ofArray 3)
+    | throwError "minirust_split_allocs: no allocation list in the goal"
+  let arr := ofArr.appArg!
+  unless arr.isAppOfArity ``List.toArray 2 do
+    throwError "minirust_split_allocs: the allocations are not a list"
+  let l := arr.appArg!
+  -- `l = h₁ :: … :: hₘ :: tail`
+  let mut heads : Array Expr := #[]
+  let mut tail := l
+  while tail.isAppOfArity ``List.cons 3 do
+    heads := heads.push tail.appFn!.appArg!
+    tail := tail.appArg!
+  let ty ← instantiateMVars ((← inferType l).appArg!)
+  let mkLit (ys : List Expr) : MetaM Expr :=
+    ys.foldrM (fun y acc => mkAppM ``List.cons #[y, acc]) (mkApp (mkConst ``List.nil [Level.zero]) ty)
+  -- the allocations to split: the end of the literal `l`, or the literal after `l₀ ++`
+  let (base?, xs) ← if tail.isAppOfArity ``List.nil 1 then pure (none, heads.toList)
+    else if tail.isAppOfArity ``HAppend.hAppend 6 then
+      let some (_, xs) ← listLit? tail.appArg!
+        | throwError "minirust_split_allocs: the allocations do not end with a list literal"
+      pure (some tail.appFn!.appArg!, xs)
+    else throwError "minirust_split_allocs: the allocations do not end with a list literal"
+  unless k ≤ xs.length do throwError "minirust_split_allocs: fewer than {k} allocations at the end"
+  let l₂ ← mkLit (xs.drop (xs.length - k))
+  let pre ← match base? with
+    | none => mkLit (xs.take (xs.length - k))
+    | some l₀ =>
+      let body ← if xs.length == k then pure l₀
+        else mkAppM ``HAppend.hAppend #[l₀, ← mkLit (xs.take (xs.length - k))]
+      heads.foldrM (fun h acc => mkAppM ``List.cons #[h, acc]) body
+  let new ← mkAppM ``HAppend.hAppend #[pre, l₂]
+  -- `l = new` by reassociating
+  let pfm ← mkFreshExprMVar (← mkEq l new)
+  let gs ← Lean.Elab.Term.TermElabM.run' <| Lean.Elab.Tactic.run pfm.mvarId! <| evalTactic
+    (← `(tactic| simp only [List.append_assoc, List.cons_append, List.nil_append, List.append_nil]))
+  unless gs.isEmpty do throwError "minirust_split_allocs: could not regroup the allocations"
+  -- (`simp` may prove it by `rfl`, whose inferred type would forget the regrouping)
+  let pf ← mkExpectedTypeHint (← instantiateMVars pfm) (← mkEq l new)
+  let r ← (← getMainGoal).rewrite tgt pf
+  let g ← (← getMainGoal).replaceTargetEq r.eNew r.eqProof
+  replaceMainGoal (g :: r.mvarIds)
 
 end MiniRust.Tactic

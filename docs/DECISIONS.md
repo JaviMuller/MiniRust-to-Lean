@@ -477,3 +477,27 @@ Template:
 - Found on the way: the list-literal dsimprocs of `Proof/Unfold.lean` panicked (`appArg!`) on a
   partial application matching their pattern; they now check the arity first (no change on full
   applications).
+
+## 2026-12-03: miri-test-libstd: one program per test, from an adapted copy of the test crates
+- Decision (Javier, after a feasibility probe): export `coretests` and `alloctests` (not the
+  `std` unit tests or doctests) with `scripts/export_libstd_tests.py`; `minirun` is the oracle
+  interp is compared against; Miri is not run as a second oracle.
+- One program per `#[test]`, not one translation per crate as first proposed: `minimize`
+  translates everything reachable from `main` and aborts the whole translation on the first
+  unsupported function, so a crate-wide program with ~3,600 tests would not translate at all.
+  Per test, a crate root with only the test's top-level module and the helper modules (those
+  without tests) compiles in seconds.
+- Tests are listed by the test expansion of `minimize` as rustc (`--test -Zunpretty=expanded`),
+  not by scanning the source: macro-generated tests (`float_test!`, `panic_cases!`, …) and
+  nested modules are included, and `#[ignore]`/`#[should_panic]` come from rustc. Translation
+  uses `--cfg miri` (Miri's view of the suite, e.g. its `cfg_attr(miri, ignore)`) and
+  `--cfg test` (as libtest's `--test`).
+- Adaptation of a copy under `build/` (the vendored tree is not edited): `#[test]` →
+  `#[cfg_attr(minirust_list, test)]`, tests and modules `pub(crate)`, a generated `main` that
+  calls the test (unwrapping a `Result`).
+- Dependencies: `rand`, `rand_core`, `rand_xorshift` are fetched by cargo and built with
+  `minimize` as rustc; the exporter fails unless every package has the version and checksum of
+  the vendored `library/Cargo.lock` (cargo picked a newer `rand_core` until it was pinned), so
+  no pin outside upstream's is introduced.
+- Expected result: `stop`, or `abort` for `#[should_panic]` (nothing catches a panic in a
+  MiniRust program); stdout is not compared.

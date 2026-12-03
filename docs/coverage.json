@@ -129,6 +129,32 @@
    "interp_time_ms": 213100,
    "interp_run_ms": 205812,
    "minirun_time_ms": 1511218
+  },
+  {
+   "suite": "miri-test-libstd",
+   "total": 3766,
+   "attempted": 3369,
+   "translated": 369,
+   "minirun_matches_suite": 369,
+   "minirun_compared": 369,
+   "agree": 369,
+   "interp_matches_suite": 369,
+   "categories": {
+    "agree": 369,
+    "disagree": 0,
+    "nondeterministic": 0,
+    "unsupported": 0,
+    "out-of-fuel": 0,
+    "timeout": 0,
+    "import-error": 0,
+    "skipped": 397,
+    "not-translated": 3000
+   },
+   "jobs": 12,
+   "timed_tests": 369,
+   "interp_time_ms": 20341,
+   "interp_run_ms": 1231,
+   "minirun_time_ms": 14166
   }
  ],
  "details": {
@@ -1533,6 +1559,411 @@
      14366,
      300089,
      "inline/issue_106141"
+    ]
+   ]
+  },
+  "miri-test-libstd": {
+   "disagree": [],
+   "unsupported": [],
+   "translation_causes": [
+    [
+     "unsupported intrinsic `cttz_nonzero`",
+     492
+    ],
+    [
+     "unsupported intrinsic `compare_bytes`",
+     321
+    ],
+    [
+     "foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`",
+     265
+    ],
+    [
+     "unsupported intrinsic `is_val_statically_known`",
+     205
+    ],
+    [
+     "unsized type not supported",
+     179
+    ],
+    [
+     "type not supported: f64",
+     136
+    ],
+    [
+     "MIR intrinsic not supported: CopyNonOverlapping",
+     131
+    ],
+    [
+     "foreign function `alloc::alloc::__rust_dealloc`",
+     125
+    ],
+    [
+     "type not supported: f32",
+     110
+    ],
+    [
+     "unsupported intrinsic `carrying_mul_add`",
+     65
+    ],
+    [
+     "type not supported: f16",
+     65
+    ],
+    [
+     "unsupported intrinsic `ctlz`",
+     60
+    ],
+    [
+     "unsupported intrinsic `copy`",
+     59
+    ],
+    [
+     "type not supported: f128",
+     50
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }",
+     49
+    ],
+    [
+     "foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`",
+     49
+    ],
+    [
+     "minimize panic in constant.rs: unsupported!",
+     43
+    ],
+    [
+     "unsupported intrinsic `saturating_add`",
+     41
+    ],
+    [
+     "unsupported intrinsic `saturating_sub`",
+     40
+    ],
+    [
+     "cast not supported: PointerCoercion(ClosureFnPointer(Safe))",
+     37
+    ],
+    [
+     "unsupported intrinsic `typed_swap_nonoverlapping`",
+     33
+    ],
+    [
+     "unsupported intrinsic `bswap`",
+     28
+    ],
+    [
+     "foreign function `alloc::alloc::__rust_alloc`",
+     26
+    ],
+    [
+     "unsupported intrinsic `atomic_load`",
+     25
+    ],
+    [
+     "foreign function `alloc::alloc::__rust_alloc_zeroed`",
+     25
+    ],
+    [
+     "invalid aggregate type: Ptr(Box)",
+     24
+    ],
+    [
+     "unsupported intrinsic `disjoint_bitor`",
+     20
+    ],
+    [
+     "Constant Unions are currently not supported!",
+     18
+    ],
+    [
+     "Terminator not supported: terminate(abi)",
+     14
+    ],
+    [
+     "unsupported intrinsic `ctlz_nonzero`",
+     14
+    ],
+    [
+     "unsupported intrinsic `select_unpredictable`",
+     13
+    ],
+    [
+     "unsupported intrinsic `rotate_right`",
+     13
+    ],
+    [
+     "unsupported intrinsic `rotate_left`",
+     12
+    ],
+    [
+     "unsupported intrinsic `carryless_mul`",
+     12
+    ],
+    [
+     "minimize panic in enums.rs: internal error: entered unreachable code",
+     11
+    ],
+    [
+     "type not supported: Coroutine",
+     10
+    ],
+    [
+     "unsupported intrinsic `atomic_fence`",
+     9
+    ],
+    [
+     "Function pointers are currently not supported",
+     9
+    ],
+    [
+     "Place Projection not supported: Subslice { from: 1, to: 0, from_end: true }",
+     9
+    ],
+    [
+     "unsupported intrinsic `bitreverse`",
+     9
+    ],
+    [
+     "unsupported intrinsic `atomic_xadd`",
+     8
+    ],
+    [
+     "unsupported intrinsic `unchecked_funnel_shr`",
+     8
+    ],
+    [
+     "unsupported intrinsic `atomic_cxchgweak`",
+     7
+    ],
+    [
+     "unsupported intrinsic `write_bytes`",
+     7
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 0, min_length: 2, from_end: false }",
+     6
+    ],
+    [
+     "Place Projection not supported: Subslice { from: 0, to: 1, from_end: true }",
+     6
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 0, min_length: 3, from_end: false }",
+     5
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 0, min_length: 8, from_end: false }",
+     5
+    ],
+    [
+     "unsupported intrinsic `cttz`",
+     5
+    ],
+    [
+     "unsupported intrinsic `unchecked_funnel_shl`",
+     5
+    ],
+    [
+     "unsupported intrinsic `type_id_eq`",
+     4
+    ],
+    [
+     "unsupported intrinsic `atomic_xor`",
+     4
+    ],
+    [
+     "unsupported intrinsic `simd_splat`",
+     4
+    ],
+    [
+     "minimize out of memory (limit 8 GiB)",
+     4
+    ],
+    [
+     "unsupported intrinsic `atomic_xsub`",
+     4
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 1, min_length: 1, from_end: true }",
+     4
+    ],
+    [
+     "foreign function `std::hint::spin_loop::miri_spin_loop`",
+     4
+    ],
+    [
+     "unsupported intrinsic `atomic_cxchg`",
+     3
+    ],
+    [
+     "unsupported intrinsic `atomic_store`",
+     3
+    ],
+    [
+     "minimize panic in rvalue.rs: called `Option::unwrap()` on a `None` value",
+     3
+    ],
+    [
+     "unsupported intrinsic `black_box`",
+     3
+    ],
+    [
+     "unsupported intrinsic `atomic_xchg`",
+     2
+    ],
+    [
+     "unsupported intrinsic `atomic_umin`",
+     2
+    ],
+    [
+     "unsupported intrinsic `atomic_umax`",
+     2
+    ],
+    [
+     "unsupported intrinsic `atomic_and`",
+     2
+    ],
+    [
+     "unsupported intrinsic `atomic_or`",
+     2
+    ],
+    [
+     "unsupported intrinsic `atomic_max`",
+     2
+    ],
+    [
+     "foreign function `alloc::alloc::__rust_realloc`",
+     2
+    ],
+    [
+     "Unsupported super trait unsizing coercion",
+     2
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 6, min_length: 16, from_end: false }",
+     2
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 0, min_length: 4, from_end: false }",
+     2
+    ],
+    [
+     "unsupported intrinsic `caller_location`",
+     2
+    ],
+    [
+     "unsupported intrinsic `atomic_nand`",
+     1
+    ],
+    [
+     "unsupported intrinsic `atomic_min`",
+     1
+    ],
+    [
+     "unsupported intrinsic `const_allocate`",
+     1
+    ],
+    [
+     "unsupported intrinsic `const_deallocate`",
+     1
+    ],
+    [
+     "minimize timed out",
+     1
+    ],
+    [
+     "cast not supported: Subtype",
+     1
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 7, min_length: 16, from_end: false }",
+     1
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 6, min_length: 8, from_end: false }",
+     1
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 4, min_length: 8, from_end: false }",
+     1
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 9, min_length: 16, from_end: false }",
+     1
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 1, min_length: 16, from_end: false }",
+     1
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 8, min_length: 16, from_end: false }",
+     1
+    ],
+    [
+     "rustc: can't type-check body",
+     1
+    ],
+    [
+     "rustc error: cannot find function `\u2026` in module `\u2026`",
+     1
+    ],
+    [
+     "foreign function `libc::unix::free`",
+     1
+    ],
+    [
+     "Place Projection not supported: Subslice { from: 1, to: 4, from_end: false }",
+     1
+    ],
+    [
+     "Place Projection not supported: ConstantIndex { offset: 1, min_length: 3, from_end: false }",
+     1
+    ],
+    [
+     "foreign function `libc::unix::pthread_detach`",
+     1
+    ],
+    [
+     "foreign function `libc::unix::pthread_attr_setstacksize`",
+     1
+    ],
+    [
+     "foreign function `libc::unix::linux_like::linux::syscall`",
+     1
+    ]
+   ],
+   "minirun_mismatch_classes": [],
+   "agree_with_another_minirun_run": 0,
+   "timeout": [],
+   "out_of_fuel": [],
+   "slowest": [
+    [
+     187,
+     2736,
+     "coretests/iter/traits/iterator/test_eq_by"
+    ],
+    [
+     118,
+     794,
+     "coretests/iter/test_multi_iter"
+    ],
+    [
+     109,
+     1591,
+     "alloctests/str/test_iterator_clone"
+    ],
+    [
+     99,
+     782,
+     "alloctests/str/test_is_whitespace"
+    ],
+    [
+     98,
+     532,
+     "coretests/num/bignum/test_ord"
     ]
    ]
   }

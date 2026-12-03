@@ -44,4 +44,10 @@ minirust_program heapProg from "rust/heap.json" abstracting 1001 as v
 -- `rust/frozen_write.rs` (Tree Borrows): a write through a raw pointer made from `&x`.
 minirust_program frozenWrite from "rust/frozen_write.json"
 
+-- Function summaries (`MiniRustLean.Proof.Call`).
+-- `rust/sum_to.rs`: `print(sum_to(n))`, `sum_to` recursive (`n + sum_to(n - 1)`).
+minirust_program sumToProg from "rust/sum_to.json" abstracting 100 as n
+-- `rust/max_twice.rs`: `print(max(max(a, b), c))`, `max` not inlined.
+minirust_program maxTwiceProg from "rust/max_twice.json" abstracting 1001 as a, 1002 as b, 1003 as c
+
 end MiniRust.Examples

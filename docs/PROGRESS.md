@@ -19,6 +19,9 @@ params`. The harness runs `--minirust-tree-borrows[-implicit-writes]` on the Tre
 - Proof side: `Proof/TreeBorrows.lean` puts the Tree Borrows definitions and its instance's
   methods (one equation each) in `minirust_unfold`, and the lemmas they need in
   `minirust_simps`. Example `frozenWrite_spec` (13th example proof, 15 s): UB under Tree Borrows.
+- `tests/miri-test-libstd` exported (the sixth and last suite): one program per `#[test]` of
+  coretests/alloctests, 369 of 3369 translated; `interp` = `minirun` = libtest's expectation on
+  all 369.
 - Measured on the generic basic model before Tree Borrows: example proofs +0.7%, probe +5.3%
   wall (`docs/DECISIONS.md` 2026-12-03).
 - Gate before the merge: suites against the results before Tree Borrows (no test stopped
@@ -226,8 +229,9 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    c. ~~`dyn` calls~~: no special cost; `trait_object` proves, see a.
    d. Last, after everything else (Javier): function summaries, `docs/DECISIONS.md` 2026-12-03.
    Rerun the probe after each change; a program that stops proving is a regression.
-2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
-   `CLAUDE.md` says). `step6` was fast-forwarded into main on 2026-12-02 after the gate
+2. **Step 6 leftovers:** none. `tests/miri-test-libstd` exported 2026-12-03
+   (`scripts/export_libstd_tests.py`, `docs/DECISIONS.md` 2026-12-03): 3766 tests, 369
+   translated, `interp` = `minirun` = expectation on all 369. `step6` was fast-forwarded into main on 2026-12-02 after the gate
    (minirust 89 agree vs baseline 86, minitest 341/0 disagree, `check_trusted.sh` ok, all 12
    proofs build, +2.4% proof time in a same-time A/B; `docs/perf/HISTORY.md`). `step6-proof`
    (the step-cost round) was fast-forwarded into main on 2026-12-03 after the gate (minirust
@@ -235,8 +239,10 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    samples 53/55 as before).
 3. Step 5: done except `int2ptr` (stays unsupported, Javier). Tree Borrows (step 7): done
    (2026-12-03).
-4. After Tree Borrows: `tests/miri-test-libstd` with the approach Javier approved (feasibility
-   check first), then function summaries (last).
+4. Next: function summaries (last item, Javier), unless the suites show something more
+   pressing. The most common `minimize` gaps across the suites (`cttz_nonzero`,
+   `compare_bytes`, `miri_promise_symbolic_alignment`, `is_val_statically_known`, unsized
+   types, floats, `__rust_dealloc`) are MiniRust's, not ours.
 
 ## Open questions for Javier
 
@@ -295,4 +301,4 @@ _From `docs/COVERAGE.md` (regenerate with `python3 -I scripts/coverage_report.py
 | miri | 298/1032 (164 skipped) | 180/298 | 254/298 (0 disagree, 44 unsupported: int2ptr) | 180/298 |
 | rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (1 "disagree": `long-while`, where `minirun` timed out after 1 h; 8 unsupported) | 947/1021 |
 | rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 unsupported, 5 out-of-fuel) | 172/183 |
-| miri-test-libstd | — | — | — | — |
+| miri-test-libstd | 369/3369 (397 skipped) | 369/369 | 369/369 (0 disagree) | 369/369 |

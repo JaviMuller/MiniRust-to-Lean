@@ -11,8 +11,9 @@ Translated: among the cases given to minimize (cases skipped before translation,
 | miri | 1196 | 298/1032 (28.9%) | 180/298 (60.4%) | 254/298 (85.2%) | 180/298 (60.4%) | 254 | 0 | 0 | 44 | 0 | 0 | 0 | 164 | 734 | 12.7 s | 0.4 s | 1.7 s |
 | rustc-ui | 4177 | 1021/3575 (28.6%) | 946/1021 (92.7%) | 1012/1021 (99.1%) | 947/1021 (92.8%) | 1012 | 1 | 0 | 8 | 0 | 0 | 0 | 602 | 2554 | 66.9 s | 33.8 s | 3721.5 s |
 | rustc-mir-opt | 273 | 183/268 (68.3%) | 172/183 (94.0%) | 177/183 (96.7%) | 172/183 (94.0%) | 177 | 0 | 0 | 1 | 5 | 0 | 0 | 5 | 85 | 213.1 s | 205.8 s | 1511.2 s |
+| miri-test-libstd | 3766 | 369/3369 (11.0%) | 369/369 (100.0%) | 369/369 (100.0%) | 369/369 (100.0%) | 369 | 0 | 0 | 0 | 0 | 0 | 0 | 397 | 3000 | 20.3 s | 1.2 s | 14.2 s |
 
-Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 141 tests, 16 jobs, minitest 343 tests, 16 jobs, miri 298 tests, 6 jobs, rustc-ui 1021 tests, 1 jobs, rustc-mir-opt 183 tests, 6 jobs.
+Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 141 tests, 16 jobs, minitest 343 tests, 16 jobs, miri 298 tests, 6 jobs, rustc-ui 1021 tests, 1 jobs, rustc-mir-opt 183 tests, 6 jobs, miri-test-libstd 369 tests, 12 jobs.
 
 ## minirust
 
@@ -201,3 +202,43 @@ Slowest (interp / minirun wall time):
 - `inline/inline_cycle`: 46180 ms / 300121 ms
 - `early_otherwise_branch`: 28075 ms / 300105 ms
 - `inline/issue_106141`: 14366 ms / 300089 ms
+
+## miri-test-libstd
+
+Disagreements: none.
+
+Not translated by minimize, top causes (92 distinct; all in `docs/coverage.json`):
+
+- 492 × unsupported intrinsic `cttz_nonzero`
+- 321 × unsupported intrinsic `compare_bytes`
+- 265 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
+- 205 × unsupported intrinsic `is_val_statically_known`
+- 179 × unsized type not supported
+- 136 × type not supported: f64
+- 131 × MIR intrinsic not supported: CopyNonOverlapping
+- 125 × foreign function `alloc::alloc::__rust_dealloc`
+- 110 × type not supported: f32
+- 65 × unsupported intrinsic `carrying_mul_add`
+- 65 × type not supported: f16
+- 60 × unsupported intrinsic `ctlz`
+- 59 × unsupported intrinsic `copy`
+- 50 × type not supported: f128
+- 49 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }
+- 49 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`
+- 43 × minimize panic in constant.rs: unsupported!
+- 41 × unsupported intrinsic `saturating_add`
+- 40 × unsupported intrinsic `saturating_sub`
+- 37 × cast not supported: PointerCoercion(ClosureFnPointer(Safe))
+- 33 × unsupported intrinsic `typed_swap_nonoverlapping`
+- 28 × unsupported intrinsic `bswap`
+- 26 × foreign function `alloc::alloc::__rust_alloc`
+- 25 × unsupported intrinsic `atomic_load`
+- 25 × foreign function `alloc::alloc::__rust_alloc_zeroed`
+
+Slowest (interp / minirun wall time):
+
+- `coretests/iter/traits/iterator/test_eq_by`: 187 ms / 2736 ms
+- `coretests/iter/test_multi_iter`: 118 ms / 794 ms
+- `alloctests/str/test_iterator_clone`: 109 ms / 1591 ms
+- `alloctests/str/test_is_whitespace`: 99 ms / 782 ms
+- `coretests/num/bignum/test_ord`: 98 ms / 532 ms
