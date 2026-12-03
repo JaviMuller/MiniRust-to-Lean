@@ -15,7 +15,8 @@ if grep -rnE '\bsorry\b|native_decide|^\s*(private |protected )?partial def|^\s*
   echo "trusted-base check FAILED: forbidden construct in a trusted source" >&2
   exit 1
 fi
-out=$(lake env lean scripts/CheckTrusted.lean 2>&1)
+# `|| true`: a failing check must still print its errors (`set -e` would exit silently here).
+out=$(lake env lean scripts/CheckTrusted.lean 2>&1) || true
 echo "$out"
 # Lean error messages only (`file:line:col: error`): theorem names such as `bindK_error` are not
 if echo "$out" | grep -qE ":[0-9]+:[0-9]+: error"; then exit 1; fi

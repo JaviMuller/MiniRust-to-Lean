@@ -41,5 +41,7 @@ minirust_program pointProg from "rust/point.json" abstracting 1001 as x, 1002 as
 minirust_program optionProg from "rust/option.json" abstracting 1001 as v, 1002 as d₁, 1003 as d₂
 -- `rust/heap.rs`: stores a value in a heap allocation, reads it back, frees it.
 minirust_program heapProg from "rust/heap.json" abstracting 1001 as v
+-- `rust/frozen_write.rs` (Tree Borrows): a write through a raw pointer made from `&x`.
+minirust_program frozenWrite from "rust/frozen_write.json"
 
 end MiniRust.Examples

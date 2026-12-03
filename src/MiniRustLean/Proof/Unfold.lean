@@ -820,11 +820,13 @@ visit (`.visit`), since they have not been simplified yet. -/
 
 /-- `[a₁, …, aₙ].length = n`. -/
 dsimproc ↓ [minirust_unfold] reduceListLengthLit (List.length _) := fun e => do
+  unless e.isAppOfArity ``List.length 2 do return .continue
   let some (_, xs) := e.appArg!.listLit? | return .continue
   return .done (mkNatLit xs.length)
 
 /-- `#[a₁, …, aₙ].size = n`. -/
 dsimproc ↓ [minirust_unfold] reduceArraySizeLit (Array.size _) := fun e => do
+  unless e.isAppOfArity ``Array.size 2 do return .continue
   let a := e.appArg!
   unless a.isAppOfArity ``List.toArray 2 do return .continue
   let some (_, xs) := a.appArg!.listLit? | return .continue
@@ -833,6 +835,7 @@ dsimproc ↓ [minirust_unfold] reduceArraySizeLit (Array.size _) := fun e => do
 /-- `[a₀, …, aₙ][i] = aᵢ` for a literal index `i`. -/
 dsimproc ↓ reduceListGetElemLit (@GetElem.getElem (List _) Nat _ _ _ _ _ _) :=
     fun e => do
+  unless e.getAppNumArgs == 8 do return .continue
   let some (_, xs) := (e.getArg! 5).listLit? | return .continue
   let some i := (e.getArg! 6).nat? | return .continue
   let some x := xs[i]? | return .continue
@@ -841,6 +844,7 @@ dsimproc ↓ reduceListGetElemLit (@GetElem.getElem (List _) Nat _ _ _ _ _ _) :=
 /-- `[a₀, …, aₙ][i]? = some aᵢ` (or `none` past the end) for a literal index `i`. -/
 dsimproc ↓ reduceListGetElem?Lit (@GetElem?.getElem? (List _) Nat _ _ _ _ _) :=
     fun e => do
+  unless e.getAppNumArgs == 7 do return .continue
   let some (α, xs) := (e.getArg! 5).listLit? | return .continue
   let some i := (e.getArg! 6).nat? | return .continue
   match xs[i]? with
@@ -849,6 +853,7 @@ dsimproc ↓ reduceListGetElem?Lit (@GetElem?.getElem? (List _) Nat _ _ _ _ _) :
 
 /-- `[a₀, …, aₙ].set i v` for a literal index `i`. -/
 dsimproc ↓ [minirust_unfold] reduceListSetLit (List.set _ _ _) := fun e => do
+  unless e.isAppOfArity ``List.set 4 do return .continue
   let some (α, xs) := (e.getArg! 1).listLit? | return .continue
   let some i := (e.getArg! 2).nat? | return .continue
   return .visit (← mkListLit α (xs.set i (e.getArg! 3)))
@@ -856,12 +861,14 @@ dsimproc ↓ [minirust_unfold] reduceListSetLit (List.set _ _ _) := fun e => do
 /-- `[a₁, …] ++ [b₁, …]` of two literals. -/
 dsimproc ↓ [minirust_unfold] reduceListAppendLit (@HAppend.hAppend (List _) (List _) (List _) _ _ _) :=
     fun e => do
+  unless e.getAppNumArgs == 6 do return .continue
   let some (α, xs) := (e.getArg! 4).listLit? | return .continue
   let some (_, ys) := (e.getArg! 5).listLit? | return .continue
   return .visit (← mkListLit α (xs ++ ys))
 
 /-- `[a₁, …, aₙ].getLast? = some aₙ` (`none` for `[]`). -/
 dsimproc ↓ [minirust_unfold] reduceListGetLast?Lit (List.getLast? _) := fun e => do
+  unless e.isAppOfArity ``List.getLast? 2 do return .continue
   let some (α, xs) := e.appArg!.listLit? | return .continue
   match xs.getLast? with
   | some x => return .visit (← mkAppOptM ``Option.some #[α, x])
@@ -869,6 +876,7 @@ dsimproc ↓ [minirust_unfold] reduceListGetLast?Lit (List.getLast? _) := fun e 
 
 /-- `[a₁, …, aₙ].reverse` of a literal. -/
 dsimproc ↓ [minirust_unfold] reduceListReverseLit (List.reverse _) := fun e => do
+  unless e.isAppOfArity ``List.reverse 2 do return .continue
   let some (α, xs) := e.appArg!.listLit? | return .continue
   return .visit (← mkListLit α xs.reverse)
 
