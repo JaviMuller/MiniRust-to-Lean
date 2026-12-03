@@ -9,6 +9,8 @@ A loop invariant has to say what is stored in a local, e.g. "the 8 bytes of `r` 
 with `0 ≤ v < 2^64` (`encodeInt`, then `simp`), so an invariant can state `bytes = u64Bytes v`,
 and the bytes read back decode to `v` (the `reduceIntByteRecompose` simproc).
 
+* `i32Bytes v`: the same for a 4-byte integer (`i32`, `u32`), e.g. a function's argument or
+  result in a summary (`Proof/Call.lean`).
 * `u64Bytes_small`: for `v < 256`, the form `simp` produces when it knows the bound (the upper
   bytes are `0`), as for a small constant or a counter.
 -/
@@ -25,6 +27,14 @@ def u64Bytes (v : Int) : Array (AbstractByte BasicProvenance) :=
     .Init (UInt8.ofNat (v.toNat / 1099511627776 % 256)) none,
     .Init (UInt8.ofNat (v.toNat / 281474976710656 % 256)) none,
     .Init (UInt8.ofNat (v.toNat / 72057594037927936)) none]
+
+/-- The 4 bytes of an `i32` (or `u32`) value `v` (little endian, two's complement, no
+provenance), in the form symbolic execution produces for `encodeInt` of a 4-byte integer. -/
+def i32Bytes (v : Int) : Array (AbstractByte BasicProvenance) :=
+  #[.Init (UInt8.ofNat ((v % 4294967296).toNat % 256)) none,
+    .Init (UInt8.ofNat ((v % 4294967296).toNat / 256 % 256)) none,
+    .Init (UInt8.ofNat ((v % 4294967296).toNat / 65536 % 256)) none,
+    .Init (UInt8.ofNat ((v % 4294967296).toNat / 16777216)) none]
 
 /-- A `u64` below 256: one data byte, then zeros. -/
 theorem u64Bytes_small {v : Int} (h0 : 0 ≤ v) (h : v < 256) :
