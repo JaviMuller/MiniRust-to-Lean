@@ -19,5 +19,7 @@
 - Nondeterminism: `assert_ub_eventually`, `assert_stop_always` and `has_data_race` are marked
   `repeated` (the number of runs). A program that one test exports several times is exported once;
   if minitest's runs of it differed (thread scheduling, `concurrency/arbitrary_order`), it is
-  marked `nondeterministic` and `expected` keeps only the outcome. The harness reports a
-  difference with `minirun` on these tests as `nondeterministic`, not `disagree`.
+  marked `nondeterministic` and `expected` keeps only the outcome. On these programs the exporter
+  runs `minirun` as often as minitest does (`repeated`, else 32 times) and records its other
+  results as `reference_alternatives`; interp agrees if it matches any of them. A remaining
+  difference is reported as `nondeterministic`, not `disagree`.
