@@ -445,3 +445,35 @@ Template:
 - Also from the spec: `retag_ptr` is called at `AddrOf` and in `retag_val`, `end_call` at
   `Return` and `ResumeUnwind`, and every frame gets `extra := M::new_call()`; for the basic model
   these are the identity / no-ops, as before.
+
+## 2026-12-03: Tree Borrows ported; the test oracle schedules threads round-robin
+- Tree Borrows is `src/MiniRustLean/Mem/TreeBorrows/{StateMachine,Tree,ReborrowSettings,Memory}.lean`
+  (the three state-machine files of the spec in one module, the enums of `tree.md` they use at
+  its top), with `instance treeBorrowsMemory : Memory TreeBorrowsMemory` on the generic basic
+  memory. The tree operations are pure functions with structural (mutual) recursion over the
+  children; see `docs/DEVIATIONS.md`.
+- The harness parses the machine flags as `MinirustMachineConfig::consume_arg` (`miniutil`):
+  `--minirust-tree-borrows` runs `interp TreeBorrowsMemory {}`,
+  `--minirust-tree-borrows-implicit-writes` (only after it) sets `implicit_writes`; any other flag
+  is `unsupported`.
+- `Machine::step`'s thread `pick` hints the thread after the active one, not the active one.
+  Reason: with the old hint, `Oracle.test` never switched away from a thread spinning on an
+  atomic (`while atomic_load(..) == 0 {}`), so the 4 MiniRust Tree Borrows tests that
+  synchronise two threads that way ran out of fuel; `minirun` picks at random and finishes them.
+  The hint has no semantic meaning (any oracle is a valid execution), so this changes only which
+  of the spec's executions the test harness runs: a fair one instead of an unfair one. It is not
+  tuned to those tests: round-robin is the standard fair deterministic schedule. The one-thread
+  step lemma `step_run'_single` keeps its statement (`(0 + 1) % 1 = 0`).
+- `scripts/CheckTrusted.lean` also checks the two `Memory` instances (`basicMemory`,
+  `treeBorrowsMemory`) as roots, since `interp` is generic in the memory model.
+- Proof side (`Proof/TreeBorrows.lean`): the Tree Borrows definitions in `minirust_unfold`, the
+  instance's methods one equation each, `run'` equations for the two liftings onto the inner
+  basic memory (`onMem`, `onMemNd`, as `ConcurrentMemory.onMemory`), and the general list/array
+  lemmas the operations need in `minirust_simps` (from `minirust.collectSimp`). `Node.transition`
+  loops over `List.range size` (a list literal for symbolic execution) instead of a `Std.Range`,
+  which `simp` does not unfold; same offsets, same order. Example: `frozenWrite_spec`
+  (`src/Examples/Triples/FrozenWrite.lean`, 15 s): a write through a raw pointer made from `&x`
+  is UB under Tree Borrows.
+- Found on the way: the list-literal dsimprocs of `Proof/Unfold.lean` panicked (`appArg!`) on a
+  partial application matching their pattern; they now check the arity first (no change on full
+  applications).
