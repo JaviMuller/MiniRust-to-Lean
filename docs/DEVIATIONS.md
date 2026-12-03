@@ -11,8 +11,12 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | Spec file / item | Lean definition | Difference | Why | Plan |
 | --- | --- | --- | --- | --- |
 | `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
-| `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 7 | Plan step 7 |
-| `mem/interface.md`: `Memory` trait | `Mem/Basic.lean`, `Mem/Concurrent.lean` | The machine is fixed to `BasicMemory<x86_64>`; there is no `Memory` typeclass yet. `retag_ptr` and `end_call` are the identity / no-op (the trait's default methods, as in the basic model). | One memory model so far | Introduce the abstraction with Tree Borrows (step 7) |
+
+## Performance reformulations (proved equivalent)
+
+| Spec item | Lean definition | Difference | Why | Status |
+| --- | --- | --- | --- | --- |
+| `mem/basic.md`: `BasicMemory { allocations: List<Allocation> }` | `Mem/Basic.lean` (`AllocList`) | The allocation list also caches the highest end address, with a proof that it equals the fold over the list | O(1) allocation for fresh addresses (`docs/perf/RUNTIME.md`, B3); the cache is determined by the list, so `AllocList.ofArray` shows a list exactly as the spec's | Permanent (proved equivalent: `AllocList.eq_ofArray`, `allocPred_eq_fast`) |
 
 ## Representation choices (no semantic difference intended)
 
@@ -26,7 +30,11 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Machine::stdout` / `stderr` (`DynWrite`) | `String` | What has been written so far. |
 | `Machine` | extra field `choices : Nat` | Counts the `pick`s made so far; it indexes the oracle. Not observable by the program. |
 | `Machine::new` | `Machine.init`, run on `Machine.empty prog` inside the monad | So that every run has a machine state, even when `new` fails. |
-| `StackFrame::extra` (`M::FrameExtra`) | omitted | `()` for the basic memory model. |
+| `trait Memory` (`mem/interface.md`) | `class Memory M` (`Mem/Memory.lean`), with `Provenance`, `FrameExtra` and `Params` as fields | The machine and the language are generic in `M` (`Machine M`, `MachineM M`); `interp M params` runs a model, `interp BasicMemory ()` the basic one. The trait's `type T: Target` is not a parameter: the target is always `x86_64` (`T`), the one target `minirun` uses. The class is in its own module, after the pointer types and `VTable`, which its methods mention. |
+| `&mut self` methods of a memory (`allocate`, `deallocate`, `store`, `load`, `retag_ptr`, `end_call`) | `MemM M := ExceptT Outcome (StateM M)`; `allocate` in `NdMemM M m := ExceptT Outcome (StateT M m)` over the machine's monad (for `pick`) | State passing returns the memory also when the operation fails, as a `&mut self` method leaves it. The machine takes its memory out of its state while an operation runs (`withMem`, `memAllocate`, `ConcurrentMemory.onMemory`), so the operation holds the only reference and arrays are updated in place. |
+| `allocate` after an invalid oracle answer | `memAllocate` | `pick` fails with `noBehavior` (no spec outcome) inside `allocate`; the machine is then left without its memory (`default`). Not observable: a `noBehavior` run has no result, and partial correctness accepts it whatever the machine. |
+| `vtable_lookup` argument of `retag_ptr` (`impl Fn(ThinPointer) -> VTable`) | `ThinPointer → Result VTable` | The spec's closure panics on a pointer that is not a vtable; the Lean one returns `specPanic`. |
+| Hooks of the basic model (`\|(), (), _offset\| ret(())`) | `fun extra _ _ => pure extra` | The hooks return the new extra state instead of mutating it; on `()` both are the same function, and the Lean form lets `simp` apply them to a symbolic `allocation.extra`. |
 | `ThreadId`, `LockId` | `Nat` | List indices. The intrinsics take them as `Int` (`Join`, `Acquire`, `Release`); a negative one names no thread or lock, as libspecr `List::get` on a negative index. |
 | `ProvenanceFrag::position` | `Int` | As in the spec. |
 | `BigInt` `&`, `|`, `^` | `Int.land'`, `Int.lor'`, `Int.xor'` | Two's complement in a finite width large enough for both operands (`Int.bitwiseWidth`); equal to `BigInt`'s infinite two's complement. |
@@ -38,9 +46,16 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Size::bytes().is_power_of_two()` (`IntType::check_wf`) | `isPowerOfTwo`, by halving (at most 128 times) | Structural, so that the well-formedness check reduces by `rfl`; equal to the spec below `2 ^ 128` (an `IntType` size is at most 16 bytes in practice; larger sizes fail `valid_size`). |
 | `sort_by_key` on fields (`Type::check_wf` for tuples) | `sortByOffset` (stable insertion sort) | Same order (both stable); structural, unlike `List.mergeSort`. |
 | `current == before` in `AtomicCompareExchange` (derived `PartialEq` on `Value`) | `expectInt current == expectInt before` | Both are values of the integer type `ret_ty` (checked just before), so both are `Value::Int`; `Value` has no `BEq` instance. |
+| `pick` of the next thread in `Machine::step` | `MonadPick.pick` with the thread after the active one (cyclically) as the test oracle's hint | The hint has no semantic meaning (see `pick` above). With it, `Oracle.test` schedules the enabled threads round-robin, so that a thread spinning on an atomic cannot starve the others (until 2026-12-03 the hint was the active thread, which never switched while it stayed enabled). |
 | `pick` in `lock_release` (which blocked thread gets the lock) | `MonadPick.pick` with the first blocked thread as the test oracle's hint | The hint has no semantic meaning (see `pick` above). |
 | libspecr `Set<ThreadId>` (`synchronized_threads`) | `List ThreadId` without duplicates (`syncThread`) | Only membership is used. |
 | `PartialEq` on `Type` and `Discriminator` (used by `check_wf`) | `Ty.beq`, `Discriminator.beq` and helpers | Structurally recursive (`termination_by structural`), so that proofs and `rfl` can evaluate them; same results as above. |
+| Tree Borrows `&mut self` methods of `Node` and `Permission` (`mem/tree_borrows/tree.md`, `state_machine.md`) | Pure functions returning the new node or permission (`Result Node`, `Result Permission`) | When an access finds UB partway, the spec has already changed part of the tree; the Lean function returns only the error, so the machine keeps the tree from before the access. Not observable: UB ends the execution. `TreeBorrowsMemory.reborrow` and `release_protector` write the allocation back once at the end, likewise. |
+| The loops over `self.children` in `Node::access`, `Node::release_protector` and `contains_strong_protector_preventing_deallocation` | Mutually recursive helpers on the child list (`accessChildren`, `releaseChildren`, `anyChildPreventsDeallocation`) | Same order (child 0 first) and the same `sub_path`; structural recursion instead of `partial`. |
+| Tree Borrows `Node::permissions: List<Permission>` | `Array Permission` | One entry per byte of the allocation; `mutate_at` out of range panics in both (`Outcome.specPanic`). |
+| `TreeBorrowsProvenance = (AllocId, Path)` | `BasicProvenance Path` (a pair `AllocId × Path`) | The basic model's provenance with the path as its extra. |
+| `TreeBorrowsParams` (`memory.md`) | Defined in `Mem/TreeBorrows/ReborrowSettings.lean` | `ReborrowSettings::new` takes it, and that module comes first. |
+| `ReborrowSettings::new`'s `vtable_lookup: impl Fn(ThinPointer) -> VTable` | `ThinPointer P → Result VTable` | The closure `Memory.retag_ptr` receives, passed on (see `vtable_lookup` above). |
 
 ## Message texts
 
@@ -48,4 +63,3 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | --- | --- |
 | `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | Same text: `Ty.debug` renders Rust's derived `Debug` of the spec types with libspecr's `Debug` for `Size`, `Align`, `Int`, `List` and `Map` (entries sorted by key, as `im::HashMap` prints them on nightly). Checked on 11 exported tests (minitest `loading_uninhabited_enum_is_ub`, 10 Miri `fail/` tests); it was an abbreviation until 2026-12-02. |
 | `deallocate`: `"deallocating {:?} memory with {:?} deallocation operation"` | Same text (`AllocationKind.debug` renders the Rust `Debug` names). |
-| `mem/basic.md`: `BasicMemory { allocations: List<Allocation> }` | `Mem/Basic.lean` (`AllocList`) | The allocation list also caches the highest end address, with a proof that it equals the fold over the list | O(1) allocation for fresh addresses (`docs/perf/RUNTIME.md`, B3); the cache is determined by the list, so `AllocList.ofArray` shows a list exactly as the spec's | Permanent (proved equivalent: `AllocList.eq_ofArray`, `allocPred_eq_fast`) |

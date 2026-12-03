@@ -20,7 +20,7 @@ set_option maxRecDepth 100000
 theorem swap_spec (fuel : Nat) (o : Oracle) (a b : Int)
     (ha0 : -2147483648 ≤ a) (ha : a < 2147483648) (hb0 : -2147483648 ≤ b) (hb : b < 2147483648) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{b}\n{a}\n")
-      (interp fuel (swapProg a b) o) := by
+      (interp BasicMemory () fuel (swapProg a b) o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

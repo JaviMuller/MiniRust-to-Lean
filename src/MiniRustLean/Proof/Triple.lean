@@ -38,7 +38,20 @@ def simpDataArgs? (x : Expr) : SimpM (Option Simp.Result) := do
       r ← mkCongrFun r arg
   return if modified then some r else none
 
-/-- **Lazy unfolding under `run'`** (plan step 4.2): on `x.run' o m`, advance the code `x` by one
+/-- Replace argument `i` of the application `e` by the result `r` of simplifying it: the new
+application and its proof. -/
+def congrAt (e : Expr) (i : Nat) (r : Simp.Result) : MetaM Simp.Result := do
+  let args := e.getAppArgs
+  let f := mkAppN e.getAppFn args[:i]
+  let e' := mkAppN (mkApp f r.expr) args[i+1:]
+  match r.proof? with
+  | Option.none => return { expr := e' }
+  | some p =>
+    let mut pf ← Meta.mkCongrArg f p
+    for a in args[i+1:] do pf ← Meta.mkCongrFun pf a
+    return { expr := e', proof? := some pf }
+
+/-- **Lazy unfolding under `run'`** (plan step 4.2): on `x.run' o m` (`x` is argument `i` of `e`), advance the code `x` by one
 head step before `simp` descends into it: reduce a `match` (after simplifying its
 discriminants), apply one rewrite of the `simp` set (an unfolding), or else simplify the
 head's data arguments (so that an unfolding applies next). The result is visited
@@ -46,10 +59,8 @@ again, so `run'_bind` splits it into a lazy `bindK` at once. Without this, `simp
 unfolds `x` as a `MachineM` value and simplifies all of its code, continuations included,
 generically (with free variables for results not computed yet), then again concretely. The
 result of `simp` is the same; measured: a loop step of `factorial` 10.2 s → 5.1 s. -/
-simproc_decl lazyRun' (MachineM.run' _ _ _) := fun e => do
-  unless e.isAppOfArity ``MachineM.run' 4 do return .continue
-  let args := e.getAppArgs
-  let x0 := args[1]!
+def lazyRunAt (e : Expr) (i : Nat) : SimpM Step := do
+  let x0 := e.getAppArgs[i]!
   let x := x0.headBeta
   let mut res : Option Simp.Result := none
   if let .const n _ := x.getAppFn then
@@ -67,17 +78,25 @@ simproc_decl lazyRun' (MachineM.run' _ _ _) := fun e => do
       -- `eval_terminator b.terminator`), never its functions (continuations), then retry.
       if res.isNone then
         if let some r ← simpDataArgs? x then res := some r
-  let f := mkApp e.getAppFn args[0]!
   match res with
   | Option.none =>
-    if x != x0 then return .visit { expr := mkApp3 f x args[2]! args[3]! } else return .continue
-  | some r =>
-    let e' := mkApp3 f r.expr args[2]! args[3]!
-    match r.proof? with
-    | Option.none => return .visit { expr := e' }
-    | some p =>
-      let pf ← Meta.mkCongrFun (← Meta.mkCongrFun (← Meta.mkCongrArg f p) args[2]!) args[3]!
-      return .visit { expr := e', proof? := some pf }
+    if x != x0 then return .visit (← congrAt e i { expr := x }) else return .continue
+  | some r => return .visit (← congrAt e i r)
+
+/-- `lazyRunAt` on `MachineM.run' x o m` (`{M} [Memory M] {α} x o m`). -/
+simproc_decl lazyRun' (MachineM.run' _ _ _) := fun e => do
+  unless e.isAppOfArity ``MachineM.run' 6 do return .continue
+  lazyRunAt e 3
+
+/-- `lazyRunAt` on `MemM.run' x s` (`{σ α} x s`): the code of a memory operation. -/
+simproc_decl lazyMemRun' (MemM.run' _ _) := fun e => do
+  unless e.isAppOfArity ``MemM.run' 4 do return .continue
+  lazyRunAt e 2
+
+/-- `lazyRunAt` on `NdMemM.run' x s o m` (`{M} [Memory M] {σ α} x s o m`): `allocate`. -/
+simproc_decl lazyNdMemRun' (NdMemM.run' _ _ _ _) := fun e => do
+  unless e.isAppOfArity ``NdMemM.run' 8 do return .continue
+  lazyRunAt e 4
 
 /-- **Lazy continuations** (plan step 4): on `bindK r k` (and `catchK r h`), simplify only the
 first computation `r`, then apply the context's rewrite rules for the result (`bindK_ok`,
@@ -86,16 +105,10 @@ stop: `simp` does not visit `k`. `bindK_congr` alone does not ensure this: when 
 change, `simp` drops the congruence lemma and falls back to simplifying every argument, so
 continuations were simplified generically (with bound variables for results not computed yet)
 each time a `bindK` was revisited. The result of `simp` on a run that completes is the same. -/
-def lazyK (e : Expr) (nTypes : Nat) : SimpM Step := do
-  let args := e.getAppArgs
-  let r := args[nTypes]!
-  let k := args[nTypes + 1]!
-  let rr ← simp r
-  let f := mkAppN e.getAppFn args[:nTypes]
-  let e' := mkApp2 f rr.expr k
-  let r₁ : Simp.Result ← match rr.proof? with
-    | Option.none => pure { expr := e' }
-    | some p => pure { expr := e', proof? := some (← Meta.mkCongrFun (← Meta.mkCongrArg f p) k) }
+def lazyK (e : Expr) (i : Nat) : SimpM Step := do
+  let rr ← simp e.getAppArgs[i]!
+  let r₁ ← congrAt e i rr
+  let e' := r₁.expr
   for thms in (← getContext).simpTheorems do
     if let some r₂ ← rewrite? e' thms.post thms.erased "lazyK" false then
       return .visit (← r₁.mkEqTrans r₂)
@@ -105,41 +118,47 @@ def lazyK (e : Expr) (nTypes : Nat) : SimpM Step := do
 
 /-- `lazyK` on `bindK` (see `lazyK`). -/
 simproc_decl lazyBindK (MachineM.bindK _ _) := fun e => do
-  unless e.isAppOfArity ``MachineM.bindK 4 do return .continue
-  lazyK e 2
+  unless e.isAppOfArity ``MachineM.bindK 5 do return .continue
+  lazyK e 3
 
 /-- `lazyK` on `catchK` (see `lazyK`). -/
 simproc_decl lazyCatchK (MachineM.catchK _ _) := fun e => do
-  unless e.isAppOfArity ``MachineM.catchK 3 do return .continue
-  lazyK e 1
+  unless e.isAppOfArity ``MachineM.catchK 4 do return .continue
+  lazyK e 2
+
+/-- `lazyK` on `NdMemM.ndK r m k` (`{M} [Memory M] {σ α β} r m k`). -/
+simproc_decl lazyNdK (NdMemM.ndK _ _ _) := fun e => do
+  unless e.isAppOfArity ``NdMemM.ndK 8 do return .continue
+  lazyK e 5
 
 end MiniRust.Simprocs
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 
 /-- `Q` holds of the outcome and the final machine, unless the run has no result
 (`outOfFuel`, or `noBehavior`: the oracle answered a `pick` outside of what the spec allows). -/
-def PartialCorrect (Q : Outcome → Machine → Prop) (r : Outcome × Machine) : Prop :=
+def PartialCorrect (Q : Outcome → Machine M → Prop) (r : Outcome × Machine M) : Prop :=
   r.1 = .outOfFuel ∨ (∃ msg, r.1 = .noBehavior msg) ∨ Q r.1 r.2
 
 /-- `PartialCorrect` of a raw run result (before `toOutcome`). -/
-def RunPC (Q : Outcome → Machine → Prop) (r : Except Outcome Unit × Machine) : Prop :=
+def RunPC (Q : Outcome → Machine M → Prop) (r : Except Outcome Unit × Machine M) : Prop :=
   PartialCorrect Q (toOutcome r.1, r.2)
 
-theorem partialCorrect_interp (Q : Outcome → Machine → Prop) (fuel : Nat) (prog : Program)
-    (o : Oracle) :
-    PartialCorrect Q (interp fuel prog o) ↔
-      RunPC Q ((runProgram fuel).run' o (Machine.empty prog)) := Iff.rfl
+theorem partialCorrect_interp (Q : Outcome → Machine M → Prop) (params : Memory.Params M)
+    (fuel : Nat) (prog : Program) (o : Oracle) :
+    PartialCorrect Q (interp M params fuel prog o) ↔
+      RunPC Q ((runProgram fuel).run' o (Machine.empty prog params)) := Iff.rfl
 
-@[simp] theorem runPC_ite (Q : Outcome → Machine → Prop) (c : Prop) [Decidable c]
-    (a b : Except Outcome Unit × Machine) :
+@[simp] theorem runPC_ite (Q : Outcome → Machine M → Prop) (c : Prop) [Decidable c]
+    (a b : Except Outcome Unit × (Machine M)) :
     RunPC Q (if c then a else b) ↔ (c → RunPC Q a) ∧ (¬ c → RunPC Q b) := by
   by_cases h : c <;> simp [h]
 
-@[simp] theorem runPC_error (Q : Outcome → Machine → Prop) (e : Outcome) (m : Machine) :
+@[simp] theorem runPC_error (Q : Outcome → Machine M → Prop) (e : Outcome) (m : Machine M) :
     RunPC Q (.error e, m) ↔ (e = .outOfFuel ∨ (∃ msg, e = .noBehavior msg) ∨ Q e m) := Iff.rfl
 
-@[simp] theorem runPC_ok (Q : Outcome → Machine → Prop) (m : Machine) :
+@[simp] theorem runPC_ok (Q : Outcome → Machine M → Prop) (m : Machine M) :
     RunPC Q (.ok (), m) ↔ Q (.specPanic "the machine returned without stopping") m := by
   simp [RunPC, PartialCorrect, toOutcome]
 
@@ -170,7 +189,7 @@ macro "minirust_simp" : tactic =>
        Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
        Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
        UInt8.reduceToNat, List.reduceReplicate,
-       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, *])
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyMemRun', ↓MiniRust.Simprocs.lazyNdMemRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, ↓MiniRust.Simprocs.lazyNdK, *])
 
 /-- `minirust_simp` with the given hypotheses as rewrite rules instead of all of them (`*`):
 `minirust_exec` leaves out the comparisons over numbers, which the `omega` simprocs decide from
@@ -195,7 +214,7 @@ macro_rules
        Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
        Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
        UInt8.reduceToNat, List.reduceReplicate,
-       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK])
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyMemRun', ↓MiniRust.Simprocs.lazyNdMemRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, ↓MiniRust.Simprocs.lazyNdK])
   | `(tactic| minirust_simp_hyps [$hs,*]) => do
     let ls : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) ←
       hs.getElems.mapM fun h => `(Lean.Parser.Tactic.simpLemma| $h:term)
@@ -213,7 +232,7 @@ macro_rules
        Int.reduceDiv, Int.reduceMod, Int.reducePow, Int.reduceLT, Int.reduceLE, Int.reduceGT,
        Int.reduceNeg, Int.reduceToNat, Int.reduceBEq, Int.reduceBNe, UInt8.reduceOfNat,
        UInt8.reduceToNat, List.reduceReplicate,
-       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, $ls,*])
+       minirust_unfold, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyMemRun', ↓MiniRust.Simprocs.lazyNdMemRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, ↓MiniRust.Simprocs.lazyNdK, $ls,*])
 
 /-- The previous `minirust_simp`: the same unfolding with the whole default simp set. Selected by
 `set_option minirust.fullSimp true` when the curated set `minirust_simps` misses a lemma (then
@@ -227,7 +246,7 @@ macro "minirust_simp_full" : tactic =>
        ↓MachineM.run'_forIn_nil, ↓MachineM.run'_forIn_cons, ↓MachineM.run'_mapM_nil,
        ↓MachineM.run'_mapM_cons,
        minirust_unfold, decodeBool_ite, decodeBool_singleton, decodeBool_nil,
-       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, -Array.any_eq_true, *])
+       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyMemRun', ↓MiniRust.Simprocs.lazyNdMemRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, ↓MiniRust.Simprocs.lazyNdK, -Array.any_eq_true, *])
 
 /-- `minirust_simp` with `simp?`: reports the lemmas used (step 4.1, collecting the curated simp
 set; enabled by `set_option minirust.collectSimp true`). -/
@@ -240,6 +259,6 @@ macro "minirust_simp?" : tactic =>
        ↓MachineM.run'_forIn_nil, ↓MachineM.run'_forIn_cons, ↓MachineM.run'_mapM_nil,
        ↓MachineM.run'_mapM_cons,
        minirust_unfold, decodeBool_ite, decodeBool_singleton, decodeBool_nil,
-       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, -Array.any_eq_true, *])
+       decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyMemRun', ↓MiniRust.Simprocs.lazyNdMemRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, ↓MiniRust.Simprocs.lazyNdK, -Array.any_eq_true, *])
 
 end MiniRust

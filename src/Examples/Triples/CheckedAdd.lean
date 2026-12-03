@@ -10,7 +10,7 @@ set_option maxRecDepth 100000
 /-- `200u8 + 100` with overflow checks panics: the outcome is `Abort`, never UB. -/
 theorem checkedAdd_spec (fuel : Nat) (o : Oracle) :
     PartialCorrect (fun r m => r = .term .Abort ∧ m.stdout = "")
-      (interp fuel checkedAdd o) := by
+      (interp BasicMemory () fuel checkedAdd o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat minirust_step

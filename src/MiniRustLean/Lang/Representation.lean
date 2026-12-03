@@ -19,6 +19,7 @@ them is future work.
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 
 /-! ## List helpers (libspecr `List`) -/
 
@@ -455,7 +456,7 @@ decreasing_by
 namespace Machine
 
 /-- `Machine::check_ptr_metadata` (spec/lang/representation.md). -/
-def check_ptr_metadata (m : Machine) (md : Option (PointerMeta Prov)) (kind : PointerMetaKind) :
+def check_ptr_metadata (m : Machine M) (md : Option (PointerMeta (Prov M))) (kind : PointerMetaKind) :
     Result Unit :=
   match md, kind with
   | none, .None => pure ()
@@ -470,7 +471,7 @@ def check_ptr_metadata (m : Machine) (md : Option (PointerMeta Prov)) (kind : Po
   | _, _ => throwUB "Value::Ptr: invalid metadata"
 
 /-- `Machine::check_ptr` (spec/lang/representation.md). -/
-def check_ptr (m : Machine) (ptr : Ptr) (ptr_ty : PtrType) : Result Unit := do
+def check_ptr (m : Machine M) (ptr : Ptr M) (ptr_ty : PtrType) : Result Unit := do
   ensureElseUB (Int.inBounds ptr.thin_pointer.addr .Unsigned T.PTR_SIZE)
     "Value::Ptr: pointer out-of-bounds"
   -- This has to be checked first, to ensure we can e.g. compute size/align below.
@@ -494,7 +495,7 @@ def check_ptr (m : Machine) (ptr : Ptr) (ptr_ty : PtrType) : Result Unit := do
   | .Raw _ => pure ()
 
 /-- `Machine::check_value` (spec/lang/representation.md). -/
-def check_value (m : Machine) : Val → Ty → Result Unit
+def check_value (m : Machine M) : (Val M) → Ty → Result Unit
   | .Int i, .Int int_ty => ensureElseUB (int_ty.can_represent i) "Value::Int: invalid integer value"
   | .Bool _, .Bool => pure ()
   | .Ptr ptr, .Ptr ptr_ty => m.check_ptr ptr ptr_ty
@@ -530,8 +531,8 @@ decreasing_by
 /-! ## Typed memory accesses -/
 
 /-- `Machine::typed_store` (spec/lang/representation.md). -/
-def typed_store (ptr : TPtr) (val : Val) (ty : Ty) (align : Align) (atomicity : Atomicity) :
-    MachineM Unit := do
+def typed_store (ptr : TPtr M) (val : Val M) (ty : Ty) (align : Align) (atomicity : Atomicity) :
+    MachineM M Unit := do
   -- All values floating around in MiniRust must be well-formed.
   match (← get).check_value val ty with
   | .ok _ => pure ()
@@ -540,7 +541,7 @@ def typed_store (ptr : TPtr) (val : Val) (ty : Ty) (align : Align) (atomicity : 
   memStore ptr bytes align atomicity
 
 /-- `Machine::typed_load` (spec/lang/representation.md). -/
-def typed_load (ptr : TPtr) (ty : Ty) (align : Align) (atomicity : Atomicity) : MachineM Val := do
+def typed_load (ptr : TPtr M) (ty : Ty) (align : Align) (atomicity : Atomicity) : MachineM M (Val M) := do
   let size ← liftResult (ty.expectSize "the callers ensure `ty` is sized")
   let bytes ← memLoad ptr size align atomicity
   match ← liftResult (ty.decode bytes) with
@@ -552,7 +553,7 @@ def typed_load (ptr : TPtr) (ty : Ty) (align : Align) (atomicity : Atomicity) : 
     throwUB s!"load at type {ty.debug} but the data in memory violates the language invariant"
 
 /-- `Machine::transmute` (spec/lang/representation.md). -/
-def transmute (m : Machine) (val : Val) (type1 type2 : Ty) : Result Val := do
+def transmute (m : Machine M) (val : Val M) (type1 type2 : Ty) : Result (Val M) := do
   let s1 ← type1.expectSize "WF ensures sized operands"
   let s2 ← type2.expectSize "WF ensures sized operands"
   if s1 != s2 then specPanic "transmute: sizes differ"

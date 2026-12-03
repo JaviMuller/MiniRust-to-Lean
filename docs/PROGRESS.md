@@ -2,10 +2,12 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-02, session 4)
+## Current state (2026-12-02, session 5)
 
-**Plan steps 1–3: done** (first milestone below). **Next: plan step 4, performance**
-(`docs/PERFORMANCE.md`), inserted into `docs/BRIEF.md` on 2026-12-01; the old steps 4–6 are now 5–7.
+**Plan steps 1–4: done; step 5 done except `int2ptr` (open question 2); step 6 (wider corpora)
+in progress (branch `step6`, merged into main 2026-12-02):** five suites exported and run (table under "Pass rates",
+`interp` disagrees with `minirun` nowhere), and the proof side probed on suite programs (below).
+The step sections further down are kept as history.
 
 Step 1 (unchanged): spec port in `src/MiniRustLean/` (single-threaded, basic memory model; not
 ported: `check_wf`, threads/locks/atomics, `int2ptr`, Tree Borrows, see `docs/DEVIATIONS.md`);
@@ -69,6 +71,24 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
 - Shared exporter code in `scripts/exportlib.py`; `scripts/construct_census.py` counts which
   constructs the translated programs use; `scripts/proof_probe.py` tries to prove `minirun`'s
   result for sample programs by symbolic execution (what the proof layer needs next).
+- **Proof probe on suite programs** (`docs/DECISIONS.md` 2026-12-02, "Proof priorities from the
+  suites"): for 55 agreeing programs from minirust, miri, rustc-ui and rustc-mir-opt (40 from
+  the smaller half by size, 15 from the larger half), the theorem "every run with any oracle
+  and fuel ends with `minirun`'s outcome and stdout", tried by plain `minirust_init; repeat'
+  minirust_step`. First run: 50 of 55 proved. Fixed with general changes only: `minirust_init`
+  branches like a step (globals with alignment > 1); `Int.land'` masks
+  (`addr & (align - 1)` = `addr % align`, simproc `reduceIntLandMask`); `minirust_contra`
+  closes branches with a contradictory small hypothesis; 15 general lemmas in
+  `minirust_simps` (bytes, options, lists). **Now 53 of 55 prove**: 40/40 small (4–45 s each,
+  561 s in all), 13/15 large (10–326 s; `two_pointers`, 121 steps, 326 s). Open: `locks`
+  (after a spawn the scheduler's pick of a thread needs a rule over all interleavings) and
+  `trait_object` (a `dyn` call; no result in 20 min). Example proofs: 12/12 build, no slower.
+- **Where proof time goes** (census of the 1836 agreeing programs + probe profiles): the
+  constructs in most programs are also the most expensive steps: `Call` (83% of programs),
+  `Return`, `StorageLive`/`StorageDead`, `Assign Load`, with unwind blocks (`Catch` 82%,
+  `Cleanup` 46%) and `Validate` (34%). A step costs 0.9 s on average below 1000 goal nodes and
+  1.2 s above (p90 1.5 s / 2.2 s): the cost grows with the machine state, which keeps every
+  allocation (also dead ones) and every frame's locals in the goal.
 
 ### Step 4: the remaining large optimisations (2026-12-02, later)
 
@@ -158,14 +178,39 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 ## Next (in order)
 
-1. **Step 6 (in progress, branch `step6`).** Miri suite done (above). Next: the rustc UI suite
-   (`scripts/export_rustc_ui_tests.py`, adaptation rules in `tests/rustc-ui/README.md`), then
-   rustc-mir-opt; then rank what the proof layer should cover next from the constructs the
-   translated programs use (Javier: the proof side is the main focus). Run at most one heavy job
-   at a time (an export + `lake build` + tests together ran out of memory). Step 4 leftovers
-   (optional): integer-load lemmas, time outside steps.
-2. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7).
-3. Export the next suites (rustc UI, rustc-mir-opt).
+1. **Proof side (main focus), from the probe** (`scripts/proof_probe.py`, priorities in
+   `docs/DECISIONS.md` 2026-12-02):
+   a. Step cost. **Done 2026-12-03 (branch `step6-proof`):** `omega` gets facts by shared atoms,
+      with the facts' atoms cached and a shape memo; byte recomposition by lemmas; list-literal
+      dsimprocs; the step lemma chosen by statement kind (`docs/perf/HISTORY.md`). Largest probed
+      proof `two_pointers` 326 → 213 s; probe samples 561 → 436 s (40 small) and 1027 → 754 s
+      (13 large), nothing lost; example proofs −13% and −12% in two same-time A/Bs.
+      **Long programs (2026-12-03):** most of a long proof was outside the steps' `simp`
+      (`trait_object`, 324 steps: 529 s of 2038 s). Fixed generally: `minirust_run`
+      (checkpoint theorem every 24 steps; the kernel's check of one deeply nested term grew
+      faster than the run) and close attempts only around the hypotheses a step adds
+      (`docs/DECISIONS.md` 2026-12-03). `trait_object` 2038 → 763 s; probe samples 40/40 in
+      436 → 408 s and **14/15** in 754 → 598 s on the 13 common ones (`trait_object` now within
+      the limit: 786 s; only `locks`, threads, fails); example proofs −4%.
+      **Left:** the steps' `simp` is now ~60% of a long proof (1–5 s per step on a 1500–2400-node
+      goal, `Call`, `Assign AddrOf`, `Assign Load` the dearest, growing with the state), kernel
+      ~17%. Function summaries (reusing a proved callee at each call) are deferred to the end
+      (Javier, 2026-12-03).
+   b. Thread scheduling: deferred. The brief puts "concurrency beyond what MiniRust's
+      single-thread tests need" out of scope (`docs/BRIEF.md`, Scope); the options are kept in
+      open question 8 for when it comes back.
+   c. ~~`dyn` calls~~: no special cost; `trait_object` proves, see a.
+   d. Last, after everything else (Javier): function summaries, `docs/DECISIONS.md` 2026-12-03.
+   Rerun the probe after each change; a program that stops proving is a regression.
+2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
+   `CLAUDE.md` says). `step6` was fast-forwarded into main on 2026-12-02 after the gate
+   (minirust 89 agree vs baseline 86, minitest 341/0 disagree, `check_trusted.sh` ok, all 12
+   proofs build, +2.4% proof time in a same-time A/B; `docs/perf/HISTORY.md`). `step6-proof`
+   (the step-cost round) was fast-forwarded into main on 2026-12-03 after the gate (minirust
+   89 agree vs baseline 86, `check_trusted.sh` ok, 12 proofs −13% in a same-time A/B, probe
+   samples 53/55 as before).
+3. Step 5: done except `int2ptr` (stays unsupported, Javier) and Tree Borrows (step 7: 52
+   minirust + 67 miri tests are `unsupported` only for that).
 
 ## Open questions for Javier
 
@@ -191,6 +236,16 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    about `Machine.step` did not scale; `docs/DECISIONS.md` 2026-11-29); `Std.Do` is connected
    by the adequacy theorem and `Leads.of_triple`. Does that meet the bar, or should at least one
    example go through `Leads.of_triple` with a `Std.Do` triple proved by `mvcgen`?
+8. **Proofs of concurrent programs.** MiniRust's `Machine.step` picks any enabled thread at
+   every step, so a rule that splits on the scheduler's pick enumerates all interleavings:
+   fine for a dozen steps, hopeless for real programs (two threads of 30 steps). Options:
+   (a) the split rule only, for tiny tests; (b) partial-order reduction: steps of different
+   threads that touch disjoint state commute, so only interleavings at synchronisation points
+   (locks, atomics, spawn/join) need splitting; (c) invariant-based reasoning (rely-guarantee
+   or Owicki–Gries) over the step logic. (b) keeps proofs automatic and is the closest to the
+   current tactics; (c) is the general method. 1.4% of the agreeing suite programs use threads
+   (almost all in minitest). Which direction, when it is in scope? (Deferred for now: the
+   brief's Scope puts concurrency out of scope.)
 
 ## Environment (2026-12-01: x86_64 Linux under WSL, 16 cores; 2026-11-28: arm64 macOS)
 

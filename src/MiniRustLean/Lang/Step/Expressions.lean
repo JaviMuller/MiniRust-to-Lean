@@ -5,16 +5,14 @@ import MiniRustLean.Lang.Step.Operators
 
 Port of `upstream/minirust/spec/lang/step/expressions.md`: evaluation of value expressions
 (`eval_value`) and place expressions (`eval_place`).
-
-`retag_ptr` of the basic memory model is the identity (`Memory::retag_ptr`'s default method,
-spec/mem/interface.md), so `AddrOf` does not call into memory.
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 namespace Machine
 
 /-- `Machine::eval_constant`. -/
-def eval_constant (c : Constant) : MachineM Val := do
+def eval_constant (c : Constant) : MachineM M (Val M) := do
   let m ← get
   match c with
   | .Int i => pure (.Int i)
@@ -29,22 +27,22 @@ def eval_constant (c : Constant) : MachineM Val := do
     let p ← unwrapOr "vtable does not exist" (m.vtable_ptrs.get? vtable_name)
     pure (.Ptr (p.widen none))
   | .PointerWithoutProvenance addr =>
-    pure (.Ptr ({ addr, provenance := none : TPtr }.widen none))
+    pure (.Ptr ({ addr, provenance := none : TPtr M }.widen none))
 
 /-- `Machine::place_load`. -/
-def place_load (place : Plc) (ty : Ty) : MachineM Val := do
+def place_load (place : Plc M) (ty : Ty) : MachineM M (Val M) := do
   if !place.aligned then throwUB "loading from a place based on a misaligned pointer"
   -- Alignment was already checked.
   typed_load place.ptr.thin_pointer ty 1 .None
 
 /-- `ptr_offset_inbounds` on the current machine. -/
-def ptrOffsetInbounds (ptr : TPtr) (offset : Int) : MachineM TPtr := do
+def ptrOffsetInbounds (ptr : TPtr M) (offset : Int) : MachineM M (TPtr M) := do
   liftResult ((← get).ptr_offset_inbounds ptr offset)
 
 mutual
 
 /-- `Machine::eval_value` (spec/lang/step/expressions.md). -/
-def eval_value : ValueExpr → MachineM (Val × Ty)
+def eval_value : ValueExpr → MachineM M ((Val M) × Ty)
   | .Constant constant ty => do
     pure (← eval_constant constant, ty)
   | .Tuple exprs ty => do
@@ -54,7 +52,7 @@ def eval_value : ValueExpr → MachineM (Val × Ty)
     let .Union fields _ size _ := union_ty | specPanic "ValueExpr::Union requires union type"
     let some (offset, expr_ty) := (if field < 0 then none else fields[field.toNat]?)
       | specPanic "ValueExpr::Union: invalid field"
-    let data : List Byte := List.replicate size .Uninit
+    let data : List (Byte M) := List.replicate size .Uninit
     let (val, _) ← eval_value expr
     let data := writeSubsliceAtIndex data offset (← liftResult (expr_ty.encode val))
     let some v ← liftResult (union_ty.decode data) | specPanic "union decode cannot fail"
@@ -69,7 +67,7 @@ def eval_value : ValueExpr → MachineM (Val × Ty)
     if !place.aligned then
       throwUB "Getting the discriminant of a place based on a misaligned pointer."
     -- We are only interested in the bytes that the discriminator actually touches.
-    let accessor (idx : Offset) (size : Size) : MachineM (List Byte) := do
+    let accessor (idx : Offset) (size : Size) : MachineM M (List (Byte M)) := do
       let ptr ← ptrOffsetInbounds place.ptr.thin_pointer idx
       -- We have ensured that the place is aligned, so no alignment requirement here.
       memLoad ptr size 1 .None
@@ -85,8 +83,9 @@ def eval_value : ValueExpr → MachineM (Val × Ty)
     let (place, _ty) ← eval_place target
     -- Make sure the new pointer has a valid address.
     liftResult ((← get).check_value (.Ptr place.ptr) (.Ptr ptr_ty))
-    -- Let the aliasing model know (identity for the basic memory model).
-    pure (.Ptr place.ptr, .Ptr ptr_ty)
+    -- Let the aliasing model know.
+    let ptr ← retagPtr place.ptr ptr_ty (fn_entry := false) (fun _ => true)
+    pure (.Ptr ptr, .Ptr ptr_ty)
   | .UnOp operator operand => do
     let (v, ty) ← eval_value operand
     liftResult ((← get).eval_un_op operator v ty)
@@ -97,7 +96,7 @@ def eval_value : ValueExpr → MachineM (Val × Ty)
 
 /-- `Machine::eval_place` (spec/lang/step/expressions.md). Like a raw pointer, the result can
 be misaligned or null. -/
-def eval_place : PlaceExpr → MachineM (Plc × Ty)
+def eval_place : PlaceExpr → MachineM M ((Plc M) × Ty)
   | .Local name => do
     let frame ← getCurFrame
     let ty ← unwrapOr "local does not exist" (frame.func.locals.get? name)

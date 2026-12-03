@@ -1,6 +1,7 @@
 import MiniRustLean.Proof.Attr
 import MiniRustLean.Proof.Monad
 import Std.Sync.Mutex
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # The `minirust_unfold` simp set
@@ -12,6 +13,7 @@ fuel left abstract.
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 open Machine
 
 attribute [minirust_unfold]
@@ -24,13 +26,14 @@ attribute [minirust_unfold]
   unwrapOr ensureElseUB Map.get? Map.contains Map.remove Map.insert Map.keys
   -- memory
   AbstractByte.data AbstractByte.provenance_frag Option.bind
-  ConcurrentMemory.new BasicMemory.new ConcurrentMemory.allocate BasicMemory.allocate
+  ConcurrentMemory.new BasicMemory.new BasicMemory.allocate
   -- the allocation list: push/set unfold to `ofArray` of the updated array; `ofArray` itself stays
   -- folded (its cached top is never computed in proofs)
   AllocList.push AllocList.set AllocList.ofArray_arr
   BasicMemory.allocDistr BasicMemory.allocHint BasicMemory.allocHintMix ConcurrentMemory.deallocate BasicMemory.deallocate
   ConcurrentMemory.store BasicMemory.store ConcurrentMemory.load BasicMemory.load
-  ConcurrentMemory.deinit ConcurrentMemory.dereferenceable BasicMemory.dereferenceable
+  ConcurrentMemory.deinit ConcurrentMemory.dereferenceable
+  ConcurrentMemory.retag_ptr ConcurrentMemory.end_call Memory.signed_dereferenceable
   BasicMemory.check_ptr ConcurrentMemory.leak_check BasicMemory.leak_check
   ConcurrentMemory.reset_accesses ConcurrentMemory.check_data_races Allocation.size
   IntPtrCast.new
@@ -41,8 +44,8 @@ attribute [minirust_unfold]
   IntType.can_represent IntType.bring_in_bounds IntType.align
   -- machine helpers
   Machine.empty activeThread curFrame Thread.curFrame getCurFrame mutateActiveThread
-  setCurFrame tryMutateCurFrame pushFrame popFrame StackFrame.jumpToBlock withMem memAllocate
-  memDeallocate memStore memLoad memDeinit fn_from_ptr compute_size compute_align
+  setCurFrame tryMutateCurFrame pushFrame popFrame StackFrame.jumpToBlock
+  retagPtr fn_from_ptr compute_size compute_align
   compute_size_and_align
   -- representation
   Ty.encode Ty.decode encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
@@ -68,11 +71,125 @@ attribute [minirust_unfold]
   IntType.usize_ty IntType.with_overflow IntType.I8 IntType.I32 Ty.meta_kind
   vtable_lookup vtable_from_ptr findVariant findChild decode_discriminant encode_discriminant
   ptr_offset_inbounds ptr_offset_wrapping ConcurrentMemory.signed_dereferenceable
-  BasicMemory.signed_dereferenceable compare_ptr compareBool eval_count_ones
+  compare_ptr compareBool eval_count_ones
   Endianness.encode Endianness.decode decodeMetaField load_raw_data
   Int.rdiv Int.rrem Int.remEuclid
 
 attribute [minirust_unfold] MachineM.run'_pick_start1 MachineM.run'_pick_zero
+
+/-! Running memory operations (`MiniRustLean.Proof.Monad`): `MemM` code, `allocate` in
+`NdMemM`, and putting the final memory back into its owner (`mapK`). -/
+attribute [minirust_unfold] MachineM.mapK_mk MachineM.mapK_ite
+  MemM.run'_pure MemM.run'_bind MemM.run'_map MemM.run'_seqRight MemM.run'_throw MemM.run'_throw'
+  MemM.run'_get MemM.run'_set MemM.run'_modify MemM.run'_modifyGet MemM.run'_ofResult
+  MemM.run'_liftResult MemM.run'_ite
+  ConcurrentMemory.run'_onMemory Machine.run'_withMem
+  NdMemM.ndK_ok NdMemM.ndK_error NdMemM.ndK_ite NdMemM.run'_pure NdMemM.run'_bind NdMemM.run'_map NdMemM.run'_seqRight
+  NdMemM.run'_throw NdMemM.run'_get NdMemM.run'_modify NdMemM.run'_ite NdMemM.run'_pick
+  ConcurrentMemory.run'_allocate Machine.run'_memAllocate
+  Machine.run'_memDeallocate Machine.run'_memStore Machine.run'_memLoad Machine.run'_memDeinit
+  Machine.run'_memEndCall_basic Machine.run'_memEndCall
+
+/-! The methods of the basic memory model's `Memory` instance, one equation each (unfolding the
+instance itself would put its whole record wherever it appears, types included). -/
+
+section
+variable {m : Type → Type} [Monad m] [MonadPick m] (kind : AllocationKind) (size : Size)
+  (align : Align) (ptr : ThinPointer BasicProvenance) (mem : BasicMemory)
+
+@[minirust_unfold] theorem basicMemory_new (p : Unit) :
+    Memory.new (M := BasicMemory) p = BasicMemory.new := rfl
+@[minirust_unfold] theorem basicMemory_allocate :
+    (Memory.allocate (M := BasicMemory) kind size align : NdMemM BasicMemory m _) =
+      BasicMemory.allocate kind size align () () := rfl
+@[minirust_unfold] theorem basicMemory_deallocate :
+    Memory.deallocate (M := BasicMemory) ptr kind size align =
+      BasicMemory.deallocate ptr kind size align fun extra _ => pure extra := rfl
+@[minirust_unfold] theorem basicMemory_store (bytes : Array (AbstractByte BasicProvenance)) :
+    Memory.store (M := BasicMemory) ptr bytes align =
+      BasicMemory.store ptr bytes align fun extra _ _ => pure extra := rfl
+@[minirust_unfold] theorem basicMemory_load :
+    Memory.load (M := BasicMemory) ptr size align =
+      BasicMemory.load ptr size align fun extra _ _ => pure extra := rfl
+@[minirust_unfold] theorem basicMemory_dereferenceable :
+    Memory.dereferenceable mem ptr size = (do let _ ← mem.check_ptr ptr size; pure ()) := rfl
+@[minirust_unfold] theorem basicMemory_retag_ptr (frame_extra : Unit)
+    (p : Pointer BasicProvenance) (ty : PtrType) (fn_entry iw : Bool)
+    (lookup : ThinPointer BasicProvenance → Result VTable) :
+    Memory.retag_ptr (M := BasicMemory) frame_extra p ty fn_entry iw lookup =
+      pure (p, frame_extra) := rfl
+@[minirust_unfold] theorem basicMemory_new_call :
+    Memory.new_call (M := BasicMemory) = () := rfl
+@[minirust_unfold] theorem basicMemory_end_call (extra : Unit) :
+    Memory.end_call (M := BasicMemory) extra = pure () := rfl
+@[minirust_unfold] theorem basicMemory_leak_check :
+    Memory.leak_check mem = mem.leak_check := rfl
+
+end
+
+/-- `memAllocate` of the basic memory model in one equation: the size check, the address `pick`
+(on the machine without its memory, as `memAllocate` runs it), and the new allocation. Tried
+before the generic `Machine.run'_memAllocate`, it saves `simp` the layers in between
+(`ConcurrentMemory.allocate`, `NdMemM`, `BasicMemory.allocate`). -/
+@[minirust_unfold high] theorem run'_memAllocate_basic (kind : AllocationKind) (size : Size) (align : Align) (o : Oracle)
+    (m : Machine BasicMemory) :
+    (memAllocate kind size align).run' o m =
+      if T.valid_size size = false then (.error (.term (.Ub "asking for a too large allocation")), m)
+      else MachineM.bindK
+        ((MonadPick.pick (BasicMemory.allocDistr T align) (BasicMemory.allocHint m.mem.memory align)
+          (BasicMemory.allocPred T m.mem.memory size align) : MachineM BasicMemory Int).run' o
+            { m with mem := default })
+        (fun addr m' => (.ok { addr, provenance := some (⟨m.mem.memory.allocations.arr.size⟩, ()) },
+          { m' with mem := { m.mem with memory := { allocations := (m.mem.memory.allocations.push
+            { addr, align, kind, live := true, data := Array.replicate size .Uninit, extra := () }) } } })) := by
+  rw [run'_memAllocate, ConcurrentMemory.run'_allocate, basicMemory_allocate]
+  unfold BasicMemory.allocate
+  by_cases hv : T.valid_size size = true
+  · simp only [hv, Bool.not_true, Bool.false_eq_true, ite_false, NdMemM.run'_bind,
+      NdMemM.run'_pure, NdMemM.run'_get, MachineM.bindK_ok, NdMemM.ndK_ok, NdMemM.run'_pick,
+      NdMemM.run'_modify]
+    rcases (MonadPick.pick (BasicMemory.allocDistr T align) (BasicMemory.allocHint m.mem.memory align)
+          (BasicMemory.allocPred T m.mem.memory size align) : MachineM BasicMemory Int).run' o
+            { m with mem := default } with ⟨⟨⟩ | ⟨⟩, _⟩ <;> rfl
+  · simp only [Bool.not_eq_true] at hv
+    simp only [hv, Bool.not_false, ite_true, NdMemM.run'_bind, NdMemM.run'_throw,
+      NdMemM.run'_pure, MachineM.bindK_ok, NdMemM.ndK_error, throwUB, MachineM.mapK_mk]
+
+/-- `memDeallocate` of the basic memory model in one equation, with the checks of
+`BasicMemory::deallocate` as one `if`/`else` chain. In the `do` code each `if c then throwUB …`
+without `else` puts the rest of the operation in both branches, which `simp` may go through for every
+copy (2⁵ for the five checks). -/
+@[minirust_unfold high] theorem run'_memDeallocate_basic (ptr : TPtr BasicMemory) (kind : AllocationKind) (size : Size)
+    (align : Align) (o : Oracle) (m : Machine BasicMemory) :
+    (memDeallocate ptr kind size align).run' o m =
+      match ptr.provenance with
+      | none => (.error (.term (.Ub "deallocating invalid pointer")), m)
+      | some (id, _) =>
+        match m.mem.memory.allocations.arr[id.id]? with
+        | none => (.error (.specPanic "invalid AllocId"), m)
+        | some allocation =>
+          if !allocation.live then (.error (.term (.Ub "double-free")), m)
+          else if ptr.addr != allocation.addr then
+            (.error (.term (.Ub "deallocating with pointer not to the beginning of its allocation")), m)
+          else if kind != allocation.kind then
+            (.error (.term (.Ub s!"deallocating {allocation.kind.debug} memory with {kind.debug} deallocation operation")), m)
+          else if size != allocation.size then
+            (.error (.term (.Ub "deallocating with incorrect size information")), m)
+          else if align != allocation.align then
+            (.error (.term (.Ub "deallocating with incorrect alignment information")), m)
+          else (.ok (), { m with mem := { m.mem with memory :=
+            { allocations := m.mem.memory.allocations.set id.id { allocation with live := false } } } }) := by
+  rw [run'_memDeallocate, basicMemory_deallocate]
+  unfold BasicMemory.deallocate
+  rcases ptr with ⟨addr, _ | ⟨id, pe⟩⟩
+  · rfl
+  · simp only [MemM.run'_bind, MemM.run'_get, MachineM.bindK_ok]
+    cases h : m.mem.memory.allocations.arr[id.id]? with
+    | none => rfl
+    | some allocation =>
+      simp only [MemM.run'_ite, MemM.run'_bind, MemM.run'_ofResult, MemM.run'_modify, throwUB,
+        MemM.run'_throw, MachineM.bindK_error, MachineM.mapK_ite, MachineM.mapK_mk]
+      split_ifs <;> rfl
 
 /-- `==` from a `DecidableEq` instance is `decide (a = b)`; `simp` then decides equalities of
 concrete names with the `injEq` lemmas. -/
@@ -290,6 +407,17 @@ theorem Int.land'_of_nonneg {a b : Int} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     have := @Nat.and_le_left m n
     omega
 
+/-- One level of a byte recomposition collapses, for any integer `x` (`Simprocs.reduceIntByteRecompose`):
+`x / (a * 256) * 256 + x / a % 256 = x / a`. -/
+theorem Int.ediv_mul_add_emod_step (x a b : Int) (ha : 0 < a) (hb : b = a * 256) :
+    x / b * 256 + x / a % 256 = x / a := by
+  subst hb
+  rw [← Int.ediv_ediv_of_nonneg (Int.le_of_lt ha)]
+  omega
+
+/-- The last level of a byte recomposition: `x / 256 * 256 + x % 256 = x`. -/
+theorem Int.ediv_mul_add_emod_256 (x : Int) : x / 256 * 256 + x % 256 = x := by omega
+
 /-- `BigInt` `&` with a mask `n = 2 ^ k - 1` on a non-negative integer is `% 2 ^ k` (alignment
 checks `addr & (align - 1)`); the form `Simprocs.reduceIntLandMask` uses. -/
 theorem Int.land'_mask (x n m : Int) (k : Nat) (hx : 0 ≤ x) (hn : n + 1 = m) (hm : m = 2 ^ k) :
@@ -377,31 +505,76 @@ def isArithComparison (ty : Expr) : Bool :=
   isArithFact ty && !(ty.isAppOfArity ``Eq 3 &&
     ((ty.getArg! 1).consumeMData.isFVar || (ty.getArg! 2).consumeMData.isFVar))
 
-/-- The facts `omega` gets for `p` (step 4): the arithmetic facts among `omegaFacts`, restricted to
-those connected to `p` through shared free variables (closure: a fact is taken if it mentions a
-variable of `p` or of a fact already taken). Giving `omega` fewer facts can only make it prove
-less, never something false; the facts left out mention none of the variables involved. In loop
-states with ~130 hypotheses this was ~58% of a symbolic step. -/
-def omegaFactsFor (p : Expr) : MetaM (Array Expr) := do
-  let lctx ← getLCtx
-  let mut cands : Array (FVarId × Std.HashSet FVarId) := #[]
-  for h in (← omegaFacts.get) do
+/-- Heads of the arithmetic and logical structure that `omega` looks through (operators,
+literals, casts, comparisons, connectives); `omegaAtoms` descends into their arguments. -/
+def omegaStructural : Std.HashSet Name := Std.HashSet.ofList
+  [``HAdd.hAdd, ``HSub.hSub, ``HMul.hMul, ``HDiv.hDiv, ``HMod.hMod, ``HPow.hPow, ``Neg.neg,
+   ``Nat.cast, ``NatCast.natCast, ``Int.ofNat, ``IntCast.intCast, ``Int.cast, ``Int.toNat,
+   ``Int.natAbs, ``Nat.succ, ``Nat.sub, ``Nat.add, ``Nat.mul, ``Nat.div, ``Nat.mod, ``Int.emod,
+   ``Int.ediv, ``Int.sub, ``Int.add, ``Int.mul, ``Int.neg, ``Min.min, ``Max.max, ``min, ``max,
+   ``Dvd.dvd, ``LE.le, ``LT.lt, ``GE.ge, ``GT.gt, ``Eq, ``Ne, ``Not, ``And, ``Or, ``Iff,
+   ``ite, ``OfNat.ofNat, ``instOfNatNat, ``instOfNat, ``Int.instNegInt]
+
+/-- The atoms of an arithmetic proposition as `omega` sees them: the maximal subterms that are
+not arithmetic or logical structure (`omegaStructural`) and that contain a free variable, e.g.
+`a_5`, `xs.length`, or a whole oracle answer `o.pick k … pred` (`omega` cannot look inside it,
+however many addresses its predicate mentions). Subterms without free variables are skipped.
+Below depth `depth` a subterm counts as one atom (fewer connections, so only fewer facts). -/
+def omegaAtoms (e : Expr) (acc : Std.HashSet Expr := {}) (depth : Nat := 64) :
+    Std.HashSet Expr :=
+  let e := e.consumeMData
+  if !e.hasFVar then acc
+  else match depth with
+    | 0 => acc.insert e
+    | d + 1 => match e.getAppFn with
+      | .const c _ =>
+        if omegaStructural.contains c then
+          e.getAppArgs.foldl (fun acc a => omegaAtoms a acc d) acc
+        else acc.insert e
+      | _ => acc.insert e
+
+/-- The arithmetic facts among `omegaFacts` with their atoms (`omegaAtoms`), for the current fact
+set; recomputed when `omegaFacts` changes. -/
+initialize omegaCands : IO.Ref (Option (Array FVarId × Array (FVarId × Std.HashSet Expr))) ←
+  IO.mkRef none
+
+/-- Compute and store `omegaCands` for `facts`. -/
+private def build (lctx : LocalContext) (facts : Array FVarId) :
+    MetaM (Array (FVarId × Std.HashSet Expr)) := do
+  let mut cands : Array (FVarId × Std.HashSet Expr) := #[]
+  for h in facts do
     let some d := lctx.find? h | continue
     let ty ← instantiateMVars d.type
     unless isArithFact ty do continue
-    let vs := (collectFVars {} ty).fvarSet
-    cands := cands.push (h, vs.toList.foldl (init := {}) fun acc v => acc.insert v)
-  let mut seen : Std.HashSet FVarId :=
-    (collectFVars {} (← instantiateMVars p)).fvarSet.toList.foldl (init := {}) fun acc v => acc.insert v
+    cands := cands.push (h, omegaAtoms ty)
+  omegaCands.set (some (facts, cands))
+  return cands
+
+/-- The facts `omega` gets for `p` (step 4): the arithmetic facts among `omegaFacts`, restricted to
+those connected to `p` through shared atoms (`omegaAtoms`; closure: a fact is taken if it shares
+an atom with `p` or with a fact already taken). Giving `omega` fewer facts can only make it prove
+less, never something false; a fact left out shares no atom with the problem, so `omega` could
+not use it. Atoms rather than free variables: the question whether an oracle answer
+`o.pick k … pred` is positive mentions every address in `pred` (the overlap check), yet facts
+about those addresses say nothing about the answer; with free variables each such question got
+every address fact (150–260, 15–40 ms per call). -/
+def omegaFactsFor (p : Expr) : MetaM (Array Expr) := do
+  let lctx ← getLCtx
+  let facts ← omegaFacts.get
+  -- the facts' atoms, computed once per fact set (one `minirust_exec`), not per question
+  let cands ← match ← omegaCands.get with
+    | some (fs, cs) => if fs == facts then pure cs else build lctx facts
+    | none => build lctx facts
+  let mut seen : Std.HashSet Expr := omegaAtoms (← instantiateMVars p)
   let mut taken : Std.HashSet FVarId := {}
   let mut changed := true
   while changed do
     changed := false
-    for (h, vs) in cands do
+    for (h, as) in cands do
       if taken.contains h then continue
-      if vs.toList.any seen.contains then
+      if as.toList.any seen.contains then
         taken := taken.insert h
-        for v in vs.toList do seen := seen.insert v
+        for a in as.toList do seen := seen.insert a
         changed := true
   return cands.filterMap fun (h, _) => if taken.contains h then some (mkFVar h) else none
 
@@ -419,6 +592,41 @@ def unfoldNumAbbrevs (e : Expr) : Expr :=
       some (mkConst ``Nat)
     | _ => none
 
+/-- Results of `omega` on propositions that no fact is connected to (`omegaFactsFor` empty),
+keyed by the proposition with its free variables abstracted (`∀ x₁ … xₙ, p`, the variables in
+order of first occurrence): without facts the answer depends only on that shape. Most such
+questions come from code under binders (`a < allocation.addr` inside a `find?` predicate) and
+mention fresh variables each time, so `omegaMemo` never matched them; ~3 ms each, thousands per
+proof. A success is stored as an auxiliary theorem of the closed statement and applied to the
+current variables. -/
+initialize omegaShapeMemo : IO.Ref (Std.HashMap Expr (Option Name)) ← IO.mkRef {}
+
+/-- `omega` on `p` without facts, through `omegaShapeMemo`; `none` (not decided here) when `p`'s
+variables cannot be abstracted into a closed statement. -/
+def proveByOmegaShape (p : Expr) : MetaM (Option (Option Expr)) := do
+  let fvs := (collectFVars {} p).fvarIds
+  let xs := fvs.map mkFVar
+  let closed ← try mkForallFVars xs p catch _ => return none
+  if closed.hasFVar || closed.hasMVar then return none
+  let apply (c : Name) : Expr := mkAppN (mkConst c) xs
+  if let some r := (← omegaShapeMemo.get).get? closed then
+    match r with
+    | none => return some none
+    | some c => if (← getEnv).contains c then return some (some (apply c))
+  -- proved in an empty local context: the closed statement alone, none of the proof's hypotheses
+  let r ← withLCtx {} {} do
+    let g ← mkFreshExprSyntheticOpaqueMVar closed
+    try
+      let (_, g1) ← g.mvarId!.introN xs.size
+      let some g2 ← g1.falseOrByContra | pure none
+      g2.withContext do
+        Lean.Elab.Tactic.Omega.omega (← getLocalHyps).toList g2
+      let pf ← mkAuxTheorem closed (← instantiateMVars g) (zetaDelta := true)
+      pure pf.getAppFn.constName?
+    catch _ => pure none
+  omegaShapeMemo.modify (·.insert closed r)
+  return some (r.map apply)
+
 /-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails. -/
 def proveByOmega (p : Expr) : MetaM (Option Expr) := do
   let lctx ← getLCtx
@@ -429,6 +637,16 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
     return r
   let t0 ← IO.monoNanosNow
   let factVars ← omegaFactsFor p
+  let tF ← IO.monoNanosNow
+  if factVars.isEmpty then
+    if let some r ← proveByOmegaShape p then
+      omegaCache.modify (·.insert p r)
+      let dt := (← IO.monoNanosNow) - t0
+      if minirust.traceOmega.get (← getOptions) then
+        IO.eprintln s!"OMEGA {dt / 1000000} ms (shape) n=0 ok={r.isSome} \
+          {(← Meta.ppExpr p).pretty 100000 |>.take 200}"
+      omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
+      return r
   let key := (p, ← factVars.mapM fun f => return (f.fvarId!, ← instantiateMVars (← inferType f)))
   if let some r := (← omegaMemo.get).get? key then
     let env ← getEnv
@@ -460,6 +678,9 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
   omegaCache.modify (·.insert p r)
   omegaMemo.modify (·.insert key r)
   let dt := (← IO.monoNanosNow) - t0
+  if minirust.traceOmega.get (← getOptions) then
+    IO.eprintln s!"OMEGA {dt / 1000000} ms (facts {(tF - t0) / 1000000} ms) n={factVars.size} \
+      ok={r.isSome} {(← Meta.ppExpr p).pretty 100000 |>.take 200}"
   omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
   return r
 
@@ -585,6 +806,80 @@ simproc [minirust_unfold] reduceIntDivByOmega ((_ : Int) / _) := fun e => do
   let some h2 ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
   return .done { expr := mkIntLit 0, proof? := some (← mkAppM ``Int.ediv_eq_zero_of_lt #[h1, h2]) }
 
+/-! ### List literals in one step
+
+The machine state holds long list literals (the allocations `#[…]`, a frame's locals, the bytes
+of a value). Without these, `simp` walks them one cons cell per rewrite (`List.length_cons` plus
+`Nat.reduceAdd`, `List.getElem_cons_succ`, `List.set_cons_succ`, `List.cons_append`,
+`List.getLast?_cons_cons`): ~4000 rewrites in one `Call` step with 40 allocations, so a memory
+operation cost time linear in the number of allocations. Each `dsimproc` below computes the
+result on a literal at once; the result is definitionally equal (the kernel checks it by
+evaluation), so no lemma is needed. They run before `simp` visits the arguments (`↓`), otherwise
+the cons-cell lemmas fire first; a result that contains the arguments is returned for `simp` to
+visit (`.visit`), since they have not been simplified yet. -/
+
+/-- `[a₁, …, aₙ].length = n`. -/
+dsimproc ↓ [minirust_unfold] reduceListLengthLit (List.length _) := fun e => do
+  unless e.isAppOfArity ``List.length 2 do return .continue
+  let some (_, xs) := e.appArg!.listLit? | return .continue
+  return .done (mkNatLit xs.length)
+
+/-- `#[a₁, …, aₙ].size = n`. -/
+dsimproc ↓ [minirust_unfold] reduceArraySizeLit (Array.size _) := fun e => do
+  unless e.isAppOfArity ``Array.size 2 do return .continue
+  let a := e.appArg!
+  unless a.isAppOfArity ``List.toArray 2 do return .continue
+  let some (_, xs) := a.appArg!.listLit? | return .continue
+  return .done (mkNatLit xs.length)
+
+/-- `[a₀, …, aₙ][i] = aᵢ` for a literal index `i`. -/
+dsimproc ↓ reduceListGetElemLit (@GetElem.getElem (List _) Nat _ _ _ _ _ _) :=
+    fun e => do
+  unless e.getAppNumArgs == 8 do return .continue
+  let some (_, xs) := (e.getArg! 5).listLit? | return .continue
+  let some i := (e.getArg! 6).nat? | return .continue
+  let some x := xs[i]? | return .continue
+  return .visit x
+
+/-- `[a₀, …, aₙ][i]? = some aᵢ` (or `none` past the end) for a literal index `i`. -/
+dsimproc ↓ reduceListGetElem?Lit (@GetElem?.getElem? (List _) Nat _ _ _ _ _) :=
+    fun e => do
+  unless e.getAppNumArgs == 7 do return .continue
+  let some (α, xs) := (e.getArg! 5).listLit? | return .continue
+  let some i := (e.getArg! 6).nat? | return .continue
+  match xs[i]? with
+  | some x => return .visit (← mkAppOptM ``Option.some #[α, x])
+  | none => return .done (← mkAppOptM ``Option.none #[α])
+
+/-- `[a₀, …, aₙ].set i v` for a literal index `i`. -/
+dsimproc ↓ [minirust_unfold] reduceListSetLit (List.set _ _ _) := fun e => do
+  unless e.isAppOfArity ``List.set 4 do return .continue
+  let some (α, xs) := (e.getArg! 1).listLit? | return .continue
+  let some i := (e.getArg! 2).nat? | return .continue
+  return .visit (← mkListLit α (xs.set i (e.getArg! 3)))
+
+/-- `[a₁, …] ++ [b₁, …]` of two literals. -/
+dsimproc ↓ [minirust_unfold] reduceListAppendLit (@HAppend.hAppend (List _) (List _) (List _) _ _ _) :=
+    fun e => do
+  unless e.getAppNumArgs == 6 do return .continue
+  let some (α, xs) := (e.getArg! 4).listLit? | return .continue
+  let some (_, ys) := (e.getArg! 5).listLit? | return .continue
+  return .visit (← mkListLit α (xs ++ ys))
+
+/-- `[a₁, …, aₙ].getLast? = some aₙ` (`none` for `[]`). -/
+dsimproc ↓ [minirust_unfold] reduceListGetLast?Lit (List.getLast? _) := fun e => do
+  unless e.isAppOfArity ``List.getLast? 2 do return .continue
+  let some (α, xs) := e.appArg!.listLit? | return .continue
+  match xs.getLast? with
+  | some x => return .visit (← mkAppOptM ``Option.some #[α, x])
+  | none => return .done (← mkAppOptM ``Option.none #[α])
+
+/-- `[a₁, …, aₙ].reverse` of a literal. -/
+dsimproc ↓ [minirust_unfold] reduceListReverseLit (List.reverse _) := fun e => do
+  unless e.isAppOfArity ``List.reverse 2 do return .continue
+  let some (α, xs) := e.appArg!.listLit? | return .continue
+  return .visit (← mkListLit α xs.reverse)
+
 /-- Decoding the bytes of an encoded unsigned integer `x` gives back the byte recomposition
 `((x / 256^(n-1) * 256 + x / 256^(n-2) % 256) * 256 + …) * 256 + x % 256`
 (`Endianness.decode` of `Endianness.encode`, after `simp`). Rewrite it to `x` when `omega` proves
@@ -594,9 +889,28 @@ inner partial sums end in `x / 256^k % 256`), so `omega` is asked once per decod
 a loop variable that holds an arbitrary integer (not a small counter) comes back from memory as
 this sum, which grows with every iteration. -/
 simproc [minirust_unfold] reduceIntByteRecompose ((_ : Int) * 256 + _ % 256) := fun e => do
-  let_expr HAdd.hAdd _ _ _ _ _ low ← e | return .continue
+  let_expr HAdd.hAdd _ _ _ _ high low ← e | return .continue
   let_expr HMod.hMod _ _ _ _ x n ← low | return .continue
   unless n.int? == some 256 && x.hasFVar do return .continue
+  -- Without `omega`: a level `y / (a * 256) * 256 + y / a % 256` collapses to `y / a`, and the
+  -- last one `y / 256 * 256 + y % 256` to `y`, for any `y` (`Int.ediv_mul_add_emod_step`/`_256`).
+  -- Simp rewrites bottom-up, so a whole recomposition whose top byte is `y / 256^(n-1)` (its
+  -- `% 256` dropped by the bound) collapses level by level: no `omega` on 2n divisions, which
+  -- took ~1.5 s per 8-byte load of a pointer.
+  let divArgs? (t : Expr) : Option (Expr × Expr) :=
+    if t.isAppOfArity ``HDiv.hDiv 6 then some (t.getArg! 4, t.getArg! 5) else none
+  if high.isAppOfArity ``HMul.hMul 6 && (high.getArg! 5).int? == some 256 then
+    if let some (hy, hb) := divArgs? (high.getArg! 4) then
+      if let some bv := hb.int? then
+        if x == hy && bv == 256 then
+          return .done { expr := x, proof? := some (mkApp (mkConst ``Int.ediv_mul_add_emod_256) x) }
+        if let some (y, a) := divArgs? x then
+          if let some av := a.int? then
+            if y == hy && av > 0 && bv == av * 256 then
+              let ha ← mkDecideProof (← mkAppM ``LT.lt #[mkIntLit 0, a])
+              let hbp ← mkDecideProof (← mkEq hb (← mkAppM ``HMul.hMul #[a, mkIntLit 256]))
+              let pf := mkAppN (mkConst ``Int.ediv_mul_add_emod_step) #[y, a, hb, ha, hbp]
+              return .done { expr := x, proof? := some pf }
   -- `x` must itself not be a division (that is an inner partial sum's last byte).
   if x.isAppOfArity ``HDiv.hDiv 6 then return .continue
   let some h ← proveByOmega (← mkEq e x) | return .continue

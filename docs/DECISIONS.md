@@ -381,3 +381,67 @@ Template:
 - Reason: these tests exist to check rustc's MIR passes, which do not matter here; `minimize`
   keeps its own MIR settings (Miri's, which preserve UB), so passing `-Zmir-opt-level` or
   `-Zmir-enable-passes` would translate optimised MIR instead.
+
+## 2026-12-02: Proof priorities from the suites
+- Decision: what the proof layer gets next is ranked by two measurements over the suites, not
+  by the example proofs alone. `scripts/construct_census.py` counts the constructs of the 1836
+  programs where `interp` agrees with `minirun`; `scripts/proof_probe.py` tries, for a sample of
+  them (spread over program size), the theorem that every run ends with `minirun`'s result, by
+  plain symbolic execution with step profiling, and reports where it gets stuck. A stuck proof
+  is fixed only by general changes (lemmas true of all programs, tactic behaviour), never by
+  hints for the probed program (Javier's rule for step 4 applies). Order: (a) the cost of the
+  steps every program has (`Call`/`Return`, `StorageLive`/`Dead`, loads, `Validate`: 0.9–1.2 s
+  per step, growing with the machine state); (b) thread scheduling (1.4% of programs);
+  (c) `dyn` calls (0.1%).
+- Reason: Javier asked to decide from what real programs use. 53 of 55 probed programs already
+  prove without help after five general fixes, so the limit for real programs is the time per
+  step, not missing rules; concurrency is the one construct family with no rule at all.
+
+## 2026-12-03: Checkpoints in long symbolic executions; close attempts only around new facts
+- Decision: `minirust_run k` (default 24) replaces `repeat' minirust_step` for running to the
+  end: the same steps, depth-first, but every goal reached after `k` steps is proved as a
+  separate theorem whose statement is the goal closed over its context (a checkpoint). And
+  `minirust_step` closes an impossible `Leads` branch only from the hypotheses the step added:
+  `omega` gets them plus the hypotheses connected to them through shared atoms, and
+  `minirust_contra` tries only the new ones; with no new hypothesis nothing is tried. Goals that
+  are not `Leads` goals keep the full `minirust_close`.
+- Reason: on long programs most of the time was outside the steps' `simp` (`trait_object`, 324
+  steps: 529 s of 2038 s in `simp`). One proof term nested under the binders of every step made
+  the kernel's check grow faster than the run (checkpoints: 2038 → 1354 s), and two failing
+  `omega` calls over all hypotheses (the allocations' address facts) plus `minirust_contra` ran
+  after every step (2.2 s of a 3.7 s step; 1354 → 763 s). Nothing provable is lost: the old
+  hypotheses were tried when they were added (`simp` is deterministic, so `minirust_contra`
+  gives the same answer on them); a set of linear facts with no solution has such a subset whose
+  facts are connected through shared atoms, and one inside the old hypotheses would have been
+  found already; a `Leads` target gives neither tactic anything.
+- Deferred (Javier, 2026-12-03): function summaries (prove a callee once and reuse the result at
+  each call instead of executing its body again). They need a frame property of `Machine.step`
+  (a callee's steps do not look at the caller's frames) and a call rule; to be done after
+  everything else.
+
+## 2026-12-03: The `Memory` abstraction is generic, as in the spec
+- Decision (Javier): Tree Borrows comes with MiniRust's `Memory` trait ported as a typeclass
+  with its associated types (`Provenance`, `FrameExtra`, `Params`); `BasicMemory` is generic in
+  its provenance extra and allocation extra as in `mem/basic.md`, and the language (values,
+  pointers, machine, steps) is parametrised by the memory model; the harness instantiates
+  `interp` with the basic or the Tree Borrows memory by the `--minirust-tree-borrows` flag. The
+  alternative, one concrete memory with a runtime switch on the model, was smaller but a
+  structural deviation from the spec.
+- Reason: fidelity to the spec comes first, speed second (Javier). The first commit routes only
+  the basic model through the typeclass and is measured (12 example proofs, probe samples,
+  suite times) against main before Tree Borrows is ported on top; a noticeable slowdown of the
+  proofs is reported to Javier before going further.
+- Not wanted (Javier): equivalence proofs for the representation choices of `docs/DEVIATIONS.md`
+  that are argued in prose; they stay as they are.
+- Measured (2026-12-03), basic model through the class against `main`: the 12 example proofs
+  436.7 s against 433.6 s (+0.7%, same-time A/B; `docs/perf/HISTORY.md`), after adding one
+  `run'` equation per memory operation and, for the basic model, `allocate` and `deallocate` in
+  one equation each; first written they were +14.5%. Suites: same agreement on all five; `interp`
+  faster (rustc-mir-opt 341 → 216 s, rustc-ui 54 → 37 s), since the memory is now updated in
+  place by the spec-shaped code itself (state passing in `MemM`), and the `…Fast` `@[csimp]`
+  versions are gone. Probe (40 suite programs, same-time A/B): 40/40 proved on both, +5.3%
+  wall time, symbolic steps +0.7%; the rest is outside the steps. Not taken as a noticeable
+  slowdown; Tree Borrows is ported on top.
+- Also from the spec: `retag_ptr` is called at `AddrOf` and in `retag_val`, `end_call` at
+  `Return` and `ResumeUnwind`, and every frame gets `extra := M::new_call()`; for the basic model
+  these are the identity / no-ops, as before.

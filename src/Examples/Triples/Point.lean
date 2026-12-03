@@ -20,7 +20,7 @@ set_option maxRecDepth 100000
 theorem point_spec (fuel : Nat) (o : Oracle) (x y : Int)
     (hx0 : -2147483648 ≤ x) (hx : x < 2147483648) (hy0 : -2147483648 ≤ y) (hy : y < 2147483648) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{y}\n{x}\n")
-      (interp fuel (pointProg x y) o) := by
+      (interp BasicMemory () fuel (pointProg x y) o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

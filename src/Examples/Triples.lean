@@ -10,6 +10,7 @@ import Examples.Triples.Swap
 import Examples.Triples.Point
 import Examples.Triples.Option
 import Examples.Triples.Heap
+import Examples.Triples.FrozenWrite
 
 /-!
 # Example triples (plan steps 1–2)

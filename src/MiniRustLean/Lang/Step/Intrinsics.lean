@@ -12,6 +12,7 @@ angelic `predict`).
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 
 /-- `check_abi_compatibility` (spec/lang/step/terminators.md). -/
 def check_abi_compatibility : Ty → Ty → Bool
@@ -57,11 +58,12 @@ decreasing_by
 namespace Machine
 
 /-- `Machine::create_frame` (spec/lang/step/terminators.md). -/
-def create_frame (func : Function) (stack_pop_action : StackPopAction)
-    (caller_conv : CallingConvention) (caller_ret_ty : Ty) (caller_args : List (Val × Ty)) :
-    MachineM StackFrame := do
-  let mut frame : StackFrame :=
-    { func, locals := [], stack_pop_action, next_block := func.start, next_stmt := 0 }
+def create_frame (func : Function) (stack_pop_action : StackPopAction M)
+    (caller_conv : CallingConvention) (caller_ret_ty : Ty) (caller_args : List ((Val M) × Ty)) :
+    MachineM M (StackFrame M) := do
+  let mut frame : StackFrame M :=
+    { func, locals := [], stack_pop_action, next_block := func.start, next_stmt := 0,
+      extra := Memory.new_call }
   -- Allocate all the initially live locals.
   frame ← storage_live frame func.ret
   for arg_local in func.args do
@@ -88,10 +90,10 @@ def create_frame (func : Function) (stack_pop_action : StackPopAction)
   pure frame
 
 /-- `Machine::new_thread` (spec/lang/machine.md): create a new thread whose first frame calls `func` with `args`. -/
-def new_thread (func : Function) (args : List (Val × Ty)) : MachineM ThreadId := do
+def new_thread (func : Function) (args : List ((Val M) × Ty)) : MachineM M ThreadId := do
   -- The bottom of a stack must have a 1-ZST return type.
   let init_frame ← create_frame func .BottomOfStack .C unit_type args
-  let thread : Thread := { state := .Enabled, stack := [init_frame], unwind_payloads := [] }
+  let thread : Thread M := { state := .Enabled, stack := [init_frame], unwind_payloads := [] }
   let m ← get
   let thread_id := m.threads.length
   set { m with threads := m.threads ++ [thread] }
@@ -99,14 +101,14 @@ def new_thread (func : Function) (args : List (Val × Ty)) : MachineM ThreadId :
 
 
 /-- `Machine::exit`. -/
-def exit {α : Type} : MachineM α := do
+def exit {α : Type} : MachineM M α := do
   -- Check for memory leaks.
   liftResult (← get).mem.leak_check
   -- No leak found -- good, stop the machine.
   throwMachineStop
 
 /-- `Machine::eval_print`. -/
-def eval_print (toStderr : Bool) (arguments : List (Val × Ty)) : MachineM Unit := do
+def eval_print (toStderr : Bool) (arguments : List ((Val M) × Ty)) : MachineM M Unit := do
   for (arg, _) in arguments do
     let s ← match arg with
       | .Int i => pure s!"{i}\n"
@@ -116,7 +118,7 @@ def eval_print (toStderr : Bool) (arguments : List (Val × Ty)) : MachineM Unit 
     else modify fun m => { m with stdout := m.stdout ++ s }
 
 /-- `Machine::load_raw_data` (RawEq). -/
-def load_raw_data (ptr : Ptr) (ptr_ty : PtrType) : MachineM (List UInt8) := do
+def load_raw_data (ptr : Ptr M) (ptr_ty : PtrType) : MachineM M (List UInt8) := do
   let .Ref _ pointee := ptr_ty | throwUB "invalid argument to `RawEq` intrinsic: not a reference"
   let .Sized size align := pointee.layout
     | throwUB "invalid argument to `RawEq` intrinsic: unsized pointee"
@@ -126,12 +128,12 @@ def load_raw_data (ptr : Ptr) (ptr_ty : PtrType) : MachineM (List UInt8) := do
   pure data
 
 /-- `synchronized_threads.insert(id)` (a libspecr `Set`, kept as a list without duplicates). -/
-def syncThread (id : ThreadId) : MachineM Unit :=
+def syncThread (id : ThreadId) : MachineM M Unit :=
   modify fun m => if m.synchronized_threads.contains id then m
     else { m with synchronized_threads := m.synchronized_threads ++ [id] }
 
 /-- `Machine::spawn` (spec/lang/step/intrinsics.md). -/
-def spawn (func : Function) (data_pointer : Val) (data_ptr_ty : Ty) : MachineM ThreadId := do
+def spawn (func : Function) (data_pointer : Val M) (data_ptr_ty : Ty) : MachineM M ThreadId := do
   -- Create the thread.
   let args := [(data_pointer, data_ptr_ty)]
   let thread_id ← new_thread func args
@@ -141,7 +143,7 @@ def spawn (func : Function) (data_pointer : Val) (data_ptr_ty : Ty) : MachineM T
 
 /-- `Machine::join` (spec/lang/step/intrinsics.md). The spec's `ThreadId` is an `Int`; a negative
 id names no thread. -/
-def join (thread_id : Int) : MachineM Unit := do
+def join (thread_id : Int) : MachineM M Unit := do
   let m ← get
   let some thread := (if thread_id < 0 then none else m.threads[thread_id.toNat]?)
     | throwUB "`Join` intrinsic: join non existing thread"
@@ -150,14 +152,14 @@ def join (thread_id : Int) : MachineM Unit := do
   | _ => mutateActiveThread fun t => { t with state := .BlockedOnJoin thread_id.toNat }
 
 /-- `Machine::lock_create` (spec/lang/step/locks.md). -/
-def lock_create : MachineM Nat := do
+def lock_create : MachineM M Nat := do
   let m ← get
   let id := m.locks.length
   set { m with locks := m.locks ++ [LockState.Unlocked] }
   pure id
 
 /-- `Machine::lock_acquire` (spec/lang/step/locks.md). -/
-def lock_acquire (lock_id : Int) : MachineM Unit := do
+def lock_acquire (lock_id : Int) : MachineM M Unit := do
   let m ← get
   let active := m.active_thread
   let some lock := (if lock_id < 0 then none else m.locks[lock_id.toNat]?)
@@ -170,7 +172,7 @@ def lock_acquire (lock_id : Int) : MachineM Unit := do
 
 /-- `Machine::lock_release` (spec/lang/step/locks.md). The test oracle's hint for the thread that
 gets the lock is the first blocked thread. -/
-def lock_release (lock_id : Int) : MachineM Unit := do
+def lock_release (lock_id : Int) : MachineM M Unit := do
   let m ← get
   let active := m.active_thread
   let some lock := (if lock_id < 0 then none else m.locks[lock_id.toNat]?)
@@ -203,14 +205,14 @@ def lock_release (lock_id : Int) : MachineM Unit := do
   | _ => throwUB "releasing non-acquired lock"
 
 /-- The value of an integer type as an integer (`let Value::Int(x) = v else { unreachable!() }`). -/
-def expectInt (v : Val) : MachineM Int :=
+def expectInt (v : Val M) : MachineM M Int :=
   match v with
   | .Int i => pure i
   | _ => specPanic "a value of integer type is an integer"
 
 /-- `Machine::eval_intrinsic` (spec/lang/step/intrinsics.md). -/
-def eval_intrinsic (intrinsic : IntrinsicOp) (arguments : List (Val × Ty)) (ret_ty : Ty) :
-    MachineM Val :=
+def eval_intrinsic (intrinsic : IntrinsicOp) (arguments : List ((Val M) × Ty)) (ret_ty : Ty) :
+    MachineM M (Val M) :=
   match intrinsic with
   | .PointerExposeProvenance => do
     if arguments.length != 1 then

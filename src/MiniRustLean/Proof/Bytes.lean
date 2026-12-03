@@ -28,8 +28,8 @@ def u64Bytes (v : Int) : Array (AbstractByte BasicProvenance) :=
 
 /-- A `u64` below 256: one data byte, then zeros. -/
 theorem u64Bytes_small {v : Int} (h0 : 0 ≤ v) (h : v < 256) :
-    u64Bytes v = #[.Init (UInt8.ofNat v.toNat) none, .Init 0 none, .Init 0 none, .Init 0 none,
-      .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none] := by
+    u64Bytes v = (#[.Init (UInt8.ofNat v.toNat) none, .Init 0 none, .Init 0 none, .Init 0 none,
+      .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none] : Array (AbstractByte BasicProvenance)) := by
   have hv : v.toNat < 256 := by omega
   simp only [u64Bytes, Nat.mod_eq_of_lt hv, Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hv (by decide : 256 ≤ 256)),
     Nat.div_eq_of_lt (by omega : v.toNat < 65536), Nat.div_eq_of_lt (by omega : v.toNat < 16777216),

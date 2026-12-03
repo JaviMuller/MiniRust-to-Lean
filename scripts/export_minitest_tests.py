@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_minirust_tests as mr  # noqa: E402  (shared build environment and minirun runner)
+import exportlib as xl  # noqa: E402  (repeated minirun runs)
 
 REPO = mr.REPO
 SRC = mr.BUILD / "minitest-src"          # patched copy of upstream/minirust
@@ -218,17 +219,36 @@ def compare(entry: dict) -> str | None:
     return "; ".join(problems) or None
 
 
+def reference_runs(e: dict, out_dir: Path, minirun: Path, env: dict[str, str],
+                   timeout: float) -> tuple[dict | None, list[dict]]:
+    """minirun's result, and for an assertion over several runs (`repeated`, or a program whose
+    minitest runs differed) its other results over as many runs as minitest makes
+    (`reference_alternatives`): one run is one sample of the random addresses and schedules."""
+    if not (e.get("repeated") or e.get("nondeterministic")):
+        # suite "pass": no `fatal error` on stderr means the machine stopped
+        return mr.reference_one({**e, "suite": "pass"}, minirun, out_dir, env, timeout), []
+    runs = e.get("repeated") or REPEATED_RUNS
+    first, alts = xl.reference_runs({**e, "translation": "ok"}, out_dir, minirun, env, timeout,
+                                    runs, repeat_below_ms=5000)
+    return first, alts
+
+
+# minitest's own number of runs for `assert_ub_eventually`, `assert_stop_always`, `has_data_race`.
+REPEATED_RUNS = 32
+
+
 def add_references(entries: list[dict], out_dir: Path, jobs: int, timeout: float) -> int:
     env = mr.env_base()
     minirun = mr.TARGET / "release" / "minirun"
     with cf.ThreadPoolExecutor(jobs) as ex:
-        # suite "pass": no `fatal error` on stderr means the machine stopped
-        refs = list(ex.map(lambda e: mr.reference_one({**e, "suite": "pass"}, minirun, out_dir, env, timeout),
-                           entries))
+        refs = list(ex.map(lambda e: reference_runs(e, out_dir, minirun, env, timeout), entries))
     mismatches = 0
-    for e, ref in zip(entries, refs):
+    for e, (ref, alts) in zip(entries, refs):
         e["reference"] = parse_minirun(e, ref)
         e.pop("minirun_mismatch", None)
+        e.pop("reference_alternatives", None)
+        if alts:
+            e["reference_alternatives"] = alts
         if e["reference"] and e["reference"]["outcome"] == "minirun_crash":
             # Nothing to compare the Lean interpreter with.
             e["skipped"] = True

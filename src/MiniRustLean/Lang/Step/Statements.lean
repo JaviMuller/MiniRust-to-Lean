@@ -7,22 +7,24 @@ Port of `upstream/minirust/spec/lang/step/statements.md`.
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 namespace Machine
 
 /-- `Machine::place_store`. -/
-def place_store (place : Plc) (val : Val) (ty : Ty) : MachineM Unit := do
+def place_store (place : Plc M) (val : Val M) (ty : Ty) : MachineM M Unit := do
   if !place.aligned then throwUB "storing to a place based on a misaligned pointer"
   -- Alignment was already checked.
   typed_store place.ptr.thin_pointer val ty 1 .None
 
 /-- `Machine::retag_val`: find all pointers in this value, ensure they are valid, and retag
-them. The basic memory model's `retag_ptr` is the identity. -/
-def retag_val (val : Val) (ty : Ty) (fn_entry : Bool) : MachineM Val :=
+them. -/
+def retag_val (val : Val M) (ty : Ty) (fn_entry : Bool) : MachineM M (Val M) :=
   match val, ty with
   -- no (identifiable) pointers
   | .Int _, _ | .Bool _, _ | .Union _, _ => pure val
   -- base case
-  | .Ptr ptr, .Ptr _ => pure (.Ptr ptr)
+  | .Ptr ptr, .Ptr ptr_type => do
+    pure (.Ptr (← retagPtr ptr ptr_type fn_entry (·.func.implicit_writes)))
   -- recurse into tuples/arrays/enums
   | .Tuple vals, .Tuple sized_fields _ _ => do
     let vals ← (vals.zip sized_fields.attach).mapM fun (v, ⟨(_, fty), _⟩) => retag_val v fty fn_entry
@@ -43,7 +45,7 @@ decreasing_by
     | (have := sizeOf_variant_ty_lt (by assumption); omega)
 
 /-- `StackFrame::storage_dead`. -/
-def storage_dead (frame : StackFrame) (local_ : LocalName) : MachineM StackFrame := do
+def storage_dead (frame : StackFrame M) (local_ : LocalName) : MachineM M (StackFrame M) := do
   let ty ← unwrapOr "local does not exist" (frame.func.locals.get? local_)
   let pointee_size ← liftResult (ty.expectSize "WF ensures all locals are sized")
   let pointee_align ← liftResult (ty.expectAlign "WF ensures all locals are sized")
@@ -55,7 +57,7 @@ def storage_dead (frame : StackFrame) (local_ : LocalName) : MachineM StackFrame
   | none => pure frame
 
 /-- `StackFrame::storage_live`. -/
-def storage_live (frame : StackFrame) (local_ : LocalName) : MachineM StackFrame := do
+def storage_live (frame : StackFrame M) (local_ : LocalName) : MachineM M (StackFrame M) := do
   -- First remove the old storage, if any.
   let frame ← storage_dead frame local_
   -- Then allocate the new storage.
@@ -66,7 +68,7 @@ def storage_live (frame : StackFrame) (local_ : LocalName) : MachineM StackFrame
   pure { frame with locals := frame.locals.insert local_ ptr }
 
 /-- `Machine::eval_statement` (spec/lang/step/statements.md). -/
-def eval_statement : Statement → MachineM Unit
+def eval_statement : Statement → MachineM M Unit
   | .Assign destination source => do
     let (place, ty) ← eval_place destination
     let (val, _) ← eval_value source
@@ -83,7 +85,7 @@ def eval_statement : Statement → MachineM Unit
     let some variant := variants.lookup value
       | specPanic s!"setting an invalid discriminant ({value})"
     -- Write the tag directly into memory.
-    let accessor (offset : Offset) (bytes : List Byte) : MachineM Unit := do
+    let accessor (offset : Offset) (bytes : List (Byte M)) : MachineM M Unit := do
       let ptr ← ptrOffsetInbounds place.ptr.thin_pointer offset
       -- We have ensured that the place is aligned, so no alignment requirement here.
       memStore ptr bytes 1 .None

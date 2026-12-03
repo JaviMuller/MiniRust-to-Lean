@@ -40,7 +40,9 @@ Instructions for proof writers, valid today and after this step:
 
 1. Use the tactics (`minirust_init`, `minirust_step`, `minirust_xstep`, `minirust_exec` +
    `minirust_branches`). Never call `simp`/`simp [*]` with the default set on a machine goal, and
-   never `unfold`/`decide` the interpreter by hand: that is exactly the 75%.
+   never `unfold`/`decide` the interpreter by hand: that is exactly the 75%. To run to the
+   end, use `minirust_run` rather than `repeat' minirust_step`: same steps, with a checkpoint
+   (a separate theorem) every 24 steps, which keeps long proofs linear (2026-12-03).
 2. Write loop invariants as named `def`s (so `simp` does not rewrite them), and split on the loop
    guard (`by_cases`) before stepping into the body (`docs/DECISIONS.md`, 2026-11-30).
 3. Split a proof with loops into lemmas: prefix to the loop header, invariant preserved by one
