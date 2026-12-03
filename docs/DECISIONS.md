@@ -418,3 +418,18 @@ Template:
   each call instead of executing its body again). They need a frame property of `Machine.step`
   (a callee's steps do not look at the caller's frames) and a call rule; to be done after
   everything else.
+
+## 2026-12-03: The `Memory` abstraction is generic, as in the spec
+- Decision (Javier): Tree Borrows comes with MiniRust's `Memory` trait ported as a typeclass
+  with its associated types (`Provenance`, `FrameExtra`, `Params`); `BasicMemory` is generic in
+  its provenance extra and allocation extra as in `mem/basic.md`, and the language (values,
+  pointers, machine, steps) is parametrised by the memory model; the harness instantiates
+  `interp` with the basic or the Tree Borrows memory by the `--minirust-tree-borrows` flag. The
+  alternative, one concrete memory with a runtime switch on the model, was smaller but a
+  structural deviation from the spec.
+- Reason: fidelity to the spec comes first, speed second (Javier). The first commit routes only
+  the basic model through the typeclass and is measured (12 example proofs, probe samples,
+  suite times) against main before Tree Borrows is ported on top; a noticeable slowdown of the
+  proofs is reported to Javier before going further.
+- Not wanted (Javier): equivalence proofs for the representation choices of `docs/DEVIATIONS.md`
+  that are argued in prose; they stay as they are.

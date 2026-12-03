@@ -14,6 +14,12 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 7 | Plan step 7 |
 | `mem/interface.md`: `Memory` trait | `Mem/Basic.lean`, `Mem/Concurrent.lean` | The machine is fixed to `BasicMemory<x86_64>`; there is no `Memory` typeclass yet. `retag_ptr` and `end_call` are the identity / no-op (the trait's default methods, as in the basic model). | One memory model so far | Introduce the abstraction with Tree Borrows (step 7) |
 
+## Performance reformulations (proved equivalent)
+
+| Spec item | Lean definition | Difference | Why | Status |
+| --- | --- | --- | --- | --- |
+| `mem/basic.md`: `BasicMemory { allocations: List<Allocation> }` | `Mem/Basic.lean` (`AllocList`) | The allocation list also caches the highest end address, with a proof that it equals the fold over the list | O(1) allocation for fresh addresses (`docs/perf/RUNTIME.md`, B3); the cache is determined by the list, so `AllocList.ofArray` shows a list exactly as the spec's | Permanent (proved equivalent: `AllocList.eq_ofArray`, `allocPred_eq_fast`) |
+
 ## Representation choices (no semantic difference intended)
 
 | Spec item | Lean | Note |
@@ -48,4 +54,3 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | --- | --- |
 | `typed_load`: `"load at type {ty:?} but the data in memory violates the language invariant"` | Same text: `Ty.debug` renders Rust's derived `Debug` of the spec types with libspecr's `Debug` for `Size`, `Align`, `Int`, `List` and `Map` (entries sorted by key, as `im::HashMap` prints them on nightly). Checked on 11 exported tests (minitest `loading_uninhabited_enum_is_ub`, 10 Miri `fail/` tests); it was an abbreviation until 2026-12-02. |
 | `deallocate`: `"deallocating {:?} memory with {:?} deallocation operation"` | Same text (`AllocationKind.debug` renders the Rust `Debug` names). |
-| `mem/basic.md`: `BasicMemory { allocations: List<Allocation> }` | `Mem/Basic.lean` (`AllocList`) | The allocation list also caches the highest end address, with a proof that it equals the fold over the list | O(1) allocation for fresh addresses (`docs/perf/RUNTIME.md`, B3); the cache is determined by the list, so `AllocList.ofArray` shows a list exactly as the spec's | Permanent (proved equivalent: `AllocList.eq_ofArray`, `allocPred_eq_fast`) |
