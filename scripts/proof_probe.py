@@ -72,7 +72,7 @@ minirust_program prog from "p.json"
 /-- {suite}/{t['id']}: the outcome and stdout `minirun` gives, for every fuel and oracle. -/
 theorem probe (fuel : Nat) (o : Oracle) :
     PartialCorrect (fun r m => r = {term} ∧ m.stdout = {lean_string(ref.get('stdout') or '')})
-      (interp fuel prog o) := by
+      (interp BasicMemory () fuel prog o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   minirust_run

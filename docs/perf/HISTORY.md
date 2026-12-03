@@ -63,6 +63,10 @@ the spec's `extra` fields and `(AllocId, ())` provenance, and each memory operat
 with one equation per machine-level memory operation (`Machine.run'_memStore`, …); 444.4 s with
 the basic `allocate` in one equation; 436.7 s (+0.7%) with the basic `deallocate` as one
 `if`/`else` chain. StorageLive 32.4 → 33.8 s, StorageDead 21.7 → 23.0 s, loads 64.5 → 59.8 s.
+Probe sample (`scripts/proof_probe.py --per-suite 10 --jobs 3`, the same 40 suite programs,
+same-time A/B): 40/40 proved on both; 385.9 s on `main`, 406.4 s generic (+5.3%), of which the
+symbolic steps 215.5 → 217.0 s (+0.7%): the rest (≈ 1–2 s per program) is outside the steps,
+presumably checking the larger terms (`extra` fields, the `M` and instance arguments).
 
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
 6:54 (general step lemmas), 6:35 (integration), 3:40 (lazy unfolding).

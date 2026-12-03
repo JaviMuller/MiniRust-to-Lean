@@ -439,7 +439,9 @@ Template:
   one equation each; first written they were +14.5%. Suites: same agreement on all five; `interp`
   faster (rustc-mir-opt 341 → 216 s, rustc-ui 54 → 37 s), since the memory is now updated in
   place by the spec-shaped code itself (state passing in `MemM`), and the `…Fast` `@[csimp]`
-  versions are gone.
+  versions are gone. Probe (40 suite programs, same-time A/B): 40/40 proved on both, +5.3%
+  wall time, symbolic steps +0.7%; the rest is outside the steps. Not taken as a noticeable
+  slowdown; Tree Borrows is ported on top.
 - Also from the spec: `retag_ptr` is called at `AddrOf` and in `retag_val`, `end_call` at
   `Return` and `ResumeUnwind`, and every frame gets `extra := M::new_call()`; for the basic model
   these are the identity / no-ops, as before.
