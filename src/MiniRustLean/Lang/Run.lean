@@ -7,16 +7,17 @@ import MiniRustLean.Lang.WellFormed
 Port of the second part of `upstream/minirust/spec/lang/machine.md`: `Machine::new`,
 `Machine::step` and `reset_data_race_tracking`.
 
-`Machine::new` runs inside `MachineM`, starting from `Machine.empty prog`, so that every run
+`Machine::new` runs inside `MachineM`, starting from `Machine.empty prog params`, so that every run
 has a machine state (even when `new` fails). `new_thread` is in `Lang/Step/Intrinsics.lean`
 (`Spawn` needs it).
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 namespace Machine
 
-/-- `Machine::new` (spec/lang/machine.md), run on `Machine.empty prog`. -/
-def init : MachineM Unit := do
+/-- `Machine::new` (spec/lang/machine.md), run on `Machine.empty prog params`. -/
+def init : MachineM M Unit := do
   let prog := (← get).prog
   liftResult prog.check_wf
   -- Allocate every global.
@@ -25,7 +26,7 @@ def init : MachineM Unit := do
     modify fun m => { m with global_ptrs := m.global_ptrs.insert global_name alloc }
   -- Fill the allocations.
   for (global_name, global) in prog.globals do
-    let mut bytes : List Byte := global.bytes.map fun
+    let mut bytes : List (Byte M) := global.bytes.map fun
       | some x => .Init x none
       | none => .Uninit
     let global_ptrs := (← get).global_ptrs
@@ -51,7 +52,7 @@ def init : MachineM Unit := do
   let _ ← new_thread start_fn []
 
 /-- `Machine::reset_data_race_tracking`. -/
-def reset_data_race_tracking : MachineM (List ThreadId × List Access) := do
+def reset_data_race_tracking : MachineM M (List ThreadId × List Access) := do
   let m ← get
   -- Every thread is always synchronized with itself.
   let prev_sync := m.synchronized_threads ++ [m.active_thread]
@@ -61,7 +62,7 @@ def reset_data_race_tracking : MachineM (List ThreadId × List Access) := do
 
 /-- `Machine::step` (spec/lang/machine.md): run one statement or terminator of some enabled
 thread. Call it in a loop until it throws. -/
-def step : MachineM Unit := do
+def step : MachineM M Unit := do
   let m ← get
   if !m.threads.any (fun t => t.state == .Enabled) then throwDeadlock
   -- Reset the data race tracking *before* we change `active_thread`.

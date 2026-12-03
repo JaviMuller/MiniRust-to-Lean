@@ -37,7 +37,7 @@ iterations: `a = fib j` (local 6), `b = fib (j + 1)` (local 7), `i = j + 1` (loc
 (local 1) unchanged, `j + 1 ≤ n`. Locals 17 and 20 hold the last checked sums (any bytes); `tail`
 collects the dead allocations of the loop's temporaries; `c` counts the oracle choices. -/
 def FibInv (n : Int) (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_25 a_28
-    a_30 a_32 a_41 a_44 a_47 a_50 : Int) (m : Machine) : Prop :=
+    a_30 a_32 a_41 a_44 a_47 a_50 : Int) (m : Machine BasicMemory) : Prop :=
   ∃ (j : Nat) (nb ab bb ib : Array (AbstractByte BasicProvenance))
     (p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 : AbstractByte BasicProvenance)
     (q0 q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13 q14 q15 : AbstractByte BasicProvenance)
@@ -49,86 +49,86 @@ def FibInv (n : Int) (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21
       mem :=
         { memory :=
             { allocations :=
-                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_2, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_3, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_5, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_8, align := 1, kind := AllocationKind.Stack, live := true },
+                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_2, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_3, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_5, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_8, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit,
                       AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit],
-                    addr := a_10, align := 8, kind := AllocationKind.Stack, live := true },
+                    addr := a_10, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit,
                       AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit],
-                    addr := a_12, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := nb, addr := a_13, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_15, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_17, align := 1, kind := AllocationKind.Stack, live := true },
+                    addr := a_12, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := nb, addr := a_13, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_15, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_17, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15],
-                    addr := a_19, align := 8, kind := AllocationKind.Stack, live := true },
+                    addr := a_19, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15],
-                    addr := a_21, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_23, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_25, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_28, align := 1, kind := AllocationKind.Stack, live := false },
+                    addr := a_21, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_23, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_25, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_28, align := 1, kind := AllocationKind.Stack, live := false, extra := () },
                   { data := #[AbstractByte.Init 0 none], addr := a_30, align := 1,
-                    kind := AllocationKind.Stack, live := false },
+                    kind := AllocationKind.Stack, live := false, extra := () },
                   { data := #[AbstractByte.Init (UInt8.ofNat n.toNat) none, AbstractByte.Init 0 none,
                       AbstractByte.Init 0 none, AbstractByte.Init 0 none, AbstractByte.Init 0 none,
                       AbstractByte.Init 0 none, AbstractByte.Init 0 none, AbstractByte.Init 0 none],
-                    addr := a_32, align := 8, kind := AllocationKind.Stack, live := false },
-                  { data := ab, addr := a_41, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := bb, addr := a_44, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := ib, addr := a_47, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_50, align := 1, kind := AllocationKind.Stack, live := true }] ++ tail)) },
+                    addr := a_32, align := 8, kind := AllocationKind.Stack, live := false, extra := () },
+                  { data := ab, addr := a_41, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := bb, addr := a_44, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := ib, addr := a_47, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_50, align := 1, kind := AllocationKind.Stack, live := true, extra := () }] ++ tail)) },
           accesses := [] },
       intptrcast := { exposed := [] },
       threads :=
         [{ stack :=
               [{ func := fibonacciProg.fn_1,
                   locals :=
-                    [({ id := 0 }, { addr := a_12, provenance := some { id := 7 } }),
-                      ({ id := 1 }, { addr := a_13, provenance := some { id := 8 } }),
-                      ({ id := 5 }, { addr := a_15, provenance := some { id := 9 } }),
-                      ({ id := 10 }, { addr := a_17, provenance := some { id := 10 } }),
-                      ({ id := 17 }, { addr := a_19, provenance := some { id := 11 } }),
-                      ({ id := 20 }, { addr := a_21, provenance := some { id := 12 } }),
-                      ({ id := 21 }, { addr := a_23, provenance := some { id := 13 } }),
-                      ({ id := 23 }, { addr := a_25, provenance := some { id := 14 } }),
-                      ({ id := 6 }, { addr := a_41, provenance := some { id := 18 } }),
-                      ({ id := 7 }, { addr := a_44, provenance := some { id := 19 } }),
-                      ({ id := 8 }, { addr := a_47, provenance := some { id := 20 } }),
-                      ({ id := 9 }, { addr := a_50, provenance := some { id := 21 } })],
+                    [({ id := 0 }, { addr := a_12, provenance := some ({ id := 7 }, ()) }),
+                      ({ id := 1 }, { addr := a_13, provenance := some ({ id := 8 }, ()) }),
+                      ({ id := 5 }, { addr := a_15, provenance := some ({ id := 9 }, ()) }),
+                      ({ id := 10 }, { addr := a_17, provenance := some ({ id := 10 }, ()) }),
+                      ({ id := 17 }, { addr := a_19, provenance := some ({ id := 11 }, ()) }),
+                      ({ id := 20 }, { addr := a_21, provenance := some ({ id := 12 }, ()) }),
+                      ({ id := 21 }, { addr := a_23, provenance := some ({ id := 13 }, ()) }),
+                      ({ id := 23 }, { addr := a_25, provenance := some ({ id := 14 }, ()) }),
+                      ({ id := 6 }, { addr := a_41, provenance := some ({ id := 18 }, ()) }),
+                      ({ id := 7 }, { addr := a_44, provenance := some ({ id := 19 }, ()) }),
+                      ({ id := 8 }, { addr := a_47, provenance := some ({ id := 20 }, ()) }),
+                      ({ id := 9 }, { addr := a_50, provenance := some ({ id := 21 }, ()) })],
                   stack_pop_action :=
                     StackPopAction.BackToCaller (some { id := 1 }) (some { id := 4 })
-                      { addr := a_10, provenance := some { id := 6 } },
-                  next_block := { id := 3 }, next_stmt := 0 },
+                      { addr := a_10, provenance := some ({ id := 6 }, ()) },
+                  next_block := { id := 3 }, next_stmt := 0, extra := () },
                 { func := fibonacciProg.fn_0 n,
                   locals :=
-                    [({ id := 0 }, { addr := a_5, provenance := some { id := 4 } }),
-                      ({ id := 1 }, { addr := a_8, provenance := some { id := 5 } }),
-                      ({ id := 2 }, { addr := a_10, provenance := some { id := 6 } })],
+                    [({ id := 0 }, { addr := a_5, provenance := some ({ id := 4 }, ()) }),
+                      ({ id := 1 }, { addr := a_8, provenance := some ({ id := 5 }, ()) }),
+                      ({ id := 2 }, { addr := a_10, provenance := some ({ id := 6 }, ()) })],
                   stack_pop_action :=
                     StackPopAction.BackToCaller (some { id := 1 }) (some { id := 2 })
                       { addr := 1, provenance := none },
-                  next_block := { id := 0 }, next_stmt := 2 },
+                  next_block := { id := 0 }, next_stmt := 2, extra := () },
                 { func := fibonacciProg.fn_2,
-                  locals := [({ id := 0 }, { addr := a_3, provenance := some { id := 3 } })],
-                  stack_pop_action := StackPopAction.BottomOfStack, next_block := { id := 0 }, next_stmt := 0 }],
+                  locals := [({ id := 0 }, { addr := a_3, provenance := some ({ id := 3 }, ()) })],
+                  stack_pop_action := StackPopAction.BottomOfStack, next_block := { id := 0 }, next_stmt := 0, extra := () }],
             state := ThreadState.Enabled, unwind_payloads := [] }],
       active_thread := 0, synchronized_threads := [], locks := [], global_ptrs := [],
       fn_ptrs :=
-        [({ id := 2 }, { addr := a_0, provenance := some { id := 0 } }),
-          ({ id := 1 }, { addr := a_1, provenance := some { id := 1 } }),
-          ({ id := 0 }, { addr := a_2, provenance := some { id := 2 } })],
+        [({ id := 2 }, { addr := a_0, provenance := some ({ id := 0 }, ()) }),
+          ({ id := 1 }, { addr := a_1, provenance := some ({ id := 1 }, ()) }),
+          ({ id := 0 }, { addr := a_2, provenance := some ({ id := 2 }, ()) })],
       vtable_ptrs := [], stdout := "", stderr := "", choices := c }
 
 /-- `Q` holds when the program stops after printing `fib n`. Irreducible on purpose: symbolic
 execution passes every hypothesis to `simp`, which would otherwise try this one as a conditional
 rewrite on every outcome of every step, and evaluate `toString (Nat.fib n.toNat)` for a
 symbolic `n` until the recursion limit. Unfolded only once the program has stopped. -/
-@[irreducible] def PrintsFib (n : Int) (Q : Outcome → Machine → Prop) : Prop :=
-  ∀ m : Machine, m.stdout = s!"{Nat.fib n.toNat}\n" → Q (.term .MachineStop) m
+@[irreducible] def PrintsFib (n : Int) (Q : Outcome → Machine BasicMemory → Prop) : Prop :=
+  ∀ m : Machine BasicMemory, m.stdout = s!"{Nat.fib n.toNat}\n" → Q (.term .MachineStop) m
 
 /-- The loop of `fibonacci`, in the form of the loop rule `Exec.of_cycle`: from the invariant,
 after at least one step, either one iteration leads back to it (`j + 1 < n`), or the run ends
@@ -145,9 +145,9 @@ theorem fib_loop (o : Oracle) (n : Int) (hn1 : 1 ≤ n) (hn : n ≤ 93)
     (h19'' : a_19 + 16 < 18446744073709551616) (h21'' : a_21 + 16 < 18446744073709551616)
     (h41'' : a_41 + 8 < 18446744073709551616) (h44'' : a_44 + 8 < 18446744073709551616)
     (h47'' : a_47 + 8 < 18446744073709551616)
-    (Q : Outcome → Machine → Prop)
+    (Q : Outcome → Machine BasicMemory → Prop)
     (hQ : PrintsFib n Q)
-    (m : Machine)
+    (m : Machine BasicMemory)
     (hm : FibInv n a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_25 a_28 a_30 a_32
       a_41 a_44 a_47 a_50 m) :
     AfterStep
@@ -214,7 +214,7 @@ theorem fib_loop (o : Oracle) (n : Int) (hn1 : 1 ≤ n) (hn : n ≤ 93)
 prints `fib n`, for all fuel and all oracles. -/
 theorem fibonacci_spec (fuel : Nat) (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 93) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{Nat.fib n.toNat}\n")
-      (interp fuel (fibonacciProg n) o) := by
+      (interp BasicMemory () fuel (fibonacciProg n) o) := by
   by_cases hz : n = 0
   · -- `fibonacci(0)` returns `0` before the loop.
     subst hz

@@ -21,7 +21,7 @@ oracles. -/
 theorem heap_spec (fuel : Nat) (o : Oracle) (v : Int)
     (hv0 : -2147483648 ≤ v) (hv : v < 2147483648) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{v}\n")
-      (interp fuel (heapProg v) o) := by
+      (interp BasicMemory () fuel (heapProg v) o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

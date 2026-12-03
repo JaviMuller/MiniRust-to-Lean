@@ -13,7 +13,7 @@ changes between iterations is abstracted: the 8 bytes of local 6 (the overflow-c
 dead allocations of locals 4 and 5 appended to the allocation list (`tail`, all stack
 allocations), and the number of oracle choices `c`. A definition, so that `simp` leaves it
 alone during symbolic execution. -/
-def CountInv (a_0 a_1 a_2 a_4 a_6 a_8 a_10 a_12 a_15 a_18 : Int) (m : Machine) : Prop :=
+def CountInv (a_0 a_1 a_2 a_4 a_6 a_8 a_10 a_12 a_15 a_18 : Int) (m : Machine BasicMemory) : Prop :=
   ∃ (k : Int) (b0 b1 b2 b3 b4 b5 b6 b7 : AbstractByte BasicProvenance)
       (tail : List Allocation) (c : Nat), 0 ≤ k ∧ k ≤ 10 ∧
       (∀ a ∈ tail, a.kind = AllocationKind.Stack) ∧ m =
@@ -21,42 +21,42 @@ def CountInv (a_0 a_1 a_2 a_4 a_6 a_8 a_10 a_12 a_15 a_18 : Int) (m : Machine) :
       mem :=
         { memory :=
             { allocations :=
-                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_2, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_4, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_6, align := 1, kind := AllocationKind.Stack, live := true },
+                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_2, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_4, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_6, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[b0, b1, b2, b3, b4, b5, b6, b7], addr := a_8, align := 4,
-                    kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_10, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_12, align := 1, kind := AllocationKind.Stack, live := true },
+                    kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_10, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_12, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[AbstractByte.Init (UInt8.ofNat k.toNat) none, AbstractByte.Init 0 none,
                       AbstractByte.Init 0 none, AbstractByte.Init 0 none],
-                    addr := a_15, align := 4, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_18, align := 1, kind := AllocationKind.Stack, live := true }] ++ tail)) },
+                    addr := a_15, align := 4, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_18, align := 1, kind := AllocationKind.Stack, live := true, extra := () }] ++ tail)) },
           accesses := [] },
       intptrcast := { exposed := [] },
       threads :=
         [{ stack :=
               [{ func := count.fn_0,
                   locals :=
-                    [({ id := 0 }, { addr := a_4, provenance := some { id := 3 } }),
-                      ({ id := 3 }, { addr := a_6, provenance := some { id := 4 } }),
-                      ({ id := 6 }, { addr := a_8, provenance := some { id := 5 } }),
-                      ({ id := 7 }, { addr := a_10, provenance := some { id := 6 } }),
-                      ({ id := 9 }, { addr := a_12, provenance := some { id := 7 } }),
-                      ({ id := 1 }, { addr := a_15, provenance := some { id := 8 } }),
-                      ({ id := 2 }, { addr := a_18, provenance := some { id := 9 } })],
+                    [({ id := 0 }, { addr := a_4, provenance := some ({ id := 3 }, ()) }),
+                      ({ id := 3 }, { addr := a_6, provenance := some ({ id := 4 }, ()) }),
+                      ({ id := 6 }, { addr := a_8, provenance := some ({ id := 5 }, ()) }),
+                      ({ id := 7 }, { addr := a_10, provenance := some ({ id := 6 }, ()) }),
+                      ({ id := 9 }, { addr := a_12, provenance := some ({ id := 7 }, ()) }),
+                      ({ id := 1 }, { addr := a_15, provenance := some ({ id := 8 }, ()) }),
+                      ({ id := 2 }, { addr := a_18, provenance := some ({ id := 9 }, ()) })],
                   stack_pop_action :=
                     StackPopAction.BackToCaller (some { id := 1 }) (some { id := 2 }) { addr := 1, provenance := none },
-                  next_block := { id := 1 }, next_stmt := 0 },
-                { func := count.fn_1, locals := [({ id := 0 }, { addr := a_2, provenance := some { id := 2 } })],
-                  stack_pop_action := StackPopAction.BottomOfStack, next_block := { id := 0 }, next_stmt := 0 }],
+                  next_block := { id := 1 }, next_stmt := 0, extra := () },
+                { func := count.fn_1, locals := [({ id := 0 }, { addr := a_2, provenance := some ({ id := 2 }, ()) })],
+                  stack_pop_action := StackPopAction.BottomOfStack, next_block := { id := 0 }, next_stmt := 0, extra := () }],
             state := ThreadState.Enabled, unwind_payloads := [] }],
       active_thread := 0, synchronized_threads := [], locks := [], global_ptrs := [],
       fn_ptrs :=
-        [({ id := 0 }, { addr := a_0, provenance := some { id := 0 } }),
-          ({ id := 1 }, { addr := a_1, provenance := some { id := 1 } })],
+        [({ id := 0 }, { addr := a_0, provenance := some ({ id := 0 }, ()) }),
+          ({ id := 1 }, { addr := a_1, provenance := some ({ id := 1 }, ()) })],
       vtable_ptrs := [], stdout := "", stderr := "", choices := c }
 
 /-- `rust/count.rs`: `let mut i = 0u32; while i < 10 { i += 1; } print(i)` stops normally and
@@ -66,7 +66,7 @@ between iterations (the bytes of the overflow-checked sum in local 6, the dead a
 locals 4 and 5 appended to the allocation list, the number of oracle choices). -/
 theorem count_spec (fuel : Nat) (o : Oracle) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = "10\n")
-      (interp fuel count o) := by
+      (interp BasicMemory () fuel count o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init_exec
   iterate 10 minirust_xstep

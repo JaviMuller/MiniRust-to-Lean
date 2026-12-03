@@ -1,4 +1,5 @@
 import MiniRustLean.Lang.Run
+import MiniRustLean.Mem.Basic
 
 /-!
 # The interpreter
@@ -9,9 +10,10 @@ about it. It runs `Machine::new` and then `Machine::step` until the machine stop
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 
 /-- Run at most `fuel` steps; `Outcome.outOfFuel` when the fuel runs out. -/
-def runSteps : Nat → MachineM Unit
+def runSteps : Nat → MachineM M Unit
   | 0 => throwThe Outcome .outOfFuel
   | fuel + 1 => do
     Machine.step
@@ -19,7 +21,7 @@ def runSteps : Nat → MachineM Unit
 
 /-- The whole run: initialise the machine, then step. It always ends with an exception (the
 machine only stops by throwing), so its result is the outcome. -/
-def runProgram (fuel : Nat) : MachineM Unit := do
+def runProgram (fuel : Nat) : MachineM M Unit := do
   Machine.init
   runSteps fuel
 
@@ -29,10 +31,13 @@ def toOutcome : Except Outcome Unit → Outcome
   | .error o => o
   | .ok () => .specPanic "the machine returned without stopping"
 
-/-- **The interpreter.** Run `prog` with at most `fuel` steps, resolving non-determinism with
-`oracle`. Returns the outcome and the final machine state (stdout is `(interp …).2.stdout`). -/
-def interp (fuel : Nat) (prog : Program) (oracle : Oracle) : Outcome × Machine :=
-  let (r, m) := ((runProgram fuel).run oracle).run (Machine.empty prog) |>.run
+/-- **The interpreter.** Run `prog` on the memory model `M` with its parameters `params` (the
+basic model: `interp BasicMemory ()`), with at most `fuel` steps, resolving non-determinism
+with `oracle`. Returns the outcome and the final machine state (stdout is
+`(interp …).2.stdout`). -/
+def interp (M : Type) [Memory M] (params : Memory.Params M) (fuel : Nat) (prog : Program)
+    (oracle : Oracle) : Outcome × Machine M :=
+  let (r, m) := ((runProgram fuel).run oracle).run (Machine.empty prog params) |>.run
   (toOutcome r, m)
 
 end MiniRust

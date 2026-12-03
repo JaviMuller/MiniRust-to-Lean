@@ -31,7 +31,7 @@ theorem max3_spec (fuel : Nat) (o : Oracle) (a b c : Int)
     (ha0 : -2147483648 ≤ a) (ha : a < 2147483648) (hb0 : -2147483648 ≤ b) (hb : b < 2147483648)
     (hc0 : -2147483648 ≤ c) (hc : c < 2147483648) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ PrintsMax3 a b c m.stdout)
-      (interp fuel (max3Prog a b c) o) := by
+      (interp BasicMemory () fuel (max3Prog a b c) o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

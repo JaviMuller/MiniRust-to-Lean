@@ -68,6 +68,12 @@ Three O(N) costs per step, each needed for linear time:
   (the hint was a fold over the symbolic allocation list): factorial 749 → 666 s, fibonacci
   1936 → 1272 s of `lake build`.
 
+Superseded on 2026-12-03 by the generic memory (`Mem/Memory.lean`): memory operations run in
+`MemM` (state passing, `ExceptT Outcome (StateM M)`), and the machine takes its memory out of its
+state while one runs (`withMem`, `memAllocate`, `ConcurrentMemory.onMemory`). The spec-shaped
+definitions update in place themselves, so the `…Fast` versions and their `@[csimp]` proofs are
+gone. Suites: rustc-mir-opt 341 → 216 s, rustc-ui 54 → 37 s of `interp` time, same agreement.
+
 ## Done: B3 (2026-12-02)
 
 `BasicMemory.allocations` is an `AllocList`: the array, the highest end address, and a proof that

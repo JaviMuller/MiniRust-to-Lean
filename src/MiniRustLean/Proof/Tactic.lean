@@ -159,10 +159,11 @@ def ctorName (e : Expr) : MetaM String := do
 /-- What the current step executes (statement kind, with the right-hand side of an assignment, or
 terminator kind), read from `stepBody f b _` in the goal: for `minirust.profileSteps`. -/
 def describeStep (goal : Expr) : MetaM String := do
-  let some e := goal.find? (·.isAppOfArity ``MiniRust.stepBody 3) | return "? (no stepBody)"
-  let f := e.getArg! 0
-  let b := e.getArg! 1
-  let i ← whnfD (mkApp (mkConst ``MiniRust.StackFrame.next_stmt) f)
+  -- `@stepBody M inst f b prev`
+  let some e := goal.find? (·.isAppOfArity ``MiniRust.stepBody 5) | return "? (no stepBody)"
+  let f := e.getArg! 2
+  let b := e.getArg! 3
+  let i ← whnfD (mkApp3 (mkConst ``MiniRust.StackFrame.next_stmt) (e.getArg! 0) (e.getArg! 1) f)
   let some i ← Meta.evalNat i | return s!"? (next_stmt {i})"
   let stmts ← listElems (mkApp (mkConst ``MiniRust.BasicBlock.statements) b)
   if h : i < stmts.size then
@@ -301,7 +302,8 @@ partial def execSplitCore (g : MVarId) (depth : Nat) : TacticM (List MVarId) := 
       let tgt ← instantiateMVars (← g.getType)
       let known ← g.withContext do
         (← getLocalHyps).mapM fun h => do instantiateMVars (← inferType h)
-      let threads := (tgt.find? (·.isAppOf ``Machine.mk)).map (·.getArg! 3)
+      -- `@Machine.mk M inst prog mem intptrcast threads …`
+      let threads := (tgt.find? (·.isAppOf ``Machine.mk)).map (·.getArg! 5)
       if let some c := threads.bind (dataIteCond? · known) then
         return ← splitOn c
   evalTactic (← `(tactic| minirust_exec))

@@ -433,3 +433,13 @@ Template:
   proofs is reported to Javier before going further.
 - Not wanted (Javier): equivalence proofs for the representation choices of `docs/DEVIATIONS.md`
   that are argued in prose; they stay as they are.
+- Measured (2026-12-03), basic model through the class against `main`: the 12 example proofs
+  436.7 s against 433.6 s (+0.7%, same-time A/B; `docs/perf/HISTORY.md`), after adding one
+  `run'` equation per memory operation and, for the basic model, `allocate` and `deallocate` in
+  one equation each; first written they were +14.5%. Suites: same agreement on all five; `interp`
+  faster (rustc-mir-opt 341 → 216 s, rustc-ui 54 → 37 s), since the memory is now updated in
+  place by the spec-shaped code itself (state passing in `MemM`), and the `…Fast` `@[csimp]`
+  versions are gone.
+- Also from the spec: `retag_ptr` is called at `AddrOf` and in `retag_val`, `end_call` at
+  `Return` and `ResumeUnwind`, and every frame gets `extra := M::new_call()`; for the basic model
+  these are the identity / no-ops, as before.

@@ -39,7 +39,7 @@ iterations: `r = j!` (local 2), `i = j + 1` (local 3), `n` (local 1) unchanged, 
 Locals 10 and 11 hold the last checked product/sum (any bytes); `tail` collects the dead
 allocations of the loop's temporaries; `c` counts the oracle choices. -/
 def FactInv (n : Int) (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32 : Int)
-    (m : Machine) : Prop :=
+    (m : Machine BasicMemory) : Prop :=
   ∃ (j : Nat) (nb rb ib : Array (AbstractByte BasicProvenance))
     (p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 : AbstractByte BasicProvenance)
     (q0 q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13 q14 q15 : AbstractByte BasicProvenance)
@@ -50,67 +50,67 @@ def FactInv (n : Int) (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_2
       mem :=
         { memory :=
             { allocations :=
-                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_2, align := 1, kind := AllocationKind.Function, live := true },
-                  { data := #[], addr := a_3, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_5, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_8, align := 1, kind := AllocationKind.Stack, live := true },
+                AllocList.ofArray (List.toArray ([{ data := #[], addr := a_0, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_1, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_2, align := 1, kind := AllocationKind.Function, live := true, extra := () },
+                  { data := #[], addr := a_3, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_5, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_8, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit,
                       AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit],
-                    addr := a_10, align := 8, kind := AllocationKind.Stack, live := true },
+                    addr := a_10, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit,
                       AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit, AbstractByte.Uninit],
-                    addr := a_12, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := nb, addr := a_13, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_15, align := 1, kind := AllocationKind.Stack, live := true },
+                    addr := a_12, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := nb, addr := a_13, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_15, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15],
-                    addr := a_17, align := 8, kind := AllocationKind.Stack, live := true },
+                    addr := a_17, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
                   { data := #[q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15],
-                    addr := a_19, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_21, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_23, align := 1, kind := AllocationKind.Stack, live := true },
-                  { data := rb, addr := a_26, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := ib, addr := a_29, align := 8, kind := AllocationKind.Stack, live := true },
-                  { data := #[], addr := a_32, align := 1, kind := AllocationKind.Stack, live := true }] ++ tail)) },
+                    addr := a_19, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_21, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_23, align := 1, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := rb, addr := a_26, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := ib, addr := a_29, align := 8, kind := AllocationKind.Stack, live := true, extra := () },
+                  { data := #[], addr := a_32, align := 1, kind := AllocationKind.Stack, live := true, extra := () }] ++ tail)) },
           accesses := [] },
       intptrcast := { exposed := [] },
       threads :=
         [{ stack :=
               [{ func := factorialProg.fn_1,
                   locals :=
-                    [({ id := 0 }, { addr := a_12, provenance := some { id := 7 } }),
-                      ({ id := 1 }, { addr := a_13, provenance := some { id := 8 } }),
-                      ({ id := 5 }, { addr := a_15, provenance := some { id := 9 } }),
-                      ({ id := 10 }, { addr := a_17, provenance := some { id := 10 } }),
-                      ({ id := 11 }, { addr := a_19, provenance := some { id := 11 } }),
-                      ({ id := 12 }, { addr := a_21, provenance := some { id := 12 } }),
-                      ({ id := 14 }, { addr := a_23, provenance := some { id := 13 } }),
-                      ({ id := 2 }, { addr := a_26, provenance := some { id := 14 } }),
-                      ({ id := 3 }, { addr := a_29, provenance := some { id := 15 } }),
-                      ({ id := 4 }, { addr := a_32, provenance := some { id := 16 } })],
+                    [({ id := 0 }, { addr := a_12, provenance := some ({ id := 7 }, ()) }),
+                      ({ id := 1 }, { addr := a_13, provenance := some ({ id := 8 }, ()) }),
+                      ({ id := 5 }, { addr := a_15, provenance := some ({ id := 9 }, ()) }),
+                      ({ id := 10 }, { addr := a_17, provenance := some ({ id := 10 }, ()) }),
+                      ({ id := 11 }, { addr := a_19, provenance := some ({ id := 11 }, ()) }),
+                      ({ id := 12 }, { addr := a_21, provenance := some ({ id := 12 }, ()) }),
+                      ({ id := 14 }, { addr := a_23, provenance := some ({ id := 13 }, ()) }),
+                      ({ id := 2 }, { addr := a_26, provenance := some ({ id := 14 }, ()) }),
+                      ({ id := 3 }, { addr := a_29, provenance := some ({ id := 15 }, ()) }),
+                      ({ id := 4 }, { addr := a_32, provenance := some ({ id := 16 }, ()) })],
                   stack_pop_action :=
                     StackPopAction.BackToCaller (some { id := 1 }) (some { id := 4 })
-                      { addr := a_10, provenance := some { id := 6 } },
-                  next_block := { id := 1 }, next_stmt := 0 },
+                      { addr := a_10, provenance := some ({ id := 6 }, ()) },
+                  next_block := { id := 1 }, next_stmt := 0, extra := () },
                 { func := factorialProg.fn_0 n,
                   locals :=
-                    [({ id := 0 }, { addr := a_5, provenance := some { id := 4 } }),
-                      ({ id := 1 }, { addr := a_8, provenance := some { id := 5 } }),
-                      ({ id := 2 }, { addr := a_10, provenance := some { id := 6 } })],
+                    [({ id := 0 }, { addr := a_5, provenance := some ({ id := 4 }, ()) }),
+                      ({ id := 1 }, { addr := a_8, provenance := some ({ id := 5 }, ()) }),
+                      ({ id := 2 }, { addr := a_10, provenance := some ({ id := 6 }, ()) })],
                   stack_pop_action :=
                     StackPopAction.BackToCaller (some { id := 1 }) (some { id := 2 })
                       { addr := 1, provenance := none },
-                  next_block := { id := 0 }, next_stmt := 2 },
+                  next_block := { id := 0 }, next_stmt := 2, extra := () },
                 { func := factorialProg.fn_2,
-                  locals := [({ id := 0 }, { addr := a_3, provenance := some { id := 3 } })],
-                  stack_pop_action := StackPopAction.BottomOfStack, next_block := { id := 0 }, next_stmt := 0 }],
+                  locals := [({ id := 0 }, { addr := a_3, provenance := some ({ id := 3 }, ()) })],
+                  stack_pop_action := StackPopAction.BottomOfStack, next_block := { id := 0 }, next_stmt := 0, extra := () }],
             state := ThreadState.Enabled, unwind_payloads := [] }],
       active_thread := 0, synchronized_threads := [], locks := [], global_ptrs := [],
       fn_ptrs :=
-        [({ id := 0 }, { addr := a_0, provenance := some { id := 0 } }),
-          ({ id := 2 }, { addr := a_1, provenance := some { id := 1 } }),
-          ({ id := 1 }, { addr := a_2, provenance := some { id := 2 } })],
+        [({ id := 0 }, { addr := a_0, provenance := some ({ id := 0 }, ()) }),
+          ({ id := 2 }, { addr := a_1, provenance := some ({ id := 1 }, ()) }),
+          ({ id := 1 }, { addr := a_2, provenance := some ({ id := 2 }, ()) })],
       vtable_ptrs := [], stdout := "", stderr := "", choices := c }
 
 /-- `20!` is the largest factorial that fits in a `u64`. -/
@@ -121,8 +121,8 @@ theorem factorial_le_u64 {j : Nat} (h : j ≤ 20) : Nat.factorial j < 1844674407
 execution passes every hypothesis to `simp`, which would otherwise try this one as a conditional
 rewrite on every outcome of every step, and evaluate `toString (Nat.factorial n.toNat)` for a
 symbolic `n` until the recursion limit. Unfolded only once the program has stopped. -/
-@[irreducible] def PrintsFactorial (n : Int) (Q : Outcome → Machine → Prop) : Prop :=
-  ∀ m : Machine, m.stdout = s!"{Nat.factorial n.toNat}\n" → Q (.term .MachineStop) m
+@[irreducible] def PrintsFactorial (n : Int) (Q : Outcome → Machine BasicMemory → Prop) : Prop :=
+  ∀ m : Machine BasicMemory, m.stdout = s!"{Nat.factorial n.toNat}\n" → Q (.term .MachineStop) m
 
 /-- The loop of `factorial`, in the form of the loop rule `Exec.of_cycle`: from the invariant,
 after at least one step, either one iteration leads back to it (`j < n`), or the run ends with
@@ -139,9 +139,9 @@ theorem fact_loop (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
     (h13'' : a_13 + 8 < 18446744073709551616)
     (h17'' : a_17 + 16 < 18446744073709551616) (h19'' : a_19 + 16 < 18446744073709551616)
     (h26'' : a_26 + 8 < 18446744073709551616) (h29'' : a_29 + 8 < 18446744073709551616)
-    (Q : Outcome → Machine → Prop)
+    (Q : Outcome → Machine BasicMemory → Prop)
     (hQ : PrintsFactorial n Q)
-    (m : Machine)
+    (m : Machine BasicMemory)
     (hm : FactInv n a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32 m) :
     AfterStep
       (Leads o (FactInv n a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32) Q)
@@ -207,7 +207,7 @@ theorem fact_loop (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
 all fuel and all oracles. -/
 theorem factorial_spec (fuel : Nat) (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{Nat.factorial n.toNat}\n")
-      (interp fuel (factorialProg n) o) := by
+      (interp BasicMemory () fuel (factorialProg n) o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init_exec
   iterate 17 minirust_xstep

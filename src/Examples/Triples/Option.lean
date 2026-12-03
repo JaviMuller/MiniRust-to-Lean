@@ -23,7 +23,7 @@ theorem option_spec (fuel : Nat) (o : Oracle) (v d₁ d₂ : Int)
     (hv0 : -2147483648 ≤ v) (hv : v < 2147483648) (hd0 : -2147483648 ≤ d₁) (hd : d₁ < 2147483648)
     (he0 : -2147483648 ≤ d₂) (he : d₂ < 2147483648) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{v}\n{d₂}\n")
-      (interp fuel (optionProg v d₁ d₂) o) := by
+      (interp BasicMemory () fuel (optionProg v d₁ d₂) o) := by
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

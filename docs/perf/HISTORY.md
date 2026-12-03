@@ -55,6 +55,15 @@ checkpoints every 24 steps 1354 s (kernel 130 s), and with close attempts only a
 hypotheses 763 s (`simp` 466 s, kernel 129 s, other tactic work 116 s instead of 683 s). Not helpful: clearing the `noOverlap` facts (−5%), list indexing as
 dsimprocs (2× slower steps).
 
+Generic memory model (2026-12-03, the `Memory` class of `mem/interface.md`, the basic model
+through it; same-time A/B with `main` checked out in a second worktree, `--jobs 4`, all 12
+examples): 433.6 s on `main`; 496.7 s generic as first written (+14.5%: goals 11–15% larger with
+the spec's `extra` fields and `(AllocId, ())` provenance, and each memory operation went through
+`withMem`, the `ConcurrentMemory` method, `onMemory`, the class method and the instance); 454.7 s
+with one equation per machine-level memory operation (`Machine.run'_memStore`, …); 444.4 s with
+the basic `allocate` in one equation; 436.7 s (+0.7%) with the basic `deallocate` as one
+`if`/`else` chain. StorageLive 32.4 → 33.8 s, StorageDead 21.7 → 23.0 s, loads 64.5 → 59.8 s.
+
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
 6:54 (general step lemmas), 6:35 (integration), 3:40 (lazy unfolding).
 

@@ -1,6 +1,7 @@
 import MiniRustLean.Proof.Attr
 import MiniRustLean.Proof.Monad
 import Std.Sync.Mutex
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # The `minirust_unfold` simp set
@@ -12,6 +13,7 @@ fuel left abstract.
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 open Machine
 
 attribute [minirust_unfold]
@@ -24,13 +26,14 @@ attribute [minirust_unfold]
   unwrapOr ensureElseUB Map.get? Map.contains Map.remove Map.insert Map.keys
   -- memory
   AbstractByte.data AbstractByte.provenance_frag Option.bind
-  ConcurrentMemory.new BasicMemory.new ConcurrentMemory.allocate BasicMemory.allocate
+  ConcurrentMemory.new BasicMemory.new BasicMemory.allocate
   -- the allocation list: push/set unfold to `ofArray` of the updated array; `ofArray` itself stays
   -- folded (its cached top is never computed in proofs)
   AllocList.push AllocList.set AllocList.ofArray_arr
   BasicMemory.allocDistr BasicMemory.allocHint BasicMemory.allocHintMix ConcurrentMemory.deallocate BasicMemory.deallocate
   ConcurrentMemory.store BasicMemory.store ConcurrentMemory.load BasicMemory.load
-  ConcurrentMemory.deinit ConcurrentMemory.dereferenceable BasicMemory.dereferenceable
+  ConcurrentMemory.deinit ConcurrentMemory.dereferenceable
+  ConcurrentMemory.retag_ptr ConcurrentMemory.end_call Memory.signed_dereferenceable
   BasicMemory.check_ptr ConcurrentMemory.leak_check BasicMemory.leak_check
   ConcurrentMemory.reset_accesses ConcurrentMemory.check_data_races Allocation.size
   IntPtrCast.new
@@ -41,8 +44,8 @@ attribute [minirust_unfold]
   IntType.can_represent IntType.bring_in_bounds IntType.align
   -- machine helpers
   Machine.empty activeThread curFrame Thread.curFrame getCurFrame mutateActiveThread
-  setCurFrame tryMutateCurFrame pushFrame popFrame StackFrame.jumpToBlock withMem memAllocate
-  memDeallocate memStore memLoad memDeinit fn_from_ptr compute_size compute_align
+  setCurFrame tryMutateCurFrame pushFrame popFrame StackFrame.jumpToBlock
+  retagPtr fn_from_ptr compute_size compute_align
   compute_size_and_align
   -- representation
   Ty.encode Ty.decode encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
@@ -68,11 +71,125 @@ attribute [minirust_unfold]
   IntType.usize_ty IntType.with_overflow IntType.I8 IntType.I32 Ty.meta_kind
   vtable_lookup vtable_from_ptr findVariant findChild decode_discriminant encode_discriminant
   ptr_offset_inbounds ptr_offset_wrapping ConcurrentMemory.signed_dereferenceable
-  BasicMemory.signed_dereferenceable compare_ptr compareBool eval_count_ones
+  compare_ptr compareBool eval_count_ones
   Endianness.encode Endianness.decode decodeMetaField load_raw_data
   Int.rdiv Int.rrem Int.remEuclid
 
 attribute [minirust_unfold] MachineM.run'_pick_start1 MachineM.run'_pick_zero
+
+/-! Running memory operations (`MiniRustLean.Proof.Monad`): `MemM` code, `allocate` in
+`NdMemM`, and putting the final memory back into its owner (`mapK`). -/
+attribute [minirust_unfold] MachineM.mapK_mk MachineM.mapK_ite
+  MemM.run'_pure MemM.run'_bind MemM.run'_map MemM.run'_seqRight MemM.run'_throw MemM.run'_throw'
+  MemM.run'_get MemM.run'_set MemM.run'_modify MemM.run'_modifyGet MemM.run'_ofResult
+  MemM.run'_liftResult MemM.run'_ite
+  ConcurrentMemory.run'_onMemory Machine.run'_withMem
+  NdMemM.ndK_ok NdMemM.ndK_error NdMemM.ndK_ite NdMemM.run'_pure NdMemM.run'_bind NdMemM.run'_map NdMemM.run'_seqRight
+  NdMemM.run'_throw NdMemM.run'_get NdMemM.run'_modify NdMemM.run'_ite NdMemM.run'_pick
+  ConcurrentMemory.run'_allocate Machine.run'_memAllocate
+  Machine.run'_memDeallocate Machine.run'_memStore Machine.run'_memLoad Machine.run'_memDeinit
+  Machine.run'_memEndCall_basic Machine.run'_memEndCall
+
+/-! The methods of the basic memory model's `Memory` instance, one equation each (unfolding the
+instance itself would put its whole record wherever it appears, types included). -/
+
+section
+variable {m : Type → Type} [Monad m] [MonadPick m] (kind : AllocationKind) (size : Size)
+  (align : Align) (ptr : ThinPointer BasicProvenance) (mem : BasicMemory)
+
+@[minirust_unfold] theorem basicMemory_new (p : Unit) :
+    Memory.new (M := BasicMemory) p = BasicMemory.new := rfl
+@[minirust_unfold] theorem basicMemory_allocate :
+    (Memory.allocate (M := BasicMemory) kind size align : NdMemM BasicMemory m _) =
+      BasicMemory.allocate kind size align () () := rfl
+@[minirust_unfold] theorem basicMemory_deallocate :
+    Memory.deallocate (M := BasicMemory) ptr kind size align =
+      BasicMemory.deallocate ptr kind size align fun extra _ => pure extra := rfl
+@[minirust_unfold] theorem basicMemory_store (bytes : Array (AbstractByte BasicProvenance)) :
+    Memory.store (M := BasicMemory) ptr bytes align =
+      BasicMemory.store ptr bytes align fun extra _ _ => pure extra := rfl
+@[minirust_unfold] theorem basicMemory_load :
+    Memory.load (M := BasicMemory) ptr size align =
+      BasicMemory.load ptr size align fun extra _ _ => pure extra := rfl
+@[minirust_unfold] theorem basicMemory_dereferenceable :
+    Memory.dereferenceable mem ptr size = (do let _ ← mem.check_ptr ptr size; pure ()) := rfl
+@[minirust_unfold] theorem basicMemory_retag_ptr (frame_extra : Unit)
+    (p : Pointer BasicProvenance) (ty : PtrType) (fn_entry iw : Bool)
+    (lookup : ThinPointer BasicProvenance → Result VTable) :
+    Memory.retag_ptr (M := BasicMemory) frame_extra p ty fn_entry iw lookup =
+      pure (p, frame_extra) := rfl
+@[minirust_unfold] theorem basicMemory_new_call :
+    Memory.new_call (M := BasicMemory) = () := rfl
+@[minirust_unfold] theorem basicMemory_end_call (extra : Unit) :
+    Memory.end_call (M := BasicMemory) extra = pure () := rfl
+@[minirust_unfold] theorem basicMemory_leak_check :
+    Memory.leak_check mem = mem.leak_check := rfl
+
+end
+
+/-- `memAllocate` of the basic memory model in one equation: the size check, the address `pick`
+(on the machine without its memory, as `memAllocate` runs it), and the new allocation. Tried
+before the generic `Machine.run'_memAllocate`, it saves `simp` the layers in between
+(`ConcurrentMemory.allocate`, `NdMemM`, `BasicMemory.allocate`). -/
+@[minirust_unfold high] theorem run'_memAllocate_basic (kind : AllocationKind) (size : Size) (align : Align) (o : Oracle)
+    (m : Machine BasicMemory) :
+    (memAllocate kind size align).run' o m =
+      if T.valid_size size = false then (.error (.term (.Ub "asking for a too large allocation")), m)
+      else MachineM.bindK
+        ((MonadPick.pick (BasicMemory.allocDistr T align) (BasicMemory.allocHint m.mem.memory align)
+          (BasicMemory.allocPred T m.mem.memory size align) : MachineM BasicMemory Int).run' o
+            { m with mem := default })
+        (fun addr m' => (.ok { addr, provenance := some (⟨m.mem.memory.allocations.arr.size⟩, ()) },
+          { m' with mem := { m.mem with memory := { allocations := (m.mem.memory.allocations.push
+            { addr, align, kind, live := true, data := Array.replicate size .Uninit, extra := () }) } } })) := by
+  rw [run'_memAllocate, ConcurrentMemory.run'_allocate, basicMemory_allocate]
+  unfold BasicMemory.allocate
+  by_cases hv : T.valid_size size = true
+  · simp only [hv, Bool.not_true, Bool.false_eq_true, ite_false, NdMemM.run'_bind,
+      NdMemM.run'_pure, NdMemM.run'_get, MachineM.bindK_ok, NdMemM.ndK_ok, NdMemM.run'_pick,
+      NdMemM.run'_modify]
+    rcases (MonadPick.pick (BasicMemory.allocDistr T align) (BasicMemory.allocHint m.mem.memory align)
+          (BasicMemory.allocPred T m.mem.memory size align) : MachineM BasicMemory Int).run' o
+            { m with mem := default } with ⟨⟨⟩ | ⟨⟩, _⟩ <;> rfl
+  · simp only [Bool.not_eq_true] at hv
+    simp only [hv, Bool.not_false, ite_true, NdMemM.run'_bind, NdMemM.run'_throw,
+      NdMemM.run'_pure, MachineM.bindK_ok, NdMemM.ndK_error, throwUB, MachineM.mapK_mk]
+
+/-- `memDeallocate` of the basic memory model in one equation, with the checks of
+`BasicMemory::deallocate` as one `if`/`else` chain. In the `do` code each `if c then throwUB …`
+without `else` puts the rest of the operation in both branches, which `simp` may go through for every
+copy (2⁵ for the five checks). -/
+@[minirust_unfold high] theorem run'_memDeallocate_basic (ptr : TPtr BasicMemory) (kind : AllocationKind) (size : Size)
+    (align : Align) (o : Oracle) (m : Machine BasicMemory) :
+    (memDeallocate ptr kind size align).run' o m =
+      match ptr.provenance with
+      | none => (.error (.term (.Ub "deallocating invalid pointer")), m)
+      | some (id, _) =>
+        match m.mem.memory.allocations.arr[id.id]? with
+        | none => (.error (.specPanic "invalid AllocId"), m)
+        | some allocation =>
+          if !allocation.live then (.error (.term (.Ub "double-free")), m)
+          else if ptr.addr != allocation.addr then
+            (.error (.term (.Ub "deallocating with pointer not to the beginning of its allocation")), m)
+          else if kind != allocation.kind then
+            (.error (.term (.Ub s!"deallocating {allocation.kind.debug} memory with {kind.debug} deallocation operation")), m)
+          else if size != allocation.size then
+            (.error (.term (.Ub "deallocating with incorrect size information")), m)
+          else if align != allocation.align then
+            (.error (.term (.Ub "deallocating with incorrect alignment information")), m)
+          else (.ok (), { m with mem := { m.mem with memory :=
+            { allocations := m.mem.memory.allocations.set id.id { allocation with live := false } } } }) := by
+  rw [run'_memDeallocate, basicMemory_deallocate]
+  unfold BasicMemory.deallocate
+  rcases ptr with ⟨addr, _ | ⟨id, pe⟩⟩
+  · rfl
+  · simp only [MemM.run'_bind, MemM.run'_get, MachineM.bindK_ok]
+    cases h : m.mem.memory.allocations.arr[id.id]? with
+    | none => rfl
+    | some allocation =>
+      simp only [MemM.run'_ite, MemM.run'_bind, MemM.run'_ofResult, MemM.run'_modify, throwUB,
+        MemM.run'_throw, MachineM.bindK_error, MachineM.mapK_ite, MachineM.mapK_mk]
+      split_ifs <;> rfl
 
 /-- `==` from a `DecidableEq` instance is `decide (a = b)`; `simp` then decides equalities of
 concrete names with the `injEq` lemmas. -/

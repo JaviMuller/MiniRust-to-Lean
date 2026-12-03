@@ -13,21 +13,22 @@ Map equality: libspecr's `Map` equality ignores order, so `tagger`s are compared
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 
 namespace Machine
 
 /-- `Machine::jump_to_block`. -/
-def jump_to_block (block : BbName) : MachineM Unit :=
+def jump_to_block (block : BbName) : MachineM M Unit :=
   tryMutateCurFrame fun frame => pure ((), frame.jumpToBlock block)
 
 /-- `Machine::prepare_for_inplace_passing`. -/
-def prepare_for_inplace_passing (place : Plc) (ty : Ty) : MachineM Unit := do
+def prepare_for_inplace_passing (place : Plc M) (ty : Ty) : MachineM M Unit := do
   let size ← liftResult (ty.expectSize "WF ensures arguments and return types are sized")
   let align ← liftResult (ty.expectAlign "WF ensures arguments and return types are sized")
   memDeinit place.ptr.thin_pointer size align
 
 /-- `Machine::eval_argument`. -/
-def eval_argument : ArgumentExpr → MachineM (Val × Ty)
+def eval_argument : ArgumentExpr → MachineM M ((Val M) × Ty)
   | .ByValue value => eval_value value
   | .InPlace place => do
     let (place, ty) ← eval_place place
@@ -38,8 +39,8 @@ def eval_argument : ArgumentExpr → MachineM (Val × Ty)
     pure (value, ty)
 
 /-- `Machine::eval_call`. -/
-def eval_call (callee : Function) (caller_conv : CallingConvention) (arguments : List (Val × Ty))
-    (caller_ret : Plc × Ty) (next_block unwind_block : Option BbName) : MachineM Unit := do
+def eval_call (callee : Function) (caller_conv : CallingConvention) (arguments : List ((Val M) × Ty))
+    (caller_ret : (Plc M) × Ty) (next_block unwind_block : Option BbName) : MachineM M Unit := do
   let (caller_ret_place, caller_ret_ty) := caller_ret
   -- Set up the stack frame.
   let stack_pop_action :=
@@ -49,7 +50,7 @@ def eval_call (callee : Function) (caller_conv : CallingConvention) (arguments :
   pushFrame frame
 
 /-- `Machine::terminate_active_thread`. -/
-def terminate_active_thread : MachineM Unit := do
+def terminate_active_thread : MachineM M Unit := do
   let active := (← get).active_thread
   -- The main thread may not terminate, it must call the `Exit` intrinsic.
   if active == 0 then throwUB "the start function must not return"
@@ -64,13 +65,13 @@ def terminate_active_thread : MachineM Unit := do
         if joiners.contains i then { t with state := .Enabled } else t }
 
 /-- Deallocate all locals of a popped frame (`while let Some(local) = frame.locals.keys().next()`). -/
-def deallocate_locals (frame : StackFrame) : MachineM Unit := do
+def deallocate_locals (frame : StackFrame M) : MachineM M Unit := do
   let mut frame := frame
   for local_ in frame.locals.keys do
     frame ← storage_dead frame local_
 
 /-- `Machine::eval_terminator` (spec/lang/step/terminators.md). -/
-def eval_terminator : Terminator → MachineM Unit
+def eval_terminator : Terminator → MachineM M Unit
   | .Goto block_name => jump_to_block block_name
   | .Switch value cases fallback => do
     let (.Int value, _) ← eval_value value | specPanic "switch on a non-integer"
@@ -97,7 +98,8 @@ def eval_terminator : Terminator → MachineM Unit
     let ret_val ← typed_load ret_ptr callee_ty align .None
     -- Deallocate everything.
     deallocate_locals frame
-    -- Inform the memory model that this call has ended (no-op for the basic model).
+    -- Inform the memory model that this call has ended.
+    memEndCall frame.extra
     -- Perform the stack pop action.
     match frame.stack_pop_action with
     | .BottomOfStack =>
@@ -129,6 +131,8 @@ def eval_terminator : Terminator → MachineM Unit
     let frame ← popFrame
     -- Deallocate everything.
     deallocate_locals frame
+    -- Inform the memory model that this call has ended.
+    memEndCall frame.extra
     -- Perform the stack pop action.
     match frame.stack_pop_action with
     | .BottomOfStack =>

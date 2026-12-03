@@ -8,6 +8,7 @@ functions of the machine here.
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 namespace Machine
 
 /-! ## Unary operators -/
@@ -31,8 +32,8 @@ def eval_int_un_op (op : IntUnOp) (operand : Int) (operand_ty : IntType) : Resul
   | .CountOnes => pure (eval_count_ones operand operand_ty)
 
 /-- `Machine::eval_cast_op`. -/
-def eval_cast_op (m : Machine) (cast_op : CastOp) (operand : Val) (old_ty : Ty) :
-    Result (Val × Ty) :=
+def eval_cast_op (m : Machine M) (cast_op : CastOp) (operand : Val M) (old_ty : Ty) :
+    Result ((Val M) × Ty) :=
   match cast_op with
   | .IntToInt int_ty => do
     let .Int operand := operand | specPanic "non-integer input to int-to-int cast"
@@ -45,7 +46,7 @@ def eval_cast_op (m : Machine) (cast_op : CastOp) (operand : Val) (old_ty : Ty) 
     pure (val, new_ty)
 
 /-- `Machine::eval_un_op` (all unary operators). -/
-def eval_un_op (m : Machine) (operator : UnOp) (operand : Val) (op_ty : Ty) : Result (Val × Ty) :=
+def eval_un_op (m : Machine M) (operator : UnOp) (operand : Val M) (op_ty : Ty) : Result ((Val M) × Ty) :=
   match operator with
   | .Int op => do
     let .Int int_ty := op_ty | specPanic "non-integer input to integer operation"
@@ -139,7 +140,7 @@ def eval_int_bin_op (op : IntBinOp) (left right : Int) (left_ty : IntType) : Res
   | .BitXor => pure (Int.xor' left right)
 
 /-- `Machine::eval_rel_op`. -/
-def eval_rel_op (rel : RelOp) (ord : Ordering) : Val × Ty :=
+def eval_rel_op (rel : RelOp) (ord : Ordering) : (Val M) × Ty :=
   match rel with
   | .Lt => (.Bool (ord == .lt), .Bool)
   | .Gt => (.Bool (ord == .gt), .Bool)
@@ -159,7 +160,7 @@ def compareBool (a b : Bool) : Ordering :=
   | _, _ => .eq
 
 /-- `Machine::compare_ptr`: compare two pointers including their metadata, ignoring provenance. -/
-def compare_ptr (left right : Ptr) : Result Ordering := do
+def compare_ptr (left right : Ptr M) : Result Ordering := do
   let thin_cmp := compare left.thin_pointer.addr right.thin_pointer.addr
   let meta_cmp ← match left.metadata, right.metadata with
     | none, none => pure Ordering.eq
@@ -169,11 +170,11 @@ def compare_ptr (left right : Ptr) : Result Ordering := do
   pure (thin_cmp.then meta_cmp)
 
 /-- `Machine::ptr_offset_wrapping`. -/
-def ptr_offset_wrapping (ptr : TPtr) (offset : Int) : TPtr :=
+def ptr_offset_wrapping (ptr : TPtr M) (offset : Int) : TPtr M :=
   ptr.wrapping_offset T offset
 
 /-- `Machine::ptr_offset_inbounds`. -/
-def ptr_offset_inbounds (m : Machine) (ptr : TPtr) (offset : Int) : Result TPtr := do
+def ptr_offset_inbounds (m : Machine M) (ptr : TPtr M) (offset : Int) : Result (TPtr M) := do
   -- Ensure dereferenceability.
   m.mem.signed_dereferenceable ptr offset
   if !Int.inBounds offset .Signed T.PTR_SIZE then specPanic "ptr_offset_inbounds: offset"
@@ -182,8 +183,8 @@ def ptr_offset_inbounds (m : Machine) (ptr : TPtr) (offset : Int) : Result TPtr 
   pure { ptr with addr := ptr.addr + offset }
 
 /-- `Machine::eval_bin_op` (all binary operators). -/
-def eval_bin_op (m : Machine) (operator : BinOp) (left : Val) (l_ty : Ty) (right : Val)
-    (_r_ty : Ty) : Result (Val × Ty) :=
+def eval_bin_op (m : Machine M) (operator : BinOp) (left : Val M) (l_ty : Ty) (right : Val M)
+    (_r_ty : Ty) : Result ((Val M) × Ty) :=
   match operator with
   | .Int op => do
     let .Int int_ty := l_ty | specPanic "non-integer input to integer operation"
@@ -233,7 +234,7 @@ def eval_bin_op (m : Machine) (operator : BinOp) (left : Val) (l_ty : Ty) (right
     let .Ptr ⟨thin_pointer, none⟩ := left
       | specPanic "non-thin-pointer left input to `ConstructWidePointer`"
     let metadata ← ptr_ty.meta_kind.decode_value right
-    let wide_ptr : Val := .Ptr { thin_pointer, metadata }
+    let wide_ptr : Val M := .Ptr { thin_pointer, metadata }
     -- Check that the decoded pointer is well-formed.
     m.check_value wide_ptr (.Ptr ptr_ty)
     pure (wide_ptr, .Ptr ptr_ty)

@@ -1,9 +1,10 @@
-import MiniRustLean.Mem.Basic
+import MiniRustLean.Mem.Memory
 
 /-!
 # MiniRust atomic memory
 
-Port of `upstream/minirust/spec/mem/concurrent.md`, over the basic memory model.
+Port of `upstream/minirust/spec/mem/concurrent.md`: `ConcurrentMemory<M: Memory>`, a wrapper
+around any memory model that records the accesses of the current step for data-race detection.
 -/
 
 namespace MiniRust
@@ -33,65 +34,87 @@ structure Access where
 /-- `type ThreadId = Int;` (spec/mem/concurrent.md); thread ids are list indices, so `Nat`. -/
 abbrev ThreadId := Nat
 
-/-- `ConcurrentMemory<M>` (spec/mem/concurrent.md), with `M = BasicMemory<x86_64>`. -/
-structure ConcurrentMemory where
-  memory : BasicMemory
+/-- `ConcurrentMemory<M: Memory>` (spec/mem/concurrent.md). -/
+structure ConcurrentMemory (M : Type) [Memory M] where
+  memory : M
   /-- List of all memory access done by the active thread in the current step. -/
   accesses : List Access
   deriving Repr, Inhabited
 
 namespace ConcurrentMemory
+variable {M : Type} [Memory M]
 
 /-- `ConcurrentMemory::new`. -/
-def new : ConcurrentMemory := { memory := BasicMemory.new, accesses := [] }
+def new (params : Memory.Params M) : ConcurrentMemory M :=
+  { memory := Memory.new params, accesses := [] }
+
+/-- Run an operation of the underlying memory on `self.memory` (`self.memory.op(...)`). The
+memory is taken out of the wrapper while the operation runs, so that it is the only reference
+and its arrays are updated in place. -/
+def onMemory {α : Type} (op : MemM M α) : MemM (ConcurrentMemory M) α := fun (cm : ConcurrentMemory M) =>
+  let memory := cm.memory
+  let cm := { cm with memory := (default : M) }
+  let (r, memory) := op.run memory
+  (r, { cm with memory })
 
 /-- `ConcurrentMemory::allocate`. -/
-def allocate {m : Type → Type} [Monad m] [MonadPick m] [MonadExceptOf Outcome m]
-    (mem : ConcurrentMemory) (kind : AllocationKind) (size : Size) (align : Align) :
-    m (ThinPointer BasicProvenance × ConcurrentMemory) := do
-  let (p, memory) ← mem.memory.allocate T kind size align
-  pure (p, { mem with memory })
+def allocate {m : Type → Type} [Monad m] [MonadPick m] (kind : AllocationKind) (size : Size)
+    (align : Align) : NdMemM (ConcurrentMemory M) m (ThinPointer (Memory.Provenance M)) :=
+  fun (cm : ConcurrentMemory M) => do
+    let memory := cm.memory
+    let cm := { cm with memory := (default : M) }
+    let (r, memory) ← (Memory.allocate kind size align : NdMemM M m _).run.run memory
+    pure (r, { cm with memory })
 
 /-- `ConcurrentMemory::deallocate`. -/
-def deallocate (mem : ConcurrentMemory) (ptr : ThinPointer BasicProvenance)
-    (kind : AllocationKind) (size : Size) (align : Align) : Result ConcurrentMemory := do
-  let memory ← mem.memory.deallocate ptr kind size align
-  pure { mem with memory }
+def deallocate (ptr : ThinPointer (Memory.Provenance M)) (kind : AllocationKind) (size : Size)
+    (align : Align) : MemM (ConcurrentMemory M) Unit :=
+  onMemory (Memory.deallocate ptr kind size align)
 
-/-- `ConcurrentMemory::store`. -/
-def store (mem : ConcurrentMemory) (ptr : ThinPointer BasicProvenance)
-    (bytes : Array (AbstractByte BasicProvenance)) (align : Align) (atomicity : Atomicity) :
-    Result ConcurrentMemory := do
+/-- `ConcurrentMemory::store`: write some bytes to memory and check for data races. -/
+def store (ptr : ThinPointer (Memory.Provenance M))
+    (bytes : Array (AbstractByte (Memory.Provenance M))) (align : Align) (atomicity : Atomicity) :
+    MemM (ConcurrentMemory M) Unit := do
   let access : Access := { ty := .Store, atomicity, addr := ptr.addr, len := bytes.size }
-  let memory ← mem.memory.store ptr bytes align
-  pure { memory, accesses := mem.accesses ++ [access] }
+  modify fun cm => { cm with accesses := cm.accesses ++ [access] }
+  onMemory (Memory.store ptr bytes align)
 
-/-- `ConcurrentMemory::load`. -/
-def load (mem : ConcurrentMemory) (ptr : ThinPointer BasicProvenance) (len : Size)
-    (align : Align) (atomicity : Atomicity) :
-    Result (Array (AbstractByte BasicProvenance) × ConcurrentMemory) := do
+/-- `ConcurrentMemory::load`: read some bytes from memory and check for data races. -/
+def load (ptr : ThinPointer (Memory.Provenance M)) (len : Size) (align : Align)
+    (atomicity : Atomicity) : MemM (ConcurrentMemory M) (Array (AbstractByte (Memory.Provenance M))) := do
   let access : Access := { ty := .Load, atomicity, addr := ptr.addr, len }
-  let bytes ← mem.memory.load ptr len align
-  pure (bytes, { mem with accesses := mem.accesses ++ [access] })
+  modify fun cm => { cm with accesses := cm.accesses ++ [access] }
+  onMemory (Memory.load ptr len align)
 
 /-- `ConcurrentMemory::dereferenceable`. -/
-def dereferenceable (mem : ConcurrentMemory) (ptr : ThinPointer BasicProvenance) (len : Size) :
-    Result Unit :=
-  mem.memory.dereferenceable ptr len
+def dereferenceable (cm : ConcurrentMemory M) (ptr : ThinPointer (Memory.Provenance M))
+    (len : Size) : Result Unit :=
+  Memory.dereferenceable cm.memory ptr len
 
 /-- `ConcurrentMemory::signed_dereferenceable`. -/
-def signed_dereferenceable (mem : ConcurrentMemory) (ptr : ThinPointer BasicProvenance)
+def signed_dereferenceable (cm : ConcurrentMemory M) (ptr : ThinPointer (Memory.Provenance M))
     (len : Int) : Result Unit :=
-  mem.memory.signed_dereferenceable ptr len
+  Memory.signed_dereferenceable cm.memory ptr len
+
+/-- `ConcurrentMemory::retag_ptr`: returns the retagged pointer and the frame's extra state. -/
+def retag_ptr (frame_extra : Memory.FrameExtra M) (ptr : Pointer (Memory.Provenance M))
+    (ptr_type : PtrType) (fn_entry fn_implicit_writes : Bool)
+    (vtable_lookup : ThinPointer (Memory.Provenance M) → Result VTable) :
+    MemM (ConcurrentMemory M) (Pointer (Memory.Provenance M) × Memory.FrameExtra M) :=
+  onMemory (Memory.retag_ptr frame_extra ptr ptr_type fn_entry fn_implicit_writes vtable_lookup)
+
+/-- `ConcurrentMemory::end_call`: memory model hook invoked at the end of each function call. -/
+def end_call (extra : Memory.FrameExtra M) : MemM (ConcurrentMemory M) Unit :=
+  onMemory (Memory.end_call extra)
 
 /-- `ConcurrentMemory::leak_check`. -/
-def leak_check (mem : ConcurrentMemory) : Result Unit :=
-  mem.memory.leak_check
+def leak_check (cm : ConcurrentMemory M) : Result Unit :=
+  Memory.leak_check cm.memory
 
 /-- `ConcurrentMemory::deinit` (spec/lang/step/statements.md). -/
-def deinit (mem : ConcurrentMemory) (ptr : ThinPointer BasicProvenance) (len : Size)
-    (align : Align) : Result ConcurrentMemory :=
-  mem.store ptr (Array.replicate len .Uninit) align .None
+def deinit (ptr : ThinPointer (Memory.Provenance M)) (len : Size) (align : Align) :
+    MemM (ConcurrentMemory M) Unit :=
+  store ptr (Array.replicate len .Uninit) align .None
 
 end ConcurrentMemory
 
@@ -108,9 +131,10 @@ def Access.races (self other : Access) : Bool :=
     end_addr > other.addr && other_end_addr > self.addr
 
 namespace ConcurrentMemory
+variable {M : Type} [Memory M]
 
 /-- `ConcurrentMemory::check_data_races` (spec/mem/concurrent.md). -/
-def check_data_races (mem : ConcurrentMemory) (current_thread : ThreadId)
+def check_data_races (mem : ConcurrentMemory M) (current_thread : ThreadId)
     (prev : List ThreadId × List Access) : Result Unit :=
   let (prev_sync_threads, prev_accesses) := prev
   if prev_sync_threads.contains current_thread then pure ()
@@ -119,7 +143,7 @@ def check_data_races (mem : ConcurrentMemory) (current_thread : ThreadId)
   else pure ()
 
 /-- `ConcurrentMemory::reset_accesses` (spec/mem/concurrent.md). -/
-def reset_accesses (mem : ConcurrentMemory) : List Access × ConcurrentMemory :=
+def reset_accesses (mem : ConcurrentMemory M) : List Access × ConcurrentMemory M :=
   (mem.accesses, { mem with accesses := [] })
 
 end ConcurrentMemory

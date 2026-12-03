@@ -12,7 +12,6 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | --- | --- | --- | --- | --- |
 | `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
 | `mem/tree_borrows/*` | — | Runs with `--minirust-tree-borrows` are reported as `unsupported` | Plan step 7 | Plan step 7 |
-| `mem/interface.md`: `Memory` trait | `Mem/Basic.lean`, `Mem/Concurrent.lean` | The machine is fixed to `BasicMemory<x86_64>`; there is no `Memory` typeclass yet. `retag_ptr` and `end_call` are the identity / no-op (the trait's default methods, as in the basic model). | One memory model so far | Introduce the abstraction with Tree Borrows (step 7) |
 
 ## Performance reformulations (proved equivalent)
 
@@ -32,7 +31,11 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Machine::stdout` / `stderr` (`DynWrite`) | `String` | What has been written so far. |
 | `Machine` | extra field `choices : Nat` | Counts the `pick`s made so far; it indexes the oracle. Not observable by the program. |
 | `Machine::new` | `Machine.init`, run on `Machine.empty prog` inside the monad | So that every run has a machine state, even when `new` fails. |
-| `StackFrame::extra` (`M::FrameExtra`) | omitted | `()` for the basic memory model. |
+| `trait Memory` (`mem/interface.md`) | `class Memory M` (`Mem/Memory.lean`), with `Provenance`, `FrameExtra` and `Params` as fields | The machine and the language are generic in `M` (`Machine M`, `MachineM M`); `interp M params` runs a model, `interp BasicMemory ()` the basic one. The trait's `type T: Target` is not a parameter: the target is always `x86_64` (`T`), the one target `minirun` uses. The class is in its own module, after the pointer types and `VTable`, which its methods mention. |
+| `&mut self` methods of a memory (`allocate`, `deallocate`, `store`, `load`, `retag_ptr`, `end_call`) | `MemM M := ExceptT Outcome (StateM M)`; `allocate` in `NdMemM M m := ExceptT Outcome (StateT M m)` over the machine's monad (for `pick`) | State passing returns the memory also when the operation fails, as a `&mut self` method leaves it. The machine takes its memory out of its state while an operation runs (`withMem`, `memAllocate`, `ConcurrentMemory.onMemory`), so the operation holds the only reference and arrays are updated in place. |
+| `allocate` after an invalid oracle answer | `memAllocate` | `pick` fails with `noBehavior` (no spec outcome) inside `allocate`; the machine is then left without its memory (`default`). Not observable: a `noBehavior` run has no result, and partial correctness accepts it whatever the machine. |
+| `vtable_lookup` argument of `retag_ptr` (`impl Fn(ThinPointer) -> VTable`) | `ThinPointer → Result VTable` | The spec's closure panics on a pointer that is not a vtable; the Lean one returns `specPanic`. |
+| Hooks of the basic model (`\|(), (), _offset\| ret(())`) | `fun extra _ _ => pure extra` | The hooks return the new extra state instead of mutating it; on `()` both are the same function, and the Lean form lets `simp` apply them to a symbolic `allocation.extra`. |
 | `ThreadId`, `LockId` | `Nat` | List indices. The intrinsics take them as `Int` (`Join`, `Acquire`, `Release`); a negative one names no thread or lock, as libspecr `List::get` on a negative index. |
 | `ProvenanceFrag::position` | `Int` | As in the spec. |
 | `BigInt` `&`, `|`, `^` | `Int.land'`, `Int.lor'`, `Int.xor'` | Two's complement in a finite width large enough for both operands (`Int.bitwiseWidth`); equal to `BigInt`'s infinite two's complement. |

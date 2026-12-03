@@ -24,13 +24,14 @@ which Lean deprecated in 2026-08/09; `docs/DECISIONS.md`.)
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 open Std.WP Lean.Order
 
 namespace MachineM
 
 /-- Adequacy of the `Std.WP` weakest precondition of `MachineM`. -/
-theorem wp_eq {α : Type} (x : MachineM α) (post : α → Oracle → Machine → Prop)
-    (epost : EStack⟨Outcome → Machine → Prop⟩) (o : Oracle) (m : Machine) :
+theorem wp_eq {α : Type} (x : MachineM M α) (post : α → Oracle → Machine M → Prop)
+    (epost : EStack⟨Outcome → Machine M → Prop⟩) (o : Oracle) (m : Machine M) :
     WP.wp x post epost o m = (match x.run' o m with
       | (.ok a, m') => post a o m'
       | (.error e, m') => epost.1 e m') := by
@@ -40,8 +41,8 @@ theorem wp_eq {α : Type} (x : MachineM α) (post : α → Oracle → Machine �
       ReaderT.run, StateT.run, Id.run]
 
 /-- A `Std.WP` triple about `MachineM` is a statement about its runs. -/
-theorem triple_iff {α : Type} (x : MachineM α) (P : Oracle → Machine → Prop)
-    (post : α → Oracle → Machine → Prop) (epost : EStack⟨Outcome → Machine → Prop⟩) :
+theorem triple_iff {α : Type} (x : MachineM M α) (P : Oracle → Machine M → Prop)
+    (post : α → Oracle → Machine M → Prop) (epost : EStack⟨Outcome → Machine M → Prop⟩) :
     ⦃P⦄ x ⦃post; epost⦄ ↔ ∀ o m, P o m → (match x.run' o m with
       | (.ok a, m') => post a o m'
       | (.error e, m') => epost.1 e m') := by
@@ -59,13 +60,13 @@ theorem triple_iff {α : Type} (x : MachineM α) (P : Oracle → Machine → Pro
 (whatever the oracle says), a valid `x` continues with `Q x`, an invalid one ends the run with
 `noBehavior`; the choice counter advances. -/
 @[spec] theorem pick_spec (d : IntDistribution) (hint : Int) (pred : Int → Bool)
-    {Q : Int → Oracle → Machine → Prop} {E : EStack⟨Outcome → Machine → Prop⟩} :
+    {Q : Int → Oracle → Machine M → Prop} {E : EStack⟨Outcome → Machine M → Prop⟩} :
     ⦃fun o m => ∀ x, x = o.pick m.choices d hint pred →
         ((d.contains x && pred x) = true → Q x o { m with choices := m.choices + 1 }) ∧
         ((d.contains x && pred x) = false →
           E.1 (.noBehavior s!"oracle answer {x} is not a valid choice")
             { m with choices := m.choices + 1 })⦄
-      (MonadPick.pick d hint pred : MachineM Int) ⦃Q; E⦄ := by
+      (MonadPick.pick d hint pred : MachineM M Int) ⦃Q; E⦄ := by
   constructor
   intro o m h
   obtain ⟨h1, h2⟩ := h _ rfl
@@ -77,9 +78,9 @@ theorem triple_iff {α : Type} (x : MachineM α) (P : Oracle → Machine → Pro
 
 /-- Spec of `liftResult`: a pure `Result` lifted into `MachineM`. -/
 @[spec] theorem liftResult_spec {α : Type} (r : Result α)
-    {Q : α → Oracle → Machine → Prop} {E : EStack⟨Outcome → Machine → Prop⟩} :
+    {Q : α → Oracle → Machine M → Prop} {E : EStack⟨Outcome → Machine M → Prop⟩} :
     ⦃fun o m => match r with | .ok a => Q a o m | .error e => E.1 e m⦄
-      (liftResult r : MachineM α) ⦃Q; E⦄ := by
+      (liftResult r : MachineM M α) ⦃Q; E⦄ := by
   constructor
   intro o m h
   rw [wp_eq, run'_liftResult]
@@ -90,8 +91,8 @@ end MachineM
 /-- The step rule with a `Std.WP` premise: if, from `m`, `Machine.step` either succeeds into a
 machine from which the execution `Leads` on, or ends with an accepted outcome, then `Leads`
 from `m`. -/
-theorem Leads.of_triple {o : Oracle} {I : Machine → Prop} {Q : Outcome → Machine → Prop}
-    {m : Machine}
+theorem Leads.of_triple {o : Oracle} {I : (Machine M) → Prop} {Q : Outcome → Machine M → Prop}
+    {m : Machine M}
     (h : ⦃fun o' m' => o' = o ∧ m' = m⦄ Machine.step
           ⦃fun _ _ m' => Leads o I Q m'; estack⟨fun e m' => OutcomeOk Q e m'⟩⦄) :
     Leads o I Q m := by
@@ -101,7 +102,7 @@ theorem Leads.of_triple {o : Oracle} {I : Machine → Prop} {Q : Outcome → Mac
 
 /-- The step rule with its premise as the weakest precondition of `Machine.step` at the concrete
 state (the reference's pattern for state monads): `vcgen` then computes on the machine itself. -/
-theorem Leads.of_wp {o : Oracle} {I : Machine → Prop} {Q : Outcome → Machine → Prop} {m : Machine}
+theorem Leads.of_wp {o : Oracle} {I : (Machine M) → Prop} {Q : Outcome → Machine M → Prop} {m : Machine M}
     (h : WP.wp Machine.step (fun _ _ m' => Leads o I Q m') estack⟨fun e m' => OutcomeOk Q e m'⟩ o m) :
     Leads o I Q m := by
   rw [MachineM.wp_eq] at h

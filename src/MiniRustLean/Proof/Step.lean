@@ -17,12 +17,13 @@ Measured on step 3 of `print42` (one process, same goal): 18.5 s with the old `s
 -/
 
 namespace MiniRust
+variable {M : Type} [Memory M]
 open Machine
 
 /-- The part of `Machine.step` after the active frame is known: the statement or terminator, then
 the data-race check against the previous step. -/
-def stepBody (f : StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) :
-    MachineM Unit := do
+def stepBody (f : StackFrame M) (b : BasicBlock) (prev : List ThreadId × List Access) :
+    MachineM M Unit := do
   if f.next_stmt == b.statements.length then
     eval_terminator b.terminator
   else
@@ -36,12 +37,12 @@ attribute [minirust_unfold] stepBody
 
 /-- **`Machine.step` with one thread**: the deadlock check, the data-race reset, the thread
 choice (the oracle must answer `0`), the frame and block lookup are done once and for all. -/
-theorem step_run'_single (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
-    (rest : List StackFrame) (b : BasicBlock)
+theorem step_run'_single (o : Oracle) (m : Machine M) (t : Thread M) (f : StackFrame M)
+    (rest : List (StackFrame M)) (b : BasicBlock)
     (hth : m.threads = [t]) (hen : t.state = .Enabled) (hst : t.stack = f :: rest)
     (hact : m.active_thread = 0) (hb : f.func.blocks.get? f.next_block = some b) :
     Machine.step.run' o m =
-      let m1 : Machine := { m with mem := m.mem.reset_accesses.2, choices := m.choices + 1 }
+      let m1 : Machine M := { m with mem := m.mem.reset_accesses.2, choices := m.choices + 1 }
       let x := o.pick m.choices { start := 0, «end» := 1, divisor := 1 } 0 (fun id =>
         if id < 0 then false else
         match m.threads[id.toNat]? with
@@ -80,24 +81,24 @@ in `stepBody`. Their side conditions are lookups in the concrete frame, proved b
 
 /-- The statement after the active frame's statement `stmt`: the frame update, the next-statement
 update and the data-race check of `stepBody`. -/
-abbrev afterStmt (f' : StackFrame) (prev : List ThreadId × List Access) : MachineM Unit :=
+abbrev afterStmt (f' : StackFrame M) (prev : List ThreadId × List Access) : MachineM M Unit :=
   setCurFrame f' *>
     tryMutateCurFrame (fun frame => pure ((), { frame with next_stmt := frame.next_stmt + 1 })) *>
     (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev))
 
-theorem bindK_bindK {α β γ : Type} (r : Except Outcome α × Machine)
-    (k₁ : α → Machine → Except Outcome β × Machine) (k₂ : β → Machine → Except Outcome γ × Machine) :
+theorem bindK_bindK {α β γ : Type} (r : Except Outcome α × (Machine M))
+    (k₁ : α → Machine M → Except Outcome β × (Machine M)) (k₂ : β → Machine M → Except Outcome γ × (Machine M)) :
     MachineM.bindK (MachineM.bindK r k₁) k₂ = MachineM.bindK r (fun a m' => MachineM.bindK (k₁ a m') k₂) := by
   rcases r with ⟨_ | _, _⟩ <;> rfl
 
-theorem next_stmt_lt {f : StackFrame} {b : BasicBlock} {s : Statement}
+theorem next_stmt_lt {f : StackFrame M} {b : BasicBlock} {s : Statement}
     (hs : b.statements[f.next_stmt]? = some s) : (f.next_stmt == b.statements.length) = false := by
   rcases List.getElem?_eq_some_iff.mp hs with ⟨h, _⟩
   simp only [beq_eq_false_iff_ne, ne_eq]; omega
 
 /-- `StorageLive` of a local that is not live: allocate its storage. -/
-theorem stepBody_storageLive_fresh (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
-    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+theorem stepBody_storageLive_fresh (o : Oracle) (m : Machine M) (t : Thread M) (f : StackFrame M)
+    (rest : List (StackFrame M)) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
     (ty : Ty) (sz : Size) (al : Align)
     (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
     (hs : b.statements[f.next_stmt]? = some (.StorageLive l))
@@ -114,9 +115,9 @@ theorem stepBody_storageLive_fresh (o : Oracle) (m : Machine) (t : Thread) (f : 
     MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
 
 /-- `StorageLive` of a live local: deallocate the old storage, then allocate. -/
-theorem stepBody_storageLive_live (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
-    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
-    (ty : Ty) (sz : Size) (al : Align) (ptr : TPtr)
+theorem stepBody_storageLive_live (o : Oracle) (m : Machine M) (t : Thread M) (f : StackFrame M)
+    (rest : List (StackFrame M)) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+    (ty : Ty) (sz : Size) (al : Align) (ptr : TPtr M)
     (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
     (hs : b.statements[f.next_stmt]? = some (.StorageLive l))
     (hlive : f.locals.get? l = some ptr) (hty : f.func.locals.get? l = some ty)
@@ -133,9 +134,9 @@ theorem stepBody_storageLive_live (o : Oracle) (m : Machine) (t : Thread) (f : S
     MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
 
 /-- `StorageDead` of a live local: deallocate its storage. -/
-theorem stepBody_storageDead_live (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
-    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
-    (ty : Ty) (sz : Size) (al : Align) (ptr : TPtr)
+theorem stepBody_storageDead_live (o : Oracle) (m : Machine M) (t : Thread M) (f : StackFrame M)
+    (rest : List (StackFrame M)) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+    (ty : Ty) (sz : Size) (al : Align) (ptr : TPtr M)
     (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
     (hs : b.statements[f.next_stmt]? = some (.StorageDead l))
     (hlive : f.locals.get? l = some ptr) (hty : f.func.locals.get? l = some ty)
@@ -151,8 +152,8 @@ theorem stepBody_storageDead_live (o : Oracle) (m : Machine) (t : Thread) (f : S
     MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
 
 /-- `StorageDead` of a local that is not live: only the frame bookkeeping. -/
-theorem stepBody_storageDead_dead (o : Oracle) (m : Machine) (t : Thread) (f : StackFrame)
-    (rest : List StackFrame) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
+theorem stepBody_storageDead_dead (o : Oracle) (m : Machine M) (t : Thread M) (f : StackFrame M)
+    (rest : List (StackFrame M)) (b : BasicBlock) (prev : List ThreadId × List Access) (l : LocalName)
     (ty : Ty) (sz : Size) (al : Align)
     (hth : m.threads = [t]) (hst : t.stack = f :: rest) (hact : m.active_thread = 0)
     (hs : b.statements[f.next_stmt]? = some (.StorageDead l))
@@ -169,7 +170,7 @@ theorem stepBody_storageDead_dead (o : Oracle) (m : Machine) (t : Thread) (f : S
 /-- **Any statement** (the fallback when no statement-specific lemma applies): the statement's
 evaluation, then `next_stmt + 1` and the data-race check. Skips the statement lookup and the
 dispatch of `stepBody`. -/
-theorem stepBody_stmt (o : Oracle) (m : Machine) (f : StackFrame) (b : BasicBlock)
+theorem stepBody_stmt (o : Oracle) (m : Machine M) (f : StackFrame M) (b : BasicBlock)
     (prev : List ThreadId × List Access) (s : Statement)
     (hs : b.statements[f.next_stmt]? = some s) :
     (stepBody f b prev).run' o m =
@@ -181,11 +182,11 @@ theorem stepBody_stmt (o : Oracle) (m : Machine) (f : StackFrame) (b : BasicBloc
 
 /-- **The terminator** (the frame is past the block's last statement): its evaluation, then the
 data-race check. Skips `stepBody`'s dispatch. -/
-theorem stepBody_terminator (o : Oracle) (m : Machine) (f : StackFrame) (b : BasicBlock)
+theorem stepBody_terminator (o : Oracle) (m : Machine M) (f : StackFrame M) (b : BasicBlock)
     (prev : List ThreadId × List Access) (hend : (f.next_stmt == b.statements.length) = true) :
     (stepBody f b prev).run' o m =
       MachineM.bindK ((eval_terminator b.terminator).run' o m) (fun _ m' =>
-        (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev) : MachineM Unit).run' o m') := by
+        (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev) : MachineM M Unit).run' o m') := by
   simp only [stepBody, hend, ite_true, MachineM.run'_bind, bindK_bindK]
 
 end MiniRust

@@ -79,7 +79,7 @@ def cmdRun (path : String) (flags : List String) (fuel : Nat) : IO UInt32 := do
   match ← loadProgram path with
   | .error e => IO.eprintln s!"import error: {e}"; return 2
   | .ok prog =>
-    let (o, m) := interp fuel prog (Oracle.test)
+    let (o, m) := interp BasicMemory () fuel prog (Oracle.test)
     IO.print m.stdout
     IO.eprint m.stderr
     match o with
@@ -95,7 +95,7 @@ def cmdRunOne (path : String) (fuel : Nat) (importOnly : Bool) : IO UInt32 := do
     | .error e => pure (Json.mkObj [("import_error", e)])
     | .ok prog =>
       if importOnly then pure (Json.mkObj [("imported", true)]) else
-      let (o, m) := interp fuel prog (Oracle.test)
+      let (o, m) := interp BasicMemory () fuel prog (Oracle.test)
       let msg : Option String := match o with
         | .unsupported f | .noBehavior f | .specPanic f | .term (.IllFormed f) => some f
         | _ => none
