@@ -37,6 +37,20 @@ whole set measured 639 s that evening against 481.7 s earlier the same day; the 
 alone took 164 s then and 190.5 s (unchanged code) now, so the host (WSL) was ~16% slower.
 Compare benchmark runs only with an A/B made at the same time.
 
+Larger programs (2026-12-03; `rustc-ui/mir/alignment/two_pointers`, 121 steps, the largest
+probed proof; same-time A/Bs):
+
+| Change | 69 steps (`build/exp`) | whole proof | 12 examples |
+| --- | --- | --- | --- |
+| Start | 78.7 s (`omega` 25.4 s) | 326 s | 668 s |
+| `omega` facts by shared atoms, facts' atoms cached, shape memo, recomposition by lemmas | 55.5 s (`omega` 5.4 s) | 236 s | 587 s |
+| list-literal dsimprocs, step lemma chosen by statement kind | 51.0 s | 213 s | 549.5 → 479.6 s |
+
+Profile of the whole proof after both (`-Dprofiler=true`): interpretation (the `simp` calls of
+`minirust_exec`) 108 s, kernel type checking 49 s, tactic execution 21 s, `simp` 13 s,
+typeclass inference 7.6 s. Not helpful: clearing the `noOverlap` facts (−5%), list indexing as
+dsimprocs (2× slower steps).
+
 Total `lake build` of all examples (whole project, cached library): 10:13 (storage lemmas),
 6:54 (general step lemmas), 6:35 (integration), 3:40 (lazy unfolding).
 

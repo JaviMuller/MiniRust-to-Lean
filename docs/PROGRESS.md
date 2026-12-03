@@ -180,13 +180,20 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 1. **Proof side (main focus), from the probe** (`scripts/proof_probe.py`, priorities in
    `docs/DECISIONS.md` 2026-12-02):
-   a. Step cost of the common constructs on larger programs: dedicated step equations (like
-      `stepBody_storageLive_*`) for `Call`/`Return` with their frame push/pop, loads of locals,
-      and `Validate`; then the state-size growth (dead allocations, long `locals` lists). Measure
-      with the probe's large sample (`--quantiles 0.5 0.98`) and the 12 example proofs.
-   b. Thread scheduling (`Spawn`/`Join`/locks: 1.4% of programs, mostly minitest): a rule for
-      the scheduler's pick (case split over the enabled threads), then a first concurrent proof.
-   c. `dyn` calls (`trait_object`): find the slow step (rare in the suites: 0.1%).
+   a. Step cost. **Done 2026-12-03 (branch `step6-proof`):** `omega` gets facts by shared atoms,
+      with the facts' atoms cached and a shape memo; byte recomposition by lemmas; list-literal
+      dsimprocs; the step lemma chosen by statement kind (`docs/perf/HISTORY.md`). Largest probed
+      proof `two_pointers` 326 → 213 s; probe samples 561 → 436 s (40 small) and 1027 → 754 s
+      (13 large), nothing lost; example proofs −13% and −12% in two same-time A/Bs.
+      **Left:** the kernel checks each proof term for ~21% of the time (49 s of 213 s), a step
+      still costs 1–5 s on a 1500-node goal (`Call`, `Assign AddrOf`, `Validate` the
+      dearest), and `minirust_exec` runs `simp` over the whole machine at every step. Long
+      programs are now the limit, not stuck proofs: `trait_object` has 324 steps (not a slow
+      `dyn` call, as first thought). The general remedy for length is compositional: a call
+      rule that uses a proved triple of the callee instead of executing its body again at
+      every call (std helpers are called many times). Proposed as the next proof-side step.
+   b. Thread scheduling: needs a design decision first (open question 8).
+   c. ~~`dyn` calls~~: no special cost, see a.
    Rerun the probe after each change; a program that stops proving is a regression.
 2. **Step 6 leftovers:** `tests/miri-test-libstd` (ask Javier about the approach first, as
    `CLAUDE.md` says). `step6` was fast-forwarded into main on 2026-12-02 after the gate
@@ -219,6 +226,15 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    about `Machine.step` did not scale; `docs/DECISIONS.md` 2026-11-29); `Std.Do` is connected
    by the adequacy theorem and `Leads.of_triple`. Does that meet the bar, or should at least one
    example go through `Leads.of_triple` with a `Std.Do` triple proved by `mvcgen`?
+8. **Proofs of concurrent programs.** MiniRust's `Machine.step` picks any enabled thread at
+   every step, so a rule that splits on the scheduler's pick enumerates all interleavings:
+   fine for a dozen steps, hopeless for real programs (two threads of 30 steps). Options:
+   (a) the split rule only, for tiny tests; (b) partial-order reduction: steps of different
+   threads that touch disjoint state commute, so only interleavings at synchronisation points
+   (locks, atomics, spawn/join) need splitting; (c) invariant-based reasoning (rely-guarantee
+   or Owicki–Gries) over the step logic. (b) keeps proofs automatic and is the closest to the
+   current tactics; (c) is the general method. 1.4% of the agreeing suite programs use threads
+   (almost all in minitest). Which direction, and is it a priority now?
 
 ## Environment (2026-12-01: x86_64 Linux under WSL, 16 cores; 2026-11-28: arm64 macOS)
 
