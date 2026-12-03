@@ -336,8 +336,9 @@ elab "minirust_exec_split" : tactic => execSplit 8
 `False` with `minirust_simps` and the default simp set (e.g. `(some v).isNone = true`: a case split made while a value
 was symbolic, before the step computed it). `omega` covers the arithmetic ones; hypotheses larger
 than `maxSize` subterms (the address facts over whole allocation lists) are skipped. Fails if
-there is none. -/
-def contra (maxSize : Nat := 64) : TacticM Unit := withMainContext do
+there is none. With `only`, only those hypotheses are tried. -/
+def contra (maxSize : Nat := 64) (only : Option (Std.HashSet FVarId) := none) :
+    TacticM Unit := withMainContext do
   let g ← getMainGoal
   let some ext ← getSimpExtension? `minirust_simps | throwError "minirust_contra: no simp set"
   -- the hypotheses are small, so the whole default simp set is affordable here
@@ -347,6 +348,8 @@ def contra (maxSize : Nat := 64) : TacticM Unit := withMainContext do
   for h in ← getLocalHyps do
     let ty ← instantiateMVars (← inferType h)
     unless ← isProp ty do continue
+    if let some hs := only then
+      unless hs.contains h.fvarId! do continue
     if MiniRust.Simprocs.isArithComparison ty || dagSize ty > maxSize then continue
     let (r, _) ← Meta.simp ty ctx (simprocs := #[simprocs])
     if r.expr.isFalse then
@@ -368,16 +371,25 @@ namespace MiniRust
 into linear bounds during symbolic execution. -/
 macro "minirust_clean" : tactic => `(tactic| minirust_clear_loops)
 
+/-- `minirust_branches` without trying to close the goals (`minirust_close`). -/
+macro "minirust_branches_open" : tactic =>
+  `(tactic| (all_goals (repeat (first | minirust_intro1 | refine ⟨?_, ?_⟩));
+             all_goals (minirust_gen_picks; minirust_clean; try minirust_exec)))
+
+/-- Close an impossible goal: by `omega` or `minirust_contra` from the hypotheses (also after
+introducing the target's binders, if it has any: without, `exfalso; omega` is what the first
+`omega` already tried); otherwise leave it as it is. -/
+macro "minirust_close" : tactic =>
+  `(tactic| try (first | omega | minirust_contra |
+    (minirust_intro1; (repeat minirust_intro1); exfalso; omega)))
+
 /-- After `minirust_exec`: split the `if` tree of a step into one goal per branch, with the
 branch conditions as hypotheses; generalise oracle answers; then simplify every branch again
 with its hypotheses, which closes the impossible ones (e.g. a misaligned freshly allocated
 local, when the allocation's validity condition says it is aligned), with `omega` or
 `minirust_contra`. -/
 macro "minirust_branches" : tactic =>
-  `(tactic| (all_goals (repeat (first | minirust_intro1 | refine ⟨?_, ?_⟩));
-             all_goals (minirust_gen_picks; minirust_clean; try minirust_exec);
-             all_goals (try (first | omega | minirust_contra |
-               ((repeat minirust_intro1); exfalso; omega)))))
+  `(tactic| (minirust_branches_open; all_goals minirust_close))
 
 /-- Symbolically execute `Machine.init` in a `partialCorrect_of_init` goal and move to the
 `Leads` goal of the initial machine (straight-line form, `Exec.of_leads_false`). Branches like a
@@ -396,8 +408,178 @@ macro "minirust_init_exec" : tactic =>
 macro "minirust_xstep" : tactic =>
   `(tactic| (refine Exec.step ?_; minirust_exec_split; minirust_branches))
 
-/-- One `Machine.step` of a `Leads` goal. Closes the goal when the step ends the run. -/
-macro "minirust_step" : tactic =>
-  `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches))
+end MiniRust
+
+namespace MiniRust
 
 end MiniRust
+
+namespace MiniRust.Tactic
+open Lean Meta Elab Tactic
+
+/-- Try to close a `Leads` goal `g` whose hypotheses `new` were added by the last step, the
+others having been tried when they were added (`minirust_step`). A contradiction then involves a
+new hypothesis: `omega` gets the new hypotheses and the hypotheses connected to them through
+shared atoms (`omegaAtoms`; closure as in `omegaFactsFor`: a set of linear facts with no
+solution has a subset without solution whose facts are connected through shared atoms, and a
+subset of the old hypotheses alone has a solution, or it would have been found), restated over
+`Int`/`Nat` (`unfoldNumAbbrevs`); `minirust_contra` simplifies the new hypotheses only (on the
+old ones `simp` gives what it gave before). Whether `g` was closed. -/
+def closeNew (g : MVarId) (new : Array FVarId) : TacticM Bool := g.withContext do
+  let mut cands : Array (FVarId × Std.HashSet Expr) := #[]
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    unless ← isProp ty do continue
+    cands := cands.push (d.fvarId, MiniRust.Simprocs.omegaAtoms ty)
+  let newSet := new.foldl (init := ({} : Std.HashSet FVarId)) (·.insert ·)
+  let mut taken := newSet
+  let mut seen : Std.HashSet Expr := {}
+  for (h, as) in cands do
+    if newSet.contains h then
+      for a in as.toList do seen := seen.insert a
+  let mut changed := true
+  while changed do
+    changed := false
+    for (h, as) in cands do
+      if taken.contains h then continue
+      if as.toList.any seen.contains then
+        taken := taken.insert h
+        for a in as.toList do seen := seen.insert a
+        changed := true
+  let facts ← cands.filterMapM fun (h, _) => do
+    unless taken.contains h do return none
+    let ty ← instantiateMVars (← inferType (mkFVar h))
+    let ty' := MiniRust.Simprocs.unfoldNumAbbrevs ty
+    if ty' == ty then return some (mkFVar h) else return some (← mkExpectedTypeHint (mkFVar h) ty')
+  let s ← saveState
+  try
+    let f ← mkFreshExprSyntheticOpaqueMVar (mkConst ``False)
+    Lean.Elab.Tactic.Omega.omega facts.toList f.mvarId!
+    -- as the `omega` tactic does: hide the proof in a theorem (with `let`s of `omega` unfolded)
+    let pf ← mkAuxTheorem (mkConst ``False) (← instantiateMVars f) (zetaDelta := true)
+    g.assign (← mkFalseElim (← g.getType) pf)
+    return true
+  catch _ => s.restore
+  try
+    setGoals [g]
+    contra (only := some newSet)
+    return true
+  catch _ =>
+    s.restore
+    return false
+
+/-- One `Machine.step` of a `Leads` goal (`Leads.step`, `minirust_exec_split`,
+`minirust_branches`). Closes the goal when the step ends the run. An impossible branch left by
+the step is closed from the hypotheses (`minirust_close`); for a goal that is still a `Leads`
+goal, only around the hypotheses the step added (`closeNew`), and not at all if it added none:
+its target gives `omega` and `minirust_contra` nothing, and the older hypotheses were tried when
+they were added. On long runs the attempts over all hypotheses (the allocations' address facts)
+cost more than the step's `simp`. -/
+elab "minirust_step" : tactic => do
+  let g :: rest ← getGoals | throwError "minirust_step: no goals"
+  let before ← g.withContext do
+    return (← getLCtx).foldl (init := ({} : Std.HashSet FVarId)) fun s d => s.insert d.fvarId
+  setGoals [g]
+  evalTactic (← `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches_open)))
+  let mut out := #[]
+  for g' in ← getGoals do
+    if ← g'.isAssigned then continue
+    let tgt ← instantiateMVars (← g'.getType)
+    if tgt.consumeMData.isAppOf ``Leads then
+      let new ← g'.withContext do
+        (← getLCtx).foldlM (init := #[]) fun acc d => do
+          if d.isImplementationDetail || before.contains d.fvarId then return acc
+          if ← isProp d.type then return acc.push d.fvarId else return acc
+      if new.isEmpty || !(← closeNew g' new) then out := out.push g'
+    else
+      setGoals [g']
+      evalTactic (← `(tactic| minirust_close))
+      out := out ++ (← getGoals).toArray
+  setGoals (out.toList ++ rest)
+
+/-- `minirust_step` from `g` depth-first, like `repeat' minirust_step` (one branch to its end
+before the next, which keeps the per-goal caches of the `omega` simprocs warm), but at most `k`
+steps along each path: the goals reached after `k` steps (to continue from a checkpoint), and
+the goals on which the step failed (`repeat'` would leave those as they are). -/
+def stepDepthFirst (k : Nat) (g : MVarId) : TacticM (Array MVarId × Array MVarId) := do
+  let mut todo : List (MVarId × Nat) := [(g, 0)]
+  let mut frontier := #[]
+  let mut stuck := #[]
+  repeat
+    let (g, d) :: rest := todo | break
+    todo := rest
+    if ← g.isAssigned then continue
+    if d ≥ k then
+      frontier := frontier.push g
+      continue
+    let s ← saveState
+    setGoals [g]
+    try
+      evalTactic (← `(tactic| minirust_step))
+      todo := (← getGoals).map (·, d + 1) ++ todo
+    catch _ =>
+      s.restore
+      stuck := stuck.push g
+  return (frontier, stuck)
+
+/-- The theorem `type := value` for a checkpoint of `runSegments`, as a constant. `type` and
+`value` are closed and free of metavariables, so the theorem is added as it is: `mkAuxTheorem`
+would first walk the whole proof value (`mkValueTypeClosure`, and `hasUnsafe`, which does not
+share work between repeated subterms), which on a long symbolic execution cost more than the
+kernel's check. With universe parameters, `mkAuxTheorem` is used. -/
+def addSegmentTheorem (type value : Expr) : MetaM Expr := do
+  if type.hasLevelParam || value.hasLevelParam then return ← mkAuxTheorem type value
+  let name ← mkAuxDeclName (kind := `_minirust_segment)
+  addDecl (.thmDecl { name, levelParams := [], type, value })
+  return mkConst name
+
+/-- Symbolic execution to the end (`repeat' minirust_step`), in segments of `k` steps.
+After a segment, every goal left is proved as an auxiliary theorem whose statement is the goal
+closed over its local context (a checkpoint), by the same procedure. A long execution then gives
+many small proof terms instead of one term nested under the binders of every step (the
+hypotheses and oracle answers each step introduces), which the kernel checks in time growing
+with the depth of that nesting. Goals on which a step fails are left open, as with `repeat'`; a
+goal whose statement cannot be closed (metavariables, `let` hypotheses) is continued in place. -/
+partial def runSegments (k : Nat) (g : MVarId) : TacticM (Array MVarId) := g.withContext do
+  let ty ← instantiateMVars (← g.getType)
+  let lctx ← getLCtx
+  let decls := lctx.foldl (init := #[]) fun acc d => if d.isImplementationDetail then acc else acc.push d
+  let fvars := decls.map (·.toExpr)
+  let closed ← instantiateMVars (← mkForallFVars fvars ty)
+  let canClose := !closed.hasMVar && decls.all (!·.isLet)
+  -- the goal to run the segment on: `g` itself, or the closed statement with the context
+  -- introduced again
+  let (g', top?) ← if canClose then do
+      let top ← mkFreshExprMVarAt {} {} closed (kind := .syntheticOpaque)
+      let (_, g') ← top.mvarId!.introNP fvars.size
+      pure (g', some top)
+    else pure (g, none)
+  let (goals, stuck) ← stepDepthFirst k g'
+  let mut stuck := stuck
+  -- the goals reached after `k` steps: each is a checkpoint
+  for g'' in goals do
+    stuck := stuck ++ (← runSegments k g'')
+  let some top := top? | return stuck
+  if !stuck.isEmpty then
+    -- unsolved goals: no theorem; the closed goal's proof stays in place
+    g.assign (mkAppN top fvars)
+    return stuck
+  let value ← instantiateMVars top
+  if value.hasMVar then
+    g.assign (mkAppN top fvars)
+    return stuck
+  g.assign (mkAppN (← addSegmentTheorem closed value) fvars)
+  return stuck
+
+/-- `minirust_run k`: `repeat' minirust_step` with a checkpoint every `k` steps
+(`runSegments`); `minirust_run` uses `k = 24`. -/
+elab "minirust_run" k:(num)? : tactic => do
+  let k := k.map (·.getNat) |>.getD 24
+  let gs ← getGoals
+  let mut rest := #[]
+  for g in gs do
+    rest := rest ++ (← runSegments k g)
+  setGoals rest.toList
+
+end MiniRust.Tactic
