@@ -196,16 +196,34 @@ elab "minirust_exec" : tactic => withMainContext do
   -- `rfl` on a concrete machine; otherwise the rewrite fails and the goal is left as it was.
   try evalTactic (← `(tactic| rw [MiniRust.step_run'_single _ _ _ _ _ _ rfl rfl rfl rfl rfl]))
   catch _ => pure ()
-  -- The step's statement or terminator, for the profile (before the lemmas below rewrite it).
-  let desc ← if profile then
-      (try describeStep (← instantiateMVars (← getMainTarget))
-       catch e => return s!"? ({(← e.toMessageData.toString).take 120})")
-    else pure ""
+  -- The step's statement or terminator (before the lemmas below rewrite it): for the profile,
+  -- and to try only the lemma that fits.
+  let desc ← try describeStep (← instantiateMVars (← getMainTarget))
+    catch e => pure s!"? ({(← e.toMessageData.toString).take 120})"
   -- Statements whose cost is in their lookups (`StorageLive`, `StorageDead`): the lemma of
   -- `Proof/Step.lean` for the statement, if its side conditions hold by `rfl`; any other
   -- statement: `stepBody_stmt`; a terminator: `stepBody_terminator`. Otherwise (not a
-  -- single-threaded step) nothing changes and `simp` unfolds `Machine.step`.
-  try evalTactic (← `(tactic| (dsimp only; first
+  -- single-threaded step) nothing changes and `simp` unfolds `Machine.step`. Only the fitting
+  -- lemmas are tried: each failed `rw` elaborated its lemma and tried its `rfl` side conditions
+  -- against the program (~0.1 s per step).
+  let stmtKinds := ["Assign", "PlaceMention", "SetDiscriminant", "Validate", "Deinit"]
+  let tac ← if desc == "StorageLive" then `(tactic| (dsimp only; first
+      | rw [MiniRust.stepBody_storageLive_fresh (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hdead := rfl) (hty := rfl) (hl := rfl)]
+      | rw [MiniRust.stepBody_storageLive_live (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hlive := rfl) (hty := rfl) (hl := rfl)]
+      | rw [MiniRust.stepBody_stmt (hs := rfl)]))
+    else if desc == "StorageDead" then `(tactic| (dsimp only; first
+      | rw [MiniRust.stepBody_storageDead_live (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hlive := rfl) (hty := rfl) (hl := rfl)]
+      | rw [MiniRust.stepBody_storageDead_dead (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
+          (hdead := rfl) (hty := rfl) (hl := rfl)]
+      | rw [MiniRust.stepBody_stmt (hs := rfl)]))
+    else if stmtKinds.any (desc.startsWith ·) then
+      `(tactic| (dsimp only; rw [MiniRust.stepBody_stmt (hs := rfl)]))
+    else if !desc.startsWith "?" then
+      `(tactic| (dsimp only; rw [MiniRust.stepBody_terminator (hend := rfl)]))
+    else `(tactic| (dsimp only; first
       | rw [MiniRust.stepBody_storageLive_fresh (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
           (hdead := rfl) (hty := rfl) (hl := rfl)]
       | rw [MiniRust.stepBody_storageLive_live (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
@@ -214,10 +232,9 @@ elab "minirust_exec" : tactic => withMainContext do
           (hlive := rfl) (hty := rfl) (hl := rfl)]
       | rw [MiniRust.stepBody_storageDead_dead (hth := rfl) (hst := rfl) (hact := rfl) (hs := rfl)
           (hdead := rfl) (hty := rfl) (hl := rfl)]
-      -- any other statement: skip the statement lookup and `stepBody`'s dispatch
       | rw [MiniRust.stepBody_stmt (hs := rfl)]
-      -- the block's terminator
-      | rw [MiniRust.stepBody_terminator (hend := rfl)])))
+      | rw [MiniRust.stepBody_terminator (hend := rfl)]))
+  try evalTactic tac
   catch _ => pure ()
   -- One `minirust_exec` at a time (the `omega` facts and cache are global; see `execLock`).
   MiniRust.Simprocs.execLock.atomically do
