@@ -226,7 +226,8 @@ Template:
     answers 0, then `stepBody`" (the rest of `step`, verbatim); `minirust_exec` rewrites with it
     first (side conditions by `rfl` on a concrete machine).
   - `execLock`: `minirust_exec` holds a lock around its `simp` call (the `omega` facts/cache are
-    global); the proofs no longer need `Elab.async false`.
+    global); the proofs no longer need `Elab.async false`. (Replaced 2026-12-04 by per-thread
+    state, `ThreadRef`: the lock could deadlock, see the `int2ptr` entry.)
   - `reduceIntEqByOmega`/`reduceNatEqByOmega`: `=` on symbolic integers decided by `omega`.
 - Why (measured): one step 18.5 s → 1.5 s; whole proofs 2.8–4.2× faster (`docs/PROGRESS.md`).
   Nothing changes `interp`; the per-test gate is unchanged.
@@ -530,3 +531,39 @@ Template:
   are what would be generalised.
 - Measured on `max(max(a, b), c)`: the summary of `max` plus `main` 34 s, against 84 s by
   symbolic execution through both calls (whose 2 × 2 paths each run the rest of `main`).
+
+## 2026-12-04: `int2ptr`: the angelic `predict` as an oracle stream, angelic meaning on top
+- Decision (Javier, from three options: angelic oracle, daemonic pick, heuristic in `interp`):
+  `Oracle` gets a second stream, `predict n count` (an index into the candidates), answered
+  like `pick` (an index out of range ends the run with `noBehavior`). `IntPtrCast.int2ptr`
+  predicts among `none` and the exposed provenances (the values satisfying the spec's
+  predicate). `interp` stays the one interpreter and just follows the oracle.
+- The spec's `predict` is angelic: a guess that avoids UB is taken if one exists. That is a
+  predicate on top of `interp` (`Proof/Angelic.lean`): `AngelicRun` (the run with valid
+  predictions `p`, UB only if every valid prediction gives UB) and `AngelicPartialCorrect`.
+  Theorems about programs that cast integers to pointers use it; every existing theorem
+  (`∀ o`) implies its angelic form (`of_forall`), so nothing else changes. `p` is a function of
+  the choice index, so it may depend on all of `o`'s answers, also later ones (a prophecy).
+  Daemonic `predict` (rejected) would make theorems stronger than the spec; a heuristic in
+  `interp` (rejected) is not the spec's choice in general (several exposed tags under Tree
+  Borrows, addresses at allocation boundaries).
+- Tests: `minirun` cannot run `predict` (libspecr's is `unimplemented!()`), so the 53 tests that
+  reach `int2ptr` have no MiniRust reference. The harness finds the angelic predictions by
+  depth-first search (`angelicRun`: first UB-free run in candidate order; if all give UB, the
+  run with the first candidates; at most 1000 runs) and reports such tests as `no-reference`,
+  compared with the suite's expectation only: 43/53 match it (Miri 38/44, rustc-ui 4/8,
+  mir-opt 1/1). The 10 others: 5 Stacked Borrows tests (Miri's model; MiniRust has none), 1
+  test Miri itself does not support (`strict_provenance_cast`), and 4 rustc
+  precondition checks that MiniRust reports as UB (the known class "UB that rustc's run-time
+  checks turn into a panic", as their `.null` siblings, which `minirun` runs).
+- Proof layer: `run'_predict` (step equation) and a split in `minirust_step` on a prediction
+  `o.predict k count` (one case per candidate and one out of range). Example `int2ptr_spec`.
+  State a prediction as a hypothesis on an arbitrary oracle (`∀ n c, o.predict n c = c - 1`),
+  not as `o.withPredict f` in the goal: symbolic execution then sees the usual oracle terms.
+- Found on the way: two proofs of the same program in one file could deadlock. `minirust_exec`
+  held a global mutex for the whole `simp` of a step, and that `simp` could wait for work of the
+  other proof, which was blocked on the mutex. The `omega` state of a step is now per thread
+  (`ThreadRef`; a Lean task runs on one thread from start to end), and the mutex is gone. The
+  cross-proof memos stay shared (their entries were already checked against the proof's
+  environment). The 15 common example proofs: 644.9 s → 593.3 s (`bench_proofs.py --jobs 4`,
+  same machine, same session): files with two proofs now run them in parallel.

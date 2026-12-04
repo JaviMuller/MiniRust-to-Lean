@@ -45,7 +45,7 @@
 | Class | Cases | Meaning |
 | --- | --- | --- |
 | aliasing model (Stacked/Tree Borrows) | 47 | `fail/` tests of Miri's aliasing models; `minirun` runs the basic model (or its own Tree Borrows) |
-| `minirun` crash: libspecr `predict` not implemented | 44 | integer-to-pointer casts: `minirun` panics; `interp` reports them `unsupported` (int2ptr) |
+| `minirun` crash: libspecr `predict` not implemented | 44 | integer-to-pointer casts: `minirun` panics; `interp` runs them with the angelic `predict` (2026-12-04), `no-reference`: 38/44 = Miri (the 6 others: 5 Stacked Borrows, 1 unsupported by Miri) |
 | MiniRust semantics differ from Miri | 15 | e.g. `ptr_offset_from` across allocations, overlapping assignment, writes to statics, `char`/`NonZero` validity without a typed copy, `main` returning `Result` |
 | Miri flag (disables a check) | 8 | `-Zmiri-disable-alignment-check`, `-Zmiri-disable-validation` |
 | `minimize` bug: program not well-formed | 4 | `minirun` (and `interp`) report `ill_formed` |
@@ -63,4 +63,5 @@ all the machine's memory).
 ## Status (2026-12-02)
 
 `interp` = `minirun` on **217 of 298** translated cases, **0 disagree**, 81 `unsupported`
-(67 Tree Borrows, 14 int2ptr), 0 import errors. See `docs/COVERAGE.md`.
+(67 Tree Borrows, 14 int2ptr), 0 import errors. See `docs/COVERAGE.md`. (2026-12-04: 254 agree,
+44 `no-reference` (int2ptr, `minirun` crashes), 0 unsupported.)

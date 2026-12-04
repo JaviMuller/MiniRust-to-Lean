@@ -13,6 +13,7 @@
     "agree": 141,
     "disagree": 0,
     "nondeterministic": 0,
+    "no-reference": 0,
     "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
@@ -22,8 +23,8 @@
    },
    "jobs": 16,
    "timed_tests": 141,
-   "interp_time_ms": 6425,
-   "interp_run_ms": 834,
+   "interp_time_ms": 11965,
+   "interp_run_ms": 1436,
    "minirun_time_ms": 4682
   },
   {
@@ -39,6 +40,7 @@
     "agree": 343,
     "disagree": 0,
     "nondeterministic": 0,
+    "no-reference": 0,
     "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
@@ -48,8 +50,8 @@
    },
    "jobs": 16,
    "timed_tests": 343,
-   "interp_time_ms": 13685,
-   "interp_run_ms": 120,
+   "interp_time_ms": 26903,
+   "interp_run_ms": 490,
    "minirun_time_ms": 3815
   },
   {
@@ -60,12 +62,13 @@
    "minirun_matches_suite": 180,
    "minirun_compared": 298,
    "agree": 254,
-   "interp_matches_suite": 180,
+   "interp_matches_suite": 218,
    "categories": {
     "agree": 254,
     "disagree": 0,
     "nondeterministic": 0,
-    "unsupported": 44,
+    "no-reference": 44,
+    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -74,8 +77,8 @@
    },
    "jobs": 6,
    "timed_tests": 298,
-   "interp_time_ms": 12661,
-   "interp_run_ms": 400,
+   "interp_time_ms": 14518,
+   "interp_run_ms": 1240,
    "minirun_time_ms": 1711
   },
   {
@@ -86,12 +89,13 @@
    "minirun_matches_suite": 946,
    "minirun_compared": 1021,
    "agree": 1012,
-   "interp_matches_suite": 947,
+   "interp_matches_suite": 951,
    "categories": {
     "agree": 1012,
     "disagree": 1,
     "nondeterministic": 0,
-    "unsupported": 8,
+    "no-reference": 8,
+    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -100,8 +104,8 @@
    },
    "jobs": 1,
    "timed_tests": 1021,
-   "interp_time_ms": 66919,
-   "interp_run_ms": 33830,
+   "interp_time_ms": 76827,
+   "interp_run_ms": 38730,
    "minirun_time_ms": 3721531
   },
   {
@@ -112,12 +116,13 @@
    "minirun_matches_suite": 172,
    "minirun_compared": 183,
    "agree": 177,
-   "interp_matches_suite": 172,
+   "interp_matches_suite": 173,
    "categories": {
     "agree": 177,
     "disagree": 0,
     "nondeterministic": 0,
-    "unsupported": 1,
+    "no-reference": 1,
+    "unsupported": 0,
     "out-of-fuel": 5,
     "timeout": 0,
     "import-error": 0,
@@ -126,8 +131,8 @@
    },
    "jobs": 6,
    "timed_tests": 183,
-   "interp_time_ms": 213100,
-   "interp_run_ms": 205812,
+   "interp_time_ms": 251657,
+   "interp_run_ms": 243005,
    "minirun_time_ms": 1511218
   },
   {
@@ -143,6 +148,7 @@
     "agree": 369,
     "disagree": 0,
     "nondeterministic": 0,
+    "no-reference": 0,
     "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
@@ -152,14 +158,15 @@
    },
    "jobs": 12,
    "timed_tests": 369,
-   "interp_time_ms": 20341,
-   "interp_run_ms": 1231,
+   "interp_time_ms": 28977,
+   "interp_run_ms": 1716,
    "minirun_time_ms": 14166
   }
  ],
  "details": {
   "minirust": {
    "disagree": [],
+   "no_reference": [],
    "unsupported": [],
    "translation_causes": [],
    "minirun_mismatch_classes": [],
@@ -168,34 +175,35 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     376,
+     487,
      842,
      "ub/ptr_byte_order_matters"
     ],
     [
-     215,
+     387,
      689,
      "pass/stdlib_mir"
     ],
     [
-     79,
+     175,
      300,
      "pass/slice"
     ],
     [
+     166,
      72,
-     285,
-     "pass/closure_iterator_combinator"
+     "pass/tree_borrows/tree_borrows"
     ],
     [
-     59,
-     194,
-     "pass/ops"
+     137,
+     97,
+     "pass/ptr.basic"
     ]
    ]
   },
   "minitest": {
    "disagree": [],
+   "no_reference": [],
    "unsupported": [],
    "translation_causes": [],
    "minirun_mismatch_classes": [],
@@ -204,40 +212,257 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     51,
-     17,
-     "enum_representation/larger_sized_tag_works.0"
+     121,
+     10,
+     "print/print_success.0"
     ],
     [
-     49,
+     121,
+     10,
+     "catch_unwind/catch_no_unwind.0"
+    ],
+    [
+     120,
      11,
-     "expose/requires_pointer.0"
+     "unsized_struct/ill_unsized_head.0"
     ],
     [
-     48,
-     6,
-     "atomic/atomic_load_success.0"
+     120,
+     8,
+     "calling_convention/call_c_to_rust.0"
     ],
     [
-     48,
-     6,
-     "align/deref_overaligned.0"
-    ],
-    [
-     47,
-     9,
-     "trait_object/dynamic_dispatch.0"
+     113,
+     8,
+     "heap_intrinsics/alloc_argcount.0"
     ]
    ]
   },
   "miri": {
    "disagree": [],
-   "unsupported": [
+   "no_reference": [
     [
-     "int2ptr (PointerWithExposedProvenance): angelic predict",
-     44
+     "pass/both_borrows/issue-miri-2389.stack",
+     "stop",
+     true
+    ],
+    [
+     "pass/both_borrows/issue-miri-2389.tree",
+     "stop",
+     true
+    ],
+    [
+     "pass/both_borrows/issue-miri-2389.tree_implicit_writes",
+     "stop",
+     true
+    ],
+    [
+     "pass/stacked_borrows/unknown-bottom-gc",
+     "stop",
+     true
+    ],
+    [
+     "fail/both_borrows/illegal_read_despite_exposed1.stack",
+     "stop",
+     false
+    ],
+    [
+     "fail/both_borrows/illegal_read_despite_exposed1.tree",
+     "ub",
+     true
+    ],
+    [
+     "fail/both_borrows/illegal_read_despite_exposed2.stack",
+     "stop",
+     false
+    ],
+    [
+     "fail/both_borrows/illegal_read_despite_exposed2.tree",
+     "ub",
+     true
+    ],
+    [
+     "fail/both_borrows/illegal_write_despite_exposed1.stack",
+     "stop",
+     false
+    ],
+    [
+     "fail/both_borrows/illegal_write_despite_exposed1.tree",
+     "ub",
+     true
+    ],
+    [
+     "fail/dangling_pointers/deref-invalid-ptr",
+     "ub",
+     true
+    ],
+    [
+     "fail/dangling_pointers/storage_dead_dangling",
+     "ub",
+     true
+    ],
+    [
+     "fail/intrinsics/ptr_metadata_uninit_slice_len",
+     "ub",
+     true
+    ],
+    [
+     "fail/intrinsics/ptr_offset_int_plus_int",
+     "ub",
+     true
+    ],
+    [
+     "fail/provenance/strict_provenance_cast",
+     "stop",
+     false
+    ],
+    [
+     "fail/stacked_borrows/exposed_only_ro",
+     "stop",
+     false
+    ],
+    [
+     "fail/stacked_borrows/unescaped_local",
+     "stop",
+     false
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_from_main",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_main",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_main_invalid_exposed",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_main_invalid_exposed2",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_newer",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_newer_exposed",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_older",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_older_invalid_exposed",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/cross_tree_update_older_invalid_exposed2",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/multi_exposed_child",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/multi_exposed_child_unique_writer",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/multi_exposed_siblings_disable",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/multi_exposed_siblings_foreign",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/multi_exposed_siblings_local",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/multi_exposed_siblings_unique_writer",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/protected_wildcard",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/protector_conflicted",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/protector_release",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/protector_release2",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/single_exposed_disable",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/single_exposed_foreign",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/single_exposed_local",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/single_exposed_only_ro",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/subtree_internal_relatedness",
+     "ub",
+     true
+    ],
+    [
+     "fail/tree_borrows/wildcard/subtree_internal_relatedness_wildcard",
+     "ub",
+     true
+    ],
+    [
+     "fail/validity/cast_fn_ptr_invalid_callee_arg",
+     "ub",
+     true
+    ],
+    [
+     "fail/validity/cast_fn_ptr_invalid_caller_ret",
+     "ub",
+     true
     ]
    ],
+   "unsupported": [],
    "translation_causes": [
     [
      "unsized type not supported",
@@ -831,29 +1056,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     73,
+     826,
+     8,
+     "pass/stacked_borrows/unknown-bottom-gc"
+    ],
+    [
+     102,
      94,
      "fail/alloc/alloc_error_handler"
     ],
     [
-     72,
-     1,
-     "fail/dangling_pointers/deref_dangling_box"
-    ],
-    [
-     70,
+     65,
      3,
-     "fail/both_borrows/return_invalid_shr_tuple.tree"
+     "fail/both_borrows/alias_through_mutation.stack"
     ],
     [
-     68,
-     3,
-     "fail/dangling_pointers/deref_dangling_ref"
-    ],
-    [
-     68,
+     65,
      2,
-     "fail/both_borrows/shr_frozen_violation2.tree"
+     "fail/both_borrows/aliasing_mut1.tree_iwrites"
+    ],
+    [
+     63,
+     3,
+     "fail/function_calls/return_pointer_aliasing_read.stack"
     ]
    ]
   },
@@ -864,12 +1089,49 @@
      "got stop none / stdout \"\", reference {\"outcome\":\"timeout\",\"time_ms\":3600234}"
     ]
    ],
-   "unsupported": [
+   "no_reference": [
     [
-     "int2ptr (PointerWithExposedProvenance): angelic predict",
-     8
+     "cast/cast-to-infer-ty",
+     "stop",
+     true
+    ],
+    [
+     "mir/alignment/place_without_read",
+     "stop",
+     true
+    ],
+    [
+     "mir/enum/with_niche_ptr_ok",
+     "stop",
+     true
+    ],
+    [
+     "precondition-checks/slice-from-raw-parts-mut.misaligned",
+     "ub",
+     false
+    ],
+    [
+     "precondition-checks/slice-from-raw-parts-mut.toolarge",
+     "ub",
+     false
+    ],
+    [
+     "precondition-checks/slice-from-raw-parts.misaligned",
+     "ub",
+     false
+    ],
+    [
+     "precondition-checks/slice-from-raw-parts.toolarge",
+     "ub",
+     false
+    ],
+    [
+     "unsafe/new-unsafe-pointers",
+     "stop",
+     true
     ]
    ],
+   "unsupported": [],
    "translation_causes": [
     [
      "unsupported intrinsic `cttz_nonzero`",
@@ -1371,27 +1633,27 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     31786,
+     36025,
      3600234,
      "for-loop-while/long-while"
     ],
     [
-     1083,
+     1170,
      113445,
      "closures/many-closures"
     ],
     [
-     115,
+     156,
      92,
      "parser/slowparse-bstring"
     ],
     [
-     104,
+     123,
      83,
      "parser/slowparse-string"
     ],
     [
-     90,
+     107,
      684,
      "consts/const-bitshift-rhs-inference"
     ]
@@ -1399,12 +1661,14 @@
   },
   "rustc-mir-opt": {
    "disagree": [],
-   "unsupported": [
+   "no_reference": [
     [
-     "int2ptr (PointerWithExposedProvenance): angelic predict",
-     1
+     "const_prop/reify_fn_ptr",
+     "stop",
+     true
     ]
    ],
+   "unsupported": [],
    "translation_causes": [
     [
      "unsupported intrinsic `cttz_nonzero`",
@@ -1536,27 +1800,27 @@
    ],
    "slowest": [
     [
-     70242,
+     82723,
      300118,
      "inline/cycle"
     ],
     [
-     46381,
-     300120,
-     "inline/inline_cycle_generic"
-    ],
-    [
-     46180,
+     54712,
      300121,
      "inline/inline_cycle"
     ],
     [
-     28075,
+     54528,
+     300120,
+     "inline/inline_cycle_generic"
+    ],
+    [
+     34019,
      300105,
      "early_otherwise_branch"
     ],
     [
-     14366,
+     16325,
      300089,
      "inline/issue_106141"
     ]
@@ -1564,6 +1828,7 @@
   },
   "miri-test-libstd": {
    "disagree": [],
+   "no_reference": [],
    "unsupported": [],
    "translation_causes": [
     [
@@ -1941,29 +2206,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     187,
+     257,
      2736,
      "coretests/iter/traits/iterator/test_eq_by"
     ],
     [
-     118,
+     163,
      794,
      "coretests/iter/test_multi_iter"
     ],
     [
-     109,
+     132,
+     532,
+     "coretests/num/bignum/test_ord"
+    ],
+    [
+     130,
      1591,
      "alloctests/str/test_iterator_clone"
     ],
     [
-     99,
-     782,
-     "alloctests/str/test_is_whitespace"
-    ],
-    [
-     98,
-     532,
-     "coretests/num/bignum/test_ord"
+     124,
+     368,
+     "coretests/iter/adapters/skip/test_skip_non_fused"
     ]
    ]
   }

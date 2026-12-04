@@ -10,7 +10,7 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 
 | Spec file / item | Lean definition | Difference | Why | Plan |
 | --- | --- | --- | --- | --- |
-| `mem/intptrcast.md`: `int2ptr` (`PointerWithExposedProvenance`) | `IntPtrCast.int2ptr` | `Outcome.unsupported` | `int2ptr` uses the angelic `predict`. An oracle that theorems quantify over is a daemonic choice and cannot express it. Needs a design decision (see `docs/PROGRESS.md`, open questions) | Plan step 4 |
+| — | — | none | `int2ptr` is ported since 2026-12-04 (angelic `predict`, see "Representation choices") | — |
 
 ## Performance reformulations (proved equivalent)
 
@@ -28,7 +28,7 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Type` | `Ty` | `Type` is a Lean keyword. `Variant` is an inductive with one constructor (accessors `Variant.ty`, `Variant.tagger`) because it is mutually defined with `Ty`. |
 | `Thread::stack`, `Thread::unwind_payloads` | `List`, top element **first** | The spec uses the last element as the top. |
 | `Machine::stdout` / `stderr` (`DynWrite`) | `String` | What has been written so far. |
-| `Machine` | extra field `choices : Nat` | Counts the `pick`s made so far; it indexes the oracle. Not observable by the program. |
+| `Machine` | extra field `choices : Nat` | Counts the `pick`s and `predict`s made so far; it indexes the oracle. Not observable by the program. |
 | `Machine::new` | `Machine.init`, run on `Machine.empty prog` inside the monad | So that every run has a machine state, even when `new` fails. |
 | `trait Memory` (`mem/interface.md`) | `class Memory M` (`Mem/Memory.lean`), with `Provenance`, `FrameExtra` and `Params` as fields | The machine and the language are generic in `M` (`Machine M`, `MachineM M`); `interp M params` runs a model, `interp BasicMemory ()` the basic one. The trait's `type T: Target` is not a parameter: the target is always `x86_64` (`T`), the one target `minirun` uses. The class is in its own module, after the pointer types and `VTable`, which its methods mention. |
 | `&mut self` methods of a memory (`allocate`, `deallocate`, `store`, `load`, `retag_ptr`, `end_call`) | `MemM M := ExceptT Outcome (StateM M)`; `allocate` in `NdMemM M m := ExceptT Outcome (StateT M m)` over the machine's monad (for `pick`) | State passing returns the memory also when the operation fails, as a `&mut self` method leaves it. The machine takes its memory out of its state while an operation runs (`withMem`, `memAllocate`, `ConcurrentMemory.onMemory`), so the operation holds the only reference and arrays are updated in place. |
@@ -46,6 +46,7 @@ The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the m
 | `Size::bytes().is_power_of_two()` (`IntType::check_wf`) | `isPowerOfTwo`, by halving (at most 128 times) | Structural, so that the well-formedness check reduces by `rfl`; equal to the spec below `2 ^ 128` (an `IntType` size is at most 16 bytes in practice; larger sizes fail `valid_size`). |
 | `sort_by_key` on fields (`Type::check_wf` for tuples) | `sortByOffset` (stable insertion sort) | Same order (both stable); structural, unlike `List.mergeSort`. |
 | `current == before` in `AtomicCompareExchange` (derived `PartialEq` on `Value`) | `expectInt current == expectInt before` | Both are values of the integer type `ret_ty` (checked just before), so both are `Value::Int`; `Value` has no `BEq` instance. |
+| `predict(pred)` (libspecr; angelic, used by `int2ptr`) | `MachineM.predict candidates`: the oracle's `predict` stream answers an index into the candidates; an index out of range ends the run with `Outcome.noBehavior`. The angelic meaning is a predicate on top of `interp`: `AngelicRun`, `AngelicPartialCorrect` (`Proof/Angelic.lean`) | The spec's predicate is represented by the finite list of values satisfying it (`int2ptr`: `none`, then the exposed provenances in the order they were exposed). The choice is angelic in the spec and in `AngelicRun` (a UB run counts only if every valid prediction gives UB); `interp` itself just follows the oracle. `minirun` cannot run `predict` (libspecr's is `unimplemented!()`); the test harness finds the angelic predictions by a depth-first search (`angelicRun`, first UB-free run in candidate order; if all are UB, the run with the first candidates). |
 | `pick` of the next thread in `Machine::step` | `MonadPick.pick` with the thread after the active one (cyclically) as the test oracle's hint | The hint has no semantic meaning (see `pick` above). With it, `Oracle.test` schedules the enabled threads round-robin, so that a thread spinning on an atomic cannot starve the others (until 2026-12-03 the hint was the active thread, which never switched while it stayed enabled). |
 | `pick` in `lock_release` (which blocked thread gets the lock) | `MonadPick.pick` with the first blocked thread as the test oracle's hint | The hint has no semantic meaning (see `pick` above). |
 | libspecr `Set<ThreadId>` (`synchronized_threads`) | `List ThreadId` without duplicates (`syncThread`) | Only membership is used. |

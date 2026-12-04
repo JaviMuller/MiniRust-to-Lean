@@ -2,7 +2,26 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-03, session 7)
+## Current state (2026-12-04, session 8)
+
+**`int2ptr` ported (branch `int2ptr`)**, with the angelic `predict` as Javier chose
+(`docs/DECISIONS.md` 2026-12-04): the oracle's `predict` stream in the one `interp`, the angelic
+meaning on top (`Proof/Angelic.lean`: `AngelicRun`, `AngelicPartialCorrect`). No semantic gap of
+the spec is left (`docs/DEVIATIONS.md`).
+- Suites: nothing `unsupported` anywhere any more. The 53 tests that reach `int2ptr` have no
+  `minirun` reference (libspecr's `predict` is unimplemented): new category `no-reference`,
+  compared with the suite's expectation only, 43/53 match (the rest: Stacked Borrows tests,
+  one test Miri does not support, rustc precondition checks MiniRust reports as UB).
+  interp = suite: miri 180 → 218, rustc-ui 947 → 951, mir-opt 172 → 173. Agreement with
+  `minirun` unchanged everywhere; no test stopped agreeing.
+- Proof side: `run'_predict`, `minirust_step` splits on a prediction; example `int2ptr_spec`
+  (16th example proof). Fixed on the way: two proofs of the same program in one file could
+  deadlock on `minirust_exec`'s global lock; the `omega` state is now per thread and the lock is
+  gone (15 common example proofs 644.9 → 593.3 s, same-session A/B).
+- Gate: full build ok, `check_trusted.sh` ok (1882 roots).
+- Open question 2 is answered (angelic oracle).
+
+### Earlier state (2026-12-03, session 7)
 
 **Function summaries (the last item, Javier): done on branch `function-summaries`**
 (`docs/DECISIONS.md` 2026-12-03, "Function summaries"). `Leads` is partial correctness up to a
@@ -258,10 +277,10 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    (the step-cost round) was fast-forwarded into main on 2026-12-03 after the gate (minirust
    89 agree vs baseline 86, `check_trusted.sh` ok, 12 proofs −13% in a same-time A/B, probe
    samples 53/55 as before).
-3. Step 5: done except `int2ptr` (stays unsupported, Javier). Tree Borrows (step 7): done
+3. Step 5: done, `int2ptr` included (2026-12-04, angelic `predict`). Tree Borrows (step 7): done
    (2026-12-03).
-4. Function summaries: done (2026-12-03). Next: ask Javier; nothing in the plan is left open
-   except `int2ptr` (stays unsupported) and the follow-ups under 1d. The most common `minimize` gaps across the suites (`cttz_nonzero`,
+4. Function summaries: done (2026-12-03); `int2ptr`: done (2026-12-04). Next: ask Javier; nothing
+   in the plan is left open except the follow-ups under 1d. The most common `minimize` gaps across the suites (`cttz_nonzero`,
    `compare_bytes`, `miri_promise_symbolic_alignment`, `is_val_statically_known`, unsized
    types, floats, `__rust_dealloc`) are MiniRust's, not ours.
 
@@ -269,12 +288,8 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 1. **`src/` layout.** All Lean sources are in `src/` (Lake `srcDir`), Lake files at the root
    (José's request). `CLAUDE.md` has been updated to match. OK?
-2. **Invalid oracle answers and `int2ptr`.** An oracle answer outside the spec's predicate ends
-   the run with `Outcome.noBehavior`, which theorems exclude like `outOfFuel`. The spec's
-   `int2ptr` uses the *angelic* `predict` (choose the provenance that makes the program
-   defined); a quantified oracle is *daemonic*. Options: (a) a second, existentially quantified
-   oracle for `predict`; (b) compute the angelic choice in the interpreter where it is
-   decidable. Which do you prefer?
+2. ~~**Invalid oracle answers and `int2ptr`.**~~ Answered 2026-12-04: angelic oracle
+   (`docs/DECISIONS.md`).
 3. **`unsupported` outcome** while the port is incomplete: acceptable as a temporary extra case
    of `Outcome`?
 4. ~~Well-formedness deferred to step 5~~: ported (2026-12-02).
@@ -319,7 +334,7 @@ _From `docs/COVERAGE.md` (regenerate with `python3 -I scripts/coverage_report.py
 | --- | --- | --- | --- | --- |
 | minirust | 141/141 | 141/141 | 141/141 (0 disagree, 0 unsupported, 0 import errors) | 141/141 |
 | minitest | 344/344 | 333/333 | 343/344 (0 disagree, 0 nondeterministic, 1 skipped) | 333/344 |
-| miri | 298/1032 (164 skipped) | 180/298 | 254/298 (0 disagree, 44 unsupported: int2ptr) | 180/298 |
-| rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (1 "disagree": `long-while`, where `minirun` timed out after 1 h; 8 unsupported) | 947/1021 |
-| rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 unsupported, 5 out-of-fuel) | 172/183 |
+| miri | 298/1032 (164 skipped) | 180/298 | 254/298 (0 disagree, 44 no-reference: int2ptr, `minirun` crashes) | 218/298 |
+| rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (1 "disagree": `long-while`, where `minirun` timed out after 1 h; 8 no-reference: int2ptr) | 951/1021 |
+| rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 no-reference: int2ptr, 5 out-of-fuel) | 173/183 |
 | miri-test-libstd | 369/3369 (397 skipped) | 369/369 | 369/369 (0 disagree) | 369/369 |
