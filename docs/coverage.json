@@ -14,7 +14,6 @@
     "disagree": 0,
     "nondeterministic": 0,
     "no-reference": 0,
-    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -23,8 +22,8 @@
    },
    "jobs": 16,
    "timed_tests": 141,
-   "interp_time_ms": 11965,
-   "interp_run_ms": 1436,
+   "interp_time_ms": 11331,
+   "interp_run_ms": 1239,
    "minirun_time_ms": 4682
   },
   {
@@ -41,7 +40,6 @@
     "disagree": 0,
     "nondeterministic": 0,
     "no-reference": 0,
-    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -50,8 +48,8 @@
    },
    "jobs": 16,
    "timed_tests": 343,
-   "interp_time_ms": 26903,
-   "interp_run_ms": 490,
+   "interp_time_ms": 25479,
+   "interp_run_ms": 218,
    "minirun_time_ms": 3815
   },
   {
@@ -68,7 +66,6 @@
     "disagree": 0,
     "nondeterministic": 0,
     "no-reference": 44,
-    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -77,8 +74,8 @@
    },
    "jobs": 6,
    "timed_tests": 298,
-   "interp_time_ms": 14518,
-   "interp_run_ms": 1240,
+   "interp_time_ms": 13043,
+   "interp_run_ms": 1151,
    "minirun_time_ms": 1711
   },
   {
@@ -95,7 +92,6 @@
     "disagree": 1,
     "nondeterministic": 0,
     "no-reference": 8,
-    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
@@ -104,8 +100,8 @@
    },
    "jobs": 1,
    "timed_tests": 1021,
-   "interp_time_ms": 76827,
-   "interp_run_ms": 38730,
+   "interp_time_ms": 72652,
+   "interp_run_ms": 36608,
    "minirun_time_ms": 3721531
   },
   {
@@ -122,7 +118,6 @@
     "disagree": 0,
     "nondeterministic": 0,
     "no-reference": 1,
-    "unsupported": 0,
     "out-of-fuel": 5,
     "timeout": 0,
     "import-error": 0,
@@ -131,14 +126,14 @@
    },
    "jobs": 6,
    "timed_tests": 183,
-   "interp_time_ms": 251657,
-   "interp_run_ms": 243005,
+   "interp_time_ms": 232856,
+   "interp_run_ms": 224912,
    "minirun_time_ms": 1511218
   },
   {
    "suite": "miri-test-libstd",
    "total": 3766,
-   "attempted": 3369,
+   "attempted": 3368,
    "translated": 369,
    "minirun_matches_suite": 369,
    "minirun_compared": 369,
@@ -149,17 +144,16 @@
     "disagree": 0,
     "nondeterministic": 0,
     "no-reference": 0,
-    "unsupported": 0,
     "out-of-fuel": 0,
     "timeout": 0,
     "import-error": 0,
-    "skipped": 397,
-    "not-translated": 3000
+    "skipped": 398,
+    "not-translated": 2999
    },
    "jobs": 12,
    "timed_tests": 369,
-   "interp_time_ms": 28977,
-   "interp_run_ms": 1716,
+   "interp_time_ms": 19030,
+   "interp_run_ms": 1306,
    "minirun_time_ms": 14166
   }
  ],
@@ -167,7 +161,7 @@
   "minirust": {
    "disagree": [],
    "no_reference": [],
-   "unsupported": [],
+   "import_error": [],
    "translation_causes": [],
    "minirun_mismatch_classes": [],
    "agree_with_another_minirun_run": 0,
@@ -175,36 +169,36 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     487,
+     453,
      842,
      "ub/ptr_byte_order_matters"
     ],
     [
-     387,
+     347,
      689,
      "pass/stdlib_mir"
     ],
     [
-     175,
+     130,
      300,
      "pass/slice"
     ],
     [
-     166,
-     72,
-     "pass/tree_borrows/tree_borrows"
+     126,
+     285,
+     "pass/closure_iterator_combinator"
     ],
     [
-     137,
-     97,
-     "pass/ptr.basic"
+     123,
+     194,
+     "pass/ops"
     ]
    ]
   },
   "minitest": {
    "disagree": [],
    "no_reference": [],
-   "unsupported": [],
+   "import_error": [],
    "translation_causes": [],
    "minirun_mismatch_classes": [],
    "agree_with_another_minirun_run": 4,
@@ -212,29 +206,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     121,
-     10,
-     "print/print_success.0"
+     136,
+     15,
+     "atomic_fetch/atomic_fetch_arg_1.0"
     ],
     [
-     121,
-     10,
-     "catch_unwind/catch_no_unwind.0"
+     135,
+     13,
+     "enum_representation/ill_formed_discriminator_overlaps_2.0"
+    ],
+    [
+     130,
+     9,
+     "ptr/pointer_rel.0"
+    ],
+    [
+     124,
+     8,
+     "packed/packed_works.0"
     ],
     [
      120,
-     11,
-     "unsized_struct/ill_unsized_head.0"
-    ],
-    [
-     120,
-     8,
-     "calling_convention/call_c_to_rust.0"
-    ],
-    [
-     113,
-     8,
-     "heap_intrinsics/alloc_argcount.0"
+     14,
+     "int/div_exact_arith.0"
     ]
    ]
   },
@@ -462,7 +456,7 @@
      true
     ]
    ],
-   "unsupported": [],
+   "import_error": [],
    "translation_causes": [
     [
      "unsized type not supported",
@@ -1056,29 +1050,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     826,
+     736,
      8,
      "pass/stacked_borrows/unknown-bottom-gc"
     ],
     [
-     102,
+     63,
      94,
      "fail/alloc/alloc_error_handler"
     ],
     [
-     65,
-     3,
-     "fail/both_borrows/alias_through_mutation.stack"
+     61,
+     56,
+     "fail/validity/box-custom-alloc-dangling-ptr"
     ],
     [
-     65,
-     2,
-     "fail/both_borrows/aliasing_mut1.tree_iwrites"
+     60,
+     163,
+     "pass/align_repeat_into_packed_field"
     ],
     [
-     63,
-     3,
-     "fail/function_calls/return_pointer_aliasing_read.stack"
+     60,
+     31,
+     "fail/validity/box-custom-alloc-invalid-alloc"
     ]
    ]
   },
@@ -1131,7 +1125,7 @@
      true
     ]
    ],
-   "unsupported": [],
+   "import_error": [],
    "translation_causes": [
     [
      "unsupported intrinsic `cttz_nonzero`",
@@ -1633,27 +1627,27 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     36025,
+     34267,
      3600234,
      "for-loop-while/long-while"
     ],
     [
-     1170,
+     1208,
      113445,
      "closures/many-closures"
     ],
     [
-     156,
+     133,
      92,
      "parser/slowparse-bstring"
     ],
     [
-     123,
+     122,
      83,
      "parser/slowparse-string"
     ],
     [
-     107,
+     100,
      684,
      "consts/const-bitshift-rhs-inference"
     ]
@@ -1668,7 +1662,7 @@
      true
     ]
    ],
-   "unsupported": [],
+   "import_error": [],
    "translation_causes": [
     [
      "unsupported intrinsic `cttz_nonzero`",
@@ -1800,27 +1794,27 @@
    ],
    "slowest": [
     [
-     82723,
+     80604,
      300118,
      "inline/cycle"
     ],
     [
-     54712,
+     49736,
      300121,
      "inline/inline_cycle"
     ],
     [
-     54528,
+     49031,
      300120,
      "inline/inline_cycle_generic"
     ],
     [
-     34019,
+     29418,
      300105,
      "early_otherwise_branch"
     ],
     [
-     16325,
+     15469,
      300089,
      "inline/issue_106141"
     ]
@@ -1829,7 +1823,7 @@
   "miri-test-libstd": {
    "disagree": [],
    "no_reference": [],
-   "unsupported": [],
+   "import_error": [],
    "translation_causes": [
     [
      "unsupported intrinsic `cttz_nonzero`",
@@ -2172,10 +2166,6 @@
      1
     ],
     [
-     "rustc error: cannot find function `\u2026` in module `\u2026`",
-     1
-    ],
-    [
      "foreign function `libc::unix::free`",
      1
     ],
@@ -2206,29 +2196,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     257,
+     170,
      2736,
      "coretests/iter/traits/iterator/test_eq_by"
     ],
     [
-     163,
+     118,
      794,
      "coretests/iter/test_multi_iter"
     ],
     [
-     132,
-     532,
-     "coretests/num/bignum/test_ord"
-    ],
-    [
-     130,
+     108,
      1591,
      "alloctests/str/test_iterator_clone"
     ],
     [
-     124,
-     368,
-     "coretests/iter/adapters/skip/test_skip_non_fused"
+     88,
+     532,
+     "coretests/num/bignum/test_ord"
+    ],
+    [
+     87,
+     208,
+     "coretests/iter/adapters/cloned/test_cloned_side_effects"
     ]
    ]
   }

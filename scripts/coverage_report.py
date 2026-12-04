@@ -26,12 +26,48 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SUITES = ["minirust", "minitest", "miri", "rustc-ui", "rustc-mir-opt", "miri-test-libstd"]
-CATS = ["agree", "disagree", "nondeterministic", "no-reference", "unsupported", "out-of-fuel", "timeout", "import-error", "skipped",
+CATS = ["agree", "disagree", "nondeterministic", "no-reference", "out-of-fuel", "timeout", "import-error", "skipped",
         "not-translated"]
 
 
 def pct(a: int, b: int) -> str:
     return f"{a}/{b} ({100 * a / b:.1f}%)" if b else "—"
+
+
+def feature_filter_section(rows: list[dict]) -> list[str]:
+    """The feature filter (scripts/feature_filter.py, docs/FEATURES.md) beside minimize: how many
+    tests reach an unsupported feature, and where the filter and minimize disagree."""
+    sys.path.insert(0, str(REPO / "scripts"))
+    import feature_filter as ff
+    catalog = ff.load_catalog()
+    out = ["", "## Feature filter", "",
+           "`scripts/feature_filter.py` classifies every test by the features it reaches "
+           "(`tools/mir-census`, independent of minimize; catalog and per-feature impact in "
+           "[FEATURES.md](FEATURES.md)). *Pass, not translated* and *filtered, translated* are "
+           "disagreements between the filter and minimize: a problem in one of the two tools. "
+           "Agreement here is `interp` = `minirun` among the tests that pass the filter and were "
+           "translated.", "",
+           "| Suite | Census | Filtered | Pass | Pass, not translated | Filtered, translated | "
+           "Census error | Agreement on pass | Top blockers (tests, sole blocker) |",
+           "| --- " * 9 + "|"]
+    for r in rows:
+        data = ff.load_suite(r["suite"], catalog)
+        if data is None:
+            continue
+        res = {x["id"]: x for x in json.loads(
+            (REPO / "build" / f"results-{r['suite']}.json").read_text())}
+        st = collections.Counter(x["filter"]["status"] for x in data)
+        pn = sum(1 for x in data if x["filter"]["status"] == "pass" and x["translation"] != "ok")
+        ft = sum(1 for x in data if x["filter"]["status"] == "filtered" and x["translation"] == "ok")
+        pt = [x for x in data if x["filter"]["status"] == "pass" and x["translation"] == "ok"]
+        ag = sum(1 for x in pt if res.get(x["id"], {}).get("category") == "agree")
+        blk = collections.Counter(f for x in data for f in x["filter"]["unsupported"])
+        sole = collections.Counter(x["filter"]["unsupported"][0] for x in data
+                                   if len(x["filter"]["unsupported"]) == 1)
+        top = ", ".join(f"`{f}` {n} ({sole[f]})" for f, n in blk.most_common(4))
+        out.append(f"| {r['suite']} | {len(data)} | {st['filtered']} | {st['pass']} | {pn} | {ft} | "
+                   f"{st['error']} | {pct(ag, len(pt))} | {top} |")
+    return out
 
 
 def main() -> None:
@@ -66,7 +102,7 @@ def main() -> None:
         minirun_known = sum(1 for r in results if r.get("minirun_matches_suite") is not None)
         interp_suite = sum(1 for r in results if r.get("interp_matches_suite") is True)
         # Wall time on the tests that both interp and minirun ran (not skipped, translated,
-        # no unsupported machine flag).
+        # imported and run).
         both = [r for r in results if r.get("wall_ms") and r.get("reference_time_ms") is not None]
         time_ms = sum(r["wall_ms"] for r in both)
         ref_time_ms = sum(r["reference_time_ms"] for r in both)
@@ -78,7 +114,6 @@ def main() -> None:
             "categories": {c: cats[c] for c in CATS}, "jobs": jobs, "timed_tests": len(both),
             "interp_time_ms": time_ms, "interp_run_ms": run_ms, "minirun_time_ms": ref_time_ms,
         })
-        unsupported = collections.Counter(r["detail"] for r in results if r["category"] == "unsupported")
         # From the manifest: why minimize failed, and why minirun differs from the suite.
         tests = mtests
         causes = collections.Counter(t.get("translation_cause", "(no cause recorded)") for t in tests
@@ -90,7 +125,8 @@ def main() -> None:
             "disagree": [(r["id"], r["detail"]) for r in results if r["category"] == "disagree"],
             "no_reference": [(r["id"], r["outcome"], r.get("interp_matches_suite"))
                              for r in results if r["category"] == "no-reference"],
-            "unsupported": unsupported.most_common(),
+            "import_error": [(r["id"], r.get("detail", "")) for r in results
+                             if r["category"] == "import-error"],
             "translation_causes": causes.most_common(),
             "minirun_mismatch_classes": mismatches.most_common(),
             "agree_with_another_minirun_run": nondet_ok,
@@ -123,6 +159,7 @@ def main() -> None:
                  "minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per "
                  "test; minirun starts in about 1 ms): "
                  + ", ".join(f"{r['suite']} {r['timed_tests']} tests, {r['jobs']} jobs" for r in rows) + ".")
+    lines += feature_filter_section(rows)
     for suite, d in details.items():
         lines += ["", f"## {suite}", "", "Disagreements:" if d["disagree"] else "Disagreements: none."]
         for tid, detail in d["disagree"]:
@@ -133,10 +170,10 @@ def main() -> None:
                           f"{ok}/{len(d['no_reference'])} match):", ""]
             for tid, out, m in d["no_reference"]:
                 lines.append(f"- `{tid}`: interp {out}, " + ("= suite" if m else "≠ suite"))
-        if d["unsupported"]:
-            lines += ["", "Unsupported, by missing feature:", ""]
-            for feat, n in d["unsupported"]:
-                lines.append(f"- {n} × {feat}")
+        if d["import_error"]:
+            lines += ["", "Import errors:", ""]
+            for tid, detail in d["import_error"]:
+                lines.append(f"- `{tid}`: {detail}")
         if d["agree_with_another_minirun_run"]:
             lines += ["", f"Agree with another of minirun's runs (not its first): "
                           f"{d['agree_with_another_minirun_run']}."]

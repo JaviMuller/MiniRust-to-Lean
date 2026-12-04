@@ -98,9 +98,10 @@ def build() -> tuple[Path, Path, list[str]]:
 
     specr = SPECR_ROOT / "bin" / "specr-transpile"
     if not specr.exists():
-        stable_env = dict(os.environ, RUSTUP_TOOLCHAIN="stable")
+        # With the pinned nightly, not `stable`: an old `stable` cannot build it (Javier,
+        # 2026-12-04, question 6), and the nightly is the one toolchain this repo pins.
         run(["cargo", "install", "--locked", f"specr-transpile@{SPECR_VERSION}",
-             "--root", SPECR_ROOT], env=stable_env)
+             "--root", SPECR_ROOT], env=dict(os.environ, RUSTUP_TOOLCHAIN=toolchain()))
     # Generates tooling/minirust-rs (git-ignored by MiniRust's own .gitignore).
     run([specr, "specr.toml", "--check"], cwd=MINIRUST, env=env)
 

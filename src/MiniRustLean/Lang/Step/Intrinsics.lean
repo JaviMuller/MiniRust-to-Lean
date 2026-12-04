@@ -7,8 +7,8 @@ Port of `upstream/minirust/spec/lang/step/intrinsics.md`.
 
 Also the lock operations of `upstream/minirust/spec/lang/step/locks.md`, and (because `Spawn`
 needs them) `check_abi_compatibility`/`create_frame` (terminators.md) and `new_thread`
-(machine.md). Not ported (reported as `unsupported`): `PointerWithExposedProvenance` (needs the
-angelic `predict`).
+(machine.md). `PointerWithExposedProvenance` predicts the provenance through the oracle
+(`IntPtrCast.int2ptr`, angelic `predict`: `docs/DECISIONS.md` 2026-12-04).
 -/
 
 namespace MiniRust

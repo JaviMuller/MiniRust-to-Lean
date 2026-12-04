@@ -33,6 +33,8 @@ scripts/
   vendor_upstream.py      re-creates every vendored tree from PINS.toml
   minimize.sh             runs the built minimize with the right env (nightly, sysroot, intrinsics crate)
   export_minirust_tests.py  builds minimize+minirun, exports tests/minirust/{json,manifest.json}, --verify with minirun
+  feature_filter.py       census of every test → tests/<suite>/features.json; docs/FEATURES.md from docs/features.toml
+tools/mir-census/         rustc driver: the features a program reaches in MIR (std included), independent of minimize
 build/                    git-ignored scratch: cargo targets, sysroots, vendor clones, temp outputs
 ```
 
@@ -65,6 +67,7 @@ src/MiniRustLean/Proof/...                           run' equations, minirust_un
 src/Examples/...                                     example programs (rust/*.rs + minimize JSON) and proofs
 src/Harness/Main.lean                                `lake exe minirust-lean` test runner over tests/*/manifest.json
 scripts/check_trusted.sh                             trusted-base check (axioms, opaque constants, sorry)
+scripts/check_constructs.sh                          spec-lemma audit: every construct reduces under minirust_unfold
 ```
 
 ## Hard rules
@@ -105,9 +108,11 @@ lake update                       # first time only, after you write the lakefil
 lake exe cache get                # fetch Mathlib build cache
 lake build
 lake exe minirust-lean test tests/minirust/manifest.json [--jobs N --timeout S]  # run a suite, compare with minirun
+python3 -I scripts/feature_filter.py [--suite S] [--build]     # census every test (tools/mir-census), write docs/FEATURES.md
 python3 -I scripts/coverage_report.py                         # run every exported suite, write docs/COVERAGE.md
 lake exe minirust-lean run tests/minirust/json/pass/bool.json # run one program
 scripts/check_trusted.sh                                      # no sorry/partial/native_decide/axioms under interp + theorems
+scripts/check_constructs.sh                                   # every construct + memory method has its equation (rule 8)
 python3 -I scripts/compare_results.py docs/perf/baseline-minirust.json build/results-minirust.json  # step-4 gate: no test may stop agreeing
 lake env lean -Dweak.minirust.profileSteps=true F.lean        # time of every symbolic step (and goal size)
 lake env lean -Dweak.minirust.collectSimp=true F.lean         # simp? per step: lemmas the curated set may be missing
@@ -176,11 +181,17 @@ reason in `docs/DECISIONS.md`. Whatever you choose, the pipeline must provide:
    compares with the reference. Each test lands in exactly one category:
    - `not-translated`: `minimize` failed, a MiniRust gap, not counted against you;
    - `skipped`: out of scope, or excluded by adaptation, with its reason;
-   - `import-error`: the Lean JSON importer rejected the program, always your bug;
-   - `unsupported`: `interp` hit a feature you have not ported yet, with the feature named;
+   - `import-error`: the Lean JSON importer rejected the program (or the runner cannot parse a
+     machine flag), always your bug;
    - `agree` / `disagree`: compared with `minirun` on outcome, UB message and stdout;
      `disagree` is a bug in your interpreter until shown otherwise;
+   - `nondeterministic`: a difference on a test whose result depends on `minirun`'s random
+     choices (repeated-run assertions, thread schedules);
+   - `no-reference`: `minirun` has no result (it cannot run `int2ptr`'s `predict`); compared with
+     the suite's expectation only;
    - `out-of-fuel` / `timeout`.
+   The whole spec is ported, so there is no `unsupported` category or outcome any more
+   (removed 2026-12-04, Javier).
    Record separately whether `minirun` matches the suite's own expectation. A mismatch there is a
    MiniRust gap or a model difference (see Miri below), not your bug.
 4. **Report:** the runner writes `docs/COVERAGE.md` (and a machine-readable copy) with one row
@@ -189,12 +200,18 @@ reason in `docs/DECISIONS.md`. Whatever you choose, the pipeline must provide:
    share where `interp` agrees with `minirun` (the brief's *agreement* number, your main
    metric); the share where `interp` matches the suite's expectation; the counts per category;
    and total wall time of `interp` against `minirun`, to check that the interpreter is fast
-   enough to run every suite. List every `disagree` and the most common `unsupported` features.
+   enough to run every suite. List every `disagree` and every `import-error`.
    Update `docs/PROGRESS.md` from it.
+5. **Feature filter (Javier, 2026-12-04):** besides `minimize`'s verdict, every test is
+   classified beforehand by the features it reaches (`scripts/feature_filter.py`: the
+   `tools/mir-census` driver walks the program's MIR, std included, independently of
+   `minimize`; `docs/features.toml` says which features are supported, with scope and cause).
+   `docs/FEATURES.md` lists every feature with the tests it filters. A test the filter passes
+   but `minimize` rejects, or the reverse, is a problem in one of the two tools: investigate it
+   and fix the catalog, the census, or log the `minimize` bug.
 
-Keep running the runner as features land, on every suite exported so far, and treat a drop in
-agreement as a regression. Wire in a suite as soon as its exporter exists, even when most of it
-lands in `unsupported`. The report then shows what to port next.
+Keep running the runner after every change, on every suite, and treat a drop in agreement as a
+regression.
 
 Further rules for the suites:
 

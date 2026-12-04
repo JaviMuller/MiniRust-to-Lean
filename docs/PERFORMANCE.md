@@ -352,6 +352,41 @@ Measured with `scripts/bench_proofs.py --jobs 4` (all 12 example proofs, `lake e
 Outside the steps (`-Dprofiler=true` on `fibonacci`): kernel type checking ~18 s of CPU, one
 `obtain` of the loop invariant 7.6 s (substituting the machine), typeclass inference 6.8 s.
 
+### Step cost in long programs: what grows (2026-12-04)
+
+`pass/trait_object` (probe, 324 steps, 786 s): the probe's per-step profile aligned with a
+concrete run of the same program (deterministic, so step *i* of the proof is step *i* of the
+run; script in the session log, not kept):
+
+| Allocations in the machine | Steps | Mean step | Mean goal (DAG nodes) |
+| --- | --- | --- | --- |
+| 20–39 | 32 | 0.91 s | 1136 |
+| 60–79 | 55 | 1.38 s | 1712 |
+| 120–139 | 73 | 2.11 s | 2288 |
+
+The same step kinds double (`StorageLive` 0.39 → 0.79 s, `Return` 1.35 → 2.74 s, `Call` 3.5 →
+5.5 s), while call depth matters little (1.39 s at depth 2, 1.78 s at depth 5). Most allocations
+are dead: every `StorageLive` of every call adds one, and the spec never removes them (86% of the
+bytes halfway, 99% at the end; `two_pointers` 61% / 89%).
+
+- **Measured without effect:** replacing the data of dead allocations by variables at each
+  `minirust_run` checkpoint (a sound generalisation; the basic model checks `live` before it
+  reads data or size). `two_pointers`, same build, A/B in parallel: 181.9 vs 184.0 s, mean goal
+  1293 vs 1288 nodes. The goal is a DAG and a dead local's bytes are mostly shared with live
+  terms (copies of the same pointer bytes), so they cost little. List-literal lookups and
+  updates already take one `dsimproc` step each, so the count of entries is not paid per
+  entry there either.
+- `set_option diagnostics true` on an early and a late `Return` of `two_pointers` (1.30 s, 947
+  nodes; 2.10 s, 1601 nodes): the same lemmas fire the same number of times, except
+  `List.getElem_cons_succ` (71 → 186: allocation lookups `l[i]` after `getElem?_pos`, walked one
+  cell at a time; the `reduceListGetElemLit` dsimprocs are left out of `minirust_simp`, measured
+  slower on 2026-12-03). With them in: 1.26 s and 1.99 s, about 5%, so the lookups are not the
+  growth either. What is left is `simp`'s cost per visit on a larger term: the same rewrites,
+  each on a bigger machine.
+- What would cut it: fewer entries in the goal while a callee runs, i.e. callee steps on a
+  machine whose caller allocations and dead `junk` are variables, which is what a function
+  summary does (`Proof/Call.lean`); see `docs/PROGRESS.md`, Next.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a

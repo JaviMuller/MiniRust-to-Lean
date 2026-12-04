@@ -75519,16 +75519,14 @@
       ],
       "machine_flags": [],
       "adapted": true,
-      "reason": "libtest replaced by one program per test: a `main` calls the test (a `Result` return is unwrapped); `#[test]` items and modules made `pub(crate)`; the crate root keeps only the test's module and the modules without tests (helpers)",
+      "reason": "#[bench]: needs libtest's Bencher; compiled out without the harness, so a per-test program cannot call it",
       "oracle": "libtest: the test's assertions; #[should_panic]",
       "expected": {
         "outcome": "stop"
       },
-      "translation_ms": 201,
-      "json": null,
-      "translation": "failed",
-      "translation_error": "error[E0425]: cannot find function `alloc_owned_small` in module `crate::alloc_test`\n  --> __minirust_alloc_test__alloc_owned_small.rs:92:71\n   |\n92 | fn main() { __MinirustTestResult::__minirust_check(crate::alloc_test::alloc_owned_small()); }\n   |                                                                       ^^^^^^^^^^^^^^^^^ not found in `crate::alloc_test`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0425`.\n",
-      "translation_cause": "rustc error: cannot find function `\u2026` in module `\u2026`"
+      "translation": "skipped",
+      "skipped": true,
+      "json": null
     },
     {
       "id": "alloctests/arc/uninhabited",

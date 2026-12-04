@@ -1,0 +1,629 @@
+{
+ "summary": {
+  "minirust": {
+   "tests": 141,
+   "error": 0,
+   "filtered": 0,
+   "pass": 141,
+   "pass_translated": 141,
+   "pass_not_translated": 0,
+   "filtered_translated": 0
+  },
+  "miri": {
+   "tests": 1032,
+   "error": 8,
+   "filtered": 724,
+   "pass": 300,
+   "pass_translated": 298,
+   "pass_not_translated": 2,
+   "filtered_translated": 0
+  },
+  "rustc-ui": {
+   "tests": 3575,
+   "error": 0,
+   "filtered": 2551,
+   "pass": 1024,
+   "pass_translated": 1021,
+   "pass_not_translated": 3,
+   "filtered_translated": 0
+  },
+  "rustc-mir-opt": {
+   "tests": 268,
+   "error": 0,
+   "filtered": 85,
+   "pass": 183,
+   "pass_translated": 183,
+   "pass_not_translated": 0,
+   "filtered_translated": 0
+  },
+  "miri-test-libstd": {
+   "tests": 3368,
+   "error": 0,
+   "filtered": 2999,
+   "pass": 369,
+   "pass_translated": 369,
+   "pass_not_translated": 0,
+   "filtered_translated": 0
+  }
+ },
+ "unsupported": {
+  "miri-extern": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 489,
+    "rustc-ui": 2210,
+    "rustc-mir-opt": 48,
+    "miri-test-libstd": 2736
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 23,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "bit-intrinsics": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 463,
+    "rustc-ui": 2212,
+    "rustc-mir-opt": 48,
+    "miri-test-libstd": 2748
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 2,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 5
+   }
+  },
+  "mem-intrinsics": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 500,
+    "rustc-ui": 2234,
+    "rustc-mir-opt": 46,
+    "miri-test-libstd": 2662
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 32,
+    "rustc-ui": 25,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 23
+   }
+  },
+  "hint-intrinsics": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 452,
+    "rustc-ui": 2193,
+    "rustc-mir-opt": 47,
+    "miri-test-libstd": 2605
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 6,
+    "rustc-ui": 19,
+    "rustc-mir-opt": 2,
+    "miri-test-libstd": 3
+   }
+  },
+  "std-alloc": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 386,
+    "rustc-ui": 1317,
+    "rustc-mir-opt": 41,
+    "miri-test-libstd": 1146
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 48,
+    "rustc-ui": 105,
+    "rustc-mir-opt": 11,
+    "miri-test-libstd": 34
+   }
+  },
+  "slice-pattern": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 162,
+    "rustc-ui": 766,
+    "rustc-mir-opt": 25,
+    "miri-test-libstd": 476
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 14,
+    "rustc-mir-opt": 3,
+    "miri-test-libstd": 2
+   }
+  },
+  "custom-dst": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 227,
+    "rustc-ui": 770,
+    "rustc-mir-opt": 21,
+    "miri-test-libstd": 297
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 3,
+    "rustc-ui": 5,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 1
+   }
+  },
+  "std-atomics": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 226,
+    "rustc-ui": 779,
+    "rustc-mir-opt": 21,
+    "miri-test-libstd": 275
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 3,
+    "rustc-ui": 2,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 10
+   }
+  },
+  "const-fn-ptr": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 204,
+    "rustc-ui": 806,
+    "rustc-mir-opt": 23,
+    "miri-test-libstd": 221
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 1,
+    "rustc-ui": 16,
+    "rustc-mir-opt": 1,
+    "miri-test-libstd": 1
+   }
+  },
+  "box-aggregate": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 244,
+    "rustc-ui": 757,
+    "rustc-mir-opt": 22,
+    "miri-test-libstd": 230
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 2,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "arith-intrinsics": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 136,
+    "rustc-ui": 380,
+    "rustc-mir-opt": 7,
+    "miri-test-libstd": 709
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 3,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 19
+   }
+  },
+  "thread-local": {
+   "cause": "spec",
+   "any": {
+    "minirust": 0,
+    "miri": 174,
+    "rustc-ui": 724,
+    "rustc-mir-opt": 22,
+    "miri-test-libstd": 164
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 1,
+    "rustc-mir-opt": 2,
+    "miri-test-libstd": 0
+   }
+  },
+  "os-ffi": {
+   "cause": "out-of-scope",
+   "any": {
+    "minirust": 0,
+    "miri": 196,
+    "rustc-ui": 723,
+    "rustc-mir-opt": 20,
+    "miri-test-libstd": 135
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 4,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "unwind-terminate": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 160,
+    "rustc-ui": 702,
+    "rustc-mir-opt": 20,
+    "miri-test-libstd": 127
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 2,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "panic-runtime": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 152,
+    "rustc-ui": 694,
+    "rustc-mir-opt": 20,
+    "miri-test-libstd": 127
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "uninhabited-enum": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 53,
+    "rustc-ui": 451,
+    "rustc-mir-opt": 14,
+    "miri-test-libstd": 139
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 1,
+    "rustc-ui": 1,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 1
+   }
+  },
+  "float": {
+   "cause": "spec",
+   "any": {
+    "minirust": 0,
+    "miri": 52,
+    "rustc-ui": 117,
+    "rustc-mir-opt": 11,
+    "miri-test-libstd": 411
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 28,
+    "rustc-ui": 24,
+    "rustc-mir-opt": 5,
+    "miri-test-libstd": 33
+   }
+  },
+  "other-intrinsics": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 16,
+    "rustc-ui": 54,
+    "rustc-mir-opt": 2,
+    "miri-test-libstd": 273
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 2
+   }
+  },
+  "simd": {
+   "cause": "out-of-scope",
+   "any": {
+    "minirust": 0,
+    "miri": 34,
+    "rustc-ui": 219,
+    "rustc-mir-opt": 5,
+    "miri-test-libstd": 24
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 13,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "dyn-upcast": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 10,
+    "rustc-ui": 235,
+    "rustc-mir-opt": 5,
+    "miri-test-libstd": 14
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 2,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "coroutine": {
+   "cause": "spec",
+   "any": {
+    "minirust": 0,
+    "miri": 24,
+    "rustc-ui": 124,
+    "rustc-mir-opt": 6,
+    "miri-test-libstd": 10
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 13,
+    "rustc-mir-opt": 1,
+    "miri-test-libstd": 2
+   }
+  },
+  "const-union": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 9,
+    "rustc-ui": 11,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 113
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "unusual-mir": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 23,
+    "rustc-ui": 84,
+    "rustc-mir-opt": 4,
+    "miri-test-libstd": 8
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "closure-fn-ptr": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 25,
+    "rustc-ui": 37,
+    "rustc-mir-opt": 5,
+    "miri-test-libstd": 43
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 1,
+    "rustc-ui": 6,
+    "rustc-mir-opt": 2,
+    "miri-test-libstd": 0
+   }
+  },
+  "ffi-other": {
+   "cause": "out-of-scope",
+   "any": {
+    "minirust": 0,
+    "miri": 54,
+    "rustc-ui": 10,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 15
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 20,
+    "rustc-ui": 7,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "smart-pointer-unsize": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 13,
+    "rustc-ui": 18,
+    "rustc-mir-opt": 2,
+    "miri-test-libstd": 28
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 2,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 1
+   }
+  },
+  "unsafe-binder": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 11,
+    "rustc-ui": 11,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 35
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 4,
+    "rustc-ui": 3,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 2
+   }
+  },
+  "subtype-cast": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 4,
+    "rustc-ui": 28,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 2
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 1,
+    "rustc-ui": 2,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "tail-call": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 6,
+    "rustc-ui": 9,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 5,
+    "rustc-ui": 2,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "no-main": {
+   "cause": "out-of-scope",
+   "any": {
+    "minirust": 0,
+    "miri": 10,
+    "rustc-ui": 3,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 10,
+    "rustc-ui": 3,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "const-dyn": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 1,
+    "rustc-ui": 2,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 1
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "other-abi": {
+   "cause": "minimize",
+   "any": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 3,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "inline-asm": {
+   "cause": "out-of-scope",
+   "any": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  },
+  "census-error": {
+   "cause": "census",
+   "any": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   },
+   "only": {
+    "minirust": 0,
+    "miri": 0,
+    "rustc-ui": 0,
+    "rustc-mir-opt": 0,
+    "miri-test-libstd": 0
+   }
+  }
+ }
+}

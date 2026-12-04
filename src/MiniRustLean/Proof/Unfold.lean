@@ -22,7 +22,7 @@ attribute [minirust_unfold]
   -- prelude / target
   T x86_64 Target.valid_size Int.inBounds Int.bringInBounds Size.bits Size.alignTo
   Align.isAligned Size.fromBytes? Align.fromBytes? IntDistribution.contains
-  throwUB throwAbort throwMachineStop throwMemoryLeak throwDeadlock specPanic unsupported
+  throwUB throwAbort throwMachineStop throwMemoryLeak throwDeadlock specPanic
   unwrapOr ensureElseUB Map.get? Map.contains Map.remove Map.insert Map.keys
   -- memory
   AbstractByte.data AbstractByte.provenance_frag Option.bind

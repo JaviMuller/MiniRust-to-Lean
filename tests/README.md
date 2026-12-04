@@ -24,7 +24,16 @@ Never write them by hand.
 | [`miri/`](miri/README.md) | rust-lang/rust `src/tools/miri/tests` | pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13 | Miri's `.stdout`/`.stderr` (outcome + stdout), `minirun` | **yes**: 1196 cases, 298 translated, `minirun` = Miri on 180, `interp` = `minirun` on 217 (0 disagree) |
 | [`rustc-ui/`](rustc-ui/README.md) | rust-lang/rust `tests/ui` | 20,292 files; 4,177 run cases (run-pass, run-fail, run-crash) | native rustc binary (outcome + stdout), `minirun` | **yes**: 602 skipped, 1021 of 3575 translated, `interp` = `minirun` on 1012 (0 disagree) |
 | [`rustc-mir-opt/`](rustc-mir-opt/README.md) | rust-lang/rust `tests/mir-opt` | 390 files; 270 with `fn main` (273 cases) | native rustc binary, `minirun` | **yes**: 183 of 268 translated, `interp` = `minirun` on 177 (0 disagree, 5 non-terminating) |
-| [`miri-test-libstd/`](miri-test-libstd/README.md) | rust-lang/miri-test-libstd + rust-lang/rust `library` | coretests 2,435, alloctests 1,331 `#[test]`s (macro-generated included); std unit tests and doctests not exported | libtest: the tests' own asserts, `#[should_panic]`; `minirun` | **yes**: 397 skipped (`#[ignore]` under `cfg(miri)`), 369 of 3369 translated, `minirun` = expectation on 369, `interp` = `minirun` on 369 (0 disagree) |
+| [`miri-test-libstd/`](miri-test-libstd/README.md) | rust-lang/miri-test-libstd + rust-lang/rust `library` | coretests 2,435, alloctests 1,331 `#[test]`s (macro-generated included); std unit tests and doctests not exported | libtest: the tests' own asserts, `#[should_panic]`; `minirun` | **yes**: 398 skipped (397 `#[ignore]` under `cfg(miri)`, 1 `#[bench]`), 369 of 3368 translated, `minirun` = expectation on 369, `interp` = `minirun` on 369 (0 disagree) |
+
+## Feature census (`features.json`)
+
+Beside its manifest, every Rust-level suite has `features.json`, written by
+`scripts/feature_filter.py`. It holds the census (`tools/mir-census`) of each test that was
+sent to `minimize`: the facts the program reaches in MIR (`facts`), the ones in the test's own
+crate (`local`), where each was first seen (`at`), the number of functions, and an `error` if
+rustc rejects the program. The facts are classified against `docs/features.toml` at report
+time; `docs/FEATURES.md` has the result. `minitest` has no Rust source and no census.
 
 ## Manifest format
 

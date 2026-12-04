@@ -320,14 +320,12 @@ inductive TerminationInfo where
 * `outOfFuel`: the fuel bound was reached (the brief's explicit fuel outcome);
 * `noBehavior`: the oracle answered a `pick` with a value that fails the spec's predicate, so
   this oracle describes no execution of the spec (theorems exclude it like `outOfFuel`);
-* `unsupported`: a feature that is not ported yet (temporary, while the port is incomplete);
-* `specPanic`: the spec would `panic!`/`unwrap`/`assert!`. For well-formed programs this is a
-  spec bug; while `check_wf` is not ported, it can also mean an ill-formed program. -/
+* `specPanic`: the spec would `panic!`/`unwrap`/`assert!`. `Machine.init` checks
+  well-formedness first, so this is a spec bug (or a bug of this port). -/
 inductive Outcome where
   | term (t : TerminationInfo)
   | outOfFuel
   | noBehavior (msg : String)
-  | unsupported (feature : String)
   | specPanic (msg : String)
   deriving DecidableEq, Repr, Inhabited
 
@@ -362,10 +360,6 @@ def throwIllFormed {m : Type → Type} {α : Type} [MonadExceptOf Outcome m] (ms
 /-- A spec `panic!` / failed `unwrap` / failed `assert!`. -/
 def specPanic {m : Type → Type} {α : Type} [MonadExceptOf Outcome m] (msg : String) : m α :=
   throwThe Outcome (.specPanic msg)
-
-/-- A feature that the port does not cover yet. -/
-def unsupported {m : Type → Type} {α : Type} [MonadExceptOf Outcome m] (feature : String) : m α :=
-  throwThe Outcome (.unsupported feature)
 
 /-- Spec `x.unwrap()` / `expect`. -/
 def unwrapOr {m : Type → Type} {α : Type} [Monad m] [MonadExceptOf Outcome m]

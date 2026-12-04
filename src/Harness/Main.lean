@@ -24,7 +24,7 @@ the reference result: the manifest's `reference` (minirun's result, recorded by 
 if present, otherwise `expected` when `minirun_verified` is true; a result that equals one of
 `reference_alternatives` (minirun's other results on the same program, from repeated runs) also
 counts as `agree`. Each test lands in one
-category: `not-translated`, `skipped`, `import-error`, `unsupported`, `agree`, `disagree`,
+category: `not-translated`, `skipped`, `import-error` (also a machine flag the runner cannot parse), `agree`, `disagree`,
 `nondeterministic` (a difference on a test marked `repeated`/`nondeterministic`),
 `no-reference` (minirun crashed, e.g. on `int2ptr`: compared with the suite only),
 `out-of-fuel`, `timeout`.
@@ -127,7 +127,6 @@ def renderOutcome : Outcome → String
     s!"fatal error: program not well-formed (this is a bug in minimize):\n    {msg}"
   | .outOfFuel => "interp: out of fuel"
   | .noBehavior msg => s!"interp: no behavior: {msg}"
-  | .unsupported f => s!"interp: unsupported: {f}"
   | .specPanic msg => s!"interp: spec panic: {msg}"
 
 /-- The manifest's outcome name for a spec outcome. -/
@@ -140,7 +139,6 @@ def outcomeName : Outcome → String
   | .term (.IllFormed _) => "ill_formed"
   | .outOfFuel => "out_of_fuel"
   | .noBehavior _ => "no_behavior"
-  | .unsupported _ => "unsupported"
   | .specPanic _ => "spec_panic"
 
 def ubMessageOf : Outcome → Option String
@@ -181,7 +179,7 @@ def cmdRunOne (path : String) (flags : List String) (fuel : Nat) (importOnly : B
       if importOnly then pure (Json.mkObj [("imported", true)]) else
       let (o, stdout, stderr) := runInterp cfg fuel prog
       let msg : Option String := match o with
-        | .unsupported f | .noBehavior f | .specPanic f | .term (.IllFormed f) => some f
+        | .noBehavior f | .specPanic f | .term (.IllFormed f) => some f
         | _ => none
       pure (Json.mkObj [("outcome", outcomeName o), ("ub_message", Lean.toJson (ubMessageOf o)),
         ("message", Lean.toJson msg), ("stdout", stdout), ("stderr", stderr)])
@@ -236,7 +234,7 @@ not translated, unsupported flag, no JSON) or the program to run and what to com
 inductive Prepared where
   | done (r : TestResult)
   /-- Run the program in a child process. `unsupportedFlag`: only import it, then report
-  the test as `unsupported` for that machine flag. -/
+  the test as an `import-error` for that machine flag. -/
   | run (base : TestResult) (json : System.FilePath) (expected reference : Json)
       (flags : List String) (unsupportedFlag : Option String)
 
@@ -285,10 +283,10 @@ def classify (base : TestResult) (exp reference got : Json) (unsupportedFlag : O
   if let some e := getStr got "import_error" then
     { base with category := "import-error", detail := e }
   else if let some f := unsupportedFlag then
-    -- Imported but not run: not timed (`wallMs` 0), so not part of the time comparison.
-    { base with category := "unsupported", detail := s!"machine flag {f}", wallMs := 0, timeMs := 0 }
+    -- Imported but not run (the runner cannot parse a machine flag: a bug of the runner, as
+    -- every flag of the suites is supported); not timed, so not part of the time comparison.
+    { base with category := "import-error", detail := s!"machine flag: {f}", wallMs := 0, timeMs := 0 }
   else match base.outcome with
-    | "unsupported" => { base with category := "unsupported", detail := msg }
     | "out_of_fuel" => { base with category := "out-of-fuel" }
     | o =>
       if reference.isNull then { base with category := "disagree", detail := "no reference result" }
@@ -396,7 +394,7 @@ def cmdTest (manifest : String) (filter : Option String) (fuel : Nat) (out : Opt
         still := still.push r
     running := still
   let all := results.filterMap id
-  let cats := ["agree", "disagree", "nondeterministic", "unsupported", "out-of-fuel", "timeout",
+  let cats := ["agree", "disagree", "nondeterministic", "no-reference", "out-of-fuel", "timeout",
     "import-error", "skipped", "not-translated"]
   IO.println "---"
   for c in cats do

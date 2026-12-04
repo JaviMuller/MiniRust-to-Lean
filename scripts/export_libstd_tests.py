@@ -50,9 +50,12 @@ WORK = BUILD / "libstd-export"
 CRATES = ["coretests", "alloctests"]
 # As `run-test.sh` (upstream/harness): sysroot-style flags; `--cfg miri` as under Miri.
 # `--cfg test` as libtest's `--test` sets it (some tests use `cfg(test)`; `#[test]` itself is
-# rewritten, so no harness is generated).
+# rewritten, so no harness is generated). `--cap-lints=allow`: a module's own `#![deny(warnings)]`
+# (alloctests' fmt.rs) overrides `-Awarnings`, and a one-test crate root leaves the module's
+# other tests unused, so `dead_code` would reject the program (lints do not change the MIR; added
+# 2026-12-04, after the last full export, found by the feature census).
 BASE_FLAGS = ["--edition=2024", "--crate-type=bin", "--cfg", "miri", "--cfg", "test",
-              "-Zforce-unstable-if-unmarked", "-Aunexpected_cfgs", "-Awarnings"]
+              "-Zforce-unstable-if-unmarked", "-Aunexpected_cfgs", "-Awarnings", "--cap-lints=allow"]
 ADAPTATION = ("libtest replaced by one program per test: a `main` calls the test (a `Result` "
               "return is unwrapped); `#[test]` items and modules made `pub(crate)`; the crate "
               "root keeps only the test's module and the modules without tests (helpers)")
@@ -147,6 +150,8 @@ def build_deps(minimize: Path, env: dict[str, str]) -> list[str]:
 
 # ------------------------------------------------------------------ listing ---
 
+BENCH_REASON = ("#[bench]: needs libtest's Bencher; compiled out without the harness, so a "
+                "per-test program cannot call it")
 MARKER = re.compile(r'name: test::StaticTestName\("([^"]+)"\),\s*ignore: (true|false),'
                     r'.*?should_panic: test::ShouldPanic::(\w+)', re.S)
 
@@ -174,7 +179,11 @@ def list_tests(dst: Path, src: str, mod: str | None, lister: list[str],
         path = m[1]
         if (mod and not path.startswith(mod + "::")) or (not mod and "::" in path):
             continue
-        tests.append({"path": path, "ignore": m[2] == "true", "should_panic": m[3] != "No"})
+        # `#[bench]` functions are listed too (`testfn: test::StaticBenchFn`); without libtest's
+        # harness they are compiled out, so a program cannot call them.
+        kind = re.search(r"test::Static(Test|Bench|BenchAs\w*)Fn", p.stdout[m.end():])
+        tests.append({"path": path, "ignore": m[2] == "true", "should_panic": m[3] != "No",
+                      "bench": bool(kind) and kind[1] != "Test"})
     return tests, ""
 
 
@@ -224,6 +233,9 @@ def collect(lister: list[str], env: dict[str, str], flt: str | None) -> tuple[li
                 if t["ignore"]:
                     c["skipped"] = True
                     c["reason"] = "#[ignore] (under cfg(miri), as Miri runs the suite)"
+                elif t["bench"]:
+                    c["skipped"] = True
+                    c["reason"] = BENCH_REASON
                 cases.append(c)
     return cases, roots
 

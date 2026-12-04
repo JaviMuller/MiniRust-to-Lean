@@ -1,0 +1,14 @@
+[package]
+name = "mir-census"
+version = "0.1.0"
+edition = "2024"
+description = "Records the Rust features a program reaches in MIR (std included), independently of minimize"
+publish = false
+
+[package.metadata.rust-analyzer]
+rustc_private = true
+
+[dependencies]
+
+# Not part of any workspace: built by scripts/feature_filter.py with the pinned nightly.
+[workspace]

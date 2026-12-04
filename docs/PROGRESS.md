@@ -2,7 +2,81 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-04, session 8)
+## Current state (2026-12-04, session 10)
+
+Branch `feature-filter` (not merged yet). No Lean source changed: suites and proofs are as in
+session 9.
+- **Feature catalog and pre-filter (Javier's item 1):**
+  - `tools/mir-census` (a rustc driver) records what each test reaches in MIR, std included,
+    independently of `minimize`.
+  - `docs/features.toml` is the catalog: 18 supported and 35 unsupported features, each with
+    scope, cause (spec / minimize / out-of-scope / census) and the census facts that select it.
+  - `scripts/feature_filter.py` runs the census on every suite with each exporter's own command
+    (about 1 hour), writes `tests/<suite>/features.json`, and generates `docs/FEATURES.md`:
+    per-feature impact per suite, the sole-blocker counts, a greedy unblock order and the
+    cross-check with `minimize`.
+  - `docs/COVERAGE.md` has a "Feature filter" section.
+- **Results:** the filter and `minimize` agree on 8,385 of 8,394 tests: 0 filtered but
+  translated; 5 pass the filter but fail in `minimize` (2 out of memory, 3 new bugs).
+  Unblock order: 13 `minimize` gaps plus floats (spec) would unblock 4,702 of the 6,351
+  filtered tests. Bit-manipulation intrinsics alone unblock 3,085 once std's allocator, the
+  memory and hint intrinsics, slice patterns, fn pointers in constants and Miri's extern
+  functions are done. Only floats, coroutines and thread-locals are gaps of the spec itself.
+- **Upstream bugs, `docs/UPSTREAM-BUGS.md`:** 10 confirmed and 3 suspected bugs, all in
+  `minimize`, each with evidence, cause and fix. Open semantic questions (MiniRust vs Miri) are
+  listed separately. No bug found in the spec, `minirun` or Miri.
+- **Prompts for two new sessions:**
+  - `docs/MINIRUST-UPSTREAM-KICKOFF.md`: survey minirust/minirust's issues, clone it into
+    `~/GitHub/minirust`, reproduce on master, draft issues and PRs for Javier's approval.
+  - `docs/VERIFICATIONGYM-KICKOFF.md` (Javier's item 2): the language-agnostic `{Q} s {P}`
+    API with one adapter per interpreter, checked against C, Rust, Python and JavaScript
+    before any adapter; idiomatic Rust translations, never adapted to the interpreter. Work on
+    branch `javier` of verification-gym, created from `joao`.
+- **Follow-ups:**
+  - Found by the census, fixed in our libstd exporter:
+    - 8 `alloctests/fmt/*` roots are rejected by `fmt.rs`'s own `#![deny(warnings)]`
+      (`dead_code` in a one-test root). `minimize` hid this by failing first. The fix is
+      `--cap-lints=allow` in `BASE_FLAGS`; the census is re-run with it, while their
+      `minimize` results stay from the last export.
+    - The one `#[bench]` (`alloctests/alloc_test/alloc_owned_small`) cannot be called without
+      libtest's harness. The exporter now skips benches with a reason; the manifest entry is
+      patched to match, and the libstd suite has been re-run (369/369 agree).
+  - Merge `feature-filter` into main after Javier's review.
+
+### Earlier state (2026-12-04, session 9)
+
+Nothing in the plan was open; Javier approved three items (branch `deliverable-audit`, merged
+into main). No Lean source changed, so suites, proofs and `check_trusted.sh` are as in session 8.
+- **Spec-lemma audit** (full deliverable, "every spec construct has a spec lemma"; rule 8):
+  `scripts/check_constructs.sh` (`scripts/CheckConstructs.lean`) puts every constructor of
+  the statements, terminators, value/place/argument expressions, constants, operators,
+  intrinsics and types (`Ty.decode`, `Ty.layout`) into its evaluation function, and every
+  method of both `Memory` instances, and checks that `simp only [minirust_unfold]` reduces it:
+  **149/149**, nothing to add. It fails when an equation is removed from the set (tried).
+  `docs/DECISIONS.md` 2026-12-04.
+- **README** rewritten: status, all six suites with their numbers, the full module-to-spec map
+  (well-formedness, locks, Tree Borrows, the proof layer).
+- **Javier's answers (later the same day):** `unsupported` removed from `Outcome`, the runner
+  and the report (an unparseable machine flag is now an `import-error`); `export_minirust_tests.py`
+  installs `specr-transpile` with the pinned nightly; layout and the nondeterminism policy
+  accepted; concurrency proofs deferred. Full build, `check_trusted.sh` (1878 roots),
+  `check_constructs.sh` (149/149) ok; all six suites rerun: every number as before.
+- **`vcgen` dropped** (Javier, question 7): the `vcgen`-only lemmas removed from `Proof/WP.lean`
+  (full build ok, `check_trusted.sh` ok, 1879 roots). Question 9: no automatic summaries.
+- **Open question 7 (WP layer), measured:** `vcgen` inside `print42_spec` (unfolding
+  `Machine.step` and the evaluation functions) leaves the deadlock branch (closed) and the whole
+  step as one raw monadic VC that the symbolic executor does not take. `vcgen` does the monadic
+  glue, not the execution of a program. No example changed; options in question 7.
+- **Step cost of long programs, measured** (`docs/PERFORMANCE.md`, "Step cost in long
+  programs"): in `trait_object` a step costs 0.9 s with 20–39 allocations and 2.1 s with
+  120–139, the same step kinds doubling; call depth matters little. Two general fixes measured
+  without effect and not kept: replacing dead allocations' data by variables (the goal is a DAG,
+  dead bytes are shared with live ones) and one-step list indexing (−5%). The same lemmas fire
+  equally often early and late: the growth is `simp`'s cost per visit on a bigger machine. The
+  structural fix is to run callees on a small machine, i.e. function summaries applied
+  automatically (Next, 1d).
+
+### Earlier state (2026-12-04, session 8)
 
 **`int2ptr` ported (branch `int2ptr`)**, with the angelic `predict` as Javier chose
 (`docs/DECISIONS.md` 2026-12-04): the oracle's `predict` stream in the one `interp`, the angelic
@@ -98,11 +172,11 @@ Step 3 (closed 2026-12-01; `docs/DECISIONS.md` 2026-12-01):
 - [x] The importer accepts all 141 programs (the runner imports every one, 0 `import-error`).
 - [x] `interp` = `minirun` on outcome and stdout on all 86 tests with implemented features; the
   other 55 are `unsupported` with the feature named.
-- [~] Three triples, one with a loop: seven, three with a loop (`count_spec`, `factorial_spec`,
+- [x] Three triples, one with a loop (the WP layer is the step logic, Javier 2026-12-04): seven, three with a loop (`count_spec`, `factorial_spec`,
   `fibonacci_spec`). They are proved with
   the step logic (`Exec`/`Leads`), which is proved sound against `interp`. The `Std.Do` WP
-  instance is proved adequate and `Leads.of_triple` connects it, but **no example uses a
-  `Std.Do` triple or `mvcgen`** (see open question 7).
+  instance is proved adequate and `Leads.of_triple` connects it; `vcgen` is not used (dropped
+  2026-12-04, question 7).
 - [x] Trusted base: `scripts/check_trusted.sh` ok (961 roots; `propext`, `Quot.sound`,
   `Classical.choice` only; no `sorry`/`native_decide`; no `partial def` under `interp`).
 
@@ -268,6 +342,14 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
       Possible follow-ups, if a program needs them: summaries for callees that stop the program
       (UB, panic), under Tree Borrows, or with a return place inside a local; applying them in
       the probe's long programs (`scripts/proof_probe.py`) to cut their step cost.
+      **Measured 2026-12-04:** that last one is where long proofs would gain (step cost doubles
+      with the machine's size; nothing cheaper helped). Done by hand it needs a stated summary per
+      callee; for the probe it would have to be automatic: at a `Call`, prove the callee's run on
+      a machine whose caller frames and allocations are variables (its result found by the
+      execution), then apply it with `minirust_call`. Missing for that: callees that read or write
+      the caller's memory through pointer arguments (every `&self`/`&mut` method, e.g. in
+      `trait_object`), which today's summaries do not cover. Not done: at most ~2× on long
+      programs (question 9, answered).
    Rerun the probe after each change; a program that stops proving is a regression.
 2. **Step 6 leftovers:** none. `tests/miri-test-libstd` exported 2026-12-03
    (`scripts/export_libstd_tests.py`, `docs/DECISIONS.md` 2026-12-03): 3766 tests, 369
@@ -279,41 +361,35 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
    samples 53/55 as before).
 3. Step 5: done, `int2ptr` included (2026-12-04, angelic `predict`). Tree Borrows (step 7): done
    (2026-12-03).
-4. Function summaries: done (2026-12-03); `int2ptr`: done (2026-12-04). Next: ask Javier; nothing
-   in the plan is left open except the follow-ups under 1d. The most common `minimize` gaps across the suites (`cttz_nonzero`,
+4. Function summaries: done (2026-12-03); `int2ptr`: done (2026-12-04); spec-lemma audit and
+   README: done (2026-12-04). Questions 7 and 9 answered (2026-12-04): `vcgen`
+   dropped; no automatic summaries. Questions 1, 3, 5, 6 answered and done, 8 deferred
+   (2026-12-04). No open question left. The most common `minimize` gaps across the suites (`cttz_nonzero`,
    `compare_bytes`, `miri_promise_symbolic_alignment`, `is_val_statically_known`, unsized
    types, floats, `__rust_dealloc`) are MiniRust's, not ours.
 
 ## Open questions for Javier
 
-1. **`src/` layout.** All Lean sources are in `src/` (Lake `srcDir`), Lake files at the root
-   (José's request). `CLAUDE.md` has been updated to match. OK?
+1. ~~**`src/` layout.**~~ Answered 2026-12-04 (Javier): the layout is OK.
 2. ~~**Invalid oracle answers and `int2ptr`.**~~ Answered 2026-12-04: angelic oracle
    (`docs/DECISIONS.md`).
-3. **`unsupported` outcome** while the port is incomplete: acceptable as a temporary extra case
-   of `Outcome`?
+3. ~~**`unsupported` outcome.**~~ Answered 2026-12-04 (Javier): removed (nothing raised it any
+   more): from `Outcome`, the runner and the coverage report.
 4. ~~Well-formedness deferred to step 5~~: ported (2026-12-02).
-5. **Thread scheduling and addresses in tests.** `minirun` picks randomly; the Lean test oracle is
-   deterministic. Results that depend on the choice would be marked in the manifest instead of
-   counted as disagreements (none so far).
-6. **specr-transpile install.** `export_minirust_tests.py` builds it with `stable`, which fails
-   on an old `stable` (1.74 on José's machine). Use the pinned nightly instead (no new pin)?
-   (Worked around by installing it once with the nightly into `build/tools`.)
-7. **WP layer in the milestone.** The brief asks for triples "through the WP layer" (now
-   `Std.WP`/`vcgen`). The examples use the step logic instead (raw `Std.Do` triples
-   about `Machine.step` did not scale; `docs/DECISIONS.md` 2026-11-29); `Std.Do` is connected
-   by the adequacy theorem and `Leads.of_triple`. Does that meet the bar, or should at least one
-   example go through `Leads.of_triple` with a `Std.Do` triple proved by `mvcgen`?
-8. **Proofs of concurrent programs.** MiniRust's `Machine.step` picks any enabled thread at
-   every step, so a rule that splits on the scheduler's pick enumerates all interleavings:
-   fine for a dozen steps, hopeless for real programs (two threads of 30 steps). Options:
-   (a) the split rule only, for tiny tests; (b) partial-order reduction: steps of different
-   threads that touch disjoint state commute, so only interleavings at synchronisation points
-   (locks, atomics, spawn/join) need splitting; (c) invariant-based reasoning (rely-guarantee
-   or Owicki–Gries) over the step logic. (b) keeps proofs automatic and is the closest to the
-   current tactics; (c) is the general method. 1.4% of the agreeing suite programs use threads
-   (almost all in minitest). Which direction, when it is in scope? (Deferred for now: the
-   brief's Scope puts concurrency out of scope.)
+5. ~~**Thread scheduling and addresses in tests.**~~ Answered 2026-12-04 (Javier): the current
+   policy is accepted (`minirun` run several times, any of its results counts; repeated-run
+   assertions record all its results; output that varies between runs is `nondeterministic`).
+6. ~~**specr-transpile install.**~~ Answered 2026-12-04 (Javier): `export_minirust_tests.py`
+   installs it with the pinned nightly (as the minitest exporter already did).
+7. ~~**WP layer in the milestone.**~~ Answered 2026-12-04 (Javier): `vcgen` dropped, option (a):
+   the step logic plus the `Std.WP` adequacy theorem (`docs/DECISIONS.md`).
+8. **Proofs of concurrent programs.** Deferred (Javier, 2026-12-04): revisit if the
+   VerificationGym benchmark runs into it. Options recorded: (a) split on the scheduler's pick
+   only, for tiny tests; (b) partial-order reduction, splitting only at synchronisation points
+   (closest to the current tactics, keeps proofs automatic); (c) rely-guarantee / Owicki–Gries
+   over the step logic.
+9. ~~**Automatic summaries for long proofs.**~~ Answered 2026-12-04: only if the gain is big;
+   estimated at most ~2× on long programs' steps, so not done (`docs/DECISIONS.md`).
 
 ## Environment (2026-12-01: x86_64 Linux under WSL, 16 cores; 2026-11-28: arm64 macOS)
 
@@ -337,4 +413,4 @@ _From `docs/COVERAGE.md` (regenerate with `python3 -I scripts/coverage_report.py
 | miri | 298/1032 (164 skipped) | 180/298 | 254/298 (0 disagree, 44 no-reference: int2ptr, `minirun` crashes) | 218/298 |
 | rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (1 "disagree": `long-while`, where `minirun` timed out after 1 h; 8 no-reference: int2ptr) | 951/1021 |
 | rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 no-reference: int2ptr, 5 out-of-fuel) | 173/183 |
-| miri-test-libstd | 369/3369 (397 skipped) | 369/369 | 369/369 (0 disagree) | 369/369 |
+| miri-test-libstd | 369/3368 (398 skipped) | 369/369 | 369/369 (0 disagree) | 369/369 |

@@ -567,3 +567,88 @@ Template:
   cross-proof memos stay shared (their entries were already checked against the proof's
   environment). The 15 common example proofs: 644.9 s → 593.3 s (`bench_proofs.py --jobs 4`,
   same machine, same session): files with two proofs now run them in parallel.
+
+## 2026-12-04: Spec-lemma audit (`scripts/check_constructs.sh`)
+- Context: the full deliverable asks that "every spec construct has a spec lemma" (rule 8). The
+  per-construct equations are the definitional equations of the evaluation functions in
+  `minirust_unfold` (2026-11-29), but nothing checked that each construct is covered.
+- Decision: `scripts/CheckConstructs.lean` puts every constructor of `Statement`, `Terminator`,
+  `ValueExpr`, `PlaceExpr`, `ArgumentExpr`, `Constant`, the operators, `IntrinsicOp` and
+  `IntrinsicLockOp`, and of `Ty` (for `Ty.decode` and `Ty.layout`), with variables as fields, into
+  its evaluation function, and checks that `simp only [minirust_unfold]` rewrites it and leaves
+  no call or `match` on the constructor (instance arguments excepted: `simp` does not rewrite
+  them, e.g. the `Decidable` instance of an `if`). Also every method of both `Memory` instances.
+  Constructors whose equation splits on a field too are checked in a context with that field a
+  constructor: `ValueExpr.Union` over its type, `Lock` over the lock operation, a tuple's layout
+  over its unsized field. `Ty.encode` dispatches on a (type, value) pair and is not in the check.
+- Result: 149/149, nothing to add. The check fails when an equation is removed from the set
+  (tried with `eval_rel_op` and `basicMemory_load`).
+- Why a check on the simp set, not a list of named lemmas: the property symbolic execution needs
+  is that the set the tactics use reduces the construct; a lemma outside the set would not help.
+
+## 2026-12-04: `vcgen` in a whole proof (open question 7): measured, left to Javier
+- Context: the first milestone asks for triples "through the WP layer"; the examples use the
+  step logic, connected to `Std.WP` by adequacy (`MachineM.wp_eq`) and `Leads.of_triple`/`of_wp`.
+  The 2026-12-01 measurement was on one step in isolation; this one is inside `print42_spec`.
+- Tried: after `minirust_init`, `apply Leads.of_wp` and `vcgen [Machine.step, throwDeadlock,
+  reset_data_race_tracking, getCurFrame, curFrame, activeThread, Thread.curFrame, unwrapOr,
+  eval_statement, eval_terminator, specPanic]` (`vcgen` needs every non-primitive the step calls
+  unfolded or given a `@[spec]`; it stops at the first one it lacks). 4.5 s, two VCs:
+  1. the deadlock branch: closed by `minirust_simp` + `minirust_contra`;
+  2. the rest of the step as one raw monadic term, `match (do …) o m with | ok … | error …`
+     (~2700 lines), still stuck on the oracle's thread pick. It is the same work the symbolic
+     executor does, in a shape its tactics do not take (they rewrite `x.run' o m`).
+- Finding: `vcgen` does the monadic glue of `Machine.step`, not the execution of a concrete
+  program: that needs ground reduction of the evaluation functions on program data, which is
+  `simp`'s job. Making `vcgen` drive the steps would need a `@[spec]` triple per evaluation
+  function and per memory operation, each proved by the same `simp` execution, for a slower
+  result (2026-12-01).
+- Not done: no example was changed. Options for Javier in `docs/PROGRESS.md`, question 7.
+- **Decided (Javier, 2026-12-04):** `vcgen` was the default only; as it is not adequate here, it is
+  dropped. Option (a): the WP layer is the step logic (`Exec`/`Leads`, the loop rule
+  `Exec.of_cycle`), proved sound against `interp`, plus the `Std.WP` instance of `MachineM` with
+  its adequacy theorem (`wp_eq`, `triple_iff`, `Leads.of_triple`) for anyone who states a step
+  as a `Std.WP` triple. Removed: the `@[spec]` lemmas for `pick` and `liftResult` and
+  `Leads.of_wp`, which only served `vcgen` (no proof used them). The milestone's "triples
+  through the WP layer" are the examples proved with the step logic (16, four with a loop).
+
+## 2026-12-04: Automatic function summaries for long proofs: not done
+- Context: question 9; Javier: do it if it makes a big performance difference.
+- Estimate from the measurements (`docs/PERFORMANCE.md`, "Step cost in long programs"): a step
+  costs about 2× more late in `trait_object` (2.1 s with 120–139 allocations) than early (0.9 s
+  with 20–39). Running callees on a machine whose caller state is variables would bring late
+  callee steps towards the early cost: at best about 2× on the long programs' steps, minus the
+  cost of proving each call-site summary and composing it (`minirust_call`), on the minority of
+  proofs that are long. Short proofs and the example proofs would not change. It also needs a
+  new kind of summary (callees that access the caller's memory through pointers).
+- Decision: not a big enough difference for a multi-session piece of work; time goes elsewhere.
+  Summaries written by hand (`Proof/Call.lean`) remain available to agents.
+
+## 2026-12-04: Feature filter: a census of each test's MIR, independent of minimize
+- Context: Javier wants a full list of supported and unsupported features (scope, cause), and
+  tests filtered *beforehand* by feature, instead of taking `minimize`'s verdict as the oracle,
+  so that problems in either tool show up; coverage must show each unsupported feature's
+  impact.
+- Choice (Javier, from two options): detect features in MIR, not in the source, because most
+  gaps sit inside std code the test reaches (`println!` → `cttz_nonzero`, `Vec` →
+  `__rust_dealloc`). `tools/mir-census` is a rustc driver (pinned nightly, the sysroot
+  `minimize` built, `minimize`'s rustc flags, hence the same MIR). It walks every function
+  reachable from `main` (calls, drop glue, reified fns, vtables, fn pointers in constants and
+  statics) and records facts (`kind:detail`). It shares no code with `minimize`, and it lists
+  every gap where `minimize` stops at the first. The only MiniRust model it builds in is the
+  panic boundary (panic entry points are not entered, as MiniRust models a panic without its
+  message).
+- The catalog is `docs/features.toml`: features with status, scope, cause
+  (spec | minimize | out-of-scope | census), evidence and fact patterns; the first match wins.
+  `scripts/feature_filter.py` runs the census with each exporter's own `minimize` command (it
+  calls the exporter's `export_one` with `exportlib.translate` replaced), stores the facts in
+  `tests/<suite>/features.json`, classifies at report time (changing the catalog needs no
+  re-census), and writes `docs/FEATURES.md`. `coverage_report.py` adds a filter section.
+- The harness categories are unchanged. The filter is a second, independent verdict beside
+  `minimize`'s, and the disagreements between the two are the point.
+- Result: the filter and `minimize` agree on 8,385 of 8,394 tests. No test is filtered but
+  translated. Five pass the filter but fail in `minimize`: 2 resource limits, and three new
+  `minimize` bugs (M11–M13, `docs/UPSTREAM-BUGS.md`). The cross-check also corrected the
+  catalog once: `minimize` does switch on `char`, and the FIXME saying otherwise is stale. A
+  full census takes about an hour, mostly the libstd suite.
+

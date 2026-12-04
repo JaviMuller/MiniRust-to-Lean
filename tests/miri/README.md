@@ -64,4 +64,4 @@ all the machine's memory).
 
 `interp` = `minirun` on **217 of 298** translated cases, **0 disagree**, 81 `unsupported`
 (67 Tree Borrows, 14 int2ptr), 0 import errors. See `docs/COVERAGE.md`. (2026-12-04: 254 agree,
-44 `no-reference` (int2ptr, `minirun` crashes), 0 unsupported.)
+44 `no-reference` (int2ptr, `minirun` crashes); the `unsupported` category no longer exists.)
