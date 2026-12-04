@@ -232,7 +232,7 @@ def eval_intrinsic (intrinsic : IntrinsicOp) (arguments : List ((Val M) × Ty)) 
       | throwUB "invalid return type for `PointerWithExposedProvenance` intrinsic"
     if ret_ptr_ty.meta_kind != .None then
       throwUB "unsized pointee requested for `PointerWithExposedProvenance` intrinsic"
-    let ptr ← liftResult ((← get).intptrcast.int2ptr addr)
+    let ptr ← (← get).intptrcast.int2ptr addr
     pure (.Ptr (ptr.widen none))
   | .Exit => exit
   | .Abort => throwAbort

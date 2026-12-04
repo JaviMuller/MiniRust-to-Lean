@@ -16,7 +16,8 @@ exceptions, so the final machine (e.g. its stdout) is available whatever the out
 Representation choices (see `docs/DEVIATIONS.md`):
 * thread stacks and unwind-payload stacks are lists with the top element *first*;
 * `stdout`/`stderr` (`DynWrite` in the spec) are the strings written so far;
-* `choices` counts the `pick`s made so far (it indexes the oracle; not in the spec).
+* `choices` counts the `pick`s and `predict`s made so far (it indexes the oracle; not in the
+  spec).
 -/
 
 namespace MiniRust
@@ -131,6 +132,20 @@ def MachineM.pick (d : IntDistribution) (hint : Int) (pred : Int → Bool) : Mac
   else throwThe Outcome (.noBehavior s!"oracle answer {x} is not a valid choice")
 
 instance : MonadPick (MachineM M) := ⟨MachineM.pick⟩
+
+/-- libspecr `predict` over the candidates satisfying the spec's predicate, answered by the
+oracle's `predict` with an index; an index out of range ends the run with `noBehavior`. -/
+def MachineM.predict {α : Type} (candidates : List α) : MachineM M α := do
+  let o ← read
+  let m ← get
+  let i := o.predict m.choices candidates.length
+  set { m with choices := m.choices + 1 }
+  let msg := s!"oracle prediction {i} is not one of the {candidates.length} candidates"
+  match candidates[i]? with
+  | some x => pure x
+  | none => throwThe Outcome (.noBehavior msg)
+
+instance : MonadPredict (MachineM M) := ⟨MachineM.predict⟩
 
 /-- Spec values and places at the machine's provenance. -/
 abbrev Val (M : Type) [Memory M] := Value (Prov M)

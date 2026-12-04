@@ -36,7 +36,7 @@ attribute [minirust_unfold]
   ConcurrentMemory.retag_ptr ConcurrentMemory.end_call Memory.signed_dereferenceable
   BasicMemory.check_ptr ConcurrentMemory.leak_check BasicMemory.leak_check
   ConcurrentMemory.reset_accesses ConcurrentMemory.check_data_races Allocation.size
-  IntPtrCast.new
+  IntPtrCast.new IntPtrCast.expose IntPtrCast.int2ptr
   -- types and layout
   Variant.ty Variant.tagger Ty.layout Ty.expectSize Ty.expectAlign TupleHeadLayout.head_size_and_align
   LayoutStrategy.size? LayoutStrategy.align? LayoutStrategy.is_sized unit_type unit_value
@@ -75,7 +75,8 @@ attribute [minirust_unfold]
   Endianness.encode Endianness.decode decodeMetaField load_raw_data
   Int.rdiv Int.rrem Int.remEuclid
 
-attribute [minirust_unfold] MachineM.run'_pick_start1 MachineM.run'_pick_zero
+attribute [minirust_unfold] MachineM.run'_pick_start1 MachineM.run'_pick_zero MachineM.run'_predict
+  Oracle.withPredict_pick Oracle.withPredict_predict
 
 /-! Running memory operations (`MiniRustLean.Proof.Monad`): `MemM` code, `allocate` in
 `NdMemM`, and putting the final memory back into its owner (`mapK`). -/
@@ -440,22 +441,46 @@ end MiniRust
 namespace MiniRust.Simprocs
 open Lean Meta
 
+/-- A mutable cell per thread. Lean elaborates the theorems of a file in parallel, each proof in
+its own task, and a task runs on one thread from start to end; the state of one symbolic step
+(`omegaFacts`, `omegaCache`, `omegaCands`, `omegaStats`) is kept per thread, so parallel proofs
+neither see each other's state nor wait for each other. (Until 2026-12-04 the state was global
+behind a mutex held for the whole `simp` of a step; two proofs of the same program could then
+deadlock: one held the mutex while its `simp` waited for work of the other, blocked on it.) -/
+structure ThreadRef (α : Type) where
+  cells : IO.Ref (Std.HashMap UInt64 α)
+  init : α
+
+instance {α : Type} [Inhabited α] : Nonempty (ThreadRef α) :=
+  ⟨⟨Classical.ofNonempty, default⟩⟩
+
+def ThreadRef.new {α : Type} (init : α) : BaseIO (ThreadRef α) := do
+  return { cells := ← IO.mkRef {}, init }
+
+/-- This thread's value. -/
+def ThreadRef.get {α : Type} (r : ThreadRef α) : BaseIO α := do
+  let t ← IO.getTID
+  return (← r.cells.get).getD t r.init
+
+def ThreadRef.set {α : Type} (r : ThreadRef α) (a : α) : BaseIO Unit := do
+  let t ← IO.getTID
+  r.cells.modify (·.insert t a)
+
+def ThreadRef.modify {α : Type} (r : ThreadRef α) (f : α → α) : BaseIO Unit := do
+  let t ← IO.getTID
+  r.cells.modify fun m => m.insert t (f (m.getD t r.init))
+
 /-- The hypotheses the `omega`-backed simprocs may use: the top-level hypotheses of the goal,
 set by `minirust_exec` for the duration of its `simp` call. Restricting the facts to these (and
 not the local context at the simproc's position) keeps the simprocs' results independent of the
 position, which `simp`'s cache assumes; with local binders as facts, a cached proof could mention
 a variable that is out of scope where the result is reused. -/
-initialize omegaFacts : IO.Ref (Array FVarId) ← IO.mkRef #[]
+initialize omegaFacts : ThreadRef (Array FVarId) ← ThreadRef.new #[]
 
 /-- Results of `proveByOmega` during one `minirust_exec` (cleared with `omegaFacts`): the same
 comparison is met many times during one symbolic step. -/
-initialize omegaCache : IO.Ref (Std.HashMap Expr (Option Expr)) ← IO.mkRef {}
+initialize omegaCache : ThreadRef (Std.HashMap Expr (Option Expr)) ← ThreadRef.new {}
 
-/-- Held by `minirust_exec` for the whole of its `simp` call. `omegaFacts` and `omegaCache` are
-global, and Lean elaborates the theorems of a file in parallel: without the lock, two proofs
-overwrite each other's facts and read each other's cached `omega` results (seen as `simp`
-reaching the recursion limit in `factorial_spec`/`fibonacci_spec`). -/
-initialize execLock : Std.Mutex Unit ← Std.Mutex.new ()
 
 /-- Results of `omega` across symbolic steps (and proofs), keyed by the whole problem: the
 proposition and the facts given to `omega` (each fact's free variable and type). The same
@@ -535,8 +560,8 @@ def omegaAtoms (e : Expr) (acc : Std.HashSet Expr := {}) (depth : Nat := 64) :
 
 /-- The arithmetic facts among `omegaFacts` with their atoms (`omegaAtoms`), for the current fact
 set; recomputed when `omegaFacts` changes. -/
-initialize omegaCands : IO.Ref (Option (Array FVarId × Array (FVarId × Std.HashSet Expr))) ←
-  IO.mkRef none
+initialize omegaCands : ThreadRef (Option (Array FVarId × Array (FVarId × Std.HashSet Expr))) ←
+  ThreadRef.new none
 
 /-- Compute and store `omegaCands` for `facts`. -/
 private def build (lctx : LocalContext) (facts : Array FVarId) :
@@ -580,7 +605,7 @@ def omegaFactsFor (p : Expr) : MetaM (Array Expr) := do
 
 /-- Profile of the `omega` calls in one `minirust_exec` (`minirust.profileSteps`): calls that ran
 `omega`, how many succeeded, cache hits, nanoseconds in `omega`. Reset with `omegaFacts`. -/
-initialize omegaStats : IO.Ref (Nat × Nat × Nat × Nat) ← IO.mkRef (0, 0, 0, 0)
+initialize omegaStats : ThreadRef (Nat × Nat × Nat × Nat) ← ThreadRef.new (0, 0, 0, 0)
 
 /-- `e` with the spec's abbreviations of `Int` and `Nat` (`Address`, `Size`, `Offset`, `Align`)
 replaced by `Int`/`Nat`, definitionally equal: `omega` recognises comparisons by their type, so

@@ -53,4 +53,6 @@ programs (`minimize` bugs); 2 + 2 real differences; 1 `minirun` timeout
 `interp`).
 
 **`interp` = `minirun` on 1012/1021**, 0 real disagreements (the one listed is `long-while`'s
-missing reference: `minirun` gives up after an hour), 8 `unsupported` (int2ptr).
+missing reference: `minirun` gives up after an hour), 8 `no-reference` (int2ptr, ported
+2026-12-04; `minirun` crashes on it): `interp` = native binary on 4, the other 4 are rustc
+precondition checks that MiniRust reports as UB (as their `.null` siblings).

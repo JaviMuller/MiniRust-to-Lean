@@ -13,6 +13,7 @@ import Examples.Triples.Heap
 import Examples.Triples.FrozenWrite
 import Examples.Triples.SumTo
 import Examples.Triples.MaxTwice
+import Examples.Triples.Int2Ptr
 
 /-!
 # Example triples (plan steps 1–2)

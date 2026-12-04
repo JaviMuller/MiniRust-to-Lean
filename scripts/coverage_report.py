@@ -26,7 +26,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SUITES = ["minirust", "minitest", "miri", "rustc-ui", "rustc-mir-opt", "miri-test-libstd"]
-CATS = ["agree", "disagree", "nondeterministic", "unsupported", "out-of-fuel", "timeout", "import-error", "skipped",
+CATS = ["agree", "disagree", "nondeterministic", "no-reference", "unsupported", "out-of-fuel", "timeout", "import-error", "skipped",
         "not-translated"]
 
 
@@ -88,6 +88,8 @@ def main() -> None:
                         and r.get("detail") == "matches another of minirun's runs")
         details[suite] = {
             "disagree": [(r["id"], r["detail"]) for r in results if r["category"] == "disagree"],
+            "no_reference": [(r["id"], r["outcome"], r.get("interp_matches_suite"))
+                             for r in results if r["category"] == "no-reference"],
             "unsupported": unsupported.most_common(),
             "translation_causes": causes.most_common(),
             "minirun_mismatch_classes": mismatches.most_common(),
@@ -125,6 +127,12 @@ def main() -> None:
         lines += ["", f"## {suite}", "", "Disagreements:" if d["disagree"] else "Disagreements: none."]
         for tid, detail in d["disagree"]:
             lines.append(f"- `{tid}`: {detail}")
+        if d["no_reference"]:
+            ok = sum(1 for _, _, m in d["no_reference"] if m)
+            lines += ["", f"No reference (minirun crashed; interp compared with the suite only, "
+                          f"{ok}/{len(d['no_reference'])} match):", ""]
+            for tid, out, m in d["no_reference"]:
+                lines.append(f"- `{tid}`: interp {out}, " + ("= suite" if m else "≠ suite"))
         if d["unsupported"]:
             lines += ["", "Unsupported, by missing feature:", ""]
             for feat, n in d["unsupported"]:

@@ -18,13 +18,15 @@ lake exe minirust-lean test <manifest.json> [--filter S] [--fuel N] [--timeout S
 ```
 
 `test` runs the one `interp` on every translated test of a manifest (with the deterministic
-test oracle `Oracle.test` and a fuel bound) and compares outcome, UB message and stdout with
+test oracle `Oracle.test`, the angelic predictions of `int2ptr` found by search (`angelicRun`),
+and a fuel bound) and compares outcome, UB message and stdout with
 the reference result: the manifest's `reference` (minirun's result, recorded by the exporter)
 if present, otherwise `expected` when `minirun_verified` is true; a result that equals one of
 `reference_alternatives` (minirun's other results on the same program, from repeated runs) also
 counts as `agree`. Each test lands in one
 category: `not-translated`, `skipped`, `import-error`, `unsupported`, `agree`, `disagree`,
 `nondeterministic` (a difference on a test marked `repeated`/`nondeterministic`),
+`no-reference` (minirun crashed, e.g. on `int2ptr`: compared with the suite only),
 `out-of-fuel`, `timeout`.
 
 Each test runs in its own child process (`minirust-lean run-one`, which prints its result as one
@@ -58,15 +60,60 @@ def unsupportedFlag? (flags : List String) : Option String :=
   | .error e => some e
   | .ok _ => none
 
+/-- The test oracle with the predictions `known` (choice index ↦ candidate index). Any other
+prediction is answered out of range, which stops the run there with `noBehavior`, so that
+`angelicRun` sees which prediction the run needs next. -/
+def predictOracle (known : List (Nat × Nat)) : Oracle :=
+  Oracle.test.withPredict fun n count => (known.lookup n).getD count
+
+/-- The prediction a run stopped at because `predictOracle` did not know it: its choice index
+and number of candidates (`int2ptr`, the only `predict`, has `none` and the exposed
+provenances), if the run stopped there. -/
+def unresolvedPrediction? {M : Type} [Memory M] (known : List (Nat × Nat)) :
+    Outcome × Machine M → Option (Nat × Nat)
+  | (.noBehavior msg, m) =>
+    let n := m.choices - 1
+    let count := m.intptrcast.exposed.length + 1
+    if m.choices > 0 && (known.lookup n).isNone &&
+        msg == s!"oracle prediction {count} is not one of the {count} candidates" then
+      some (n, count)
+    else none
+  | _ => none
+
+/-- The spec's angelic `predict` for one execution of the test oracle (`docs/DECISIONS.md`
+2026-12-04): depth-first over the predictions, in candidate order, the first run without UB;
+if every prediction leads to UB, the run with the first ones. At most `budget` runs; the
+harness is not trusted code, so this may be `partial`. -/
+partial def angelicRun {M : Type} [Memory M] (run : Oracle → Outcome × Machine M)
+    (known : List (Nat × Nat)) (budget : Nat) : (Outcome × Machine M) × Nat :=
+  let r := run (predictOracle known)
+  match unresolvedPrediction? known r with
+  | none => (r, budget)
+  | some (n, count) => Id.run do
+    let mut budget := budget
+    let mut firstUb : Option (Outcome × Machine M) := none
+    for i in [0:count] do
+      if budget == 0 then
+        return ((.noBehavior "angelic search: run budget exhausted", r.2), 0)
+      let (r', b) := angelicRun run (known ++ [(n, i)]) (budget - 1)
+      budget := b
+      match r'.1 with
+      | .term (.Ub _) => if firstUb.isNone then firstUb := some r'
+      | _ => return (r', budget)
+    return (firstUb.getD r, budget)
+
+/-- Runs of the angelic search per test, at most. -/
+def angelicBudget : Nat := 1000
+
 /-- Run `prog` with the memory model of the machine flags: the outcome, stdout and stderr. -/
 def runInterp (cfg : Option TreeBorrowsParams) (fuel : Nat) (prog : Program) :
     Outcome × String × String :=
   match cfg with
   | none =>
-    let (o, m) := interp BasicMemory () fuel prog Oracle.test
+    let ((o, m), _) := angelicRun (interp BasicMemory () fuel prog) [] angelicBudget
     (o, m.stdout, m.stderr)
   | some params =>
-    let (o, m) := interp TreeBorrowsMemory params fuel prog Oracle.test
+    let ((o, m), _) := angelicRun (interp TreeBorrowsMemory params fuel prog) [] angelicBudget
     (o, m.stdout, m.stderr)
 
 /-- minirun's rendering of an outcome (`tooling/miniutil/src/cli.rs`). -/
@@ -245,6 +292,11 @@ def classify (base : TestResult) (exp reference got : Json) (unsupportedFlag : O
     | "out_of_fuel" => { base with category := "out-of-fuel" }
     | o =>
       if reference.isNull then { base with category := "disagree", detail := "no reference result" }
+      else if getStr reference "outcome" == some "minirun_crash" then
+        -- minirun has no result (e.g. libspecr's `predict` is not implemented): only the suite's
+        -- expectation (`interp_matches_suite`) can be compared.
+        { base with category := "no-reference",
+                    detail := s!"minirun crashed; interp: {o} {repr base.ubMessage}" }
       else if resultMatches reference got then { base with category := "agree" }
       else if (((reference.getObjValAs? (Array Json) "alternatives").toOption).getD #[]).any
           (resultMatches · got) then
