@@ -151,6 +151,18 @@ theorem run'_pick (d : IntDistribution) (hint : Int) (pred : Int → Bool) :
   simp only [MonadPick.pick, MachineM.pick, run'_bind, run'_read, run'_get, run'_set, bindK_ok]
   split <;> rfl
 
+/-- The oracle's `predict` (libspecr `predict`, `int2ptr`): the candidate at the predicted index,
+or `noBehavior` for an index out of range; the choice counter advances. -/
+theorem run'_predict {α : Type} (l : List α) :
+    (MonadPredict.predict l : MachineM M α).run' o m =
+      match l[o.predict m.choices l.length]? with
+      | some x => (.ok x, { m with choices := m.choices + 1 })
+      | none => (.error (.noBehavior s!"oracle prediction {o.predict m.choices l.length} is not \
+          one of the {l.length} candidates"), { m with choices := m.choices + 1 }) := by
+  simp only [MonadPredict.predict, MachineM.predict, run'_bind, run'_read, run'_get, run'_set,
+    bindK_ok]
+  cases h : l[o.predict m.choices l.length]? <;> simp only [h] <;> rfl
+
 /-- A `pick` from `{0}` (e.g. the thread pick with one thread): the only valid answer is `0`,
 so the success branch continues with the literal `0`. -/
 theorem run'_pick_zero (hint : Int) (pred : Int → Bool) :

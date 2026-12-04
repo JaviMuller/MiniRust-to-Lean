@@ -250,9 +250,8 @@ elab "minirust_exec" : tactic => withMainContext do
       | rw [MiniRust.stepBody_terminator (hend := rfl)]))
   try evalTactic tac
   catch _ => pure ()
-  -- One `minirust_exec` at a time (the `omega` facts and cache are global; see `execLock`).
-  MiniRust.Simprocs.execLock.atomically do
-    -- Time from here: waiting for the lock (another proof's step) is not this step's cost.
+  -- The `omega` facts and cache of this step (per thread: `ThreadRef`).
+  do
     let t0 ← IO.monoNanosNow
     MiniRust.Simprocs.omegaFacts.set (hyps.map (·.fvarId!))
     MiniRust.Simprocs.omegaCache.set {}
@@ -484,6 +483,45 @@ def closeNew (g : MVarId) (new : Array FVarId) : TacticM Bool := g.withContext d
     s.restore
     return false
 
+/-- A prediction of the oracle, `Oracle.predict o k count` with a numeral `count` and no loose
+bound variables (libspecr `predict`, `int2ptr`). -/
+def findPrediction? (e : Expr) : Option Expr :=
+  e.find? fun s => s.isAppOfArity ``MiniRust.Oracle.predict 3 && !s.hasLooseBVars &&
+    (s.getArg! 2).nat?.isSome
+
+/-- Split a goal stuck on a prediction `o.predict k count` (the step reads the candidate at the
+predicted index): one case per candidate, `hpred : o.predict k count = j` for `j < count`, and one
+for an index out of range (`hpred : o.predict k count = i + count`, where the step ends with
+`noBehavior`); then finish the step in each case (`minirust_exec`, `minirust_branches_open`). -/
+def predictSplit (g : MVarId) : TacticM (List MVarId) := g.withContext do
+  let tgt ← instantiateMVars (← g.getType)
+  let some pred := findPrediction? tgt | return [g]
+  let some count := (pred.getArg! 2).nat? | return [g]
+  let (fvars, g) ← g.generalize #[{ expr := pred, xName? := `i, hName? := `hpred }]
+  -- `count` times `cases` on the index: `0`, `1`, …, `count - 1`, and `i + count`
+  let mut todo := [g]
+  let mut done := #[]
+  let mut idx := fvars[0]!
+  for _ in [0:count] do
+    let gcur :: _ := todo | break
+    let subs ← gcur.cases idx
+    let some zero := subs[0]? | throwError "predictSplit: no zero case"
+    let some succ := subs[1]? | throwError "predictSplit: no successor case"
+    done := done.push zero.mvarId
+    todo := [succ.mvarId]
+    let some f := succ.fields[0]? | throwError "predictSplit: no predecessor"
+    idx := f.fvarId!
+  done := done ++ todo.toArray
+  let mut out := []
+  for g' in done do
+    setGoals [g']
+    try evalTactic (← `(tactic| simp only [List.getElem?_cons_zero, List.getElem?_cons_succ,
+        List.getElem?_nil, Nat.add_one]))
+    catch _ => pure ()
+    evalTactic (← `(tactic| (minirust_exec; minirust_branches_open)))
+    out := out ++ (← getGoals)
+  return out
+
 /-- One `Machine.step` of a `Leads` goal (`Leads.step`, `minirust_exec_split`,
 `minirust_branches`). Closes the goal when the step ends the run. An impossible branch left by
 the step is closed from the hypotheses (`minirust_close`); for a goal that is still a `Leads`
@@ -501,6 +539,15 @@ elab "minirust_step" : tactic => do
   setGoals [g]
   let s ← saveState
   evalTactic (← `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches_open)))
+  -- A step stuck on a prediction of `int2ptr`: one case per candidate (and one out of range).
+  let mut afterPredict := #[]
+  for g' in ← getGoals do
+    if ← g'.isAssigned then continue
+    let tgt ← instantiateMVars (← g'.getType)
+    if isStuck tgt && (findPrediction? tgt).isSome then
+      afterPredict := afterPredict ++ (← predictSplit g')
+    else afterPredict := afterPredict.push g'
+  setGoals afterPredict.toList
   -- A step that symbolic execution cannot finish (e.g. into a caller whose frame is a variable,
   -- after a summarised callee returned) fails, so that `repeat minirust_step` stops before it.
   for g' in ← getGoals do
