@@ -404,9 +404,32 @@ interpreter for the deterministic test oracle; it has no semantic meaning) and t
 predicate. Whatever it answers is checked against the support of the distribution and the
 predicate; a failing answer ends the run with `Outcome.noBehavior`.
 
-Quantifying over all oracles therefore covers exactly the executions the spec allows. -/
+Quantifying over all `pick` answers therefore covers exactly the executions the spec allows.
+
+`predict` answers the spec's *angelic* choices (libspecr `predict`, used by `int2ptr`): the
+`n`-th choice of the execution picks one of `count` candidates by its index (an answer
+`≥ count` ends the run with `Outcome.noBehavior`). The spec takes a prediction that avoids UB
+whenever one exists, so theorems do not quantify over `predict` like over `pick`: the angelic
+meaning is stated on top of `interp` (`MiniRustLean.Proof.Angelic`), and the test harness
+searches the predictions. `pick` and `predict` share the counter `n`. -/
 structure Oracle where
   pick : (n : Nat) → IntDistribution → (hint : Int) → (Int → Bool) → Int
+  predict : (n : Nat) → (count : Nat) → Nat := fun _ _ => 0
+
+/-- The same oracle with the predictions `p`. -/
+def Oracle.withPredict (o : Oracle) (p : Nat → Nat → Nat) : Oracle := { o with predict := p }
+
+@[simp] theorem Oracle.withPredict_pick (o : Oracle) (p : Nat → Nat → Nat) :
+    (o.withPredict p).pick = o.pick := rfl
+
+@[simp] theorem Oracle.withPredict_predict (o : Oracle) (p : Nat → Nat → Nat) (n c : Nat) :
+    (o.withPredict p).predict n c = p n c := rfl
+
+/-- Monads that can perform the spec's `predict` over a finite set of candidates: the spec's
+predicate, satisfied by exactly the elements of `candidates` (a representation choice: the
+spec's `predict` ranges over a type with a predicate, `docs/DEVIATIONS.md`). -/
+class MonadPredict (m : Type → Type) where
+  predict {α : Type} : (candidates : List α) → m α
 
 /-- Monads that can perform the spec's `pick`. -/
 class MonadPick (m : Type → Type) where
