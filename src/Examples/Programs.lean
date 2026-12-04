@@ -50,4 +50,8 @@ minirust_program sumToProg from "rust/sum_to.json" abstracting 100 as n
 -- `rust/max_twice.rs`: `print(max(max(a, b), c))`, `max` not inlined.
 minirust_program maxTwiceProg from "rust/max_twice.json" abstracting 1001 as a, 1002 as b, 1003 as c
 
+-- Integer-to-pointer casts (`MiniRustLean.Proof.Angelic`).
+-- `rust/int2ptr.rs`: exposes `&x`, casts the address back to a pointer, prints `*p`.
+minirust_program int2ptrProg from "rust/int2ptr.json" abstracting 1001 as v
+
 end MiniRust.Examples
