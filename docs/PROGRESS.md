@@ -2,7 +2,51 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-04, session 10)
+## Current state (2026-12-05, session 12)
+
+On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
+- **Done this session:**
+  - `Proof/SignedDecode.lean`: a symbolic signed integer load is decoded in one rewrite (an
+    `i64` load 5.6 → 0.59 s). Same-time A/B on the 16 example proofs: no proof slower, total
+    508 → 503 s. Javier: a longer library build is fine when the proofs get faster.
+  - Type probe: every width, a struct, `Option<i64>` and an enum. No load is slow in `omega`.
+    `Option` and enum loads take 5-6 s outside `omega`, not looked into
+    (`docs/PERFORMANCE.md`).
+  - Plan C pilot finished: `sumSlice_total`/`sumSlice_partial` (`src/Examples/Slice/SumSlice.lean`,
+    every `xs` incl. `[]`, prints the wrapping sum), general lemmas in `Proof/Slice.lean`,
+    `TotallyCorrect.partialCorrect` in `Proof/Total.lean`.
+  - Full build ok (8:00 wall, `SumSlice` 434 s in the parallel build), `check_trusted.sh` ok
+    (2080 roots), `check_constructs.sh` ok (149).
+- **Next:** C2 second example (swap over any slice), C3 (heap predicate for Box lists/trees),
+  C4 (summaries for `exchange_malloc`, the shims, `drop_in_place<Box<T>>`, `Vec` growth); then
+  the final re-evaluation (step 5 of Javier's instructions, unchanged from session 11 below).
+
+### Earlier state (2026-12-05, session 11)
+
+On `main` only (Javier: one session per checkout; the earlier `vg-support`, `minimize-patches`
+and `upstream-bugs` branches are merged and deleted). Plan: `docs/PLAN-VG-SUPPORT.md` (its header
+has the status of every part).
+- **Done:** the re-exports of miri, rustc-mir-opt, rustc-ui and miri-test-libstd with patches
+  01-10 (committed, interp not re-run yet); exporters record the patches in
+  `build/minimize-src/.patches-applied`; part A (patches 11-13) and bug M14 (patch 14), each
+  verified with `export_minirust_tests.py --verify` (141/141, interp 141/141); VerificationGym's
+  batch now translates and stops normally 10/10; part B (total correctness), full build,
+  `check_trusted.sh` (1911 roots), `check_constructs.sh` ok; upstream texts and branches for
+  A1-A4 and M14.
+- **In progress:** part C pilot, `sum` over a slice of any length
+  (`src/Examples/rust/sum_slice.rs`; scratch proof in `build/vg-wip/lean/SumSlice.lean`): init with
+  a symbolic input, the prefix, the loop invariant `SumInv` and the loop entry are proved; the
+  loop body is being executed (element loads work).
+- **Next:** finish the pilot (iteration, exit, then total version), move it to
+  `src/Examples/Slice/` with the lemmas in `src/MiniRustLean/Proof/Slice.lean`; C3, C4; then the
+  final re-evaluation (step 5 of Javier's instructions: re-export everything with patches 01-14,
+  coverage, catalog, box-custom-alloc-dangling-ptr under M5, docs).
+- Rules (Javier, 2026-12-05): patches 01-10 mirror upstream PRs, never edited; new patches go into
+  `patches/minimize` only when ready for every export (develop under `build/vg-wip`,
+  `build/minimize-dev`); keep `build/coverage-before-patches.json` and
+  `build/FEATURES-before-patches.md`.
+
+### Earlier state (2026-12-04, session 10)
 
 Branch `feature-filter` (not merged yet). No Lean source changed: suites and proofs are as in
 session 9.

@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STEP = re.compile(r"MINIRUST_EXEC (\d+) ms, goal (\d+) nodes, step ([^,]*)")
+STEP = re.compile(r"MINIRUST_EXEC (\d+) ms, goal (\d+) nodes,(?: rss \d+ MB,)? step ([^,]*)")
 
 
 def run(f: Path, timeout: int) -> dict:

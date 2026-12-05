@@ -30,7 +30,10 @@ attribute [minirust_unfold]
   -- the allocation list: push/set unfold to `ofArray` of the updated array; `ofArray` itself stays
   -- folded (its cached top is never computed in proofs)
   AllocList.push AllocList.set AllocList.ofArray_arr
-  BasicMemory.allocDistr BasicMemory.allocHint BasicMemory.allocHintMix ConcurrentMemory.deallocate BasicMemory.deallocate
+  -- `allocHint` stays folded: it is only advice for the test oracle, a proof never needs its value
+  -- (the whole oracle answer becomes a variable, `minirust_gen_picks`), and unfolded it holds the
+  -- previous allocation's address, i.e. the previous answer, so the answers nest in each other
+  BasicMemory.allocDistr ConcurrentMemory.deallocate BasicMemory.deallocate
   ConcurrentMemory.store BasicMemory.store ConcurrentMemory.load BasicMemory.load
   ConcurrentMemory.deinit ConcurrentMemory.dereferenceable
   ConcurrentMemory.retag_ptr ConcurrentMemory.end_call Memory.signed_dereferenceable
@@ -603,6 +606,17 @@ def omegaFactsFor (p : Expr) : MetaM (Array Expr) := do
         changed := true
   return cands.filterMap fun (h, _) => if taken.contains h then some (mkFVar h) else none
 
+/-- Append `line` to the file named by `MINIRUST_PROFILE_FILE`, if set, at once: Lean shows
+messages only when a declaration is done, so a run stopped by a time or memory limit
+(`scripts/capped.sh`) shows nothing; the file says how far it got. -/
+def profileAppend (line : String) : IO Unit := do
+  if let some path ← IO.getEnv "MINIRUST_PROFILE_FILE" then
+    try
+      let h ← IO.FS.Handle.mk path .append
+      h.putStrLn line
+      h.flush
+    catch _ => pure ()
+
 /-- Profile of the `omega` calls in one `minirust_exec` (`minirust.profileSteps`): calls that ran
 `omega`, how many succeeded, cache hits, nanoseconds in `omega`. Reset with `omegaFacts`. -/
 initialize omegaStats : ThreadRef (Nat × Nat × Nat × Nat) ← ThreadRef.new (0, 0, 0, 0)
@@ -703,6 +717,9 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
   omegaCache.modify (·.insert p r)
   omegaMemo.modify (·.insert key r)
   let dt := (← IO.monoNanosNow) - t0
+  if dt ≥ 1000000000 then
+    profileAppend s!"MINIRUST_OMEGA_SLOW {dt / 1000000} ms (facts {(tF - t0) / 1000000} ms) \
+      n={factVars.size} ok={r.isSome} {(← Meta.ppExpr p).pretty 100000 |>.take 300}"
   if minirust.traceOmega.get (← getOptions) then
     IO.eprintln s!"OMEGA {dt / 1000000} ms (facts {(tF - t0) / 1000000} ms) n={factVars.size} \
       ok={r.isSome} {(← Meta.ppExpr p).pretty 100000 |>.take 200}"

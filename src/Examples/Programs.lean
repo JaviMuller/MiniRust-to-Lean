@@ -54,4 +54,14 @@ minirust_program maxTwiceProg from "rust/max_twice.json" abstracting 1001 as a, 
 -- `rust/int2ptr.rs`: exposes `&x`, casts the address back to a pointer, prints `*p`.
 minirust_program int2ptrProg from "rust/int2ptr.json" abstracting 1001 as v
 
+-- Inputs of any size (`docs/PLAN-VG-SUPPORT.md`, part C; `MiniRustLean.Proof.Slice`).
+-- `rust/sum_slice.rs`: the wrapping sum of `static INPUT: &[i64]` with an index loop.
+-- `Examples.Slice.SumSlice` replaces its two globals (the slice reference and the elements) by
+-- those of any list `xs`.
+minirust_program sumSlice0 from "rust/sum_slice.json"
+-- `rust/swap_slice.rs`: VE-0185 `swap` as its algorithm (both elements read, then both written)
+-- on `static mut INPUT: &mut [i64]` with indices `static I`, `J`. `Examples.Slice.SwapSlice`
+-- replaces its globals (slice reference, elements, `I`, `J`) by those of any `xs`, `i`, `j`.
+minirust_program swapSlice0 from "rust/swap_slice.json"
+
 end MiniRust.Examples

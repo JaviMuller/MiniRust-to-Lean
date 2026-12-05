@@ -1,5 +1,7 @@
 import Lean
 import MiniRustLean.Proof.Exec
+import MiniRustLean.Proof.Total
+import MiniRustLean.Proof.SignedDecode
 import MiniRustLean.Proof.SimpSet
 
 /-!
@@ -26,7 +28,9 @@ open Lean Meta Elab Tactic
 def isPick (e : Expr) : Bool :=
   e.isAppOfArity ``MiniRust.Oracle.pick 5 && !e.hasLooseBVars
 
-/-- An oracle answer in `e` whose arguments contain no other oracle answer. -/
+/-- An oracle answer in `e` whose arguments contain no other oracle answer. (`Expr.find?` is
+native code with a cache of visited subterms: a search per level of nesting is cheaper than one
+traversal written in Lean, which runs interpreted in a proof file: measured 2026-12-05.) -/
 partial def innermostPick (e : Expr) : Option Expr := do
   let p ← e.find? isPick
   for a in p.getAppArgs do
@@ -67,10 +71,31 @@ def genOnePick (g : MVarId) : MetaM (Option MVarId) := g.withContext do
         break
   let some p := found | return none
   let deps ← hyps.filterM fun h => return ((← instantiateMVars (← h.getType)).find? (· == p)).isSome
+  let name ← pickName p
+  let depDecls ← deps.mapM (·.getDecl)
+  if ← depDecls.allM fun d => return !d.isLet && (← isProp d.type) then
+    -- Fast path: the hypotheses that mention `p` are propositions, so nothing in the context
+    -- depends on them. The new goal `∀ x, T₁[x] → … → Tₙ[x] → tgt[x]` lives in the context
+    -- without them, and is applied to `p` and their proofs. (`revert` would check every later
+    -- hypothesis for dependencies, a traversal of each one per answer: with the memory terms of
+    -- `noOverlap` facts, most of the time of `Machine.init` in a program with many functions.)
+    let lctx := deps.foldl (fun l h => l.erase h) (← getLCtx)
+    let newType ← withLocalDeclD name (mkConst ``Int) fun x => do
+      let r (e : Expr) : Expr := e.replace fun e => if e == p then some x else none
+      let t' := r tgt
+      let types ← depDecls.mapM fun d => return r (← instantiateMVars d.type)
+      if (t'.find? (· == p)).isSome || types.any (fun ty => (ty.find? (· == p)).isSome) ||
+          !(t'.containsFVar x.fvarId! || types.any (·.containsFVar x.fvarId!)) then
+        throwError "minirust_gen_picks: could not abstract the oracle answer{indentExpr p}"
+      withLocalDeclsDND (depDecls.zipWith (fun d ty => (d.userName, ty)) types) fun hs =>
+        mkForallFVars (#[x] ++ hs) t'
+    let ng ← mkFreshExprMVarAt lctx (← getLocalInstances) newType .syntheticOpaque (← g.getTag)
+    g.assign (mkAppN ng (#[p] ++ deps.map mkFVar))
+    let (_, g') ← ng.mvarId!.introNP (deps.size + 1)
+    return some g'
   let (_, g) ← g.revert deps (preserveOrder := true)
   g.withContext do
     let t ← instantiateMVars (← g.getType)
-    let name ← pickName p
     let newType ← withLocalDeclD name (mkConst ``Int) fun x => do
       let t' := t.replace fun e => if e == p then some x else none
       if (t'.find? (· == p)).isSome || !(t'.containsFVar x.fvarId!) then
@@ -81,12 +106,20 @@ def genOnePick (g : MVarId) : MetaM (Option MVarId) := g.withContext do
     let (_, g') ← ng.mvarId!.introNP (deps.size + 1)
     return some g'
 
-/-- Generalise every oracle answer, innermost first. -/
+/-- Generalise every oracle answer, innermost first. With `minirust.profileSteps`, the time of
+each one goes to `MINIRUST_PROFILE_FILE` (`MiniRust.Simprocs.profileAppend`). -/
 def genPicks (g : MVarId) (fuel : Nat := 10000) : MetaM MVarId := do
   match fuel with
   | 0 => throwError "minirust_gen_picks: too many oracle answers"
   | fuel + 1 =>
-    match ← genOnePick g with
+    let t0 ← IO.monoNanosNow
+    let r ← genOnePick g
+    if (← getOptions).getBool `weak.minirust.profileSteps || (← getOptions).getBool `minirust.profileSteps then
+      if let some g' := r then
+        let n ← g'.withContext do return (← getLCtx).getFVarIds.size
+        MiniRust.Simprocs.profileAppend
+          s!"MINIRUST_GENPICK {((← IO.monoNanosNow) - t0) / 1000000} ms, {n} locals"
+    match r with
     | some g' => genPicks g' fuel
     | none => return g
 
@@ -197,6 +230,16 @@ def dataIteCond? (e : Expr) (known : Array Expr) : Option Expr :=
       !c.hasLooseBVars && !c.hasMVar && !known.contains c && !known.contains (mkNot c)
   (e.find? isCand).map (·.getArg! 1)
 
+/-- The resident memory of this process in MB (`/proc/self/statm`, 4 KiB pages; 0 where
+unavailable): for `minirust.profileSteps`, to find the steps whose terms blow up. -/
+def residentMB : IO Nat := do
+  try
+    let s ← IO.FS.readFile "/proc/self/statm"
+    match (s.splitOn " ")[1]? with
+    | some pages => return pages.toNat! * 4096 / 1048576
+    | none => return 0
+  catch _ => return 0
+
 /-- Symbolic execution of the goal (`minirust_simp`), with the goal's hypotheses available to
 the `omega`-backed simprocs (`MiniRust.Simprocs.omegaFacts`). -/
 elab "minirust_exec" : tactic => withMainContext do
@@ -250,6 +293,9 @@ elab "minirust_exec" : tactic => withMainContext do
       | rw [MiniRust.stepBody_terminator (hend := rfl)]))
   try evalTactic tac
   catch _ => pure ()
+  if profile then
+    MiniRust.Simprocs.profileAppend s!"MINIRUST_EXEC_START goal {size} nodes, rss {← residentMB} MB, \
+      step {desc}, {hyps.size} hypotheses, {((← IO.monoNanosNow) - t0) / 1000000} ms before simp"
   -- The `omega` facts and cache of this step (per thread: `ThreadRef`).
   do
     let t0 ← IO.monoNanosNow
@@ -271,7 +317,10 @@ elab "minirust_exec" : tactic => withMainContext do
       MiniRust.Simprocs.omegaCache.set {}
     if profile then
       let (c, ok, h, t) ← MiniRust.Simprocs.omegaStats.get
-      logInfo m!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes, step {desc}, omega {c} calls ({ok} proved, {h} cached) {t / 1000000} ms"
+      let rss ← residentMB
+      let line := s!"MINIRUST_EXEC {((← IO.monoNanosNow) - t0) / 1000000} ms, goal {size} nodes, rss {rss} MB, step {desc}, omega {c} calls ({ok} proved, {h} cached) {t / 1000000} ms"
+      logInfo line
+      MiniRust.Simprocs.profileAppend line
 
 /-- Whether symbolic execution of a step is stuck: the goal still contains interpreter code
 (`MachineM.run'`/`MachineM.bindK`). -/
@@ -418,6 +467,12 @@ initial machine (continue with `minirust_xstep`, then a loop invariant). -/
 macro "minirust_init_exec" : tactic =>
   `(tactic| (minirust_exec; minirust_branches))
 
+/-- Symbolically execute `Machine.init` in a `totalCorrect_of_init` / `TotallyCorrect.of_init`
+goal: leaves `Ends o Q m` (`Reaches` without a target) for the initial machine, which
+`minirust_step` / `minirust_run` then execute (`Reaches.step`) to the end of the run. -/
+macro "minirust_init_total" : tactic =>
+  `(tactic| (minirust_exec; minirust_branches))
+
 /-- One `Machine.step` of an `Exec o (· = m) Q` goal (`Exec.step`). -/
 macro "minirust_xstep" : tactic =>
   `(tactic| (refine Exec.step ?_; minirust_exec_split; minirust_branches))
@@ -538,7 +593,12 @@ elab "minirust_step" : tactic => do
     return (← getLCtx).foldl (init := ({} : Std.HashSet FVarId)) fun s d => s.insert d.fvarId
   setGoals [g]
   let s ← saveState
-  evalTactic (← `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches_open)))
+  -- `Leads` (partial correctness) or `Reaches` (total, `Proof/Total.lean`): the same step.
+  let tgt0 := (← instantiateMVars (← g.getType)).consumeMData
+  if tgt0.isAppOf ``Reaches || tgt0.isAppOf ``Ends then
+    evalTactic (← `(tactic| (refine Reaches.step ?_; minirust_exec_split; minirust_branches_open)))
+  else
+    evalTactic (← `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches_open)))
   -- A step stuck on a prediction of `int2ptr`: one case per candidate (and one out of range).
   let mut afterPredict := #[]
   for g' in ← getGoals do
@@ -559,7 +619,8 @@ elab "minirust_step" : tactic => do
   for g' in ← getGoals do
     if ← g'.isAssigned then continue
     let tgt ← instantiateMVars (← g'.getType)
-    if tgt.consumeMData.isAppOf ``Leads then
+    if tgt.consumeMData.isAppOf ``Leads || tgt.consumeMData.isAppOf ``Reaches
+        || tgt.consumeMData.isAppOf ``Ends then
       let new ← g'.withContext do
         (← getLCtx).foldlM (init := #[]) fun acc d => do
           if d.isImplementationDetail || before.contains d.fvarId then return acc

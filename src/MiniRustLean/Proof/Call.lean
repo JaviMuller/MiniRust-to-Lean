@@ -149,6 +149,13 @@ theorem Leads.call {o : Oracle} {I R : Machine BasicMemory → Prop}
     Leads o I Q m :=
   Leads.bind (summary.mono (fun _ h => h) (fun _ _ h => h.elim)) after
 
+/-- The total call rule: a total summary up to `R`, then the caller's continuation. -/
+theorem Reaches.call {o : Oracle} {I R : Machine BasicMemory → Prop}
+    {Q : Outcome → Machine BasicMemory → Prop} {m : Machine BasicMemory}
+    (summary : Reaches o R (fun _ _ => False) m) (after : ∀ m', R m' → Reaches o I Q m') :
+    Reaches o I Q m :=
+  Reaches.bind (summary.mono (fun _ h => h) (fun _ _ h => h.elim)) after
+
 /-- Dead allocations hold no heap memory (the leak check at the end of the program). -/
 theorem CallExit.junk_noHeap {junk : List Allocation}
     (h : ∀ a ∈ junk, a.live = false ∧ a.kind = .Stack) :
@@ -161,7 +168,7 @@ theorem CallExit.junk_noHeap {junk : List Allocation}
 callee's frame is on top, its `k` entry allocations are the last ones): apply the summary `h`
 (applied to the arguments that the machine does not determine, e.g. the argument values and the
 side conditions on them), and continue from each machine in which the callee has returned:
-`Leads.bind`. The summary's side conditions about the machine (`pre.length = k`, `RetSlot`,
+`Leads.bind` (or, for a total summary on a `Reaches` goal, `Reaches.call`). The summary's side conditions about the machine (`pre.length = k`, `RetSlot`,
 facts about addresses) are closed by `rfl`, `simp`, an assumption or `omega`. The continuation's
 context gets (with inaccessible names) the call's junk allocations, the accesses and the choice
 counter, the fact that the junk is dead, and its consequence for the leak check at the end of
@@ -176,7 +183,7 @@ syntax "minirust_call " term " entering " num : tactic
 macro_rules
   | `(tactic| minirust_call $h entering $k) => `(tactic| (
       minirust_split_allocs $k
-      apply Leads.call
+      first | apply Leads.call | apply Reaches.call
       case summary =>
         apply $h <;> first
           | rfl
@@ -193,7 +200,7 @@ macro_rules
 /-- Close a summary's proof at the callee's return: the machine is the `CallExit` machine (the
 junk is the callee's allocations, all dead). -/
 macro "minirust_return" : tactic => `(tactic| (
-    refine Leads.here (M := BasicMemory) ?_
+    first | refine Leads.here (M := BasicMemory) ?_ | refine Reaches.here (M := BasicMemory) ?_
     unfold CallExit
     refine ⟨_, _, _, ?_, rfl⟩
     first

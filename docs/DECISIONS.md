@@ -674,3 +674,53 @@ Template:
 - M12 needs no patch: for rustc-ui tests that set `rustc-env`, the exporter runs `minimize` with
   `MINIMIZE_BUILD_SYSROOT=off` and the prebuilt `--sysroot`, so the variables reach only the
   translated crate.
+
+## 2026-12-05: minimize provides missing functions as MiniRust code (patches 11-13)
+
+`docs/PLAN-VG-SUPPORT.md`, part A (Javier: go with the recommended options). The allocator
+functions, the memory intrinsics, the hint and bit intrinsics and Miri's
+`miri_promise_symbolic_alignment` are provided by `minimize` as ordinary MiniRust functions
+(`shims.rs`) built from existing operations and intrinsics, not as new spec operations. **Why:**
+the maintainer's direction on #202 ("without having to hard-code that into the spec itself") and
+on #12 (copy, copy_nonoverlapping, compare_bytes "can probably be implemented as regular MiniRust
+functions"); the spec, the JSON format and `interp` stay unchanged, so nothing is added to the
+trusted port. Details:
+- Untyped copies move bytes as one-byte unions, so uninitialised bytes and provenance are kept.
+- Preconditions of the intrinsics (alignment, non-null unless nothing is accessed, size
+  overflow, overlap) are checked with `Assume`: UB, with the message of `Assume`.
+- `is_val_statically_known` is `false` (always a correct answer).
+- A program with its own `#[global_allocator]` is rejected (the shim would forward to it).
+- Found on the way: M14 (drop of an unsized place, patch 14), and that `{:x}`/`{:?}` formatting
+  is UB in MiniRust (`core::fmt` calls formatters through `fn(NonNull<()>, …)` transmuted from
+  `fn(&T, …)`, which `check_abi_compatibility` rejects; its FIXME says `repr(transparent)` is not
+  modelled): a documented deviation of the spec from Rust, not a bug.
+
+## 2026-12-05: Total correctness (`Proof/Total.lean`)
+
+Plan part B. Javier, question 2: "every real run is ok": a run whose oracle answers a `pick`
+outside what the spec allows (`noBehavior`) is vacuous, as in partial correctness.
+- `TotallyCorrect M params prog Q := ∀ o, ∃ N, ∀ fuel ≥ N, TotalCorrect Q (interp … fuel prog o)`,
+  with `TotalCorrect Q r := r.1 ≠ outOfFuel ∧ (noBehavior ∨ Q r.1 r.2)`.
+- `Reaches o I Q m` is the inductive twin of `Leads` (constructors `here`, `next`, `stop`;
+  `Reaches.step` in `AfterStepT` form, so `minirust_step` executes `Reaches` and `Leads` goals the
+  same way). `AfterStepT`/`OutcomeOkT` do not accept `outOfFuel` (only `runSteps` throws it), so
+  no theorem about `Machine.step` is needed.
+- Rules: `bind`/`call` (total summaries), `mono`, `toLeads` (total implies partial), loop rules
+  with a variant (`Reaches.cycle` on a measure of the machine; `Reaches.cycleEx`/`Ends.cycleEx`
+  with the invariant `∃ x, P x m` and a measure on `x`, e.g. the iteration count). Recursion: a
+  total summary proved by induction on the argument.
+- Entry: `totalCorrect_of_init`, `TotallyCorrect.of_init` (fuel monotonicity for "every larger
+  fuel"); tactic `minirust_init_total`.
+- Examples (`src/Examples/Total/`): `max3_total`, `heap_total`, `sumTo_total` (recursion),
+  `factorial_total` (loop, variant `n - j`). The partial-correctness proofs are unchanged.
+
+## 2026-12-05: Signed integer decode as a pre-rewrite (`Proof/SignedDecode.lean`)
+
+Loads of symbolic signed integers were decoded byte by byte with an `omega` call per byte, which
+made a loop over a slice unprovable in practice (`docs/PERFORMANCE.md`, "Signed integer loads in
+one rewrite"). The fix is proof-layer only: one lemma per signed width that rewrites the whole
+decode fold before `simp` enters it (`↓`), plus one lemma per width that removes the `emod` under
+the type's bounds. The decode is not specialized to the measured programs: there is one lemma per
+width. `interp` and the spec port are unchanged. Pre-rewrites are tried at every node, so the
+change was gated on the example benchmark: no proof got slower, total −1%. Javier: a longer
+library build is acceptable when the proofs get faster.

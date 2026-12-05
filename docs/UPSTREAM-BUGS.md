@@ -40,6 +40,7 @@ deviation. None is a spec bug and none is documented. Issues and PRs are on
 | M12 | not reported | | rustc test-only variable; workaround on this side |
 | M13 | [#209](https://github.com/minirust/minirust/issues/209) (existing) | | same program, reported by the maintainer |
 | M14 | not reported yet | | found 2026-12-05; local fix `patches/minimize/14-M14-drop-unsized-place.patch` |
+| S1 formatting UB (`repr(transparent)` ABI) | not reported yet | | known spec FIXME; blocks `to_string`/`format!` of runtime values |
 | Q1 overlapping assignment | not raised | | the MIR rule itself is unsettled (rust-lang/rust#68364) |
 | Q2 read-only statics | not raised | | Tree Borrows already reports it |
 | Q3 `SetDiscriminant` niche | [#178](https://github.com/minirust/minirust/issues/178) (existing) | | |
@@ -261,6 +262,31 @@ deviation. None is a spec bug and none is documented. Issues and PRs are on
 
 No confirmed bug. The interpreter port reads every line of the spec and turns every spec panic
 into `Outcome.specPanic` (`docs/DEVIATIONS.md`). No well-formed test has reached one.
+
+### S1. Formatting a runtime value is UB: `repr(transparent)` is not ABI-compatible (known spec gap)
+
+- **Symptom:** UB "call ABI violation: argument types are not compatible" on valid programs
+  that format a value at run time: `x.to_string()`, `format!("{}", x)`, `format!("{:?}", v)`.
+  `minirun` and `interp` agree (the port is faithful). A literal argument is fine
+  (`format!("{}", 7)`), since rustc inlines it into the string and calls no formatter.
+- **Evidence:** idiom probes `display_format`, `debug_format`, `to_string_format`
+  (`tools/idiom-probes/`, 2026-12-05). No suite test showed it in the last exports because
+  `core::fmt` was out of reach before patch 13 (bit intrinsics). Expect it in many suite tests
+  at the next re-export (plan A6).
+- **Cause:** `core::fmt::rt::ArgumentType::Placeholder` (rust-src at `f53b654a8`,
+  `core/src/fmt/rt.rs`) stores `formatter: unsafe fn(NonNull<()>, &mut Formatter<'_>) -> Result`,
+  transmuted from `fn(&T, &mut Formatter<'_>) -> Result`, and calls it with a `NonNull<()>`.
+  Rust guarantees this is ABI-compatible (`NonNull` is `repr(transparent)` over a pointer), and
+  Miri accepts it. The spec's `check_abi_compatibility` (`spec/lang/step/terminators.md`)
+  compares a `Tuple` (the struct `NonNull`) with a `Ptr` (`&T`) and says no. Its own FIXME
+  says: "we do not reflect `repr(transparent)`, let alone `Option<&T>` being compatible with
+  `*const T`".
+- **Fix (upstream's choice):** in the spec, treat a struct whose only non-1-ZST field is `T` as
+  ABI-compatible with `T` (Rust's rule for `repr(transparent)`; the type would need to record
+  the attribute, or MiniRust accepts every such struct). A spec change, so it would be ported
+  to Lean after upstream accepts it. No minimize workaround is planned.
+- **Upstream:** no existing issue (searched 2026-12-05). Not reported (one or two
+  issues at a time, after the open ones are resolved).
 
 Open questions, which are semantic choices to raise as *issues*, not bugs. MiniRust and Miri
 disagree on these, and the Rust reference arguably sides with Miri:

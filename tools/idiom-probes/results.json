@@ -1,0 +1,618 @@
+[
+ {
+  "name": "array_for_by_value",
+  "native": "ok",
+  "blockers": [
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<i64, 3>::unsize_mut",
+   "ty:custom-dst": "<std::array::IntoIter<i64, 3> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/ty.rs:73:18: encountered unimplemented unsized type: std::array::iter::iter_inner::PolymorphicIter<[std::mem::MaybeUninit<i64>]>"
+ },
+ {
+  "name": "array_iter_2d",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "assert_eq",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "binary_search",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "binaryheap",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics"
+  ],
+  "at": {
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_sub`"
+ },
+ {
+  "name": "bit_ops",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "box_list",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "box_tree",
+  "native": "ok",
+  "blockers": [
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<i64, 3>::unsize_mut",
+   "ty:custom-dst": "<std::array::IntoIter<i64, 3> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/ty.rs:73:18: encountered unimplemented unsized type: std::array::iter::iter_inner::PolymorphicIter<[std::mem::MaybeUninit<i64>]>"
+ },
+ {
+  "name": "box_tree_no_array",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "btreemap",
+  "native": "ok",
+  "blockers": [
+   "box-aggregate"
+  ],
+  "at": {
+   "aggregate:box": "std::boxed::Box::<std::mem::MaybeUninit<alloc::collections::btree::node::LeafNode<i64, i64>>>::from_raw_in"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:183:26: Invalid aggregate type: Ptr(Box { pointee: PointeeInfo { layout: Sized(Size(192 bytes), Align(8 bytes)), inhabited: true, unsafe_cells: S"
+ },
+ {
+  "name": "btreeset",
+  "native": "ok",
+  "blockers": [
+   "box-aggregate"
+  ],
+  "at": {
+   "aggregate:box": "std::boxed::Box::<std::mem::MaybeUninit<alloc::collections::btree::node::LeafNode<i64, alloc::collections::btree::set_val::SetValZST>>>::from_raw_in"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:183:26: Invalid aggregate type: Ptr(Box { pointee: PointeeInfo { layout: Sized(Size(104 bytes), Align(8 bytes)), inhabited: true, unsafe_cells: S"
+ },
+ {
+  "name": "char_ops",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "checked_arith",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics"
+  ],
+  "at": {
+   "intrinsic:saturating_add": "core::num::<impl i64>::saturating_add"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+ },
+ {
+  "name": "chunks_split",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics"
+  ],
+  "at": {
+   "intrinsic:saturating_add": "core::num::<impl usize>::saturating_add"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+ },
+ {
+  "name": "closures_dyn",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "debug_format",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "fatal error: UB: call ABI violation: argument types are not compatible",
+  "interp": "fatal error: UB: call ABI violation: argument types are not compatible"
+ },
+ {
+  "name": "display_format",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "fatal error: UB: call ABI violation: argument types are not compatible",
+  "interp": "fatal error: UB: call ABI violation: argument types are not compatible"
+ },
+ {
+  "name": "display_format_literal",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "hashmap",
+  "native": "ok",
+  "blockers": [
+   "box-aggregate",
+   "closure-fn-ptr",
+   "const-fn-ptr",
+   "custom-dst",
+   "os-ffi",
+   "std-atomics",
+   "thread-local"
+  ],
+  "at": {
+   "aggregate:box": "std::boxed::Box::<std::io::error::Custom>::from_raw_in",
+   "cast:ClosureFnPointer": "hashbrown::raw::RawTable::<(i64, i64)>::reserve_rehash::<{closure@hashbrown::map::make_hasher<i64, i64, std::hash::RandomState>::{closure#0}}>",
+   "foreign-static:std::sys::random::linux::getrandom::getrandom::getrandom": "std::sys::random::linux::getrandom::getrandom",
+   "foreign:core::ffi::c_str::strlen::runtime::strlen": "core::ffi::c_str::strlen::runtime",
+   "foreign:libc::unix::abort": "std::sys::pal::unix::abort_internal",
+   "foreign:libc::unix::close": "<std::os::fd::OwnedFd as std::ops::Drop>::drop",
+   "foreign:libc::unix::fcntl": "std::sys::fs::unix::debug_assert_fd_is_open",
+   "foreign:libc::unix::linux_like::clock_gettime": "std::sys::pal::unix::time::Timespec::now",
+   "foreign:libc::unix::linux_like::linux::syscall": "std::sys::random::linux::getrandom::getrandom",
+   "foreign:libc::unix::linux_like::open64": "std::sys::fs::unix::File::open_c::{closure#0}",
+   "foreign:libc::unix::poll": "std::sys::random::linux::getrandom",
+   "foreign:libc::unix::read": "std::sys::fd::unix::FileDesc::read",
+   "foreign:libc::unix::write": "std::sys::fd::unix::FileDesc::write",
+   "foreign:std::sys::io::error::unix::errno_location": "std::sys::io::error::unix::errno",
+   "foreign:std::sys::io::error::unix::error_string::strerror_r": "std::sys::io::error::unix::error_string",
+   "global:fn-ptr": "std::hash::RandomState::new",
+   "global:type-id": "std::any::TypeId::of::<std::boxed::convert::<impl std::convert::From<std::string::String> for std::boxed::Box<(dyn std::error::Error + std::marker::Send + std::marker::Sync + 'a)>>::from::StringError>",
+   "intrinsic:atomic_cxchgweak": "std::sync::atomic::atomic_compare_exchange_weak::<u32>",
+   "intrinsic:atomic_load": "std::sync::atomic::atomic_load::<u8>",
+   "intrinsic:atomic_store": "std::sync::atomic::atomic_store::<u8>",
+   "intrinsic:atomic_xchg": "std::sync::atomic::atomic_swap::<u32>",
+   "rvalue:ThreadLocalRef": "std::hash::RandomState::new::KEYS::{constant#0}::{closure#1}",
+   "ty:custom-dst": "std::fs::File::open::<&str>"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:379:27: cast not supported: PointerCoercion(ClosureFnPointer(Unsafe))"
+ },
+ {
+  "name": "i128",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "isqrt_ilog",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "iter_chain_fold",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics"
+  ],
+  "at": {
+   "intrinsic:saturating_add": "core::num::<impl usize>::saturating_add",
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+ },
+ {
+  "name": "iter_combinators",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics"
+  ],
+  "at": {
+   "intrinsic:saturating_add": "core::num::<impl usize>::saturating_add"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+ },
+ {
+  "name": "iter_sorted_dedup_by",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics",
+   "const-union",
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
+   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new",
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
+   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
+ },
+ {
+  "name": "mem_swap_replace",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "minmax_cmp",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "option_result",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "panic_overflow",
+  "native": "ok",
+  "blockers": [
+   "box-aggregate",
+   "const-fn-ptr",
+   "panic-runtime",
+   "std-atomics",
+   "thread-local",
+   "unwind-terminate"
+  ],
+  "at": {
+   "aggregate:box": "std::boxed::Box::<dyn std::any::Any + std::marker::Send>::from_raw_in",
+   "foreign:std::panicking::__rust_panic_cleanup": "std::panicking::catch_unwind::cleanup",
+   "global:fn-ptr": "std::rt::panic_count::decrease",
+   "intrinsic:atomic_xsub": "std::sync::atomic::atomic_sub::<usize, usize>",
+   "rvalue:ThreadLocalRef": "std::rt::panic_count::LOCAL_PANIC_COUNT::{constant#0}::{closure#1}",
+   "term:UnwindTerminate": "std::panicking::catch_unwind::do_catch::<{closure@tools/idiom-probes/probes/panic_overflow.rs:3:74: 3:76}, i64>"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:356:17: Terminator not supported: terminate(abi)"
+ },
+ {
+  "name": "parse_int",
+  "native": "ok",
+  "blockers": [
+   "slice-pattern"
+  ],
+  "at": {
+   "proj:ConstantIndex": "core::num::<impl i64>::from_ascii_radix",
+   "proj:Subslice": "core::num::<impl i64>::from_ascii_radix"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:467:25: Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }"
+ },
+ {
+  "name": "println",
+  "native": "ok",
+  "blockers": [
+   "box-aggregate",
+   "const-fn-ptr",
+   "custom-dst",
+   "os-ffi",
+   "panic-runtime",
+   "slice-pattern",
+   "std-atomics",
+   "thread-local",
+   "uninhabited-enum",
+   "unwind-terminate"
+  ],
+  "at": {
+   "aggregate:box": "std::boxed::Box::<std::io::error::Custom>::from_raw_in",
+   "foreign-static:std::sys::thread_local::destructors::linux_like::register::__cxa_thread_atexit_impl": "std::sys::thread_local::destructors::linux_like::register",
+   "foreign-static:std::sys::thread_local::destructors::linux_like::register::__dso_handle": "std::sys::thread_local::destructors::linux_like::register",
+   "foreign:core::ffi::c_str::strlen::runtime::strlen": "core::ffi::c_str::strlen::runtime",
+   "foreign:libc::unix::abort": "std::sys::pal::unix::abort_internal",
+   "foreign:libc::unix::calloc": "std::sys::alloc::unix::<impl std::alloc::GlobalAlloc for std::alloc::System>::alloc_zeroed",
+   "foreign:libc::unix::free": "std::sys::alloc::unix::<impl std::alloc::GlobalAlloc for std::alloc::System>::dealloc",
+   "foreign:libc::unix::linux_like::clock_gettime": "std::sys::pal::unix::time::Timespec::now",
+   "foreign:libc::unix::linux_like::linux::syscall": "std::sys::pal::unix::futex::futex_wait",
+   "foreign:libc::unix::malloc": "std::sys::alloc::unix::<impl std::alloc::GlobalAlloc for std::alloc::System>::alloc",
+   "foreign:libc::unix::posix_memalign": "std::sys::alloc::unix::aligned_malloc",
+   "foreign:libc::unix::pthread_key_create": "std::sys::thread_local::key::unix::create",
+   "foreign:libc::unix::pthread_key_delete": "std::sys::thread_local::key::unix::destroy",
+   "foreign:libc::unix::pthread_setspecific": "std::sys::thread_local::key::unix::set",
+   "foreign:libc::unix::realloc": "std::sys::alloc::unix::<impl std::alloc::GlobalAlloc for std::alloc::System>::realloc",
+   "foreign:libc::unix::write": "std::sys::fd::unix::FileDesc::write",
+   "foreign:std::panicking::__rust_panic_cleanup": "std::panicking::catch_unwind::cleanup",
+   "foreign:std::sys::io::error::unix::errno_location": "std::sys::io::error::unix::errno",
+   "foreign:std::sys::io::error::unix::error_string::strerror_r": "std::sys::io::error::unix::error_string",
+   "global:fn-ptr": "std::io::stdio::print_to_buffer_if_capture_used",
+   "intrinsic:atomic_cxchg": "std::sync::atomic::atomic_compare_exchange::<u32>",
+   "intrinsic:atomic_cxchgweak": "std::sync::atomic::atomic_compare_exchange_weak::<u32>",
+   "intrinsic:atomic_fence": "std::sync::atomic::fence",
+   "intrinsic:atomic_load": "std::sync::atomic::atomic_load::<u8>",
+   "intrinsic:atomic_store": "std::sync::atomic::atomic_store::<u64>",
+   "intrinsic:atomic_xchg": "std::sync::atomic::atomic_swap::<u32>",
+   "intrinsic:atomic_xsub": "std::sync::atomic::atomic_sub::<usize, usize>",
+   "proj:ConstantIndex:from-end": "core::slice::<impl [u8]>::last",
+   "rvalue:ThreadLocalRef": "std::io::stdio::OUTPUT_CAPTURE::{constant#0}::{closure#0}",
+   "term:UnwindTerminate": "std::panicking::catch_unwind::do_catch::<{closure@std::rt::thread_cleanup::{closure#0}}, ()>",
+   "ty:custom-dst": "std::sys::io::error::unix::error_string",
+   "ty:enum:uninhabited-with-variants": "std::sync::OnceLock::<std::sync::ReentrantLock<std::cell::RefCell<std::io::LineWriter<std::io::stdio::StdoutRaw>>>>::get_or_try_init::<{closure@std::sync::OnceLock<std::sync::ReentrantLock<std::cell::RefCell<std::io::LineWriter<std::io::stdio::StdoutRaw>>>>::get_or_init<{closure@std::io::stdout::{closure#0}}>::{closure#0}}, !>"
+  },
+  "minimize": "FAIL: thread 'rustc' (354558) panicked at minimize/src/constant.rs:148:18:"
+ },
+ {
+  "name": "rc_refcell_list",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "rc_weak",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "slice_pattern",
+  "native": "ok",
+  "blockers": [
+   "slice-pattern"
+  ],
+  "at": {
+   "proj:ConstantIndex": "main::s",
+   "proj:Subslice": "main::s"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:467:25: Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }"
+ },
+ {
+  "name": "slice_sort_array",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics",
+   "const-union",
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
+   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new",
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
+   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
+ },
+ {
+  "name": "sort_by_key",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics",
+   "const-union",
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
+   "const:union": "core::slice::sort::stable::AlignedStorage::<(i64, u8), 4096>::new",
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
+   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
+ },
+ {
+  "name": "sort_unstable",
+  "native": "ok",
+  "blockers": [
+   "const-fn-ptr",
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
+   "const:fn-ptr": "core::slice::sort::unstable::quicksort::partition::<i64, {closure@core::slice::sort::unstable::quicksort::quicksort<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> bool {<i64 as std::cmp::PartialOrd>::lt}>::{closure#0}}>",
+   "global:fn-ptr": "core::slice::sort::unstable::quicksort::partition::<i64, {closure@core::slice::sort::unstable::quicksort::quicksort<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> bool {<i64 as std::cmp::PartialOrd>::lt}>::{closure#0}}>",
+   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:41:21: Function pointers are currently not supported"
+ },
+ {
+  "name": "string_build",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "string_chars",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "string_split_trim",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics",
+   "simd"
+  ],
+  "at": {
+   "intrinsic:saturating_add": "core::num::<impl usize>::saturating_add",
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
+   "intrinsic:simd_and": "<std::simd::Mask<i8, 16> as std::ops::BitAnd>::bitand",
+   "intrinsic:simd_bitmask": "std::simd::Mask::<T, N>::to_bitmask::to_bitmask_impl::<i8, u8, 8, 16>",
+   "intrinsic:simd_eq": "<std::simd::Simd<u8, 16> as std::simd::cmp::SimdPartialEq>::simd_eq",
+   "intrinsic:simd_or": "core::core_simd::masks::<impl core::core_simd::masks::sealed::Sealed for i8>::valid::<16>",
+   "intrinsic:simd_reduce_all": "core::core_simd::masks::<impl core::core_simd::masks::sealed::Sealed for i8>::valid::<16>",
+   "intrinsic:simd_shuffle": "<core::core_simd::swizzle::<impl std::simd::Simd<T, N>>::resize::Resize<16> as std::simd::Swizzle<8>>::concat_swizzle::<i8, 16>",
+   "intrinsic:simd_splat": "std::simd::Simd::<u8, 16>::splat"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `simd_eq`"
+ },
+ {
+  "name": "strings_sort_cmp",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics",
+   "const-union",
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
+   "const:union": "core::slice::sort::stable::AlignedStorage::<std::string::String, 4096>::new",
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
+   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
+ },
+ {
+  "name": "struct_derive",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "to_string_format",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "fatal error: UB: call ABI violation: argument types are not compatible",
+  "interp": "fatal error: UB: call ABI violation: argument types are not compatible"
+ },
+ {
+  "name": "traits_generics",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "vec2d",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "vec_extend_concat",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "vec_ops",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "vec_sort",
+  "native": "ok",
+  "blockers": [
+   "arith-intrinsics",
+   "const-union",
+   "custom-dst"
+  ],
+  "at": {
+   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
+   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new",
+   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
+   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
+ },
+ {
+  "name": "vec_with_capacity_pop",
+  "native": "ok",
+  "blockers": [
+   "slice-pattern"
+  ],
+  "at": {
+   "proj:ConstantIndex": "core::slice::<impl [i64]>::first",
+   "proj:ConstantIndex:from-end": "core::slice::<impl [i64]>::last"
+  },
+  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:467:25: Place Projection not supported: ConstantIndex { offset: 1, min_length: 1, from_end: true }"
+ },
+ {
+  "name": "vecdeque",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ },
+ {
+  "name": "while_loop_index",
+  "native": "ok",
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
+ }
+]

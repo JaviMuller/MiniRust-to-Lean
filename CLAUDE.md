@@ -103,6 +103,12 @@ scripts/check_constructs.sh                          spec-lemma audit: every con
 ## Commands
 
 ```bash
+# Every heavy command (lake build, lake env lean, exporters, coverage) runs capped, one at a time
+# (Javier, 2026-12-05: an uncapped proof run froze WSL):
+MEM=10G SECS=1800 scripts/capped.sh <cmd>     # systemd-run scope with MemoryMax, no swap, timeout
+MINIRUST_PROFILE_FILE=$PWD/build/prof.txt scripts/capped.sh lake env lean -Dweak.minirust.profileSteps=true F.lean
+                                  # per-step profile streamed to a file (time, goal size, rss, omega)
+
 # Lean
 lake update                       # first time only, after you write the lakefile (pins Mathlib v4.36.0)
 lake exe cache get                # fetch Mathlib build cache

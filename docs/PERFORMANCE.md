@@ -387,6 +387,78 @@ bytes halfway, 99% at the end; `two_pointers` 61% / 89%).
   machine whose caller allocations and dead `junk` are variables, which is what a function
   summary does (`Proof/Call.lean`); see `docs/PROGRESS.md`, Next.
 
+### Signed integer loads in one rewrite (2026-12-05)
+
+Found in the plan C pilot (`sum` over a slice of any length, `build/vg-wip/lean/SumSlice.lean`):
+one load of a symbolic `i64` took 110-122 s, and one loop iteration exhausted memory.
+- **Cause.** The value is stored as the bytes `UInt8.ofNat ((v % 2^64).toNat / 256^k % 256)`
+  and decoded by `Endianness.decode`: a `List.foldl` whose initial value is the sign test of the
+  top byte. `simp` decoded it byte by byte, asking the `omega` simprocs about every byte piece and
+  the sign. With the loop's dozens of address facts in the context, each call took over a
+  second. Unsigned decodes were already cheap (`reduceIntByteRecompose`, no `omega`).
+- **Change** (`Proof/SignedDecode.lean`, general: every signed width, 1/2/4/8/16 bytes, so `i8`
+  to `i128`, `isize` and signed enum discriminants): `decode_signedN_emod` is a pre-rewrite
+  (`[minirust_simps ↓]`) of the whole fold to `if 2^(N-1) ≤ v % 2^N then v % 2^N - 2^N else
+  v % 2^N`, with no hypothesis; `signedN_emod_of_bounds` turns that into `v` when `v` fits.
+  Unsigned integers, pointers, `bool`, `char` and composites (their fields decode with the same
+  lemmas) need nothing new.
+- **Measured.** Minimal `i64` load 5.6 → 0.59 s (`omega` 4.8 s → 35 ms); the pilot's loop
+  iteration ~100 s, slowest step 5.5 s, under 2.6 GB.
+- **No proof slower** (`bench_proofs.py --jobs 1`, both trees at the same time in one capped
+  scope; the baseline is a worktree without the import): total 508.2 → 503.2 s; `MaxTwice`
+  19.6 → 16.6 s, `Max3` 58.8 → 53.9 s, `Point` 23.1 → 22.0 s; `Assign Load` 80.6 → 71.7 s over
+  the 94 loads. One `Int2Ptr` `Call` step showed 23.6 s once. Rerun alone, both trees give
+  59.34 s of steps with a slowest step of 1.74 s, so that was noise. The full `lake build` took
+  more CPU (1155 s vs 670 s the same day, partly the 128-bit lemmas' own proofs). Javier,
+  2026-12-05: a longer library build is fine when the proofs get faster.
+- **Every type checked** (probe, `build/vg-wip/types/`: stores and reloads through
+  `id<T>` a symbolic value of every integer width, `isize`/`usize`, a struct, `Option<i64>`
+  and a `repr(isize)` enum with fields): proved, 290 steps, 379 s, at most 3.1 GB. No load
+  spends more than 0.35 s in `omega`. `Call` steps that copy a struct or enum argument spend
+  up to 1.09 s there, in about 190 small calls, with no per-byte blow-up. Loads and `Validate`
+  of `Option<i64>` and of the enum take 5-6 s against 2-3 s for the struct at a similar goal
+  size, outside `omega`: not looked into yet.
+- The profiler line now also gives the resident memory (`rss … MB`), and with
+  `MINIRUST_PROFILE_FILE` set it is also appended to that file at once, so a run killed by its
+  memory or time cap (`scripts/capped.sh`) still leaves its profile.
+
+### `Machine.init` with many functions (2026-12-05)
+
+Found with `slice::swap` (VE-0185 through `ptr::swap`): 48 functions, because std's `ub_checks`
+precondition helpers are compiled in. `minimize` takes `UbChecks` from the session, which is on in
+debug builds. Init did not finish in 10 minutes. VE-0185 is now translated as its algorithm
+(3 functions, see `src/Examples/Slice/SwapSlice.lean`), but `Box`/`Vec` programs will have as many
+functions. Measured on synthetic programs of N empty functions
+(`build/vg-wip/initscale/gen.sh N`), init alone, `lake env lean` with `-Dprofiler=true`:
+
+| N | before | `gen_picks` without `revert` | + `allocHint` folded (final) |
+| --- | --- | --- | --- |
+| 16 | init `simp` 2.6 s | | |
+| 32 | `simp` 12.5 s, `gen_picks` 25.5 s | `gen_picks` 5.0 s, wall 32.8 s | `simp` 8.4 s, `gen_picks` 3.4 s, kernel 6.4 s, wall 27.8 s |
+| 48 | `simp` 55 s | `simp` 45 s, `gen_picks` 17.7 s, kernel 20 s, wall 113 s | `simp` 36-44 s, `gen_picks` 12.6 s, kernel 21 s, wall 92-102 s |
+
+- **`gen_picks` (`Proof/Tactic.lean`).** It abstracts each oracle answer by reverting the
+  hypotheses that mention it. `revert` checks every later hypothesis for dependencies, and the
+  `noOverlap` facts each contain the whole memory: 21.7 of 24.5 s at N = 32 (timed per phase).
+  When those hypotheses are propositions (always, in practice), the new goal
+  `∀ x, T₁[x] → … → tgt[x]` is now built directly in the context without them. `revert` stays as
+  the fallback. A single post-order `innermostPick` was tried and dropped. It had no effect on
+  init, and it made `gen_picks` 0.2 → 5.8 s on `max3`: a traversal written in Lean runs
+  interpreted in a proof file, while the native `Expr.find?` caches visited subterms.
+- **`allocHint` stays folded** (removed from `minirust_unfold`). It is advice for the test oracle;
+  a proof never needs its value, because the whole answer becomes a variable. Unfolded, it holds
+  the previous allocation's address, so each answer contained the previous one twice (hint and
+  predicate) and `simp` recomputed it per allocation.
+- **Still open:** the init `simp` call and kernel checking grow about as N^2.5. The cause is
+  not found yet: `set_option diagnostics true` does not finish even at N = 16.
+- Profiling of runs that are stopped by a limit: with `MINIRUST_PROFILE_FILE`, `minirust_exec`
+  also writes a `MINIRUST_EXEC_START` line before its `simp` call, `gen_picks` one
+  `MINIRUST_GENPICK` line per answer, and every `omega` call over 1 s a `MINIRUST_OMEGA_SLOW`
+  line with its proposition.
+- **No proof slower** (same-time A/B of the 16 example proofs, and the closest ones run alone
+  twice): every file's steps 2-10% faster; `MaxTwice` alone 26.5/26.3 → 25.4/25.8 s CPU, `Max`
+  13.8/13.7 → 13.7/12.6 s.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a
