@@ -116,6 +116,7 @@ def write_manifest(entries: list[dict], args, reference_jobs: int) -> None:
         "reference_jobs": reference_jobs,
         "repo_commit": rev.stdout.strip() or None,
         "minirust_commit": pins["minirust"]["commit"],
+        "minimize_patches": mr.minimize_patches(),
         "rust_toolchain": mr.toolchain(),
         "target": ui.TARGET_TRIPLE,
         "notes": ("Programs with a fn main, run as binaries. Expected results are the native "

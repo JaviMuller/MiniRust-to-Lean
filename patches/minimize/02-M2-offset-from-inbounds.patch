@@ -1,0 +1,86 @@
+# minimize: make ptr_offset_from check that the pointers are in bounds
+#
+# docs/UPSTREAM-BUGS.md M2. Upstream (https://github.com/minirust/minirust): issue #307 (a question), PR #308.
+# Patch 02 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+index 094388e..1334546 100644
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -531,7 +531,7 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+ 
+                 // Compute distance in bytes.
+                 let offset_bytes = ValueExpr::BinOp {
+-                    operator: BinOp::PtrOffsetFrom { inbounds: false, nonneg: unsigned },
++                    operator: BinOp::PtrOffsetFrom { inbounds: true, nonneg: unsigned },
+                     left: GcCow::new(l),
+                     right: GcCow::new(r),
+                 };
+diff --git a/tooling/minimize/tests/ub/ptr_offset_from_different_allocs.rs b/tooling/minimize/tests/ub/ptr_offset_from_different_allocs.rs
+new file mode 100644
+index 0000000..d88cbad
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ptr_offset_from_different_allocs.rs
+@@ -0,0 +1,8 @@
++fn main() {
++    let a = 0u8;
++    let b = 0u8;
++    unsafe {
++        // The pointers are derived from different allocations: UB.
++        (&raw const a).offset_from(&raw const b);
++    }
++}
+diff --git a/tooling/minimize/tests/ub/ptr_offset_from_different_allocs.stderr b/tooling/minimize/tests/ub/ptr_offset_from_different_allocs.stderr
+new file mode 100644
+index 0000000..97520ab
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ptr_offset_from_different_allocs.stderr
+@@ -0,0 +1 @@
++fatal error: UB: dereferencing pointer outside the bounds of its allocation
+diff --git a/tooling/minimize/tests/ub/ptr_offset_from_different_ints.rs b/tooling/minimize/tests/ub/ptr_offset_from_different_ints.rs
+new file mode 100644
+index 0000000..a3b2a5a
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ptr_offset_from_different_ints.rs
+@@ -0,0 +1,12 @@
++use std::ptr;
++
++fn main() {
++    let p1 = ptr::without_provenance::<u8>(10);
++    let p2 = ptr::without_provenance::<u8>(11);
++    unsafe {
++        // Pointers with the same address are fine, even without provenance.
++        p1.offset_from(p1);
++        // Different addresses without provenance: UB.
++        p1.offset_from(p2);
++    }
++}
+diff --git a/tooling/minimize/tests/ub/ptr_offset_from_different_ints.stderr b/tooling/minimize/tests/ub/ptr_offset_from_different_ints.stderr
+new file mode 100644
+index 0000000..866b22a
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ptr_offset_from_different_ints.stderr
+@@ -0,0 +1 @@
++fatal error: UB: dereferencing pointer without provenance
+diff --git a/tooling/minimize/tests/ub/ptr_offset_from_oob.rs b/tooling/minimize/tests/ub/ptr_offset_from_oob.rs
+new file mode 100644
+index 0000000..9e6e3a8
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ptr_offset_from_oob.rs
+@@ -0,0 +1,8 @@
++fn main() {
++    let data = [0u8; 1];
++    let ptr = data.as_ptr();
++    unsafe {
++        // The range between the pointers is not in bounds of `data`: UB.
++        ptr.wrapping_add(4).offset_from(ptr);
++    }
++}
+diff --git a/tooling/minimize/tests/ub/ptr_offset_from_oob.stderr b/tooling/minimize/tests/ub/ptr_offset_from_oob.stderr
+new file mode 100644
+index 0000000..97520ab
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ptr_offset_from_oob.stderr
+@@ -0,0 +1 @@
++fatal error: UB: dereferencing pointer outside the bounds of its allocation

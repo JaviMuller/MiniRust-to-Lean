@@ -1,0 +1,604 @@
+# minimize: provide the memory intrinsics copy_nonoverlapping (also MIR's CopyNonOverlapping
+# statement), copy, write_bytes, compare_bytes and typed_swap_nonoverlapping as MiniRust functions
+#
+# docs/PLAN-VG-SUPPORT.md A2 (feature mem-intrinsics). Not a bug: a missing feature (minimize:
+# "unsupported Rust intrinsic copy", "NonDivergingIntrinsic not supported: CopyNonOverlapping").
+# Byte loops over one-byte unions (they keep uninitialised bytes and provenance), with the
+# intrinsics' alignment, null, size-overflow and overlap conditions checked through Assume; no
+# spec change. Upstream (https://github.com/minirust/minirust): not reported yet.
+# Patch 12 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Needs patch 11.
+
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+index fdb9360..8873e63 100644
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -10,6 +10,11 @@ use crate::*;
+ /// and the ones in `after` at the beginning of the new basic block.
+ enum StatementResult {
+     Statement(Statement),
++    /// A call that returns `()` and does not unwind (a function minimize provides).
++    Call {
++        callee: ValueExpr,
++        arguments: List<ArgumentExpr>,
++    },
+     Intrinsic {
+         before: List<Statement>,
+         intrinsic: IntrinsicOp,
+@@ -40,6 +45,27 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                 StatementResult::Statement(stmt) => {
+                     cur_block_statements.push(stmt);
+                 }
++                StatementResult::Call { callee, arguments } => {
++                    // End the current block with the call; go on in a fresh one.
++                    let next_bb = self.fresh_bb_name();
++                    let terminator = Terminator::Call {
++                        callee,
++                        calling_convention: CallingConvention::Rust,
++                        arguments,
++                        ret: unit_place(),
++                        next_block: Some(next_bb),
++                        unwind_block: None,
++                    };
++                    let cur_block = BasicBlock {
++                        statements: cur_block_statements,
++                        terminator,
++                        kind: block_kind,
++                    };
++                    let old = self.blocks.insert(cur_block_name, cur_block);
++                    assert!(old.is_none()); // make sure we do not overwrite a bb
++                    cur_block_name = next_bb;
++                    cur_block_statements = List::new();
++                }
+                 StatementResult::Intrinsic { before, intrinsic, destination, arguments, after } => {
+                     for stmt in before.iter() {
+                         cur_block_statements.push(stmt);
+@@ -158,8 +184,20 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                             after: list![],
+                         };
+                     }
+-                    rs::NonDivergingIntrinsic::CopyNonOverlapping(_) =>
+-                        rs::span_bug!(span, "NonDivergingIntrinsic not supported: {intrinsic:?}"),
++                    rs::NonDivergingIntrinsic::CopyNonOverlapping(c) => {
++                        // A call of the function minimize provides for the intrinsic.
++                        let src_ty = c.src.ty(&self.body, self.tcx);
++                        let Some(elem_ty) = src_ty.builtin_deref(true) else {
++                            rs::span_bug!(span, "CopyNonOverlapping of a non-pointer: {src_ty}")
++                        };
++                        let name =
++                            self.cx.get_mem_shim_name(shims::MemShim::CopyNonOverlapping(elem_ty));
++                        let arguments = [&c.src, &c.dst, &c.count]
++                            .into_iter()
++                            .map(|op| build::by_value(self.translate_operand(op, span)))
++                            .collect();
++                        return StatementResult::Call { callee: build::fn_ptr(name), arguments };
++                    }
+                 }
+             }
+             rs::StatementKind::PlaceMention(place) => {
+@@ -503,6 +541,23 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+         span: rs::Span,
+     ) -> TerminatorResult {
+         let intrinsic_name = self.tcx.item_name(intrinsic.def_id());
++        if let Some(key) = shims::MemShim::of_intrinsic(intrinsic_name, intrinsic.args) {
++            // A memory intrinsic: a call of the function minimize provides for it.
++            let name = self.cx.get_mem_shim_name(key);
++            let arguments = args
++                .iter()
++                .map(|x| build::by_value(self.translate_operand(&x.node, x.span)))
++                .collect();
++            let terminator = Terminator::Call {
++                callee: build::fn_ptr(name),
++                calling_convention: CallingConvention::Rust,
++                arguments,
++                ret: self.translate_place(destination, span),
++                next_block: target.as_ref().map(|t| self.bb_name_map[t]),
++                unwind_block: None,
++            };
++            return TerminatorResult { stmts: List::new(), terminator };
++        }
+         match intrinsic_name {
+             rs::sym::assert_inhabited
+             | rs::sym::assert_zero_valid
+diff --git a/tooling/minimize/src/program.rs b/tooling/minimize/src/program.rs
+index c4ae858..2889619 100644
+--- a/tooling/minimize/src/program.rs
++++ b/tooling/minimize/src/program.rs
+@@ -25,6 +25,9 @@ pub struct Ctxt<'tcx> {
+     pub functions: Map<FnName, Function>,
+ 
+     pub ty_cache: HashMap<rs::Ty<'tcx>, Type>,
++
++    /// The memory intrinsics minimize provides as MiniRust functions (`shims::MemShim`).
++    pub mem_shims: HashMap<shims::MemShim<'tcx>, FnName>,
+ }
+ 
+ impl<'tcx> Ctxt<'tcx> {
+@@ -71,6 +74,7 @@ impl<'tcx> Ctxt<'tcx> {
+             globals: Default::default(),
+             functions: Default::default(),
+             ty_cache: Default::default(),
++            mem_shims: Default::default(),
+         }
+     }
+ 
+@@ -122,10 +126,15 @@ impl<'tcx> Ctxt<'tcx> {
+             self.functions.insert(fn_name, f);
+         }
+ 
+-        let number_of_fns = self.fn_name_map.len();
++        // The memory shims requested by the functions above (they call no other function).
++        let mem_shims: Vec<_> = self.mem_shims.iter().map(|(k, n)| (*k, *n)).collect();
++        for (key, name) in mem_shims {
++            let f = self.translate_mem_shim(key, name);
++            self.functions.insert(name, f);
++        }
+ 
+         // add a `start` function, which calls `entry`.
+-        let start = FnName(Name::from_internal(number_of_fns as _));
++        let start = self.fresh_fn_name();
+         self.functions.insert(start, mk_start_fn(0));
+ 
+         Program {
+@@ -139,10 +148,17 @@ impl<'tcx> Ctxt<'tcx> {
+ 
+     // Returns FnName associated with some key. If it does not exist it creates a new one.
+     pub fn get_fn_name(&mut self, key: rs::Instance<'tcx>) -> FnName {
+-        // Used as the fn name if it is not named yet.
+-        let len = self.fn_name_map.len();
++        if let Some(name) = self.fn_name_map.get(&key) {
++            return *name;
++        }
++        let name = self.fresh_fn_name();
++        self.fn_name_map.insert(key, name);
++        name
++    }
+ 
+-        *self.fn_name_map.entry(key).or_insert_with(|| FnName(Name::from_internal(len as _)))
++    /// A function name not used yet (Rust instances and memory shims share the numbering).
++    pub fn fresh_fn_name(&self) -> FnName {
++        FnName(Name::from_internal((self.fn_name_map.len() + self.mem_shims.len()) as _))
+     }
+ 
+     pub fn get_fn_name_smir(&mut self, key: smir::Instance) -> FnName {
+diff --git a/tooling/minimize/src/shims.rs b/tooling/minimize/src/shims.rs
+index 96ad0b6..b94b9e4 100644
+--- a/tooling/minimize/src/shims.rs
++++ b/tooling/minimize/src/shims.rs
+@@ -142,3 +142,227 @@ impl<'tcx> Ctxt<'tcx> {
+         f.finish()
+     }
+ }
++
++/// Memory intrinsics, provided as MiniRust functions (one per intrinsic and element type).
++/// Bytes are moved as one-byte unions (see `byte_ty`). The checks are those of the intrinsics'
++/// safety contracts (and of `core::ub_checks`): `count * size_of::<T>()` does not overflow,
++/// pointers are aligned for `T`, non-null unless nothing is accessed, and the ranges of
++/// `copy_nonoverlapping` and `typed_swap_nonoverlapping` do not overlap. A violated check is
++/// UB (through the `Assume` intrinsic). Bounds and liveness are checked by the accesses.
++#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
++pub enum MemShim<'tcx> {
++    /// `copy_nonoverlapping::<T>(src, dst, count)` (also MIR's `CopyNonOverlapping` statement)
++    CopyNonOverlapping(rs::Ty<'tcx>),
++    /// `copy::<T>(src, dst, count)` (overlap allowed: `memmove`)
++    Copy(rs::Ty<'tcx>),
++    /// `write_bytes::<T>(dst, val, count)`
++    WriteBytes(rs::Ty<'tcx>),
++    /// `compare_bytes(left, right, bytes) -> i32`
++    CompareBytes,
++    /// `typed_swap_nonoverlapping::<T>(x, y)`
++    TypedSwapNonoverlapping(rs::Ty<'tcx>),
++}
++
++impl<'tcx> MemShim<'tcx> {
++    /// The shim for a call of the Rust intrinsic `name` with these generic arguments, if any.
++    pub fn of_intrinsic(name: rustc_span::Symbol, args: rs::GenericArgsRef<'tcx>) -> Option<Self> {
++        Some(match name {
++            rs::sym::copy_nonoverlapping => MemShim::CopyNonOverlapping(args.type_at(0)),
++            rs::sym::copy => MemShim::Copy(args.type_at(0)),
++            rs::sym::write_bytes => MemShim::WriteBytes(args.type_at(0)),
++            rs::sym::compare_bytes => MemShim::CompareBytes,
++            rs::sym::typed_swap_nonoverlapping => MemShim::TypedSwapNonoverlapping(args.type_at(0)),
++            _ => return None,
++        })
++    }
++}
++
++/// The address of a pointer, without exposing it (an integer decode ignores provenance).
++fn addr(p: PlaceExpr) -> ValueExpr {
++    build::transmute(build::load(p), <usize>::get_type())
++}
++
++fn usize_const(n: u64) -> ValueExpr {
++    build::const_int(n as usize)
++}
++
++impl<'tcx> Ctxt<'tcx> {
++    /// The function name of a memory shim, made on first use (built in `translate`).
++    pub fn get_mem_shim_name(&mut self, key: MemShim<'tcx>) -> FnName {
++        if let Some(name) = self.mem_shims.get(&key) {
++            return *name;
++        }
++        let name = self.fresh_fn_name();
++        self.mem_shims.insert(key, name);
++        name
++    }
++
++    pub fn translate_mem_shim(&mut self, key: MemShim<'tcx>, name: FnName) -> Function {
++        let load = build::load;
++        let ptr_ty = build::raw_void_ptr_ty();
++        let usize_ty = <usize>::get_type();
++        let mut f = build::FunctionBuilder::with_name(name);
++        f.set_conv(CallingConvention::Rust);
++        // `(size, align)` of the element type.
++        let layout_of = |cx: &Self, ty: rs::Ty<'tcx>| {
++            let l = cx.rs_layout_of(ty);
++            (l.size.bytes(), l.align.abi.bytes())
++        };
++        // `Assume(cond)`: UB unless `cond`.
++        fn check(f: &mut build::FunctionBuilder, cond: ValueExpr) {
++            f.assume(cond);
++        }
++        // `p` is aligned to `align`, and non-null unless `zero` (nothing is accessed).
++        fn check_ptr(f: &mut build::FunctionBuilder, p: PlaceExpr, align: u64, zero: ValueExpr) {
++            if align > 1 {
++                check(f, build::eq(build::rem(addr(p), usize_const(align)), usize_const(0)));
++            }
++            check(f, build::bool_or(zero, build::ne(addr(p), usize_const(0))));
++        }
++        // `total := count * size`, UB if it overflows.
++        fn total_size(
++            f: &mut build::FunctionBuilder,
++            count: PlaceExpr,
++            size: u64,
++            total: PlaceExpr,
++        ) {
++            if size > 0 {
++                check(f, build::le(build::load(count), usize_const(u64::MAX / size)));
++            }
++            f.storage_live(total);
++            f.assign(total, build::mul(build::load(count), usize_const(size)));
++        }
++        // Copy byte `i` from `src` to `dst`.
++        fn copy_byte(f: &mut build::FunctionBuilder, src: PlaceExpr, dst: PlaceExpr, i: PlaceExpr) {
++            f.assign(
++                byte_at(build::load(dst), build::load(i), byte_ty()),
++                build::load(byte_at(build::load(src), build::load(i), byte_ty())),
++            );
++        }
++        let inc = |p: PlaceExpr| build::add(load(p), usize_const(1));
++
++        match key {
++            MemShim::CopyNonOverlapping(ty) | MemShim::Copy(ty) => {
++                f.declare_ret::<()>();
++                let src = f.declare_arg_with_ty(ptr_ty);
++                let dst = f.declare_arg_with_ty(ptr_ty);
++                let count = f.declare_arg_with_ty(usize_ty);
++                let total = f.declare_local_with_ty(usize_ty);
++                let i = f.declare_local_with_ty(usize_ty);
++                let (size, align) = layout_of(self, ty);
++                total_size(&mut f, count, size, total);
++                let zero = build::eq(load(total), usize_const(0));
++                check_ptr(&mut f, src, align, zero);
++                check_ptr(&mut f, dst, align, zero);
++                f.storage_live(i);
++                f.assign(i, usize_const(0));
++                if let MemShim::CopyNonOverlapping(_) = key {
++                    // [src, src+total) and [dst, dst+total) are disjoint (or empty).
++                    let overlap = build::bool_and(
++                        build::lt(addr(src), build::add(addr(dst), load(total))),
++                        build::lt(addr(dst), build::add(addr(src), load(total))),
++                    );
++                    check(&mut f, build::bool_or(zero, build::not(overlap)));
++                    f.while_(build::lt(load(i), load(total)), |f| {
++                        copy_byte(f, src, dst, i);
++                        f.assign(i, inc(i));
++                    });
++                } else {
++                    // memmove: forwards when `dst` is below `src`, else backwards.
++                    f.if_(
++                        build::lt(addr(dst), addr(src)),
++                        |f| {
++                            f.while_(build::lt(load(i), load(total)), |f| {
++                                copy_byte(f, src, dst, i);
++                                f.assign(i, inc(i));
++                            })
++                        },
++                        |f| {
++                            f.assign(i, load(total));
++                            f.while_(build::gt(load(i), usize_const(0)), |f| {
++                                f.assign(i, build::sub(load(i), usize_const(1)));
++                                copy_byte(f, src, dst, i);
++                            })
++                        },
++                    );
++                }
++            }
++            MemShim::WriteBytes(ty) => {
++                f.declare_ret::<()>();
++                let dst = f.declare_arg_with_ty(ptr_ty);
++                let val = f.declare_arg_with_ty(<u8>::get_type());
++                let count = f.declare_arg_with_ty(usize_ty);
++                let total = f.declare_local_with_ty(usize_ty);
++                let i = f.declare_local_with_ty(usize_ty);
++                let (size, align) = layout_of(self, ty);
++                total_size(&mut f, count, size, total);
++                check_ptr(&mut f, dst, align, build::eq(load(total), usize_const(0)));
++                f.storage_live(i);
++                f.assign(i, usize_const(0));
++                f.while_(build::lt(load(i), load(total)), |f| {
++                    f.assign(byte_at(load(dst), load(i), <u8>::get_type()), load(val));
++                    f.assign(i, inc(i));
++                });
++            }
++            MemShim::CompareBytes => {
++                // memcmp: -1, 0 or 1 by the first differing byte (reading an uninitialised byte
++                // is UB, as for a `u8` load).
++                let ret = f.declare_ret::<i32>();
++                let left = f.declare_arg_with_ty(ptr_ty);
++                let right = f.declare_arg_with_ty(ptr_ty);
++                let n = f.declare_arg_with_ty(usize_ty);
++                let i = f.declare_local_with_ty(usize_ty);
++                let a = f.declare_local_with_ty(<u8>::get_type());
++                let b = f.declare_local_with_ty(<u8>::get_type());
++                for l in [i, a, b] {
++                    f.storage_live(l);
++                }
++                f.assign(ret, build::const_int(0i32));
++                f.assign(i, usize_const(0));
++                f.while_(build::lt(load(i), load(n)), |f| {
++                    f.assign(a, load(byte_at(load(left), load(i), <u8>::get_type())));
++                    f.assign(b, load(byte_at(load(right), load(i), <u8>::get_type())));
++                    f.if_(
++                        build::ne(load(a), load(b)),
++                        |f| {
++                            f.if_(
++                                build::lt(load(a), load(b)),
++                                |f| f.assign(ret, build::const_int(-1i32)),
++                                |f| f.assign(ret, build::const_int(1i32)),
++                            );
++                            f.return_();
++                        },
++                        |_| {},
++                    );
++                    f.assign(i, inc(i));
++                });
++            }
++            MemShim::TypedSwapNonoverlapping(ty) => {
++                // Typed loads and stores (they check alignment and validity), after the overlap
++                // check.
++                f.declare_ret::<()>();
++                let x = f.declare_arg_with_ty(ptr_ty);
++                let y = f.declare_arg_with_ty(ptr_ty);
++                let (size, _) = layout_of(self, ty);
++                let mini_ty = self.translate_ty(ty, rs::DUMMY_SP);
++                let a = f.declare_local_with_ty(mini_ty);
++                let b = f.declare_local_with_ty(mini_ty);
++                if size > 0 {
++                    let overlap = build::bool_and(
++                        build::lt(addr(x), build::add(addr(y), usize_const(size))),
++                        build::lt(addr(y), build::add(addr(x), usize_const(size))),
++                    );
++                    check(&mut f, build::not(overlap));
++                }
++                f.storage_live(a);
++                f.storage_live(b);
++                f.assign(a, load(build::deref(load(x), mini_ty)));
++                f.assign(b, load(build::deref(load(y), mini_ty)));
++                f.assign(build::deref(load(x), mini_ty), load(b));
++                f.assign(build::deref(load(y), mini_ty), load(a));
++            }
++        }
++        f.return_();
++        f.finish()
++    }
++}
+diff --git a/tooling/minimize/tests/pass/mem_intrinsics.rs b/tooling/minimize/tests/pass/mem_intrinsics.rs
+new file mode 100644
+index 0000000..a1852c5
+--- /dev/null
++++ b/tooling/minimize/tests/pass/mem_intrinsics.rs
+@@ -0,0 +1,55 @@
++// The memory intrinsics minimize provides as MiniRust functions.
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::intrinsics::{compare_bytes, copy, copy_nonoverlapping, write_bytes};
++use std::mem::MaybeUninit;
++
++fn main() {
++    unsafe {
++        // copy_nonoverlapping of u32s
++        let a = [1u32, 2, 3, 4];
++        let mut b = [0u32; 4];
++        copy_nonoverlapping(a.as_ptr(), b.as_mut_ptr(), 4);
++        print(b[0] + b[3]);
++
++        // copy within one array, both directions (memmove)
++        let mut c = [1u8, 2, 3, 4, 5];
++        copy(c.as_ptr(), c.as_mut_ptr().add(1), 4);
++        print(c[1] as u32 * 10 + c[4] as u32);
++        let mut d = [1u8, 2, 3, 4, 5];
++        copy(d.as_ptr().add(1), d.as_mut_ptr(), 4);
++        print(d[0] as u32 * 10 + d[3] as u32);
++
++        // write_bytes
++        let mut e = [0u16; 3];
++        write_bytes(e.as_mut_ptr(), 0x01, 3);
++        print(e[2]);
++
++        // compare_bytes
++        let x = [1u8, 2, 3];
++        let y = [1u8, 2, 4];
++        print(compare_bytes(x.as_ptr(), y.as_ptr(), 3));
++        print(compare_bytes(y.as_ptr(), x.as_ptr(), 3));
++        print(compare_bytes(x.as_ptr(), y.as_ptr(), 2));
++
++        // pointers keep their provenance through a copy
++        let v = 7i32;
++        let ps = [&v as *const i32];
++        let mut qs = [std::ptr::null::<i32>()];
++        copy_nonoverlapping(ps.as_ptr(), qs.as_mut_ptr(), 1);
++        print(*qs[0]);
++
++        // uninitialised bytes can be copied
++        let u = [MaybeUninit::<u8>::uninit(); 2];
++        let mut w = [MaybeUninit::<u8>::new(1); 2];
++        copy_nonoverlapping(u.as_ptr(), w.as_mut_ptr(), 2);
++
++        // zero-sized copies with dangling (aligned, non-null) pointers
++        let dangling = std::ptr::NonNull::<u64>::dangling().as_ptr();
++        copy_nonoverlapping(dangling, dangling, 0);
++        print(1);
++    }
++}
+diff --git a/tooling/minimize/tests/pass/mem_intrinsics.stdout b/tooling/minimize/tests/pass/mem_intrinsics.stdout
+new file mode 100644
+index 0000000..c537d6a
+--- /dev/null
++++ b/tooling/minimize/tests/pass/mem_intrinsics.stdout
+@@ -0,0 +1,9 @@
++5
++14
++25
++257
++-1
++1
++0
++7
++1
+diff --git a/tooling/minimize/tests/ub/compare_bytes_uninit.rs b/tooling/minimize/tests/ub/compare_bytes_uninit.rs
+new file mode 100644
+index 0000000..ca1ee19
+--- /dev/null
++++ b/tooling/minimize/tests/ub/compare_bytes_uninit.rs
+@@ -0,0 +1,10 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++use std::intrinsics::compare_bytes;
++use std::mem::MaybeUninit;
++
++fn main() {
++    let a = [MaybeUninit::<u8>::uninit(); 2];
++    let b = [0u8; 2];
++    unsafe { compare_bytes(a.as_ptr() as *const u8, b.as_ptr(), 2) };
++}
+diff --git a/tooling/minimize/tests/ub/compare_bytes_uninit.stderr b/tooling/minimize/tests/ub/compare_bytes_uninit.stderr
+new file mode 100644
+index 0000000..5b5c2ee
+--- /dev/null
++++ b/tooling/minimize/tests/ub/compare_bytes_uninit.stderr
+@@ -0,0 +1 @@
++fatal error: UB: load at type Int(IntType { signed: Unsigned, size: Size(1 bytes) }) but the data in memory violates the language invariant
+diff --git a/tooling/minimize/tests/ub/copy_nonoverlapping_overlap.rs b/tooling/minimize/tests/ub/copy_nonoverlapping_overlap.rs
+new file mode 100644
+index 0000000..e207cf8
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_nonoverlapping_overlap.rs
+@@ -0,0 +1,8 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++use std::intrinsics::copy_nonoverlapping;
++
++fn main() {
++    let mut a = [0u8; 4];
++    unsafe { copy_nonoverlapping(a.as_ptr(), a.as_mut_ptr().add(1), 2) };
++}
+diff --git a/tooling/minimize/tests/ub/copy_nonoverlapping_overlap.stderr b/tooling/minimize/tests/ub/copy_nonoverlapping_overlap.stderr
+new file mode 100644
+index 0000000..63f7c3e
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_nonoverlapping_overlap.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated
+diff --git a/tooling/minimize/tests/ub/copy_null.rs b/tooling/minimize/tests/ub/copy_null.rs
+new file mode 100644
+index 0000000..49bb09d
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_null.rs
+@@ -0,0 +1,8 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++use std::intrinsics::copy;
++
++fn main() {
++    let mut a = [0u8; 2];
++    unsafe { copy(std::ptr::null::<u8>(), a.as_mut_ptr(), 1) };
++}
+diff --git a/tooling/minimize/tests/ub/copy_null.stderr b/tooling/minimize/tests/ub/copy_null.stderr
+new file mode 100644
+index 0000000..63f7c3e
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_null.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated
+diff --git a/tooling/minimize/tests/ub/copy_out_of_bounds.rs b/tooling/minimize/tests/ub/copy_out_of_bounds.rs
+new file mode 100644
+index 0000000..cd3750c
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_out_of_bounds.rs
+@@ -0,0 +1,9 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++use std::intrinsics::copy_nonoverlapping;
++
++fn main() {
++    let a = [0u8; 2];
++    let mut b = [0u8; 4];
++    unsafe { copy_nonoverlapping(a.as_ptr(), b.as_mut_ptr(), 4) };
++}
+diff --git a/tooling/minimize/tests/ub/copy_out_of_bounds.stderr b/tooling/minimize/tests/ub/copy_out_of_bounds.stderr
+new file mode 100644
+index 0000000..97520ab
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_out_of_bounds.stderr
+@@ -0,0 +1 @@
++fatal error: UB: dereferencing pointer outside the bounds of its allocation
+diff --git a/tooling/minimize/tests/ub/copy_unaligned.rs b/tooling/minimize/tests/ub/copy_unaligned.rs
+new file mode 100644
+index 0000000..74b07c5
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_unaligned.rs
+@@ -0,0 +1,12 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++use std::intrinsics::copy_nonoverlapping;
++
++fn main() {
++    let a = [0u32; 4];
++    let mut b = [0u32; 4];
++    unsafe {
++        let src = (a.as_ptr() as *const u8).add(1) as *const u32;
++        copy_nonoverlapping(src, b.as_mut_ptr(), 1);
++    }
++}
+diff --git a/tooling/minimize/tests/ub/copy_unaligned.stderr b/tooling/minimize/tests/ub/copy_unaligned.stderr
+new file mode 100644
+index 0000000..63f7c3e
+--- /dev/null
++++ b/tooling/minimize/tests/ub/copy_unaligned.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated
+diff --git a/tooling/minimize/tests/ub/write_bytes_overflow.rs b/tooling/minimize/tests/ub/write_bytes_overflow.rs
+new file mode 100644
+index 0000000..b700e97
+--- /dev/null
++++ b/tooling/minimize/tests/ub/write_bytes_overflow.rs
+@@ -0,0 +1,8 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++use std::intrinsics::write_bytes;
++
++fn main() {
++    let mut a = [0u64; 1];
++    unsafe { write_bytes(a.as_mut_ptr(), 0, usize::MAX / 4) };
++}
+diff --git a/tooling/minimize/tests/ub/write_bytes_overflow.stderr b/tooling/minimize/tests/ub/write_bytes_overflow.stderr
+new file mode 100644
+index 0000000..63f7c3e
+--- /dev/null
++++ b/tooling/minimize/tests/ub/write_bytes_overflow.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated

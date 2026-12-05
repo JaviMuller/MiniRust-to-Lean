@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Export MiniRust's Rust-level test suite to a JSON corpus for the Lean interpreter.
 
-Builds `minimize` and `minirun` from the vendored MiniRust snapshot
-(upstream/minirust), dumps every test under tests/minirust/upstream/{pass,ub,panic} (a symlink to
+Builds `minimize` and `minirun` from the vendored MiniRust snapshot (upstream/minirust) with this
+repository's fixes for upstream `minimize` bugs applied (patches/minimize/*.patch, in file-name
+order, to a copy in build/minimize-src; see patches/minimize/README.md), dumps every test under tests/minirust/upstream/{pass,ub,panic} (a symlink to
 upstream/minirust/tooling/minimize/tests) to tests/minirust/json/ as MiniRust JSON with `--minimize-dump=json`, and writes
 `tests/minirust/manifest.json`, which records each test's expected outcome, stdout, stderr, UB
 message and machine flags.
@@ -37,6 +38,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -59,6 +61,10 @@ TARGET = BUILD / "minirust-target"
 SPECR_ROOT = BUILD / "tools"
 SYSROOT = BUILD / "minirust-sysroot"
 DEPS_TARGET = BUILD / "minirust-deps-target"
+# minimize and minirun are built from a copy of upstream/minirust with patches/minimize applied
+# (CLAUDE.md rule 1: upstream/ stays byte-exact). The tests stay those of upstream/minirust.
+PATCHES = REPO / "patches" / "minimize"
+SRC = BUILD / "minimize-src"
 
 SPECR_VERSION = "0.1.41"  # keep in sync with upstream/minirust/mini and PINS.toml
 SUITES = {"pass": ("stop", 0), "ub": (None, 101), "panic": (None, 101)}
@@ -89,6 +95,55 @@ def run(cmd, **kw) -> subprocess.CompletedProcess:
 
 # ---------------------------------------------------------------- build ---
 
+def patch_folder() -> list[str]:
+    """The patches in patches/minimize, in the order they are applied (file-name order)."""
+    return sorted(p.name for p in PATCHES.glob("*.patch"))
+
+
+def patch_stamp(names: list[str]) -> str:
+    """The stamp of a build of `minimize` from the MiniRust commit and these patches."""
+    pins = tomllib.loads((REPO / "PINS.toml").read_text())
+    h = hashlib.sha256(pins["minirust"]["commit"].encode())
+    for name in names:
+        h.update(name.encode() + b"\0" + (PATCHES / name).read_bytes())
+    return h.hexdigest()
+
+
+APPLIED = SRC / ".patches-applied"
+
+
+def minimize_patches() -> list[str]:
+    """The patches the current build/minimize-src (and so the built `minimize`) was made with, in
+    order: build/minimize-src/.patches-applied, written by `patched_source`. Recorded in every
+    manifest next to `minirust_commit`. Not the folder: a patch added to patches/minimize after
+    the build is not in the binary."""
+    if APPLIED.exists():
+        return [l for l in APPLIED.read_text().splitlines() if l]
+    raise SystemExit(f"{APPLIED} missing: build minimize first (scripts/export_minirust_tests.py)")
+
+
+def patched_source() -> Path:
+    """build/minimize-src: upstream/minirust with patches/minimize/*.patch applied in file-name
+    order. Re-created only when the snapshot's commit or a patch changed (a fresh copy makes cargo
+    rebuild minimize and specr-transpile regenerate minirust-rs). Writes the names of the applied
+    patches to build/minimize-src/.patches-applied."""
+    names = patch_folder()
+    stamp = SRC / ".patches-stamp"
+    if stamp.exists() and stamp.read_text() == patch_stamp(names):
+        if not APPLIED.exists():
+            # A copy made before .patches-applied existed: its stamp matches these patches.
+            APPLIED.write_text("".join(n + "\n" for n in names))
+        return SRC
+    if SRC.exists():
+        shutil.rmtree(SRC)
+    shutil.copytree(MINIRUST, SRC, ignore=shutil.ignore_patterns("minirust-rs", "target"))
+    for name in names:
+        run(["patch", "-p1", "--quiet", "--forward", "-d", SRC, "-i", PATCHES / name])
+    stamp.write_text(patch_stamp(names))
+    APPLIED.write_text("".join(n + "\n" for n in names))
+    return SRC
+
+
 def build() -> tuple[Path, Path, list[str]]:
     BUILD.mkdir(exist_ok=True)
     # Install/verify the pinned nightly with rustc-dev etc. (RUSTUP_TOOLCHAIN below bypasses the
@@ -102,16 +157,17 @@ def build() -> tuple[Path, Path, list[str]]:
         # 2026-12-04, question 6), and the nightly is the one toolchain this repo pins.
         run(["cargo", "install", "--locked", f"specr-transpile@{SPECR_VERSION}",
              "--root", SPECR_ROOT], env=dict(os.environ, RUSTUP_TOOLCHAIN=toolchain()))
+    src = patched_source()
     # Generates tooling/minirust-rs (git-ignored by MiniRust's own .gitignore).
-    run([specr, "specr.toml", "--check"], cwd=MINIRUST, env=env)
+    run([specr, "specr.toml", "--check"], cwd=src, env=env)
 
     for tool in ("minimize", "minirun"):
         run(["cargo", "build", "--release", "--manifest-path",
-             TOOLING / tool / "Cargo.toml"], cwd=MINIRUST, env=env)
+             src / "tooling" / tool / "Cargo.toml"], cwd=src, env=env)
     minimize = TARGET / "release" / "minimize"
     minirun = TARGET / "release" / "minirun"
 
-    run([minimize], cwd=MINIRUST, env=dict(env, MINIMIZE_BUILD_SYSROOT="only"))
+    run([minimize], cwd=src, env=dict(env, MINIMIZE_BUILD_SYSROOT="only"))
     return minimize, minirun, build_deps(minimize, env)
 
 
@@ -386,6 +442,7 @@ def main() -> None:
         "reference_jobs": args.jobs,
         "repo_commit": rev.stdout.strip() or None,
         "minirust_commit": pins["minirust"]["commit"],
+        "minimize_patches": minimize_patches(),
         "rust_toolchain": toolchain(),
         "base_rustc_flags": ["--edition=2021", "--crate-type=bin"],
         "notes": "MiniRust exits 101 for both UB and abort: compare `expected.outcome`, not exit codes.",

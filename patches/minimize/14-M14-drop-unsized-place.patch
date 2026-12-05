@@ -1,0 +1,62 @@
+# minimize: pass a wide pointer to drop_in_place when dropping an unsized place
+#
+# docs/UPSTREAM-BUGS.md M14 (found 2026-12-05 while running VerificationGym's AV-0003). A bug in
+# minimize: a `Drop` of a place whose type is unsized (the `[T]` inside a `Box<[T]>` with elements
+# that need dropping, e.g. `vec![vec![1], vec![2]]`) took its address as a thin raw pointer, so
+# the program is ill-formed ("ValueExpr::AddrOf: mismatched metadata kind"). The pointer now has
+# the metadata kind of the dropped type. Upstream (https://github.com/minirust/minirust): not
+# reported yet.
+# Patch 14 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Its regression test allocates with `Box::new`, so it
+# needs patch 11.
+
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+index fb4fa36..f1e4ae9 100644
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -326,7 +326,10 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                     // For other types we can just get the drop instance statically
+                     _ => {
+                         let drop_in_place_fn = rs::Instance::resolve_drop_in_place(self.tcx, ty);
+-                        let ptr_to_drop = build::addr_of(place, build::raw_void_ptr_ty());
++                        // `drop_in_place::<T>` takes a `*mut T`: wide for an unsized `T` (e.g. the
++                        // `[T]` inside a `Box<[T]>`), so the pointer has the metadata of `T`.
++                        let meta_kind = self.translate_ty(ty, span).meta_kind();
++                        let ptr_to_drop = build::addr_of(place, build::raw_ptr_ty(meta_kind));
+                         let drop_fn = build::fn_ptr(self.cx.get_fn_name(drop_in_place_fn));
+                         (drop_fn, ptr_to_drop)
+                     }
+diff --git a/tooling/minimize/tests/pass/drop_unsized_place.rs b/tooling/minimize/tests/pass/drop_unsized_place.rs
+new file mode 100644
+index 0000000..ea2cc85
+--- /dev/null
++++ b/tooling/minimize/tests/pass/drop_unsized_place.rs
+@@ -0,0 +1,19 @@
++// Dropping an unsized place (the slice inside a `Box<[T]>` whose elements need drop) passes a
++// wide pointer to `drop_in_place::<[T]>`.
++extern crate intrinsics;
++use intrinsics::*;
++
++struct Loud(u8);
++
++impl Drop for Loud {
++    fn drop(&mut self) {
++        print(self.0);
++    }
++}
++
++fn main() {
++    let b: Box<[Loud]> = Box::new([Loud(1), Loud(2)]);
++    drop(b);
++    let v = vec![vec![1u8], vec![2, 3]];
++    print(v[1][1]);
++}
+diff --git a/tooling/minimize/tests/pass/drop_unsized_place.stdout b/tooling/minimize/tests/pass/drop_unsized_place.stdout
+new file mode 100644
+index 0000000..01e79c3
+--- /dev/null
++++ b/tooling/minimize/tests/pass/drop_unsized_place.stdout
+@@ -0,0 +1,3 @@
++1
++2
++3

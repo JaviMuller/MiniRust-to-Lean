@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run the minimize built by scripts/export_minirust_tests.py with the right environment
+# Run the minimize built by scripts/export_minirust_tests.py (upstream/minirust plus the fixes in
+# patches/minimize, see patches/minimize/README.md) with the right environment
 # (pinned nightly, its librustc_driver, and the repo-local sysroot). Any Rust file -> MiniRust:
 #   scripts/minimize.sh --minimize-dump=json file.rs > file.json   # dump MiniRust JSON
 #   scripts/minimize.sh [--minirust-tree-borrows] file.rs          # or run it directly

@@ -1,0 +1,501 @@
+# minimize: provide the hint intrinsics (is_val_statically_known, black_box, likely, unlikely,
+# select_unpredictable), the bit intrinsics (cttz, ctlz and their _nonzero forms, bswap,
+# bitreverse, rotate_left, rotate_right) and Miri's miri_promise_symbolic_alignment
+#
+# docs/PLAN-VG-SUPPORT.md A3 and A4 (features hint-intrinsics, bit-intrinsics, miri-extern). Not
+# bugs: missing features (minimize: "unsupported Rust intrinsic cttz_nonzero", "cannot call
+# foreign function ...miri_promise_symbolic_alignment"). The hints become identities or `false`;
+# select_unpredictable and the bit intrinsics become MiniRust functions with straight-line integer
+# expressions (CountOnes, shifts, masks; the _nonzero forms Assume x != 0);
+# miri_promise_symbolic_alignment is a no-op. No spec change. They unblock core::fmt's integer
+# formatting (format!("{}", n), expect, Vec::collect, VecDeque). Upstream
+# (https://github.com/minirust/minirust): not reported yet.
+# Patch 13 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Needs patches 11 and 12.
+
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+index 8873e63..fb4fa36 100644
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -541,9 +541,31 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+         span: rs::Span,
+     ) -> TerminatorResult {
+         let intrinsic_name = self.tcx.item_name(intrinsic.def_id());
+-        if let Some(key) = shims::MemShim::of_intrinsic(intrinsic_name, intrinsic.args) {
+-            // A memory intrinsic: a call of the function minimize provides for it.
+-            let name = self.cx.get_mem_shim_name(key);
++        // Hints that do not change the value.
++        if matches!(
++            intrinsic_name.as_str(),
++            "is_val_statically_known" | "black_box" | "likely" | "unlikely"
++        ) {
++            let source = if intrinsic_name == rs::sym::is_val_statically_known {
++                // "Statically known" is never promised: `false` is always a correct answer.
++                build::const_bool(false)
++            } else {
++                self.translate_operand(&args[0].node, args[0].span)
++            };
++            let destination = self.translate_place(destination, span);
++            let stmt = Statement::Assign { destination, source };
++            let terminator = Terminator::Goto(self.bb_name_map[&target.unwrap()]);
++            return TerminatorResult { stmts: list![stmt], terminator };
++        }
++        let shim = if let Some(key) = shims::MemShim::of_intrinsic(intrinsic_name, intrinsic.args) {
++            Some(self.cx.get_mem_shim_name(key))
++        } else if let Some(key) = shims::OpShim::of_intrinsic(intrinsic_name, intrinsic.args) {
++            Some(self.cx.get_op_shim_name(key))
++        } else {
++            None
++        };
++        if let Some(name) = shim {
++            // A call of the function minimize provides for the intrinsic.
+             let arguments = args
+                 .iter()
+                 .map(|x| build::by_value(self.translate_operand(&x.node, x.span)))
+diff --git a/tooling/minimize/src/program.rs b/tooling/minimize/src/program.rs
+index 2889619..d9a7160 100644
+--- a/tooling/minimize/src/program.rs
++++ b/tooling/minimize/src/program.rs
+@@ -28,6 +28,8 @@ pub struct Ctxt<'tcx> {
+ 
+     /// The memory intrinsics minimize provides as MiniRust functions (`shims::MemShim`).
+     pub mem_shims: HashMap<shims::MemShim<'tcx>, FnName>,
++    /// The other intrinsics minimize provides as MiniRust functions (`shims::OpShim`).
++    pub op_shims: HashMap<shims::OpShim<'tcx>, FnName>,
+ }
+ 
+ impl<'tcx> Ctxt<'tcx> {
+@@ -75,6 +77,7 @@ impl<'tcx> Ctxt<'tcx> {
+             functions: Default::default(),
+             ty_cache: Default::default(),
+             mem_shims: Default::default(),
++            op_shims: Default::default(),
+         }
+     }
+ 
+@@ -132,6 +135,11 @@ impl<'tcx> Ctxt<'tcx> {
+             let f = self.translate_mem_shim(key, name);
+             self.functions.insert(name, f);
+         }
++        let op_shims: Vec<_> = self.op_shims.iter().map(|(k, n)| (*k, *n)).collect();
++        for (key, name) in op_shims {
++            let f = self.translate_op_shim(key, name);
++            self.functions.insert(name, f);
++        }
+ 
+         // add a `start` function, which calls `entry`.
+         let start = self.fresh_fn_name();
+@@ -158,7 +166,9 @@ impl<'tcx> Ctxt<'tcx> {
+ 
+     /// A function name not used yet (Rust instances and memory shims share the numbering).
+     pub fn fresh_fn_name(&self) -> FnName {
+-        FnName(Name::from_internal((self.fn_name_map.len() + self.mem_shims.len()) as _))
++        FnName(Name::from_internal(
++            (self.fn_name_map.len() + self.mem_shims.len() + self.op_shims.len()) as _,
++        ))
+     }
+ 
+     pub fn get_fn_name_smir(&mut self, key: smir::Instance) -> FnName {
+diff --git a/tooling/minimize/src/shims.rs b/tooling/minimize/src/shims.rs
+index b94b9e4..8dc4c43 100644
+--- a/tooling/minimize/src/shims.rs
++++ b/tooling/minimize/src/shims.rs
+@@ -9,7 +9,8 @@ use crate::*;
+ /// `Deallocate` intrinsics implement.
+ pub fn provided<'tcx>(tcx: rs::TyCtxt<'tcx>, instance: rs::Instance<'tcx>) -> bool {
+     let def_id = instance.def_id();
+-    tcx.is_foreign_item(def_id) && shim_kind(tcx, def_id).is_some()
++    tcx.is_foreign_item(def_id)
++        && (shim_kind(tcx, def_id).is_some() || miri_extern_kind(tcx, def_id).is_some())
+ }
+ 
+ #[derive(Clone, Copy, Debug)]
+@@ -19,6 +20,7 @@ enum Shim {
+     Dealloc,
+     Realloc,
+     NoAllocShimIsUnstable,
++    MiriNoOp,
+ }
+ 
+ fn shim_kind(tcx: rs::TyCtxt<'_>, def_id: rustc_hir::def_id::DefId) -> Option<Shim> {
+@@ -35,6 +37,16 @@ fn shim_kind(tcx: rs::TyCtxt<'_>, def_id: rustc_hir::def_id::DefId) -> Option<Sh
+     })
+ }
+ 
++/// Miri's own extern functions that `std` calls when compiled with `cfg(miri)` (as minimize
++/// compiles it), whose effect MiniRust does not need.
++fn miri_extern_kind(tcx: rs::TyCtxt<'_>, def_id: rustc_hir::def_id::DefId) -> Option<Shim> {
++    Some(match tcx.item_name(def_id).as_str() {
++        // A promise that a pointer is aligned, which only Miri's symbolic alignment checks use.
++        "miri_promise_symbolic_alignment" => Shim::MiriNoOp,
++        _ => return None,
++    })
++}
++
+ /// A byte moved as a one-byte union: unions are lists of abstract bytes, so the copy keeps
+ /// uninitialised bytes and provenance, as Rust's untyped copies do.
+ fn byte_ty() -> Type {
+@@ -52,11 +64,13 @@ impl<'tcx> Ctxt<'tcx> {
+         let tcx = self.tcx;
+         let def_id = instance.def_id();
+         let span = tcx.def_span(def_id);
+-        let kind = shim_kind(tcx, def_id).unwrap();
+-        if matches!(
+-            tcx.allocator_kind(()),
+-            Some(rustc_ast::expand::allocator::AllocatorKind::Global)
+-        ) {
++        let kind = shim_kind(tcx, def_id).or_else(|| miri_extern_kind(tcx, def_id)).unwrap();
++        if !matches!(kind, Shim::MiriNoOp)
++            && matches!(
++                tcx.allocator_kind(()),
++                Some(rustc_ast::expand::allocator::AllocatorKind::Global)
++            )
++        {
+             // The shim would forward to the program's own `#[global_allocator]`.
+             rs::span_bug!(span, "a `#[global_allocator]` is not supported (calling {instance})");
+         }
+@@ -137,6 +151,7 @@ impl<'tcx> Ctxt<'tcx> {
+             Shim::NoAllocShimIsUnstable => {
+                 // A marker rustc's allocator shim defines; it does nothing.
+             }
++            Shim::MiriNoOp => {}
+         }
+         f.return_();
+         f.finish()
+@@ -366,3 +381,187 @@ impl<'tcx> Ctxt<'tcx> {
+         f.finish()
+     }
+ }
++
++/// Other intrinsics provided as MiniRust functions (one per intrinsic and type): the bit
++/// intrinsics as straight-line integer expressions (MiniRust has `CountOnes`, shifts and bitwise
++/// operators; plain integer operators wrap), and `select_unpredictable` as an `if`.
++#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
++pub enum OpShim<'tcx> {
++    /// `cttz::<T>(x) -> u32`, and `cttz_nonzero` (UB on 0)
++    Cttz { ty: rs::Ty<'tcx>, nonzero: bool },
++    /// `ctlz::<T>(x) -> u32`, and `ctlz_nonzero` (UB on 0)
++    Ctlz { ty: rs::Ty<'tcx>, nonzero: bool },
++    /// `bswap::<T>(x) -> T`
++    Bswap(rs::Ty<'tcx>),
++    /// `bitreverse::<T>(x) -> T`
++    Bitreverse(rs::Ty<'tcx>),
++    /// `rotate_left::<T>(x, shift: u32) -> T`
++    RotateLeft(rs::Ty<'tcx>),
++    /// `rotate_right::<T>(x, shift: u32) -> T`
++    RotateRight(rs::Ty<'tcx>),
++    /// `select_unpredictable::<T>(b, true_val, false_val) -> T`
++    SelectUnpredictable(rs::Ty<'tcx>),
++}
++
++impl<'tcx> OpShim<'tcx> {
++    pub fn of_intrinsic(name: rustc_span::Symbol, args: rs::GenericArgsRef<'tcx>) -> Option<Self> {
++        let ty = || args.type_at(0);
++        Some(match name {
++            rs::sym::cttz => OpShim::Cttz { ty: ty(), nonzero: false },
++            rs::sym::cttz_nonzero => OpShim::Cttz { ty: ty(), nonzero: true },
++            rs::sym::ctlz => OpShim::Ctlz { ty: ty(), nonzero: false },
++            rs::sym::ctlz_nonzero => OpShim::Ctlz { ty: ty(), nonzero: true },
++            rs::sym::bswap => OpShim::Bswap(ty()),
++            rs::sym::bitreverse => OpShim::Bitreverse(ty()),
++            rs::sym::rotate_left => OpShim::RotateLeft(ty()),
++            rs::sym::rotate_right => OpShim::RotateRight(ty()),
++            rs::sym::select_unpredictable => OpShim::SelectUnpredictable(ty()),
++            _ => return None,
++        })
++    }
++}
++
++fn int_const(i: impl Into<Int>, ty: IntType) -> ValueExpr {
++    ValueExpr::Constant(Constant::Int(i.into()), Type::Int(ty))
++}
++
++fn int_cast(v: ValueExpr, ty: IntType) -> ValueExpr {
++    ValueExpr::UnOp { operator: UnOp::Cast(CastOp::IntToInt(ty)), operand: GcCow::new(v) }
++}
++
++/// A mask of `bits` bits repeating `pattern` (of `period` bits), e.g. 0x5555… for (1, 2).
++fn repeated_mask(pattern: u128, period: u64, bits: u64) -> Int {
++    let mut m: u128 = 0;
++    let mut i = 0;
++    while (i as u64) < bits {
++        m |= pattern << i;
++        i += period;
++    }
++    if bits < 128 {
++        m &= (1u128 << bits) - 1;
++    }
++    Int::from(m)
++}
++
++impl<'tcx> Ctxt<'tcx> {
++    pub fn get_op_shim_name(&mut self, key: OpShim<'tcx>) -> FnName {
++        if let Some(name) = self.op_shims.get(&key) {
++            return *name;
++        }
++        let name = self.fresh_fn_name();
++        self.op_shims.insert(key, name);
++        name
++    }
++
++    pub fn translate_op_shim(&mut self, key: OpShim<'tcx>, name: FnName) -> Function {
++        let load = build::load;
++        let mut f = build::FunctionBuilder::with_name(name);
++        f.set_conv(CallingConvention::Rust);
++        let u32_ty = IntType { signed: Signedness::Unsigned, size: Size::from_bytes_const(4) };
++        let int_of = |cx: &mut Self, ty: rs::Ty<'tcx>| {
++            let Type::Int(ity) = cx.translate_ty(ty, rs::DUMMY_SP) else {
++                panic!("bit intrinsic on a non-integer type {ty}")
++            };
++            ity
++        };
++        match key {
++            OpShim::Cttz { ty, nonzero } | OpShim::Ctlz { ty, nonzero } => {
++                let ity = int_of(self, ty);
++                let uty = IntType { signed: Signedness::Unsigned, size: ity.size };
++                let bits = u64::from(ity.size.bits().try_to_u8().unwrap());
++                let ret = f.declare_ret_with_ty(Type::Int(u32_ty));
++                let x = f.declare_arg_with_ty(Type::Int(ity));
++                if nonzero {
++                    f.assume(build::ne(load(x), int_const(0, ity)));
++                }
++                let u = f.declare_local_with_ty(Type::Int(uty));
++                f.storage_live(u);
++                f.assign(u, int_cast(load(x), uty));
++                if let OpShim::Cttz { .. } = key {
++                    // The ones of `!u & (u - 1)` are the trailing zeros of `u` (all bits for 0).
++                    let low = build::bit_and(
++                        build::bit_not(load(u)),
++                        build::sub(load(u), int_const(1, uty)),
++                    );
++                    f.assign(ret, build::count_ones(low));
++                } else {
++                    // Smear the highest one to the right; the zeros left are the leading zeros.
++                    let mut k = 1u64;
++                    while k < bits {
++                        f.assign(u, build::bit_or(load(u), build::shr(load(u), int_const(k, uty))));
++                        k *= 2;
++                    }
++                    f.assign(ret, build::sub(int_const(bits, u32_ty), build::count_ones(load(u))));
++                }
++            }
++            OpShim::Bswap(ty) | OpShim::Bitreverse(ty) => {
++                let ity = int_of(self, ty);
++                let uty = IntType { signed: Signedness::Unsigned, size: ity.size };
++                let bits = u64::from(ity.size.bits().try_to_u8().unwrap());
++                let ret = f.declare_ret_with_ty(Type::Int(ity));
++                let x = f.declare_arg_with_ty(Type::Int(ity));
++                let u = f.declare_local_with_ty(Type::Int(uty));
++                f.storage_live(u);
++                f.assign(u, int_cast(load(x), uty));
++                if let OpShim::Bitreverse(_) = key {
++                    // Swap adjacent bits, pairs and nibbles; the bytes are swapped below.
++                    for (k, pattern) in [(1u64, 0b01u128), (2, 0b0011), (4, 0b0000_1111)] {
++                        let m = repeated_mask(pattern, 2 * k, bits);
++                        f.assign(
++                            u,
++                            build::bit_or(
++                                build::bit_and(
++                                    build::shr(load(u), int_const(k, uty)),
++                                    int_const(m, uty),
++                                ),
++                                build::shl(
++                                    build::bit_and(load(u), int_const(m, uty)),
++                                    int_const(k, uty),
++                                ),
++                            ),
++                        );
++                    }
++                }
++                // Byte swap: byte i goes to byte n-1-i.
++                let n = bits / 8;
++                let mut acc = int_const(0, uty);
++                for i in 0..n {
++                    let byte = build::bit_and(
++                        build::shr(load(u), int_const(8 * i, uty)),
++                        int_const(0xff, uty),
++                    );
++                    acc = build::bit_or(acc, build::shl(byte, int_const(8 * (n - 1 - i), uty)));
++                }
++                f.assign(ret, int_cast(acc, ity));
++            }
++            OpShim::RotateLeft(ty) | OpShim::RotateRight(ty) => {
++                let ity = int_of(self, ty);
++                let uty = IntType { signed: Signedness::Unsigned, size: ity.size };
++                let bits = u64::from(ity.size.bits().try_to_u8().unwrap());
++                let ret = f.declare_ret_with_ty(Type::Int(ity));
++                let x = f.declare_arg_with_ty(Type::Int(ity));
++                let shift = f.declare_arg_with_ty(Type::Int(u32_ty));
++                // Shift amounts are taken modulo the width by MiniRust's `Shl`/`Shr`.
++                let s = build::rem(int_cast(load(shift), uty), int_const(bits, uty));
++                let back = build::sub(int_const(bits, uty), s);
++                let u = int_cast(load(x), uty);
++                let (a, b) = if let OpShim::RotateLeft(_) = key {
++                    (build::shl(u, s), build::shr(u, back))
++                } else {
++                    (build::shr(u, s), build::shl(u, back))
++                };
++                f.assign(ret, int_cast(build::bit_or(a, b), ity));
++            }
++            OpShim::SelectUnpredictable(ty) => {
++                let t = self.translate_ty(ty, rs::DUMMY_SP);
++                let ret = f.declare_ret_with_ty(t);
++                let b = f.declare_arg_with_ty(Type::Bool);
++                let tv = f.declare_arg_with_ty(t);
++                let fv = f.declare_arg_with_ty(t);
++                f.if_(load(b), |f| f.assign(ret, load(tv)), |f| f.assign(ret, load(fv)));
++            }
++        }
++        f.return_();
++        f.finish()
++    }
++}
+diff --git a/tooling/minimize/tests/pass/bit_intrinsics.rs b/tooling/minimize/tests/pass/bit_intrinsics.rs
+new file mode 100644
+index 0000000..24817a1
+--- /dev/null
++++ b/tooling/minimize/tests/pass/bit_intrinsics.rs
+@@ -0,0 +1,40 @@
++// The bit intrinsics minimize provides as MiniRust functions, on every width and signedness.
++extern crate intrinsics;
++use intrinsics::*;
++
++macro_rules! check {
++    ($t:ty, $($v:expr),*) => {{
++        let mut h: u64 = 0;
++        for &x in [$($v as $t),*].iter() {
++            for &s in [0u32, 7, 100].iter() {
++                h = h.wrapping_mul(31).wrapping_add(x.trailing_zeros() as u64);
++                h = h.wrapping_mul(31).wrapping_add(x.leading_zeros() as u64);
++                h = h.wrapping_mul(31).wrapping_add(x.swap_bytes() as u64);
++                h = h.wrapping_mul(31).wrapping_add(x.reverse_bits() as u64);
++                h = h.wrapping_mul(31).wrapping_add(x.rotate_left(s) as u64);
++                h = h.wrapping_mul(31).wrapping_add(x.rotate_right(s) as u64);
++            }
++        }
++        print(h);
++    }};
++}
++
++fn main() {
++    check!(u8, 0, 0x5a, 0xff);
++    check!(i8, -128, 0x5a, 1);
++    check!(u16, 0, 0x1234, 0x8000);
++    check!(i16, -1, 0x1234, 2);
++    check!(u32, 0, 0x1234_5678, u32::MAX);
++    check!(i32, i32::MIN, 0x1234_5678, 6);
++    check!(u64, 0, 1u64 << 63, 0x0123_4567_89ab_cdefu64);
++    check!(i64, -1, 0x0123_4567_89ab_cdef, 12);
++    check!(u128, 0, 0x0123_4567_89ab_cdef_0011_2233_4455_6677u128, u128::MAX);
++    check!(i128, i128::MIN, 0x0123_4567_89ab_cdef_0011_2233_4455_6677i128, 24);
++    // `NonZero` uses the `_nonzero` intrinsics.
++    let n = std::num::NonZeroU32::new(40).unwrap();
++    print(n.trailing_zeros() + 100 * n.leading_zeros());
++    // `core::fmt`'s integer formatting uses them too.
++    let s = format!("{}", 1234567u32);
++    print(s.len());
++    print(s.as_bytes()[0]);
++}
+diff --git a/tooling/minimize/tests/pass/bit_intrinsics.stdout b/tooling/minimize/tests/pass/bit_intrinsics.stdout
+new file mode 100644
+index 0000000..eb2e18d
+--- /dev/null
++++ b/tooling/minimize/tests/pass/bit_intrinsics.stdout
+@@ -0,0 +1,13 @@
++5488736410017961319
++8543942967133370058
++8317375193309661776
++5788091936475271561
++1698241541695093131
++12569899033531768861
++6888405403395227953
++4883214874419290681
++4118953153599948224
++10555691508165735598
++2603
++7
++49
+diff --git a/tooling/minimize/tests/pass/hint_intrinsics.rs b/tooling/minimize/tests/pass/hint_intrinsics.rs
+new file mode 100644
+index 0000000..bdbe9d7
+--- /dev/null
++++ b/tooling/minimize/tests/pass/hint_intrinsics.rs
+@@ -0,0 +1,26 @@
++// Hint intrinsics and Miri's hint functions, which minimize translates as identities, `false`,
++// an `if`, or no-ops.
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::hint::{black_box, select_unpredictable};
++use std::intrinsics::is_val_statically_known;
++
++fn main() {
++    print(black_box(5u32));
++    print(select_unpredictable(true, 1u8, 2u8));
++    print(select_unpredictable(false, 1u8, 2u8));
++    // `false` is always a correct answer (rustc may answer `true`).
++    let _ = is_val_statically_known(3u8);
++    // `pow` uses `is_val_statically_known`.
++    print(3i64.pow(4));
++    // Slice iteration promises alignment to Miri (`miri_promise_symbolic_alignment`), with `std`
++    // compiled for Miri as minimize compiles it.
++    let v = vec![1u16, 2, 3];
++    print(v.iter().map(|&x| x as u32).sum::<u32>());
++    let (a, b, c) = unsafe { [0u8; 16].align_to::<u64>() };
++    // How the bytes split depends on the array's address; they all stay covered.
++    print(a.len() + 8 * b.len() + c.len());
++}
+diff --git a/tooling/minimize/tests/pass/hint_intrinsics.stdout b/tooling/minimize/tests/pass/hint_intrinsics.stdout
+new file mode 100644
+index 0000000..33b7ee4
+--- /dev/null
++++ b/tooling/minimize/tests/pass/hint_intrinsics.stdout
+@@ -0,0 +1,6 @@
++5
++1
++2
++81
++6
++16
+diff --git a/tooling/minimize/tests/ub/ctlz_nonzero_zero.rs b/tooling/minimize/tests/ub/ctlz_nonzero_zero.rs
+new file mode 100644
+index 0000000..2bc4c91
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ctlz_nonzero_zero.rs
+@@ -0,0 +1,7 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++
++fn main() {
++    let x = std::hint::black_box(0u64);
++    unsafe { std::intrinsics::ctlz_nonzero(x) };
++}
+diff --git a/tooling/minimize/tests/ub/ctlz_nonzero_zero.stderr b/tooling/minimize/tests/ub/ctlz_nonzero_zero.stderr
+new file mode 100644
+index 0000000..63f7c3e
+--- /dev/null
++++ b/tooling/minimize/tests/ub/ctlz_nonzero_zero.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated
+diff --git a/tooling/minimize/tests/ub/cttz_nonzero_zero.rs b/tooling/minimize/tests/ub/cttz_nonzero_zero.rs
+new file mode 100644
+index 0000000..86c4c8f
+--- /dev/null
++++ b/tooling/minimize/tests/ub/cttz_nonzero_zero.rs
+@@ -0,0 +1,7 @@
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++
++fn main() {
++    let x = std::hint::black_box(0u32);
++    unsafe { std::intrinsics::cttz_nonzero(x) };
++}
+diff --git a/tooling/minimize/tests/ub/cttz_nonzero_zero.stderr b/tooling/minimize/tests/ub/cttz_nonzero_zero.stderr
+new file mode 100644
+index 0000000..63f7c3e
+--- /dev/null
++++ b/tooling/minimize/tests/ub/cttz_nonzero_zero.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated

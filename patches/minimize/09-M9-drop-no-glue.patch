@@ -1,0 +1,56 @@
+# minimize: make Drop of a type without drop glue a no-op
+#
+# docs/UPSTREAM-BUGS.md M9. Upstream (https://github.com/minirust/minirust): issue #320, PR #321.
+# Patch 09 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+index 522a47b..fd1eb00 100644
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -251,6 +251,16 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+             rs::TerminatorKind::Drop { place, target, unwind, .. } => {
+                 let ty = place.ty(&self.body, self.tcx).ty;
+                 let place = self.translate_place(place, span);
++                // Dropping a type without drop glue does nothing (like in Miri). We still
++                // evaluate the place.
++                if let rs::InstanceKind::DropGlue(_, None) =
++                    rs::Instance::resolve_drop_in_place(self.tcx, ty).def
++                {
++                    return TerminatorResult {
++                        stmts: list![Statement::PlaceMention(place)],
++                        terminator: Terminator::Goto(self.bb_name_map[&target]),
++                    };
++                }
+                 let (drop_fn, ptr_to_drop) = match ty.kind() {
+                     // For trait objects we must first fetch the drop function dynamically
+                     rs::TyKind::Dynamic(..) => {
+diff --git a/tooling/minimize/tests/pass/drop_no_glue.rs b/tooling/minimize/tests/pass/drop_no_glue.rs
+new file mode 100644
+index 0000000..b51e1d2
+--- /dev/null
++++ b/tooling/minimize/tests/pass/drop_no_glue.rs
+@@ -0,0 +1,16 @@
++extern crate intrinsics;
++use intrinsics::*;
++
++// In generic code, an assignment through a pointer first drops the old value. A `Drop` of a type
++// without drop glue does nothing, so the pointer only needs to be valid for the assignment.
++
++fn write<T>(ptr: *mut T, val: T) {
++    unsafe { *ptr = val };
++}
++
++fn main() {
++    // Zero-sized writes are allowed through any pointer, including null.
++    write::<()>(std::ptr::null_mut(), ());
++    write::<()>(std::ptr::without_provenance_mut(1), ());
++    print(1);
++}
+diff --git a/tooling/minimize/tests/pass/drop_no_glue.stdout b/tooling/minimize/tests/pass/drop_no_glue.stdout
+new file mode 100644
+index 0000000..d00491f
+--- /dev/null
++++ b/tooling/minimize/tests/pass/drop_no_glue.stdout
+@@ -0,0 +1 @@
++1

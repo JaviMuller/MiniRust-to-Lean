@@ -1,0 +1,81 @@
+# minimize: support enums whose variants are all uninhabited
+#
+# docs/UPSTREAM-BUGS.md M7. Upstream (https://github.com/minirust/minirust): issue #315, PR #316.
+# Patch 07 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/enums.rs b/tooling/minimize/src/enums.rs
+index 38b6e93..07e00c7 100644
+--- a/tooling/minimize/src/enums.rs
++++ b/tooling/minimize/src/enums.rs
+@@ -21,11 +21,20 @@ impl<'tcx> Ctxt<'tcx> {
+ 
+         let (variants, discriminator) = match layout.variants() {
+             rs::Variants::Empty => {
+-                // These have no variants... right?
+-                for _ in adt_def.variants().iter_enumerated() {
+-                    unreachable!()
++                // There is no inhabited variant, but there can be uninhabited variants (with only
++                // zero-sized fields). None of them can be discriminated.
++                let mut translated_variants = Map::new();
++                for (variant_idx, variant_def) in adt_def.variants().iter_enumerated() {
++                    let discr = adt_def.discriminant_for_variant(self.tcx, variant_idx);
++                    let discr_int = int_from_bits(discr.val, discriminant_ty);
++                    let fields = self.translate_adt_variant_fields(None, variant_def, sref, span);
++                    let variant = Variant {
++                        ty: build::tuple_ty(&fields.iter().collect::<Vec<_>>(), size, align),
++                        tagger: Map::new(),
++                    };
++                    translated_variants.insert(discr_int, variant);
+                 }
+-                (Map::new(), Discriminator::Invalid)
++                (translated_variants, Discriminator::Invalid)
+             }
+             rs::Variants::Single { index: single_variant_idx } => {
+                 // There is a single *inhabited* variant, but there can be other uninhabited variants.
+diff --git a/tooling/minimize/tests/pass/enum_all_uninhabited.rs b/tooling/minimize/tests/pass/enum_all_uninhabited.rs
+new file mode 100644
+index 0000000..dd7b6c1
+--- /dev/null
++++ b/tooling/minimize/tests/pass/enum_all_uninhabited.rs
+@@ -0,0 +1,32 @@
++extern crate intrinsics;
++use intrinsics::*;
++
++enum Void {}
++
++// All variants are uninhabited (and have only zero-sized fields).
++#[allow(dead_code)]
++enum AllUninhabited {
++    A(Void),
++    B((), Void),
++}
++
++#[allow(unreachable_patterns)]
++fn f(x: Option<AllUninhabited>) -> i32 {
++    match x {
++        None => 1,
++        Some(_) => 2,
++    }
++}
++
++#[allow(unreachable_patterns)]
++fn g(x: Result<i32, AllUninhabited>) -> i32 {
++    match x {
++        Ok(v) => v,
++        Err(_) => 0,
++    }
++}
++
++fn main() {
++    print(f(None));
++    print(g(Ok(3)));
++}
+diff --git a/tooling/minimize/tests/pass/enum_all_uninhabited.stdout b/tooling/minimize/tests/pass/enum_all_uninhabited.stdout
+new file mode 100644
+index 0000000..2b2f2e1
+--- /dev/null
++++ b/tooling/minimize/tests/pass/enum_all_uninhabited.stdout
+@@ -0,0 +1,2 @@
++1
++3

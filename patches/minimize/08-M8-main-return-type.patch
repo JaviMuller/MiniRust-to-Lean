@@ -1,0 +1,65 @@
+# minimize: reject a main that does not return ()
+#
+# docs/UPSTREAM-BUGS.md M8. Upstream (https://github.com/minirust/minirust): issue #319 (a question), PR #322.
+# Patch 08 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/program.rs b/tooling/minimize/src/program.rs
+index f6c92ee..7c8a385 100644
+--- a/tooling/minimize/src/program.rs
++++ b/tooling/minimize/src/program.rs
+@@ -81,6 +81,17 @@ impl<'tcx> Ctxt<'tcx> {
+     pub fn translate(mut self) -> Program {
+         let tcx = self.tcx;
+         let (entry, _ty) = tcx.entry_fn(()).unwrap();
++        // rustc passes the value returned by `main` to `Termination::report` and exits with the
++        // resulting status. MiniRust has no exit status, so we only support `main` returning `()`.
++        let entry_sig = tcx.fn_sig(entry).instantiate_identity().skip_norm_wip();
++        let entry_ret_ty =
++            tcx.normalize_erasing_late_bound_regions(self.typing_env(), entry_sig.output());
++        if !entry_ret_ty.is_unit() {
++            tcx.dcx().span_fatal(
++                tcx.def_span(entry),
++                format!("`main` returning `{entry_ret_ty}` is not supported, only `()` is"),
++            );
++        }
+         let entry_instance = rs::Instance::mono(tcx, entry);
+         let entry_name = FnName(Name::from_internal(0));
+ 
+diff --git a/tooling/minimize/tests/fail/main_returns_value.rs b/tooling/minimize/tests/fail/main_returns_value.rs
+new file mode 100644
+index 0000000..9d8b315
+--- /dev/null
++++ b/tooling/minimize/tests/fail/main_returns_value.rs
+@@ -0,0 +1,5 @@
++// MiniRust has no exit status, so `main` must return `()`.
++
++fn main() -> Result<(), String> {
++    Ok(())
++}
+diff --git a/tooling/minimize/tests/fail/main_returns_value.stderr b/tooling/minimize/tests/fail/main_returns_value.stderr
+new file mode 100644
+index 0000000..c6d7e46
+--- /dev/null
++++ b/tooling/minimize/tests/fail/main_returns_value.stderr
+@@ -0,0 +1,8 @@
++error: `main` returning `std::result::Result<(), std::string::String>` is not supported, only `()` is
++ --> tests/fail/main_returns_value.rs:3:1
++  |
++3 | fn main() -> Result<(), String> {
++  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++
++error: aborting due to 1 previous error
++
+diff --git a/tooling/minimize/tests/ui.rs b/tooling/minimize/tests/ui.rs
+index 2164e1f..1d143c2 100644
+--- a/tooling/minimize/tests/ui.rs
++++ b/tooling/minimize/tests/ui.rs
+@@ -92,5 +92,7 @@ fn main() -> Result<()> {
+         cfg("tests/pass", Mode::Pass),
+         cfg("tests/ub", Mode::Panic),
+         cfg("tests/panic", Mode::Panic),
++        // Programs that minimize rejects.
++        cfg("tests/fail", Mode::Panic),
+     ])
+ }

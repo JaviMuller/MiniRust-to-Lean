@@ -1,0 +1,99 @@
+# minimize: translate the unwind action of Drop terminators
+#
+# docs/UPSTREAM-BUGS.md M1. Upstream (https://github.com/minirust/minirust): issue #305, PR #306.
+# Patch 01 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+index ae82eaf..094388e 100644
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -217,7 +217,7 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                     fallback: panic_block_name,
+                 }
+             }
+-            rs::TerminatorKind::Drop { place, target, .. } => {
++            rs::TerminatorKind::Drop { place, target, unwind, .. } => {
+                 let ty = place.ty(&self.body, self.tcx).ty;
+                 let place = self.translate_place(place, span);
+                 let (drop_fn, ptr_to_drop) = match ty.kind() {
+@@ -259,7 +259,7 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                     arguments: list![ArgumentExpr::ByValue(ptr_to_drop)],
+                     ret: unit_place(),
+                     next_block: Some(self.bb_name_map[&target]),
+-                    unwind_block: None,
++                    unwind_block: Some(self.translate_unwind_action(*unwind, bb)),
+                 }
+             }
+             rs::TerminatorKind::UnwindResume => Terminator::ResumeUnwind,
+diff --git a/tooling/minimize/tests/panic/drop_double_panic.rs b/tooling/minimize/tests/panic/drop_double_panic.rs
+new file mode 100644
+index 0000000..77baafe
+--- /dev/null
++++ b/tooling/minimize/tests/panic/drop_double_panic.rs
+@@ -0,0 +1,13 @@
++struct Bomb;
++
++impl Drop for Bomb {
++    fn drop(&mut self) {
++        assert!(false);
++    }
++}
++
++fn main() {
++    let _a = Bomb;
++    // Panicking while `_a` is dropped during unwinding aborts.
++    assert!(false);
++}
+diff --git a/tooling/minimize/tests/panic/drop_double_panic.stderr b/tooling/minimize/tests/panic/drop_double_panic.stderr
+new file mode 100644
+index 0000000..4c79c96
+--- /dev/null
++++ b/tooling/minimize/tests/panic/drop_double_panic.stderr
+@@ -0,0 +1 @@
++fatal error: program aborted
+diff --git a/tooling/minimize/tests/panic/drop_unwind.rs b/tooling/minimize/tests/panic/drop_unwind.rs
+new file mode 100644
+index 0000000..97b61d5
+--- /dev/null
++++ b/tooling/minimize/tests/panic/drop_unwind.rs
+@@ -0,0 +1,25 @@
++extern crate intrinsics;
++use intrinsics::*;
++
++struct Noisy(i32);
++
++impl Drop for Noisy {
++    fn drop(&mut self) {
++        print(self.0);
++    }
++}
++
++struct Bomb;
++
++impl Drop for Bomb {
++    fn drop(&mut self) {
++        assert!(false);
++    }
++}
++
++fn main() {
++    let _a = Noisy(1);
++    let _b = Bomb;
++    // `_b` is dropped first and panics. Unwinding must still drop `_a`,
++    // then the panic leaves `main`, which aborts.
++}
+diff --git a/tooling/minimize/tests/panic/drop_unwind.stderr b/tooling/minimize/tests/panic/drop_unwind.stderr
+new file mode 100644
+index 0000000..4c79c96
+--- /dev/null
++++ b/tooling/minimize/tests/panic/drop_unwind.stderr
+@@ -0,0 +1 @@
++fatal error: program aborted
+diff --git a/tooling/minimize/tests/panic/drop_unwind.stdout b/tooling/minimize/tests/panic/drop_unwind.stdout
+new file mode 100644
+index 0000000..d00491f
+--- /dev/null
++++ b/tooling/minimize/tests/panic/drop_unwind.stdout
+@@ -0,0 +1 @@
++1

@@ -652,3 +652,25 @@ Template:
   catalog once: `minimize` does switch on `char`, and the FIXME saying otherwise is stale. A
   full census takes about an hour, mostly the libstd suite.
 
+
+## 2026-12-05: minimize is built with this repository's fixes for its upstream bugs
+- Context: `docs/UPSTREAM-BUGS.md` lists bugs in `minimize` that give valid programs wrong
+  verdicts (M1, M2, M3, M8, M9), ill-formed programs (M4, M5, M6) or crashes (M7, M11). Each was
+  reported upstream with a fix (issues #305–#322, a comment on #202). Javier asked for a
+  `minimize` without them now, not after the upstream merges.
+- Choice: `patches/minimize/NN-<bug>.patch`, a stack against MiniRust `d55ab41` made from the
+  upstream branches. `scripts/export_minirust_tests.py` applies it to a copy,
+  `build/minimize-src`, and builds `minimize` and `minirun` there; every other exporter and
+  `scripts/minimize.sh` use that build. This is how CLAUDE.md rule 1 asks for upstream patches
+  (as `patches/minitest-export.patch` already is), and `upstream/minirust` stays byte-exact.
+  Manifests record `minimize_patches` next to `minirust_commit`.
+- The spec is untouched: every fix is in the translation, so `interp` is unchanged and still
+  ports the pinned spec. `minirun` is rebuilt from the same copy but its code is the same.
+- The suite in `tests/minirust` is still upstream's tests only; the regression tests the patches
+  add run with `./mini test` on the patched copy.
+- M5 and M8 may change upstream (M5's PR waits for an answer on box validity; M8 rejects a `main`
+  that does not return `()`, while upstream might add an exit status instead). The patches follow
+  the upstream branches; update them if those change.
+- M12 needs no patch: for rustc-ui tests that set `rustc-env`, the exporter runs `minimize` with
+  `MINIMIZE_BUILD_SYSROOT=off` and the prebuilt `--sysroot`, so the variables reach only the
+  translated crate.

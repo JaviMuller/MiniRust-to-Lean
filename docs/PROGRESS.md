@@ -315,6 +315,11 @@ Developed in parallel with step 4 (Javier's request, branch `step5`), rebased on
 
 ## Next (in order)
 
+0. **VerificationGym support (Javier, 2026-12-05: the priority now).** Plan for review:
+   `docs/PLAN-VG-SUPPORT.md` (part A: `minimize` provides the allocator shims and the memory,
+   hint and bit intrinsics; part B: total correctness; part C: proofs over heap data of any
+   size). Not started: waiting for Javier's go on its four questions.
+
 1. **Proof side (main focus), from the probe** (`scripts/proof_probe.py`, priorities in
    `docs/DECISIONS.md` 2026-12-02):
    a. Step cost. **Done 2026-12-03 (branch `step6-proof`):** `omega` gets facts by shared atoms,

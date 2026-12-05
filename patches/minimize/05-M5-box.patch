@@ -1,0 +1,237 @@
+# minimize: only translate Box with the global allocator as a Box pointer;
+# minimize: translate field projections of Box<T, Global>
+#
+# docs/UPSTREAM-BUGS.md M5. Upstream (https://github.com/minirust/minirust): comment on #202; no PR yet (waits for the maintainer's answer).
+# Patch 05 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/rvalue.rs b/tooling/minimize/src/rvalue.rs
+index 4034fa9..0eb537d 100644
+--- a/tooling/minimize/src/rvalue.rs
++++ b/tooling/minimize/src/rvalue.rs
+@@ -408,8 +408,21 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                 let this_ty = proj.ty(place_ty).unwrap();
+                 let this_expr = match proj {
+                     smir::ProjectionElem::Field(f, _ty) => {
+-                        let indirected = GcCow::new(expr);
+-                        PlaceExpr::Field { root: indirected, field: (*f).into() }
++                        let rs_place_ty = smir::internal(self.tcx, place_ty);
++                        if rs_place_ty.is_box_global(self.tcx) {
++                            // `Box<T, Global>` is a `Box` pointer in MiniRust, but MIR also
++                            // accesses the fields of the `Box` struct (e.g., a box deref becomes
++                            // a transmute of `box.0.0`). We read the box's bytes at the offset
++                            // and type of the field.
++                            let offset = self.rs_layout_of(rs_place_ty).fields.offset(*f);
++                            let offset = build::const_int_typed::<isize>(offset.bytes().into());
++                            let ptr = build::addr_of(expr, build::raw_void_ptr_ty());
++                            let ptr = build::ptr_offset(ptr, offset, build::InBounds::Yes);
++                            build::deref(ptr, self.translate_ty_smir(this_ty, span))
++                        } else {
++                            let indirected = GcCow::new(expr);
++                            PlaceExpr::Field { root: indirected, field: (*f).into() }
++                        }
+                     }
+                     smir::ProjectionElem::Deref => {
+                         let x = GcCow::new(expr);
+diff --git a/tooling/minimize/src/ty.rs b/tooling/minimize/src/ty.rs
+index ad32dd8..df202d7 100644
+--- a/tooling/minimize/src/ty.rs
++++ b/tooling/minimize/src/ty.rs
+@@ -106,7 +106,7 @@ impl<'tcx> Ctxt<'tcx> {
+             rs::TyKind::Char => Vec::new(),
+             rs::TyKind::RawPtr(..) => Vec::new(),
+             rs::TyKind::Ref(..) => Vec::new(),
+-            rs::TyKind::Adt(adt_def, _) if adt_def.is_box() => Vec::new(),
++            rs::TyKind::Adt(..) if ty.is_box_global(self.tcx) => Vec::new(),
+             rs::TyKind::FnPtr(..) => Vec::new(),
+             rs::TyKind::FnDef(..) => Vec::new(),
+             rs::TyKind::Never => Vec::new(),
+@@ -205,7 +205,9 @@ impl<'tcx> Ctxt<'tcx> {
+                 let layout = self.rs_layout_of(ty);
+                 self.tuple_from_layout(layout, span)
+             }
+-            rs::TyKind::Adt(adt_def, _) if adt_def.is_box() => {
++            // Like rustc and Miri, we only give `Box` with the global allocator the semantics of a
++            // `Box` pointer. Any other `Box` is a regular struct.
++            rs::TyKind::Adt(..) if ty.is_box_global(self.tcx) => {
+                 let ty = ty.expect_boxed_ty();
+                 let pointee = self.pointee_info_of(ty, span);
+                 Type::Ptr(PtrType::Box { pointee })
+diff --git a/tooling/minimize/tests/pass/box_custom_alloc.rs b/tooling/minimize/tests/pass/box_custom_alloc.rs
+new file mode 100644
+index 0000000..9becc5c
+--- /dev/null
++++ b/tooling/minimize/tests/pass/box_custom_alloc.rs
+@@ -0,0 +1,53 @@
++#![feature(allocator_api)]
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::alloc::{AllocError, Allocator, Layout};
++use std::ptr::NonNull;
++
++// `Box` with an allocator other than `Global` is a regular struct.
++// Boxes are created by transmuting since allocation is not supported yet.
++
++struct ZstAlloc;
++
++unsafe impl Allocator for ZstAlloc {
++    fn allocate(&self, _layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
++        Err(AllocError)
++    }
++
++    unsafe fn deallocate(&self, _ptr: NonNull<u8>, _layout: Layout) {
++        print(1);
++    }
++}
++
++struct FieldAlloc(i32);
++
++unsafe impl Allocator for FieldAlloc {
++    fn allocate(&self, _layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
++        Err(AllocError)
++    }
++
++    unsafe fn deallocate(&self, _ptr: NonNull<u8>, _layout: Layout) {
++        print(self.0);
++    }
++}
++
++#[repr(C)]
++struct RawBox<A> {
++    ptr: *mut i32,
++    alloc: A,
++}
++
++fn main() {
++    let mut x = 42;
++    let b: Box<i32, ZstAlloc> =
++        unsafe { std::mem::transmute(RawBox { ptr: &raw mut x, alloc: ZstAlloc }) };
++    print(*b);
++    drop(b);
++
++    let mut y = 43;
++    let b: Box<i32, FieldAlloc> =
++        unsafe { std::mem::transmute(RawBox { ptr: &raw mut y, alloc: FieldAlloc(2) }) };
++    print(*b);
++    drop(b);
++}
+diff --git a/tooling/minimize/tests/pass/box_custom_alloc.stdout b/tooling/minimize/tests/pass/box_custom_alloc.stdout
+new file mode 100644
+index 0000000..78290c1
+--- /dev/null
++++ b/tooling/minimize/tests/pass/box_custom_alloc.stdout
+@@ -0,0 +1,4 @@
++42
++1
++43
++2
+diff --git a/tooling/minimize/tests/pass/box_deref.rs b/tooling/minimize/tests/pass/box_deref.rs
+new file mode 100644
+index 0000000..04132dd
+--- /dev/null
++++ b/tooling/minimize/tests/pass/box_deref.rs
+@@ -0,0 +1,45 @@
++extern crate intrinsics;
++use intrinsics::*;
++
++// MIR derefs a `Box` through the fields of the `Box` struct.
++// Boxes are created by transmuting since allocation is not supported yet, and no call happens
++// while a box is live, since dropping a box needs `__rust_dealloc`.
++
++trait Get {
++    fn get(&self) -> i32;
++}
++
++impl Get for i32 {
++    fn get(&self) -> i32 {
++        *self
++    }
++}
++
++fn main() {
++    let mut x = 42;
++    let mut b: Box<i32> = unsafe { std::mem::transmute(&raw mut x) };
++    let before = *b;
++    *b = 43;
++    let after = *b;
++    std::mem::forget(b);
++    print(before);
++    print(after);
++    print(x);
++
++    let mut arr = [1, 2, 3];
++    let s: Box<[i32]> = unsafe { std::mem::transmute(&raw mut arr as *mut [i32]) };
++    let s_ptr = &raw const *s;
++    std::mem::forget(s);
++    unsafe {
++        print((&*s_ptr).len());
++        print((&*s_ptr)[2]);
++    }
++
++    let mut y = 7;
++    let d: Box<dyn Get> = unsafe { std::mem::transmute(&raw mut y as *mut dyn Get) };
++    let d_ptr = &raw const *d;
++    std::mem::forget(d);
++    unsafe {
++        print((&*d_ptr).get());
++    }
++}
+diff --git a/tooling/minimize/tests/pass/box_deref.stdout b/tooling/minimize/tests/pass/box_deref.stdout
+new file mode 100644
+index 0000000..4a5ec56
+--- /dev/null
++++ b/tooling/minimize/tests/pass/box_deref.stdout
+@@ -0,0 +1,6 @@
++42
++43
++43
++3
++3
++7
+diff --git a/tooling/minimize/tests/pass/box_new_in.rs b/tooling/minimize/tests/pass/box_new_in.rs
+new file mode 100644
+index 0000000..d9822c8
+--- /dev/null
++++ b/tooling/minimize/tests/pass/box_new_in.rs
+@@ -0,0 +1,32 @@
++#![feature(allocator_api)]
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::alloc::{AllocError, Allocator, Layout};
++use std::ptr::NonNull;
++
++// An allocator written in Rust does not need the `__rust_alloc` shims.
++// A bump allocator over a local buffer:
++struct Bump {
++    buf: *mut u8,
++}
++
++unsafe impl Allocator for &Bump {
++    fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
++        assert!(layout.size() <= 16 && layout.align() <= 8);
++        let ptr = NonNull::new(self.buf).unwrap();
++        Ok(NonNull::slice_from_raw_parts(ptr, layout.size()))
++    }
++
++    unsafe fn deallocate(&self, _ptr: NonNull<u8>, _layout: Layout) {
++        print(0);
++    }
++}
++
++fn main() {
++    let mut buf = [0u64; 2];
++    let bump = Bump { buf: (&raw mut buf).cast() };
++    let b = Box::new_in(42i32, &bump);
++    print(*b);
++    drop(b);
++}
+diff --git a/tooling/minimize/tests/pass/box_new_in.stdout b/tooling/minimize/tests/pass/box_new_in.stdout
+new file mode 100644
+index 0000000..a8e497c
+--- /dev/null
++++ b/tooling/minimize/tests/pass/box_new_in.stdout
+@@ -0,0 +1,2 @@
++42
++0

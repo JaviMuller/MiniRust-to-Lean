@@ -1,0 +1,47 @@
+# Fixes for upstream `minimize` bugs
+
+`minimize` (MiniRust's Rust-to-MiniRust translator) has bugs that give valid programs a wrong
+verdict, crash it, or make it produce ill-formed programs (`docs/UPSTREAM-BUGS.md`). Each one is
+reported upstream with a fix. Until they are merged, this repository builds `minimize` (and
+`minirun`) with the fixes applied:
+
+- `scripts/export_minirust_tests.py` copies `upstream/minirust` to `build/minimize-src` and
+  applies these patches with `patch -p1`, in file-name order. Every other exporter and
+  `scripts/minimize.sh` use that build. `upstream/minirust` stays byte-exact (CLAUDE.md, rule 1).
+- The copy is made again only when the MiniRust commit or a patch changes.
+- Every manifest records the applied patches in `minimize_patches`, next to `minirust_commit`.
+
+The patches are a stack against MiniRust `d55ab41`: a later patch can depend on an earlier one,
+since several fixes touch the same code (M1 and M9, M2 and M3, M5, M6 and M11). Each was made from
+the diff of its upstream branch, and the whole stack passes MiniRust's own tests
+(`./mini test`, with `RUSTFLAGS=-D warnings` and `cargo fmt --check`, as CI runs them). The
+regression tests the fixes add (in `tooling/minimize/tests`) are part of the patches. The
+`tests/minirust` suite still exports only upstream's own tests.
+
+| Patch | Bug | Upstream |
+|---|---|---|
+| `01-M1-drop-unwind` | `Drop` terminators ignore their unwind action | issue #305, PR #306 |
+| `02-M2-offset-from-inbounds` | `ptr_offset_from` does not check that the pointers are in bounds | issue #307 (a question), PR #308 |
+| `03-M3-expose-provenance-int-types` | pointer-to-integer casts to types other than `usize` are UB | issue #309, PR #310 |
+| `04-M4-supertrait-vtables` | trait objects whose supertraits have methods get ill-formed vtables | issue #311, PR #312 |
+| `05-M5-box` | `Box` derefs are ill-formed; `Box` with a custom allocator does not translate | comment on #202, no PR yet |
+| `06-M6-discriminant-non-enum` | `Rvalue::Discriminant` on a type that is not an enum is ill-formed | issue #313, PR #314 |
+| `07-M7-enum-all-uninhabited` | panic on an enum whose variants are all uninhabited | issue #315, PR #316 |
+| `08-M8-main-return-type` | a `main` that returns a value is reported as UB; now rejected | issue #319 (a question), PR #322 |
+| `09-M9-drop-no-glue` | `Drop` of a type without drop glue can be UB | issue #320, PR #321 |
+| `10-M11-reify-fn-item-local` | panic when a fn item that is not a constant becomes a fn pointer | issue #317, PR #318 |
+| `11-A1-alloc-shims` | (feature) the global allocator's functions `__rust_alloc` & co., as MiniRust functions built on `Allocate`/`Deallocate` (`Box::new`, `Vec`); a program with its own `#[global_allocator]` is rejected | not reported yet (#202) |
+| `12-A2-mem-intrinsics` | (feature) `copy_nonoverlapping`, `copy`, `write_bytes`, `compare_bytes`, `typed_swap_nonoverlapping` as MiniRust functions | not reported yet |
+| `13-A3A4-hint-bit-intrinsics` | (feature) hints (`is_val_statically_known` → `false`, `black_box`, `likely`, `unlikely`, `select_unpredictable`), bit intrinsics (`cttz`, `ctlz`, `bswap`, `bitreverse`, rotations) as MiniRust code, and Miri's `miri_promise_symbolic_alignment` as a no-op | not reported yet |
+| `14-M14-drop-unsized-place` | dropping an unsized place (`Box<[T]>` with elements that need drop) is ill-formed (thin pointer to `drop_in_place::<[T]>`) | not reported yet |
+
+Patches 11 and up add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
+`minimize` provides functions that have no MIR as MiniRust code built from existing operations
+and intrinsics, without spec changes. Their regression tests are in the patches too.
+
+Two of them may still change upstream: M5 (the PR waits for the maintainer's view on the
+validity of a custom-allocator `Box`'s pointer) and M8 (rejecting such a `main`, or adding an
+exit status to MiniRust). M12 needs no patch: the rustc-ui exporter works around it.
+
+When a fix is merged upstream and the MiniRust pin moves past it (ask Javier before bumping),
+delete its patch; regenerate the later ones if they no longer apply.

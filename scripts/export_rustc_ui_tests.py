@@ -436,11 +436,19 @@ def export_one(c: dict, minimize: Path, env: dict[str, str], timeout: float,
     tmp = BUILD / "minimize-out" / tag / c["id"]
     tmp.mkdir(parents=True, exist_ok=True)
     cenv = dict(env)
+    sysroot = []
     for kv in c.get("rustc_env", []):
         k, _, v = kv.partition("=")
         cenv[k] = v
+    if c.get("rustc_env"):
+        # The variables are meant for the compiled crate, not for minimize's own sysroot step:
+        # under RUSTC_OVERRIDE_VERSION_STRING, cargo's MSRV check rejects the sysroot build, which
+        # first deletes the sysroot (docs/UPSTREAM-BUGS.md M12). So use the sysroot `mr.build()`
+        # made, and skip the step.
+        cenv["MINIMIZE_BUILD_SYSROOT"] = "off"
+        sysroot = [f"--sysroot={mr.SYSROOT}"]
     cmd = [str(minimize), "--minimize-dump=json", f"--edition={c['edition']}", "--out-dir", str(tmp),
-           *c["rustc_flags"], *aux, "-A", "warnings", str(REPO / c["source"])]
+           *sysroot, *c["rustc_flags"], *aux, "-A", "warnings", str(REPO / c["source"])]
     return xl.translate(c, cmd, (REPO / c["source"]).parent, cenv,
                         out / "json" / (c["id"] + ".json"), out, timeout, memory_gib)
 
@@ -509,6 +517,7 @@ def write_manifest(entries: list[dict], args, reference_jobs: int) -> None:
         "reference_jobs": reference_jobs,
         "repo_commit": rev.stdout.strip() or None,
         "minirust_commit": pins["minirust"]["commit"],
+        "minimize_patches": mr.minimize_patches(),
         "rust_toolchain": mr.toolchain(),
         "target": TARGET_TRIPLE,
         "notes": ("Expected results are the native binary's (pinned nightly): outcome (panic = "

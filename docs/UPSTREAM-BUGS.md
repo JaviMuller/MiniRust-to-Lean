@@ -14,8 +14,36 @@ Status words:
   and matches every failing test;
 - **suspected**: the symptom is real, the cause is not yet established.
 
-Found so far (2026-12-04): 10 confirmed in `minimize`, 3 suspected in `minimize`, 0 in the
-MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap), 0 in Miri.
+Found so far (2026-12-04, reassessed 2026-12-05): 12 confirmed in `minimize` (M10 turned out not
+to be a bug), 0 in the MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a
+known gap), 0 in Miri.
+
+## Upstream status (2026-12-05)
+
+Each item was first classified: a bug in minimize, a bug in the spec, or a deliberate, documented
+deviation. None is a spec bug and none is documented. Issues and PRs are on
+[minirust/minirust](https://github.com/minirust/minirust); fixes are one branch and one PR per bug.
+
+| Item | Issue | PR | Note |
+|---|---|---|---|
+| M1 | [#305](https://github.com/minirust/minirust/issues/305) | [#306](https://github.com/minirust/minirust/pull/306) | |
+| M2 | [#307](https://github.com/minirust/minirust/issues/307) | [#308](https://github.com/minirust/minirust/pull/308) | issue asked as a question |
+| M3 | [#309](https://github.com/minirust/minirust/issues/309) | [#310](https://github.com/minirust/minirust/pull/310) | |
+| M4 | [#311](https://github.com/minirust/minirust/issues/311) | [#312](https://github.com/minirust/minirust/pull/312) | |
+| M5 | [#202](https://github.com/minirust/minirust/issues/202) (existing) | waits for an answer | [comment](https://github.com/minirust/minirust/issues/202#issuecomment-7424807754) with both fixes |
+| M6 | [#313](https://github.com/minirust/minirust/issues/313) | [#314](https://github.com/minirust/minirust/pull/314) | |
+| M7 | [#315](https://github.com/minirust/minirust/issues/315) | [#316](https://github.com/minirust/minirust/pull/316) | |
+| M8 | [#319](https://github.com/minirust/minirust/issues/319) | [#322](https://github.com/minirust/minirust/pull/322) | issue asked as a question (reject, or an exit status?) |
+| M9 | [#320](https://github.com/minirust/minirust/issues/320) | [#321](https://github.com/minirust/minirust/pull/321) | |
+| M10 | not reported | | not a bug: spec value representation |
+| M11 | [#317](https://github.com/minirust/minirust/issues/317) | [#318](https://github.com/minirust/minirust/pull/318) | |
+| M12 | not reported | | rustc test-only variable; workaround on this side |
+| M13 | [#209](https://github.com/minirust/minirust/issues/209) (existing) | | same program, reported by the maintainer |
+| M14 | not reported yet | | found 2026-12-05; local fix `patches/minimize/14-M14-drop-unsized-place.patch` |
+| Q1 overlapping assignment | not raised | | the MIR rule itself is unsettled (rust-lang/rust#68364) |
+| Q2 read-only statics | not raised | | Tree Borrows already reports it |
+| Q3 `SetDiscriminant` niche | [#178](https://github.com/minirust/minirust/issues/178) (existing) | | |
+| Q4 `char`, pattern types | [#191](https://github.com/minirust/minirust/issues/191) (existing) | | |
 
 ## minimize (Rust MIR → MiniRust translator)
 
@@ -28,6 +56,7 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   arm builds `Terminator::Call { …, unwind_block: None }` and ignores the MIR terminator's
   `unwind` field. Calls do it right (`translate_unwind_action`).
 - **Fix:** `unwind_block: Some(self.translate_unwind_action(*unwind, bb))`, as for calls.
+- **Upstream:** issue [#305](https://github.com/minirust/minirust/issues/305), PR [#306](https://github.com/minirust/minirust/pull/306).
 
 ### M2. `ptr_offset_from` loses its in-bounds precondition (confirmed)
 
@@ -40,6 +69,7 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   precondition is the in-bounds, same-allocation case, which MiniRust has
   (`inbounds: true`, spec/lang/syntax.md).
 - **Fix:** `inbounds: true`.
+- **Upstream:** issue [#307](https://github.com/minirust/minirust/issues/307) (asked as a question: the `inbounds: false` may be deliberate), PR [#308](https://github.com/minirust/minirust/pull/308).
 
 ### M3. `ptr as isize` (and other non-`usize` widths) becomes spurious UB (confirmed)
 
@@ -52,6 +82,7 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   be `usize` (spec/lang/step/intrinsics.md, `PointerExposeProvenance`), but MIR's cast target
   can be any integer type.
 - **Fix:** expose into a `usize` temporary, then an int-to-int cast to the destination type.
+- **Upstream:** issue [#309](https://github.com/minirust/minirust/issues/309), PR [#310](https://github.com/minirust/minirust/pull/310).
 
 ### M4. Trait objects with supertraits get ill-formed vtables (confirmed)
 
@@ -67,17 +98,31 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   methods.
 - **Fix:** derive both sets from `vtable_entries` (every `VtblEntry::Method` index), or
   declare the supertraits' entries in the trait too.
+- **Upstream:** issue [#311](https://github.com/minirust/minirust/issues/311), PR [#312](https://github.com/minirust/minirust/pull/312).
 
-### M5. `Box` with a non-ZST allocator gives an ill-formed program (confirmed)
+### M5. `Box` derefs, and `Box` with a custom allocator, do not translate (confirmed; diagnosis corrected)
 
-- **Symptom:** ill-formed program: "PlaceExpr::Field: expression does not match type".
+- **Symptom:** a deref of any `Box<T>` gives an ill-formed program ("PlaceExpr::Field:
+  expression does not match type"); `Box::new_in` with a custom allocator crashes minimize
+  ("Invalid aggregate type: Ptr(Box …)").
 - **Evidence:** Miri `fail/dangling_pointers/deref_dangling_box`,
   `fail/validity/box-custom-alloc-dangling-ptr`, `fail/validity/box-custom-alloc-invalid-alloc`.
-- **Cause:** `ty.rs`, `translate_ty`, translates every `Box<T, A>` as MiniRust's `Box` pointer
-  type, so the allocator field is dropped. MIR still projects the fields of the `Box` struct
-  (`.0`, `.1`), which MiniRust rejects on a pointer type.
-- **Fix:** translate `Box<T, A>` with a non-ZST `A` as a struct (pointer field plus
-  allocator), or reject it with a clear error.
+- **Cause** (the first diagnosis, "a non-ZST allocator field is dropped", was wrong):
+  `ty.rs`, `translate_ty`, translates every `Box<T, A>` as MiniRust's `Box` pointer type, which
+  has no fields. (1) `ElaborateBoxDerefs` turns `*b` into a read of `b.0.0` (the `NonNull` inside
+  the `Unique`), a field projection on that pointer type. (2) The library builds and drops a
+  `Box<T, A>` through its struct fields (`Box::new_in` is an aggregate), for any allocator.
+  rustc and Miri treat only `Box<T, Global>` as a pointer (`is_box_global`: the call ABI check,
+  `PointerKind::Box { global }`, retagging).
+- **Fix:** (1) translate a field projection on a `Box<T, Global>` place as a read of the box's
+  bytes at the field's offset and type; (2) use `PtrType::Box` only when `is_box_global`, and
+  translate other boxes as the struct they are. With both, the three Miri tests report UB as in
+  Miri. One difference remains: Miri gives the pointer of every `Box` box validity, so a dangling
+  `Box<T, MyAlloc>` is UB at construction; with (2) it is not (asked upstream).
+- **Upstream:** a known gap, [#202](https://github.com/minirust/minirust/issues/202) ("minimize: Add support for `Box`"; its
+  allocation shims are a separate, open problem). No new issue: a comment with both fixes and the
+  validity question, [#202 comment](https://github.com/minirust/minirust/issues/202#issuecomment-7424807754). The fix is on a
+  branch (two commits); the PR waits for the maintainer's answer.
 
 ### M6. `Rvalue::Discriminant` on a non-enum type gives an ill-formed program (confirmed)
 
@@ -89,6 +134,7 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   for enums.
 - **Fix:** for a non-enum place, emit the constant 0 of the discriminant type
   (`ty.discriminant_ty`).
+- **Upstream:** issue [#313](https://github.com/minirust/minirust/issues/313), PR [#314](https://github.com/minirust/minirust/pull/314).
 
 ### M7. Enums whose variants are all uninhabited crash minimize (confirmed)
 
@@ -103,6 +149,7 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   to an enum *with* variants when all of them are uninhabited.
 - **Fix:** translate the variants (each one uninhabited) with `Discriminator::Invalid`, as the
   `Variants::Single` arm does for its uninhabited variants.
+- **Upstream:** issue [#315](https://github.com/minirust/minirust/issues/315), PR [#316](https://github.com/minirust/minirust/pull/316). Related: [#179](https://github.com/minirust/minirust/issues/179) (with the fix, reading the discriminant of such an enum is UB, its discriminator being `Invalid`).
 
 ### M8. A `main` that returns a value is called with the wrong return type (confirmed)
 
@@ -112,30 +159,42 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
 - **Cause:** `program.rs`, `mk_start_fn` calls the entry function with a unit return place. It
   ignores `main`'s return type (`Result<(), E>`, `ExitCode`, any `Termination`). A silent
   mistranslation is worse than a refusal: the program gets a wrong verdict.
-- **Fix:** call `std::rt::lang_start` (or the `Termination::report` of the return type) the way
-  rustc's entry point does, or reject `main` with a non-unit return type.
+- **Fix:** support needs what MiniRust lacks: an exit status (`Exit` has none, so
+  `ExitCode::FAILURE` could not be told from success), and `Termination::report` for `Result`
+  does not translate (its `eprintln!` reaches the function-pointer-in-constant gap). So minimize
+  rejects a `main` whose (normalized) return type is not `()`, with an error.
+- **Upstream:** issue [#319](https://github.com/minirust/minirust/issues/319) (asked as a question: reject, or add an exit status to
+  MiniRust?), PR [#322](https://github.com/minirust/minirust/pull/322) (the rejection, with a new `tests/fail` directory).
 
-### M9. Drop of a type without drop glue through a null pointer is UB (suspected)
+### M9. `Drop` of a type without drop glue can be UB (confirmed)
 
-- **Symptom:** UB "Value::Ptr: null safe pointer". Rust says a `Drop` of a type without drop
-  glue is a no-op, and Miri passes.
+- **Symptom:** UB "Value::Ptr: null safe pointer". In MIR a `Drop` of a type without drop glue
+  is a no-op, and Miri passes.
 - **Evidence:** Miri `pass/drop_type_without_drop_glue` (custom MIR: `Drop(*ptr)` with `ptr`
-  null and then 1, type `i32`).
-- **Likely cause:** `bb.rs`, the `Drop` arm, always emits a call of
-  `drop_in_place::<T>(&raw *place)`, even when `T` has no drop glue. The error says a safe
-  pointer is null somewhere on that path. To establish: whether the shim's argument or the
-  place evaluation carries the safe-pointer type. The fix is probably to emit a `Goto` when
-  `!ty.needs_drop()`.
+  null and then 1, type `i32`). Ordinary Rust reaches it too, not only custom MIR: in generic
+  code `*ptr = val` first drops the old value, so `write::<()>(null_mut(), ())` (valid: zero-sized
+  accesses are allowed through any pointer; Miri passes with SB and TB) is UB in minirun.
+- **Cause:** `bb.rs`, the `Drop` arm, always calls `drop_in_place::<T>` (since [#216](https://github.com/minirust/minirust/pull/216), which
+  fixed `Drop` being ignored, [#172](https://github.com/minirust/minirust/issues/172)). For a type without drop glue the shim's body reborrows
+  its argument (`_2 = &mut *_1; validate(_2, true)`), which is UB for a null or dangling pointer.
+  Miri treats `Drop` with `InstanceKind::DropGlue(_, None)` as a no-op: it evaluates the place
+  and goes to the target.
+- **Fix:** do the same: `PlaceMention(place)` and `Goto(target)`.
+- **Upstream:** issue [#320](https://github.com/minirust/minirust/issues/320), PR [#321](https://github.com/minirust/minirust/pull/321).
 
-### M10. Memory blow-up on a huge array of ZSTs (suspected)
+### M10. Memory blow-up on a huge array of ZSTs (not a bug: spec value representation)
 
 - **Symptom:** minimize exceeds 8 GiB and is killed.
 - **Evidence:** Miri `pass/stacked_borrows/zst-field-retagging-terminates`
-  (`[(); usize::MAX]`; Miri's test checks that this terminates).
-- **Likely cause:** some step in minimize is linear in the array length. To find: run it
-  without the memory limit under a profiler, and check `cells_in_sized_ty`, whose
-  `vec![0; count]` is only reached for non-empty cells, and the constant translation of the
-  array.
+  (`[(); usize::MAX]`; Miri's test checks that this terminates, which "relies on a fast path").
+- **Cause:** two layers. minimize (`rvalue.rs`, `Rvalue::Repeat`) expands `[x; n]` into an
+  n-operand tuple expression, since MiniRust has no repeat expression. And the spec represents an
+  array value as a list with one entry per element (`Value::Tuple`), which `decode`, `encode` and
+  `check_value` walk element by element, so execution is linear in `n` whatever the translation.
+  Cost: `[(); 10^6]` 9 s and 6.8 GB, `[(); 10^7]` 122 s and 30 GB in minirun; also
+  `[0u8; 10^6]` 7.9 s and 6.4 GB. `interp` ports the same representation.
+- **Upstream:** not reported: a property of the spec's deliberately simple value
+  representation, the same family as [#209](https://github.com/minirust/minirust/issues/209).
 
 ### M11. Reifying a non-constant fn item panics minimize (confirmed)
 
@@ -149,6 +208,7 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   zero-sized type still names the function.
 - **Fix:** take the `FnDef` from the operand's *type* (`operand.ty(...)`), whatever the
   operand.
+- **Upstream:** issue [#317](https://github.com/minirust/minirust/issues/317), PR [#318](https://github.com/minirust/minirust/pull/318).
 
 ### M12. A test's `RUSTC_OVERRIDE_VERSION_STRING` breaks minimize's sysroot setup (confirmed)
 
@@ -162,17 +222,40 @@ MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a known gap)
   cargo's version check.
 - **Fix:** remove `RUSTC_OVERRIDE_VERSION_STRING` (and similar compiler-only variables) from the
   environment of the sysroot build. Better still, skip the check when the sysroot is up to date.
+- **Upstream:** not reported: it needs a rustc test-only variable. Worse than the symptom: the
+  failed rebuild *deletes* the existing sysroot (`rustc-build-sysroot` hashes `rustc -vV`, which
+  the variable changes). Workaround on this side: run minimize with
+  `MINIMIZE_BUILD_SYSROOT=off` and `--sysroot=<prebuilt sysroot>`; the test then translates and
+  runs, and the variable still reaches the translated crate.
 
-### M13. Deeply nested enums take exponential time (suspected)
+### M13. Deeply nested enums take exponential time (confirmed: already upstream)
 
 - **Symptom:** minimize does not finish within 120 s.
 - **Evidence:** rustc-ui `enum/issue-42747`: 28 nested enums, each with 4 variants holding the
   previous one (rust-lang/rust#42747 was the same exponential blow-up in rustc).
-- **Likely cause:** MiniRust types are trees with no names (spec/lang/types.md), and the JSON
-  format writes them inline. Any traversal without sharing, such as serialisation, layout or
-  the well-formedness check, visits 4^27 nodes. To establish: which traversal it is. If it is
-  the representation itself, this is an issue for the spec (named or shared types), not a
-  one-line fix. MiniRust-to-Lean's JSON importer would meet the same blow-up.
+- **Cause:** MiniRust types are trees with no names (spec/lang/types.md), so each level holds
+  four copies of the previous one. Measured: time, memory and JSON size grow 4x per level
+  (depth 8: 3.6 s, 2.9 GB, 66 MB; 9: 15 s, 11 GB, 264 MB; 10: 121 s, 30 GB, 1 GB). The test needs
+  depth 28. MiniRust-to-Lean's JSON importer would meet the same blow-up.
+- **Upstream:** already [#209](https://github.com/minirust/minirust/issues/209) ("Rust-to-MiniRust translation can blow up exponentially",
+  the same program); the discussion there proposes hash-consing and memoization in specr.
+
+### M14. Dropping an unsized place gives an ill-formed program (confirmed)
+
+- **Symptom:** `program not well-formed (this is a bug in minimize): ValueExpr::AddrOf:
+  mismatched metadata kind`.
+- **Evidence:** `let b: Box<[Box<u8>]> = Box::new([Box::new(1)]);` and `vec![vec![1], vec![2]]`
+  (VerificationGym AV-0003, BFS over `Vec<Vec<usize>>`), with patch 11 (allocation) applied:
+  before it, these programs stopped earlier, at `__rust_alloc`.
+- **Cause:** `bb.rs`, `TerminatorKind::Drop`, the statically resolved case: the pointer passed
+  to `drop_in_place::<T>` is `addr_of(place, raw_void_ptr_ty())`, always thin. For an unsized
+  `T` (the `[T]` inside a `Box<[T]>`, dropped by the box's drop glue when `T` needs drop),
+  `drop_in_place::<[T]>` takes a wide `*mut [T]`, and `AddrOf` of a slice place with a thin
+  pointer type is ill-formed. (The `dyn Trait` case already builds a wide pointer.)
+- **Fix:** use a raw pointer with the metadata kind of the dropped type
+  (`raw_ptr_ty(translate_ty(ty).meta_kind())`). With it, the programs above run as natively.
+- **Upstream:** not reported yet. An upstream regression test cannot use `Box::new` (allocation is
+  not translated upstream); a custom-MIR `Drop` of a slice place would do.
 
 ## MiniRust spec
 
@@ -184,10 +267,10 @@ disagree on these, and the Rust reference arguably sides with Miri:
 
 | Test(s) | Miri | MiniRust | Question |
 |---|---|---|---|
-| Miri `fail/overlapping_assignment`, `…_aggregate` | UB | runs | Should an assignment whose source and destination overlap be UB, as MIR says? |
-| Miri `fail/static_memory_modification2`, `…3` | UB | runs | Should immutable statics be read-only memory? MiniRust's `Global` has no mutability. |
-| Miri `fail/enum-set-discriminant-niche-variant-wrong` | UB | runs | Should `SetDiscriminant` check that the variant's data is consistent with its niche? |
-| Miri `fail/validity/invalid_char`, `nonzero`; rustc-ui `precondition-checks/char-from_u32_unchecked`, `nonnull` | UB / abort | runs | `char` and pattern types (`NonZero`, `NonNull`) are translated without their validity ranges (FIXMEs in minimize's `ty.rs`). A known minimize gap, listed in docs/FEATURES.md. |
+| Miri `fail/overlapping_assignment`, `…_aggregate` | UB | runs | Should an assignment whose source and destination overlap be UB, as MIR says? **Not raised:** the MIR rule itself is "Needs clarification" (rustc's `StatementKind::Assign` docs, rust-lang/rust#68364), only custom MIR produces such an assignment, and MiniRust's `Assign` (evaluate the value, then store) is a coherent choice for that open question. |
+| Miri `fail/static_memory_modification2`, `…3` | UB | runs | Should immutable statics be read-only memory? MiniRust's `Global` has no mutability. **Not raised:** with Tree Borrows MiniRust reports these (MIR reaches statics and literals through `&T` constants: "local write of Frozen reference"), also a direct write to an immutable `static` through `&raw const X as *mut i32`. Only the basic model, which has no aliasing UB by design, runs them. |
+| Miri `fail/enum-set-discriminant-niche-variant-wrong` | UB | runs | Should `SetDiscriminant` check that the variant's data is consistent with its niche? **Already upstream:** [#178](https://github.com/minirust/minirust/issues/178) (also [#179](https://github.com/minirust/minirust/issues/179), [#288](https://github.com/minirust/minirust/issues/288)). |
+| Miri `fail/validity/invalid_char`, `nonzero`; rustc-ui `precondition-checks/char-from_u32_unchecked`, `nonnull` | UB / abort | runs | `char` and pattern types (`NonZero`, `NonNull`) are translated without their validity ranges (FIXMEs in minimize's `ty.rs`). A known minimize gap, listed in docs/FEATURES.md. **Already upstream:** [#191](https://github.com/minirust/minirust/issues/191) ("Add support for 'char'"). |
 
 ## minirun
 

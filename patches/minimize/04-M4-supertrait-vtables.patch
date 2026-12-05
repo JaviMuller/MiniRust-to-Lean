@@ -1,0 +1,128 @@
+# minimize: include supertrait methods in the methods of a trait
+#
+# docs/UPSTREAM-BUGS.md M4. Upstream (https://github.com/minirust/minirust): issue #311, PR #312.
+# Patch 04 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/vtable.rs b/tooling/minimize/src/vtable.rs
+index dbc9cc8..a8fd08c 100644
+--- a/tooling/minimize/src/vtable.rs
++++ b/tooling/minimize/src/vtable.rs
+@@ -110,27 +110,27 @@ impl<'tcx> Ctxt<'tcx> {
+             panic!("generate_trait called on non trait object type");
+         };
+ 
+-        let Some(princial_def_id) = trait_.principal_def_id() else {
++        let Some(principal) = trait_.principal() else {
+             // no principal trait means no methods
+             return Set::new();
+         };
+ 
+-        let existential_trait_ref =
+-            self.tcx.instantiate_bound_regions_with_erased(trait_.principal().unwrap());
++        let existential_trait_ref = self.tcx.instantiate_bound_regions_with_erased(principal);
+         // A trait ref with `dyn Trait` as the self type.
+         // This corresponds to `dyn Trait: Trait`, which matches how the Rust compiler
+         // handles a method call on `dyn Trait`.
+         let trait_ref = existential_trait_ref.with_self_ty(self.tcx, trait_obj_ty);
+-        let vtable_base = self.tcx.first_method_vtable_slot(trait_ref);
+ 
+-        // The method names are given by the index into the vtable, which is the base offset
+-        // plus the index into the "own_existential_vtable_entries" list.
++        // The method names are given by the index into the vtable. The vtable also contains the
++        // methods of all supertraits, so we take the method entries of the whole vtable layout,
++        // like `generate_vtable` does.
+         let mut methods = self
+             .tcx
+-            .own_existential_vtable_entries(princial_def_id)
++            .vtable_entries(trait_ref)
+             .iter()
+             .enumerate()
+-            .map(|(i, _)| TraitMethodName(Name::from_internal((vtable_base + i) as _)))
++            .filter(|(_, entry)| matches!(entry, rs::VtblEntry::Method(_)))
++            .map(|(idx, _)| TraitMethodName(Name::from_internal(idx as _)))
+             .collect::<Set<_>>();
+ 
+         // Add the DropInPlace method for all traits.
+diff --git a/tooling/minimize/tests/pass/trait_object_supertraits.rs b/tooling/minimize/tests/pass/trait_object_supertraits.rs
+new file mode 100644
+index 0000000..c0f47d8
+--- /dev/null
++++ b/tooling/minimize/tests/pass/trait_object_supertraits.rs
+@@ -0,0 +1,64 @@
++extern crate intrinsics;
++use intrinsics::*;
++
++// The vtable of `dyn Sub` contains the methods of all its supertraits.
++trait Base {
++    fn base(&self) -> i32;
++}
++
++trait Left: Base {
++    fn left(&self) -> i32;
++}
++
++trait Right: Base {
++    fn right(&self) -> i32;
++}
++
++trait Sub: Left + Right {
++    fn sub(&self) -> i32;
++    // Not callable on `dyn Sub`, so it has no vtable entry.
++    #[allow(dead_code)]
++    fn sized_only(&self) -> i32
++    where
++        Self: Sized,
++    {
++        0
++    }
++}
++
++struct S(i32);
++
++impl Base for S {
++    fn base(&self) -> i32 {
++        self.0
++    }
++}
++
++impl Left for S {
++    fn left(&self) -> i32 {
++        self.0 + 1
++    }
++}
++
++impl Right for S {
++    fn right(&self) -> i32 {
++        self.0 + 2
++    }
++}
++
++impl Sub for S {
++    fn sub(&self) -> i32 {
++        self.0 + 3
++    }
++}
++
++fn main() {
++    let s: &dyn Sub = &S(10);
++    print(s.base());
++    print(s.left());
++    print(s.right());
++    print(s.sub());
++    let l: &dyn Left = &S(20);
++    print(l.base());
++    print(l.left());
++}
+diff --git a/tooling/minimize/tests/pass/trait_object_supertraits.stdout b/tooling/minimize/tests/pass/trait_object_supertraits.stdout
+new file mode 100644
+index 0000000..5337a16
+--- /dev/null
++++ b/tooling/minimize/tests/pass/trait_object_supertraits.stdout
+@@ -0,0 +1,6 @@
++10
++11
++12
++13
++20
++21

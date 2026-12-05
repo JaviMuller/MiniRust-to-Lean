@@ -1,0 +1,68 @@
+# minimize: support reifying fn items that are not constants
+#
+# docs/UPSTREAM-BUGS.md M11. Upstream (https://github.com/minirust/minirust): issue #317, PR #318.
+# Patch 10 of a stack against MiniRust d55ab41: apply in file-name order
+# (scripts/export_minirust_tests.py does). Generated from the upstream branch's diff.
+
+diff --git a/tooling/minimize/src/rvalue.rs b/tooling/minimize/src/rvalue.rs
+index dd846fb..963d655 100644
+--- a/tooling/minimize/src/rvalue.rs
++++ b/tooling/minimize/src/rvalue.rs
+@@ -345,9 +345,10 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                         // FIXME: Currently we always use the same result pointer here.
+                         // Should we make this non-deterministic to model the duplication of
+                         // functions hat rustc performs?
+-                        let smir::Operand::Constant(f1) = operand else { panic!() };
++                        // The operand need not be a constant, but its type determines the function.
++                        let operand_ty = operand.ty(&self.locals_smir).unwrap();
+                         let smir::TyKind::RigidTy(smir::RigidTy::FnDef(f, substs_ref)) =
+-                            f1.ty().kind()
++                            operand_ty.kind()
+                         else {
+                             panic!()
+                         };
+diff --git a/tooling/minimize/tests/pass/reify_fn_item_local.rs b/tooling/minimize/tests/pass/reify_fn_item_local.rs
+new file mode 100644
+index 0000000..0d3b0c0
+--- /dev/null
++++ b/tooling/minimize/tests/pass/reify_fn_item_local.rs
+@@ -0,0 +1,30 @@
++extern crate intrinsics;
++use intrinsics::*;
++
++// The fn item that is reified to a fn pointer is not always a constant.
++
++fn foo() -> i32 {
++    1
++}
++
++fn bar() -> i32 {
++    2
++}
++
++fn call(f: fn() -> i32) -> i32 {
++    f()
++}
++
++fn main() {
++    let f = if false { foo } else { bar };
++    print(f());
++
++    let g = match true {
++        true => foo,
++        false => bar,
++    };
++    print(call(g));
++
++    let arr = [foo, bar];
++    print(arr[0]() + arr[1]());
++}
+diff --git a/tooling/minimize/tests/pass/reify_fn_item_local.stdout b/tooling/minimize/tests/pass/reify_fn_item_local.stdout
+new file mode 100644
+index 0000000..b52e52d
+--- /dev/null
++++ b/tooling/minimize/tests/pass/reify_fn_item_local.stdout
+@@ -0,0 +1,3 @@
++2
++1
++3
