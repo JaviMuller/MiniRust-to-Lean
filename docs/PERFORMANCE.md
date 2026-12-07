@@ -449,8 +449,21 @@ functions. Measured on synthetic programs of N empty functions
   a proof never needs its value, because the whole answer becomes a variable. Unfolded, it holds
   the previous allocation's address, so each answer contained the previous one twice (hint and
   predicate) and `simp` recomputed it per allocation.
-- **Still open:** the init `simp` call and kernel checking grow about as N^2.5. The cause is
-  not found yet: `set_option diagnostics true` does not finish even at N = 16.
+- **`omega` on oracle answers (root cause of the rest, found with Kadane: 24 functions).**
+  `simp` calls `omega` (`proveByOmegaShape`) on questions such as `1 ≤ o.pick k … pred`. An
+  answer's predicate holds the memory, which holds the earlier answers, several times each: small
+  as a DAG, exponential as a tree, and `omega` walks it as a tree. Each call failed and took 3×
+  the one before (1, 3, 10, 27, 78 s at the 8th to 12th allocation; init did not finish in
+  10 min). Now the atoms that are not variables become variables first. `omega` could not look
+  inside them anyway, so it decides the same questions, and the question is `∀ x, 1 ≤ x`, decided
+  once and then found in the memo. Kadane's init: over 10 min → 22.7 s, `omega` 125 ms in all.
+- **`omega` sees lengths of any list with variables.** `omegaRelevant` passed only `List.length`
+  of a variable. The bounds check of `a[0]` asks only `8 ≤ (xs.flatMap i64LE).length`, so
+  `omega` never saw it and the step stopped at the check (an index that is a variable, `a[i]`,
+  mentions `i` and passed).
+- Both `omega` changes: no example proof slower (same-time A/B total 544.9 → 544.8 s; the
+  closest, run alone twice: `FrozenWrite` 14.3/14.3 → 13.9/14.0 s, `Factorial` 53.1/55.3 →
+  54.3/53.0 s, `MaxTwice` 26.4/26.1 → 26.6/26.4 s).
 - Profiling of runs that are stopped by a limit: with `MINIRUST_PROFILE_FILE`, `minirust_exec`
   also writes a `MINIRUST_EXEC_START` line before its `simp` call, `gen_picks` one
   `MINIRUST_GENPICK` line per answer, and every `omega` call over 1 s a `MINIRUST_OMEGA_SLOW`

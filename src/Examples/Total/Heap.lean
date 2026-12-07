@@ -1,5 +1,6 @@
 import MiniRustLean.Proof.Tactic
 import Examples.Programs
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `heap_total`: total correctness of the heap round trip
@@ -14,9 +15,10 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-theorem heap_total (v : Int) (hv0 : -2147483648 ≤ v) (hv : v < 2147483648) :
+theorem heap_total (v : Int) (hv : I32 v) :
     TotallyCorrect BasicMemory () (heapProg v)
       (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{v}\n") := by
+  obtain ⟨hv0, hv⟩ := I32.bounds hv
   refine TotallyCorrect.of_init fun o => ?_
   minirust_init_total
   repeat' minirust_step

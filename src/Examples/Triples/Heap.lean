@@ -1,5 +1,6 @@
 import MiniRustLean.Proof.Tactic
 import Examples.Programs
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `heap_spec`: a heap allocation (step-4 benchmark: heap)
@@ -19,9 +20,10 @@ set_option maxRecDepth 100000
 `v` and stops normally (in particular: no UB and no memory leak), for all fuel and all
 oracles. -/
 theorem heap_spec (fuel : Nat) (o : Oracle) (v : Int)
-    (hv0 : -2147483648 ≤ v) (hv : v < 2147483648) :
+    (hv : I32 v) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{v}\n")
       (interp BasicMemory () fuel (heapProg v) o) := by
+  obtain ⟨hv0, hv⟩ := I32.bounds hv
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

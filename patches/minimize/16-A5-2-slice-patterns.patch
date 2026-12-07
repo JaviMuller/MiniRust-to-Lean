@@ -1,0 +1,206 @@
+diff --git a/tooling/minimize/src/rvalue.rs b/tooling/minimize/src/rvalue.rs
+--- a/tooling/minimize/src/rvalue.rs
++++ b/tooling/minimize/src/rvalue.rs
+@@ -461,9 +461,52 @@
+                         PlaceExpr::Downcast { root, discriminant }
+                     }
+ 
+-                    smir::ProjectionElem::ConstantIndex { .. }
+-                    | smir::ProjectionElem::Subslice { .. }
+-                    | smir::ProjectionElem::OpaqueCast(_) => {
++                    smir::ProjectionElem::ConstantIndex { offset, min_length: _, from_end } => {
++                        // Slice patterns: the element at `offset` from the start or the end. The
++                        // MIR checked `min_length <= len` before, so the index is in bounds.
++                        let offset = build::const_int_typed::<usize>(Int::from(*offset));
++                        let index = if *from_end {
++                            let len = self.place_len(expr, place_ty);
++                            build::sub(len, offset)
++                        } else {
++                            offset
++                        };
++                        PlaceExpr::Index { root: GcCow::new(expr), index: GcCow::new(index) }
++                    }
++                    smir::ProjectionElem::Subslice { from, to, from_end } => {
++                        // Slice patterns: `base[from..to]` of an array, or `base[from..len - to]`
++                        // (`from_end`). MiniRust has no subslice place: we take the address of the
++                        // first element and dereference it at the type of the subslice.
++                        let rs_place_ty = smir::internal(self.tcx, place_ty);
++                        let elem_ty = rs_place_ty.sequence_element_type(self.tcx);
++                        let elem_size = self.rs_layout_of(elem_ty).size.bytes();
++                        let meta_kind = self.translate_ty_smir(place_ty, span).meta_kind();
++                        let base = build::addr_of(expr, build::raw_ptr_ty(meta_kind));
++                        let start = build::ptr_offset(
++                            build::get_thin_pointer(base),
++                            build::const_int_typed::<isize>(Int::from(from * elem_size)),
++                            build::InBounds::Yes,
++                        );
++                        let sub_ty = self.translate_ty_smir(this_ty, span);
++                        let ptr = match sub_ty.meta_kind() {
++                            PointerMetaKind::None => start,
++                            PointerMetaKind::ElementCount => {
++                                assert!(*from_end);
++                                let len = build::sub(
++                                    build::get_metadata(base),
++                                    build::const_int_typed::<usize>(Int::from(from + to)),
++                                );
++                                build::construct_wide_pointer(
++                                    start,
++                                    len,
++                                    build::raw_ptr_ty(PointerMetaKind::ElementCount),
++                                )
++                            }
++                            PointerMetaKind::VTablePointer(_) => unreachable!(),
++                        };
++                        build::deref(ptr, sub_ty)
++                    }
++                    smir::ProjectionElem::OpaqueCast(_) => {
+                         rs::span_bug!(span, "Place Projection not supported: {:?}", proj);
+                     }
+                 };
+@@ -471,4 +514,20 @@
+             });
+         expr
+     }
++
++    /// The length (`usize`) of an array or slice place of type `ty`.
++    fn place_len(&mut self, place: PlaceExpr, ty: smir::Ty) -> ValueExpr {
++        match smir::internal(self.tcx, ty).kind() {
++            rs::TyKind::Array(_, len) => {
++                let len = len.try_to_target_usize(self.tcx).unwrap();
++                build::const_int_typed::<usize>(Int::from(len))
++            }
++            rs::TyKind::Slice(_) =>
++                build::get_metadata(build::addr_of(
++                    place,
++                    build::raw_ptr_ty(PointerMetaKind::ElementCount),
++                )),
++            _ => panic!("place_len: not an array or slice: {ty:?}"),
++        }
++    }
+ }
+diff --git a/tooling/minimize/tests/pass/slice_patterns.rs b/tooling/minimize/tests/pass/slice_patterns.rs
+--- /dev/null
++++ b/tooling/minimize/tests/pass/slice_patterns.rs
+@@ -0,0 +1,76 @@
++// Slice patterns: elements at a constant index from the start or the end (`ConstantIndex`), and
++// subslices (`Subslice`) of arrays and slices, read, written and borrowed.
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++extern crate intrinsics;
++use intrinsics::*;
++
++fn ends(s: &[i32]) -> i32 {
++    match s {
++        [] => -1,
++        [x] => *x,
++        [first, .., last] => first * 100 + last,
++    }
++}
++
++fn middle_sum(s: &[i32]) -> i32 {
++    if let [_, mid @ .., _] = s { mid.iter().sum() } else { 0 }
++}
++
++fn bump_last_two(s: &mut [i32]) {
++    if let [.., a, b] = s {
++        *a += 10;
++        *b += 20;
++    }
++}
++
++fn main() {
++    print(ends(&[]));
++    print(ends(&[7]));
++    print(ends(&[1, 2, 3, 4]));
++    print(middle_sum(&[1, 2, 3, 4, 5]));
++    print(middle_sum(&[1]));
++
++    let mut v = [1, 2, 3, 4];
++    bump_last_two(&mut v);
++    print(v[2] * 100 + v[3]);
++    bump_last_two(&mut v[..1]);
++    print(v[0]);
++
++    // Arrays: by value, a constant index from the end, and subslices of array type.
++    let arr = [10u8, 20, 30, 40, 50];
++    let [a, rest @ .., z] = arr;
++    print(a as usize + z as usize + rest.len());
++    print(rest[0] as u32 + rest[2] as u32);
++    let [.., y, _] = arr;
++    print(y);
++    let [_, _, tail @ ..] = arr;
++    print(tail.len() * 1000 + tail[0] as usize);
++
++    // A subslice of a slice is a wide pointer with the remaining length.
++    let s: &[u16] = &[5, 6, 7, 8, 9, 10];
++    if let [_, inner @ .., _, _] = s {
++        print(inner.len());
++        print(inner[inner.len() - 1]);
++    }
++    // Zero-sized elements.
++    let units: &[()] = &[(), (), ()];
++    if let [_, more @ ..] = units {
++        print(more.len());
++    }
++
++    // Library functions built on slice patterns.
++    let w = [3i64, 1, 4, 1, 5];
++    print(*w.first().unwrap() + *w.last().unwrap());
++    let (h, t) = w.split_last().unwrap();
++    print(*h + t.len() as i64);
++    print("12345".parse::<i64>().unwrap());
++
++    // `carrying_mul_add` on 128-bit integers (its fallback body splits into array halves).
++    let (lo, hi) = std::intrinsics::carrying_mul_add(std::hint::black_box(u128::MAX), 3u128, 5, 1);
++    print(lo);
++    print(hi);
++    let (lo, hi) = std::intrinsics::carrying_mul_add(std::hint::black_box(-3i128), i128::MAX, -1, 2);
++    print(lo);
++    print(hi);
++}
+diff --git a/tooling/minimize/tests/pass/slice_patterns.stdout b/tooling/minimize/tests/pass/slice_patterns.stdout
+--- /dev/null
++++ b/tooling/minimize/tests/pass/slice_patterns.stdout
+@@ -0,0 +1,21 @@
++-1
++7
++104
++9
++0
++1324
++1
++63
++60
++40
++3030
++3
++8
++2
++8
++9
++12345
++3
++3
++170141183460469231731687303715884105732
++-2
+diff --git a/tooling/minimize/tests/ub/slice_pattern_uninit.rs b/tooling/minimize/tests/ub/slice_pattern_uninit.rs
+--- /dev/null
++++ b/tooling/minimize/tests/ub/slice_pattern_uninit.rs
+@@ -0,0 +1,12 @@
++// A slice pattern reads the element it names: here the last one, which is uninitialized.
++use std::mem::MaybeUninit;
++
++fn main() {
++    let mut buf = [MaybeUninit::<u8>::uninit(); 3];
++    buf[0].write(1);
++    buf[1].write(2);
++    let s: &[u8] = unsafe { std::slice::from_raw_parts(buf.as_ptr().cast(), 3) };
++    if let [_, .., last] = s {
++        let _x = *last;
++    }
++}
+diff --git a/tooling/minimize/tests/ub/slice_pattern_uninit.stderr b/tooling/minimize/tests/ub/slice_pattern_uninit.stderr
+--- /dev/null
++++ b/tooling/minimize/tests/ub/slice_pattern_uninit.stderr
+@@ -0,0 +1 @@
++fatal error: UB: load at type Int(IntType { signed: Unsigned, size: Size(1 bytes) }) but the data in memory violates the language invariant

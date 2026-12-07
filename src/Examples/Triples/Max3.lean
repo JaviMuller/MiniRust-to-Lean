@@ -1,5 +1,6 @@
 import MiniRustLean.Proof.Tactic
 import Examples.Programs
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `max3_spec`: the largest of three numbers
@@ -28,10 +29,13 @@ definition, so that symbolic execution leaves it alone. -/
 `print(max_3(a, b, c))` stops normally and prints a value that is `≥` each parameter and equal
 to one of them, for all fuel and all oracles. -/
 theorem max3_spec (fuel : Nat) (o : Oracle) (a b c : Int)
-    (ha0 : -2147483648 ≤ a) (ha : a < 2147483648) (hb0 : -2147483648 ≤ b) (hb : b < 2147483648)
-    (hc0 : -2147483648 ≤ c) (hc : c < 2147483648) :
+    (ha : I32 a) (hb : I32 b)
+    (hc : I32 c) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ PrintsMax3 a b c m.stdout)
       (interp BasicMemory () fuel (max3Prog a b c) o) := by
+  obtain ⟨ha0, ha⟩ := I32.bounds ha
+  obtain ⟨hb0, hb⟩ := I32.bounds hb
+  obtain ⟨hc0, hc⟩ := I32.bounds hc
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

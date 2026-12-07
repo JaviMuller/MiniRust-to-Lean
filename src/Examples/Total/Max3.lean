@@ -1,5 +1,6 @@
 import MiniRustLean.Proof.Tactic
 import Examples.Triples.Max3
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `max3_total`: total correctness of `max_3` (no loop)
@@ -17,10 +18,13 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 theorem max3_total (a b c : Int)
-    (ha0 : -2147483648 ≤ a) (ha : a < 2147483648) (hb0 : -2147483648 ≤ b) (hb : b < 2147483648)
-    (hc0 : -2147483648 ≤ c) (hc : c < 2147483648) :
+    (ha : I32 a) (hb : I32 b)
+    (hc : I32 c) :
     TotallyCorrect BasicMemory () (max3Prog a b c)
       (fun r m => r = .term .MachineStop ∧ PrintsMax3 a b c m.stdout) := by
+  obtain ⟨ha0, ha⟩ := I32.bounds ha
+  obtain ⟨hb0, hb⟩ := I32.bounds hb
+  obtain ⟨hc0, hc⟩ := I32.bounds hc
   refine TotallyCorrect.of_init fun o => ?_
   minirust_init_total
   repeat' minirust_step

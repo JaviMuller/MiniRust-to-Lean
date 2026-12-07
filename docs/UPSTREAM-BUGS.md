@@ -14,7 +14,7 @@ Status words:
   and matches every failing test;
 - **suspected**: the symptom is real, the cause is not yet established.
 
-Found so far (2026-12-04, reassessed 2026-12-05): 12 confirmed in `minimize` (M10 turned out not
+Found so far (2026-12-04, reassessed 2026-12-05, M15 on 2026-12-06): 13 confirmed in `minimize` (M10 turned out not
 to be a bug), 0 in the MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a
 known gap), 0 in Miri.
 
@@ -40,6 +40,7 @@ deviation. None is a spec bug and none is documented. Issues and PRs are on
 | M12 | not reported | | rustc test-only variable; workaround on this side |
 | M13 | [#209](https://github.com/minirust/minirust/issues/209) (existing) | | same program, reported by the maintainer |
 | M14 | not reported yet | | found 2026-12-05; local fix `patches/minimize/14-M14-drop-unsized-place.patch` |
+| M15 | not reported yet | | found 2026-12-06, reproduced on upstream `master` (d55ab41) 2026-12-07; local fix `patches/minimize/17-M15-union-wide-ptr.patch`; upstream fix + test as a named stash in `~/GitHub/minirust-fork` |
 | S1 formatting UB (`repr(transparent)` ABI) | not reported yet | | known spec FIXME; blocks `to_string`/`format!` of runtime values |
 | Q1 overlapping assignment | not raised | | the MIR rule itself is unsettled (rust-lang/rust#68364) |
 | Q2 read-only statics | not raised | | Tree Borrows already reports it |
@@ -257,6 +258,21 @@ deviation. None is a spec bug and none is documented. Issues and PRs are on
   (`raw_ptr_ty(translate_ty(ty).meta_kind())`). With it, the programs above run as natively.
 - **Upstream:** not reported yet. An upstream regression test cannot use `Box::new` (allocation is
   not translated upstream); a custom-MIR `Drop` of a slice place would do.
+
+### M15. A wide pointer in a union loses its metadata (confirmed)
+
+- **Symptom:** `UB: load at type Ptr(Ref { … TraitObject … }) but the data in memory violates the
+  language invariant` on valid programs.
+- **Evidence:** `let m: MaybeUninit<&dyn Shape> = MaybeUninit::new(&s); m.assume_init()` (Miri:
+  runs). Every `for x in [a, b]` over wide pointers reaches it (`array::IntoIter` stores its
+  elements as `MaybeUninit<T>`); custom DSTs (patch 18) made that iterator translatable.
+- **Cause:** `chunks.rs`, `mark_used_bytes`: a `Type::Ptr` field marks `PTR_SIZE` bytes, so the
+  metadata half of a wide pointer (length or vtable pointer) falls outside the union's chunks and
+  is lost (uninitialized) when the union is copied.
+- **Fix:** mark the pointer type's size (`ty.layout::<DefaultTarget>()`), 16 bytes for a wide
+  pointer. Regression test `pass/union_wide_ptr.rs` (`MaybeUninit<&dyn Trait>`,
+  `MaybeUninit<&[u8]>`, a union with a `&[u8]` field).
+- **Upstream:** not reported yet.
 
 ## MiniRust spec
 

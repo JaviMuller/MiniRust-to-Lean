@@ -34,10 +34,18 @@ regression tests the fixes add (in `tooling/minimize/tests`) are part of the pat
 | `12-A2-mem-intrinsics` | (feature) `copy_nonoverlapping`, `copy`, `write_bytes`, `compare_bytes`, `typed_swap_nonoverlapping` as MiniRust functions | not reported yet |
 | `13-A3A4-hint-bit-intrinsics` | (feature) hints (`is_val_statically_known` → `false`, `black_box`, `likely`, `unlikely`, `select_unpredictable`), bit intrinsics (`cttz`, `ctlz`, `bswap`, `bitreverse`, rotations) as MiniRust code, and Miri's `miri_promise_symbolic_alignment` as a no-op | not reported yet |
 | `14-M14-drop-unsized-place` | dropping an unsized place (`Box<[T]>` with elements that need drop) is ill-formed (thin pointer to `drop_in_place::<[T]>`) | not reported yet |
+| `15-A5-1-arith-intrinsics` | (feature) `saturating_add`/`saturating_sub` as MiniRust functions; an intrinsic minimize does not translate whose fallback body is marked `#[miri::intrinsic_fallback_is_spec]` (`disjoint_bitor`, `carrying_mul_add`, the funnel shifts, `carryless_mul`) becomes a call of that body, as in Miri | not reported yet (#12) |
+| `16-A5-2-slice-patterns` | (feature) slice patterns: `ConstantIndex` becomes an `Index` (from the end: the length minus the offset), `Subslice` a dereference of the first element's address at the subslice's type (with the remaining length for a slice) | not reported yet |
+| `17-M15-union-wide-ptr` | a wide pointer in a union (`MaybeUninit<&dyn Trait>`, `MaybeUninit<&[T]>`) loses its metadata when the union is copied: the union's chunks cover only the pointer's first 8 bytes | not reported yet |
+| `18-A5-3-custom-dst` | (feature) structs with an unsized last field become tuples with an unsized tail (field access, `size_of_val`, drops, `Rc<[T]>`, `Rc<str>`, `Cell<[T]>`, `array::IntoIter`); unsizing such a struct unsizes its tail (`struct_lockstep_tails_for_codegen`) | not reported yet (#258) |
 
-Patches 11 and up add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
+Patches 11-13, 15, 16 and 18 add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
 `minimize` provides functions that have no MIR as MiniRust code built from existing operations
-and intrinsics, without spec changes. Their regression tests are in the patches too.
+and intrinsics, or translates MIR constructs it rejected, without spec changes. Their regression
+tests are in the patches too. Where the translation checks less than Miri:
+- `16-A5-2`: Miri also makes a slice-pattern projection UB when the length is below the
+  pattern's minimum length. rustc's MIR always checks that before the projection, so only
+  hand-written (`custom_mir`) MIR can reach the difference.
 
 Two of them may still change upstream: M5 (the PR waits for the maintainer's view on the
 validity of a custom-allocator `Box`'s pointer) and M8 (rejecting such a `main`, or adding an

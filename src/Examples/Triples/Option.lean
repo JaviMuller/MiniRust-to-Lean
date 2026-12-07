@@ -1,5 +1,6 @@
 import MiniRustLean.Proof.Tactic
 import Examples.Programs
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `option_spec`: `match` on an enum (step-4 benchmark: enums)
@@ -20,10 +21,13 @@ set_option maxRecDepth 100000
 program prints `v` (from `Some(v)`), then `d₂` (from `None`), and stops normally, for all fuel
 and all oracles. -/
 theorem option_spec (fuel : Nat) (o : Oracle) (v d₁ d₂ : Int)
-    (hv0 : -2147483648 ≤ v) (hv : v < 2147483648) (hd0 : -2147483648 ≤ d₁) (hd : d₁ < 2147483648)
-    (he0 : -2147483648 ≤ d₂) (he : d₂ < 2147483648) :
+    (hv : I32 v) (hd : I32 d₁)
+    (he : I32 d₂) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{v}\n{d₂}\n")
       (interp BasicMemory () fuel (optionProg v d₁ d₂) o) := by
+  obtain ⟨hv0, hv⟩ := I32.bounds hv
+  obtain ⟨hd0, hd⟩ := I32.bounds hd
+  obtain ⟨he0, he⟩ := I32.bounds he
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step

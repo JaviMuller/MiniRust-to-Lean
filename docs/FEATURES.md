@@ -11,10 +11,10 @@ Causes: **spec** = MiniRust has no model of it; **minimize** = MiniRust can expr
 | Suite | Sent to minimize | Census error | Filtered | Pass | Pass, translated | Pass, **not translated** | Filtered, **translated** |
 |---|---|---|---|---|---|---|---|
 | minirust | 141 | 0 | 0 | 141 | 141 | 0 | 0 |
-| miri | 1032 | 8 | 724 | 300 | 298 | 2 | 0 |
-| rustc-ui | 3575 | 0 | 2551 | 1024 | 1021 | 3 | 0 |
-| rustc-mir-opt | 268 | 0 | 85 | 183 | 183 | 0 | 0 |
-| miri-test-libstd | 3368 | 0 | 2999 | 369 | 369 | 0 | 0 |
+| miri | 1032 | 8 | 461 | 563 | 298 | 265 | 0 |
+| rustc-ui | 3575 | 0 | 1188 | 2387 | 1019 | 1368 | 0 |
+| rustc-mir-opt | 268 | 0 | 45 | 223 | 183 | 40 | 0 |
+| miri-test-libstd | 3368 | 0 | 823 | 2545 | 370 | 2175 | 0 |
 
 *Pass, not translated*: the catalog says supported but `minimize` failed: a `minimize` bug or a gap missing from the catalog. *Filtered, translated*: `minimize` translated a program the catalog says it cannot: the catalog (or the census) is too strict, or `minimize` mistranslates silently. Both are listed below.
 
@@ -24,40 +24,36 @@ Impact per suite: tests that reach the feature / tests for which it is the *only
 
 | Feature | Cause | minirust | miri | rustc-ui | rustc-mir-opt | miri-test-libstd |
 |---|---|---|---|---|---|---|
-| [Miri's extern functions (std compiled with cfg(miri))](#miri-extern) | minimize | 0 / 0 | 489 / 23 | 2210 / 0 | 48 / 0 | 2736 / 0 |
-| [Bit-manipulation intrinsics](#bit-intrinsics) | minimize | 0 / 0 | 463 / 2 | 2212 / 0 | 48 / 0 | 2748 / 5 |
-| [Memory intrinsics](#mem-intrinsics) | minimize | 0 / 0 | 500 / 32 | 2234 / 25 | 46 / 0 | 2662 / 23 |
-| [Compiler hints and introspection](#hint-intrinsics) | minimize | 0 / 0 | 452 / 6 | 2193 / 19 | 47 / 2 | 2605 / 3 |
-| [Heap allocation through std's global allocator](#std-alloc) | minimize | 0 / 0 | 386 / 48 | 1317 / 105 | 41 / 11 | 1146 / 34 |
-| [Slice patterns](#slice-pattern) | minimize | 0 / 0 | 162 / 0 | 766 / 14 | 25 / 3 | 476 / 2 |
-| [Custom dynamically sized types](#custom-dst) | minimize | 0 / 0 | 227 / 3 | 770 / 5 | 21 / 0 | 297 / 1 |
-| [std atomics and fences](#std-atomics) | minimize | 0 / 0 | 226 / 3 | 779 / 2 | 21 / 0 | 275 / 10 |
-| [Function pointers, vtables and TypeIds in constants and statics](#const-fn-ptr) | minimize | 0 / 0 | 204 / 1 | 806 / 16 | 23 / 1 | 221 / 1 |
-| [Box built from its parts](#box-aggregate) | minimize | 0 / 0 | 244 / 2 | 757 / 0 | 22 / 0 | 230 / 0 |
-| [Arithmetic intrinsics](#arith-intrinsics) | minimize | 0 / 0 | 136 / 3 | 380 / 0 | 7 / 0 | 709 / 19 |
-| [Thread-local storage](#thread-local) | spec | 0 / 0 | 174 / 0 | 724 / 1 | 22 / 2 | 164 / 0 |
-| [Operating system and C library (FFI)](#os-ffi) | out-of-scope | 0 / 0 | 196 / 4 | 723 / 0 | 20 / 0 | 135 / 0 |
-| [Abort on unwinding out of a no-unwind function](#unwind-terminate) | minimize | 0 / 0 | 160 / 2 | 702 / 0 | 20 / 0 | 127 / 0 |
-| [std's panic runtime](#panic-runtime) | minimize | 0 / 0 | 152 / 0 | 694 / 0 | 20 / 0 | 127 / 0 |
-| [Uninhabited enums with variants](#uninhabited-enum) | minimize | 0 / 0 | 53 / 1 | 451 / 1 | 14 / 0 | 139 / 1 |
-| [Floating point](#float) | spec | 0 / 0 | 52 / 28 | 117 / 24 | 11 / 5 | 411 / 33 |
+| [std atomics and fences](#std-atomics) | minimize | 0 / 0 | 227 / 13 | 779 / 19 | 21 / 0 | 275 / 62 |
+| [Function pointers, vtables and TypeIds in constants and statics](#const-fn-ptr) | minimize | 0 / 0 | 205 / 3 | 806 / 38 | 23 / 1 | 221 / 14 |
+| [Box built from its parts](#box-aggregate) | minimize | 0 / 0 | 245 / 30 | 757 / 22 | 22 / 1 | 230 / 42 |
+| [Thread-local storage](#thread-local) | spec | 0 / 0 | 175 / 0 | 724 / 2 | 22 / 2 | 164 / 0 |
+| [Operating system and C library (FFI)](#os-ffi) | out-of-scope | 0 / 0 | 197 / 5 | 723 / 3 | 20 / 0 | 135 / 5 |
+| [Miri's other extern functions](#miri-extern) | minimize | 0 / 0 | 184 / 25 | 690 / 0 | 20 / 0 | 120 / 0 |
+| [Abort on unwinding out of a no-unwind function](#unwind-terminate) | minimize | 0 / 0 | 161 / 2 | 702 / 2 | 20 / 0 | 127 / 0 |
+| [std's panic runtime](#panic-runtime) | minimize | 0 / 0 | 153 / 0 | 694 / 0 | 20 / 0 | 127 / 0 |
+| [Floating point](#float) | spec | 0 / 0 | 52 / 32 | 117 / 43 | 11 / 7 | 411 / 110 |
+| [Introspection and other compiler intrinsics](#introspection-intrinsics) | minimize | 0 / 0 | 22 / 4 | 309 / 78 | 5 / 0 | 121 / 0 |
 | [Other Rust intrinsics](#other-intrinsics) | minimize | 0 / 0 | 16 / 0 | 54 / 0 | 2 / 0 | 273 / 2 |
-| [SIMD and target intrinsics](#simd) | out-of-scope | 0 / 0 | 34 / 13 | 219 / 0 | 5 / 0 | 24 / 0 |
-| [Trait upcasting](#dyn-upcast) | minimize | 0 / 0 | 10 / 0 | 235 / 2 | 5 / 0 | 14 / 0 |
-| [Coroutines, async/await, generators](#coroutine) | spec | 0 / 0 | 24 / 0 | 124 / 13 | 6 / 1 | 10 / 2 |
-| [Union constants](#const-union) | minimize | 0 / 0 | 9 / 0 | 11 / 0 | 0 / 0 | 113 / 0 |
+| [SIMD and target intrinsics](#simd) | out-of-scope | 0 / 0 | 36 / 18 | 219 / 1 | 5 / 0 | 24 / 11 |
+| [Trait upcasting](#dyn-upcast) | minimize | 0 / 0 | 10 / 2 | 235 / 8 | 5 / 0 | 14 / 0 |
+| [Coroutines, async/await, generators](#coroutine) | spec | 0 / 0 | 24 / 0 | 124 / 21 | 6 / 2 | 10 / 2 |
+| [Union constants](#const-union) | minimize | 0 / 0 | 9 / 0 | 11 / 5 | 0 / 0 | 113 / 49 |
 | [Other MIR constructs](#unusual-mir) | minimize | 0 / 0 | 23 / 0 | 84 / 0 | 4 / 0 | 8 / 0 |
-| [Closures coerced to function pointers](#closure-fn-ptr) | minimize | 0 / 0 | 25 / 1 | 37 / 6 | 5 / 2 | 43 / 0 |
-| [Other foreign functions](#ffi-other) | out-of-scope | 0 / 0 | 54 / 20 | 10 / 7 | 0 / 0 | 15 / 0 |
-| [Unsizing smart pointers](#smart-pointer-unsize) | minimize | 0 / 0 | 13 / 0 | 18 / 2 | 2 / 0 | 28 / 1 |
-| [Unsafe binders and extern types](#unsafe-binder) | minimize | 0 / 0 | 11 / 4 | 11 / 3 | 0 / 0 | 35 / 2 |
-| [Subtyping casts](#subtype-cast) | minimize | 0 / 0 | 4 / 1 | 28 / 2 | 0 / 0 | 2 / 0 |
-| [Explicit tail calls (become)](#tail-call) | minimize | 0 / 0 | 6 / 5 | 9 / 2 | 0 / 0 | 0 / 0 |
+| [Closures coerced to function pointers](#closure-fn-ptr) | minimize | 0 / 0 | 25 / 4 | 37 / 9 | 5 / 3 | 43 / 1 |
+| [Other foreign functions](#ffi-other) | out-of-scope | 0 / 0 | 54 / 24 | 10 / 7 | 0 / 0 | 15 / 1 |
+| [Unsizing smart pointers](#smart-pointer-unsize) | minimize | 0 / 0 | 13 / 6 | 18 / 10 | 2 / 0 | 28 / 10 |
+| [Unsafe binders and extern types](#unsafe-binder) | minimize | 0 / 0 | 11 / 5 | 11 / 5 | 0 / 0 | 35 / 7 |
+| [Subtyping casts](#subtype-cast) | minimize | 0 / 0 | 4 / 1 | 28 / 15 | 0 / 0 | 2 / 1 |
+| [Explicit tail calls (become)](#tail-call) | minimize | 0 / 0 | 6 / 6 | 9 / 8 | 0 / 0 | 0 / 0 |
 | [Programs without main](#no-main) | out-of-scope | 0 / 0 | 10 / 10 | 3 / 3 | 0 / 0 | 0 / 0 |
+| [A program's own #[global_allocator]](#custom-global-allocator) | minimize | 0 / 0 | 3 / 1 | 7 / 0 | 0 / 0 | 0 / 0 |
+| [Volatile, unaligned-volatile and nontemporal accesses](#volatile-intrinsics) | minimize | 0 / 0 | 2 / 2 | 8 / 8 | 0 / 0 | 0 / 0 |
 | [Trait-object pointers in constants](#const-dyn) | minimize | 0 / 0 | 1 / 0 | 2 / 0 | 0 / 0 | 1 / 0 |
-| [Calling conventions other than Rust and C](#other-abi) | minimize | 0 / 0 | 0 / 0 | 3 / 0 | 0 / 0 | 0 / 0 |
+| [Calling conventions other than Rust and C](#other-abi) | minimize | 0 / 0 | 0 / 0 | 3 / 1 | 0 / 0 | 0 / 0 |
+| [Census could not analyse the program](#census-error) | census | 0 / 0 | 3 / 2 | 0 / 0 | 0 / 0 | 0 / 0 |
+| [Other arithmetic intrinsics](#arith-intrinsics-other) | minimize | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | [Inline assembly](#inline-asm) | out-of-scope | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
-| [Census could not analyse the program](#census-error) | census | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 
 ## Unblock order
 
@@ -65,21 +61,21 @@ Greedy: at each step the feature whose support lets the most filtered tests (all
 
 | Step | Feature | Cause | New tests | Cumulative |
 |---|---|---|---|---|
-| 1 | [Heap allocation through std's global allocator](#std-alloc) | minimize | 198 | 198 |
-| 2 | [Memory intrinsics](#mem-intrinsics) | minimize | 188 | 386 |
-| 3 | [Floating point](#float) | spec | 93 | 479 |
-| 4 | [Compiler hints and introspection](#hint-intrinsics) | minimize | 30 | 509 |
-| 5 | [Slice patterns](#slice-pattern) | minimize | 28 | 537 |
-| 6 | [Function pointers, vtables and TypeIds in constants and statics](#const-fn-ptr) | minimize | 28 | 565 |
-| 7 | [Miri's extern functions (std compiled with cfg(miri))](#miri-extern) | minimize | 27 | 592 |
-| 8 | [Bit-manipulation intrinsics](#bit-intrinsics) | minimize | 3089 | 3681 |
-| 9 | [Arithmetic intrinsics](#arith-intrinsics) | minimize | 401 | 4082 |
-| 10 | [Other Rust intrinsics](#other-intrinsics) | minimize | 250 | 4332 |
-| 11 | [Custom dynamically sized types](#custom-dst) | minimize | 147 | 4479 |
-| 12 | [std atomics and fences](#std-atomics) | minimize | 112 | 4591 |
-| 13 | [Box built from its parts](#box-aggregate) | minimize | 116 | 4707 |
-| 14 | [Other foreign functions](#ffi-other) | out-of-scope | 54 | 4761 |
-| 15 | [Operating system and C library (FFI)](#os-ffi) | out-of-scope | 53 | 4814 |
+| 1 | [Floating point](#float) | spec | 192 | 192 |
+| 2 | [Other Rust intrinsics](#other-intrinsics) | minimize | 249 | 441 |
+| 3 | [Box built from its parts](#box-aggregate) | minimize | 97 | 538 |
+| 4 | [std atomics and fences](#std-atomics) | minimize | 108 | 646 |
+| 5 | [Introspection and other compiler intrinsics](#introspection-intrinsics) | minimize | 82 | 728 |
+| 6 | [Function pointers, vtables and TypeIds in constants and statics](#const-fn-ptr) | minimize | 91 | 819 |
+| 7 | [Union constants](#const-union) | minimize | 68 | 887 |
+| 8 | [Other foreign functions](#ffi-other) | out-of-scope | 54 | 941 |
+| 9 | [Operating system and C library (FFI)](#os-ffi) | out-of-scope | 48 | 989 |
+| 10 | [Miri's other extern functions](#miri-extern) | minimize | 49 | 1038 |
+| 11 | [Unsafe binders and extern types](#unsafe-binder) | minimize | 47 | 1085 |
+| 12 | [Unsizing smart pointers](#smart-pointer-unsize) | minimize | 49 | 1134 |
+| 13 | [SIMD and target intrinsics](#simd) | out-of-scope | 48 | 1182 |
+| 14 | [Thread-local storage](#thread-local) | spec | 40 | 1222 |
+| 15 | [Closures coerced to function pointers](#closure-fn-ptr) | minimize | 82 | 1304 |
 
 ## Supported features
 
@@ -87,23 +83,32 @@ Tests that use the feature, per suite.
 
 | Feature | minirust | miri | rustc-ui | rustc-mir-opt | miri-test-libstd |
 |---|---|---|---|---|---|
-| [Integers, booleans, tuples, structs, arrays, references, raw pointers, control flow](#core) | 39 | 736 | 2528 | 79 | 3057 |
-| [char](#char) | 1 | 465 | 2220 | 54 | 2752 |
-| [Enums](#enum) | 25 | 665 | 2627 | 110 | 3068 |
-| [Unions](#union) | 5 | 502 | 2212 | 55 | 2720 |
-| [Slices and str](#slice-str) | 66 | 689 | 2617 | 93 | 3152 |
-| [Trait objects](#dyn) | 4 | 486 | 2298 | 49 | 2743 |
-| [Closures](#closure) | 2 | 491 | 2357 | 52 | 2783 |
-| [Function pointers](#fn-ptr) | 27 | 654 | 2519 | 80 | 2983 |
-| [Box](#box) | 3 | 353 | 1120 | 34 | 580 |
-| [Drop glue and compiler shims](#drop) | 14 | 586 | 2567 | 89 | 2929 |
-| [Statics and constants](#static) | 10 | 473 | 2217 | 54 | 2644 |
-| [Panics and unwinding](#panic) | 89 | 710 | 2758 | 140 | 3164 |
+| [Integers, booleans, tuples, structs, arrays, references, raw pointers, control flow](#core) | 39 | 737 | 2528 | 79 | 3057 |
+| [char](#char) | 1 | 466 | 2220 | 54 | 2752 |
+| [Enums](#enum) | 25 | 666 | 2627 | 110 | 3068 |
+| [Unions](#union) | 5 | 503 | 2212 | 55 | 2720 |
+| [Slices and str](#slice-str) | 66 | 690 | 2617 | 93 | 3152 |
+| [Trait objects](#dyn) | 4 | 487 | 2298 | 49 | 2743 |
+| [Closures](#closure) | 2 | 492 | 2357 | 52 | 2783 |
+| [Function pointers](#fn-ptr) | 27 | 655 | 2519 | 80 | 2983 |
+| [Box](#box) | 3 | 354 | 1120 | 34 | 580 |
+| [Drop glue and compiler shims](#drop) | 14 | 587 | 2567 | 89 | 2929 |
+| [Statics and constants](#static) | 10 | 474 | 2217 | 54 | 2644 |
+| [Panics and unwinding](#panic) | 89 | 711 | 2758 | 140 | 3164 |
 | [Exposed provenance (int-to-pointer casts)](#int2ptr) | 2 | 147 | 361 | 10 | 112 |
-| [Rust intrinsics with a MiniRust translation](#rust-intrinsics) | 21 | 606 | 2415 | 68 | 2930 |
+| [Rust intrinsics with a MiniRust translation](#rust-intrinsics) | 21 | 607 | 2415 | 68 | 2930 |
+| [Heap allocation through std's global allocator](#std-alloc) | 0 | 384 | 1310 | 41 | 1146 |
+| [Memory intrinsics: copy, fill, compare, swap](#mem-intrinsics) | 0 | 501 | 2230 | 46 | 2662 |
+| [Compiler hints](#hint-intrinsics) | 0 | 450 | 2175 | 47 | 2602 |
+| [Bit-manipulation intrinsics](#bit-intrinsics) | 0 | 464 | 2212 | 48 | 2748 |
+| [Miri's alignment promise (std compiled with cfg(miri))](#miri-alignment-promise) | 0 | 465 | 2210 | 48 | 2736 |
+| [Uninhabited enums with variants](#uninhabited-enum) | 0 | 54 | 451 | 14 | 139 |
 | [MiniRust's intrinsics crate: output, exit, heap](#minirust-io-alloc) | 43 | 0 | 0 | 0 | 0 |
 | [MiniRust's intrinsics crate: threads, locks, atomics](#minirust-concurrency) | 7 | 1 | 0 | 0 | 0 |
-| [Pattern types](#pattern-type) | 16 | 630 | 2470 | 73 | 2981 |
+| [Pattern types](#pattern-type) | 16 | 631 | 2470 | 73 | 2981 |
+| [Arithmetic intrinsics](#arith-intrinsics) | 0 | 134 | 380 | 7 | 709 |
+| [Slice patterns](#slice-pattern) | 0 | 163 | 766 | 25 | 476 |
+| [Custom dynamically sized types](#custom-dst) | 0 | 228 | 770 | 21 | 297 |
 
 ## Catalog
 
@@ -114,102 +119,182 @@ Every feature of `docs/features.toml`, supported first; the census facts that se
 
 - **Status:** supported
 - **Scope:** All integer widths (i8–i128, u8–u128, isize/usize) with checked, wrapping and unchecked arithmetic; bool; structs, tuples and arrays with rustc's layouts; references and raw pointers (thin and wide) with the basic or Tree Borrows aliasing model; locals, storage markers, retags; goto, switch on integers and booleans, calls, returns.
+- **Provided by:** upstream minimize
 
 <a id="char"></a>
 ### char (`char`)
 
 - **Status:** supported
 - **Scope:** char is translated as u32: values, comparisons and casts work; its validity (≤ 0x10FFFF, no surrogates) and its niches are not modelled, so producing an invalid char is not UB. Matching on a char works: minimize translates the switch as one on u32 (the FIXME in minimize's bb.rs that says otherwise is stale: found by this filter, Miri's invalid_char_match).
+- **Provided by:** upstream minimize
 
 <a id="enum"></a>
 ### Enums (`enum`)
 
 - **Status:** supported
 - **Scope:** All tag encodings rustc uses (direct and niche), discriminant reads and writes, Option/Result.
+- **Provided by:** upstream minimize
 
 <a id="union"></a>
 ### Unions (`union`)
 
 - **Status:** supported
 - **Scope:** Union types, field reads and writes, union aggregates. Union constants are not (const-union).
+- **Provided by:** upstream minimize
 
 <a id="slice-str"></a>
 ### Slices and str (`slice-str`)
 
 - **Status:** supported
 - **Scope:** [T] and str behind references, raw pointers and Box; array-to-slice unsizing; str is [u8] (UTF-8 validity is not modelled).
+- **Provided by:** upstream minimize
 
 <a id="dyn"></a>
 ### Trait objects (`dyn`)
 
 - **Status:** supported
 - **Scope:** dyn Trait behind pointers, vtables, dynamic calls, drop through the vtable, unsizing to dyn. Trait upcasting is not (dyn-upcast).
+- **Provided by:** upstream minimize
 
 <a id="closure"></a>
 ### Closures (`closure`)
 
 - **Status:** supported
 - **Scope:** Closures and their captures, Fn/FnMut/FnOnce calls (rust-call ABI untupling). A closure coerced to a fn pointer is not (closure-fn-ptr).
+- **Provided by:** upstream minimize
 
 <a id="fn-ptr"></a>
 ### Function pointers (`fn-ptr`)
 
 - **Status:** supported
 - **Scope:** Function pointers created at run time (reify casts) and calls through them. Function pointers inside constants and statics are not (const-fn-ptr).
+- **Provided by:** upstream minimize
 
 <a id="box"></a>
 ### Box (`box`)
 
 - **Status:** supported
 - **Scope:** Box<T> as MiniRust's Box pointer type (with its aliasing rules). Allocating through std's global allocator is a separate feature (std-alloc, unsupported); a Box built as a struct aggregate is too (box-aggregate).
+- **Provided by:** upstream minimize
 
 <a id="drop"></a>
 ### Drop glue and compiler shims (`drop`)
 
 - **Status:** supported
 - **Scope:** Drop terminators, drop_in_place glue, Clone and other compiler-generated shims.
+- **Provided by:** upstream minimize
 
 <a id="static"></a>
 ### Statics and constants (`static`)
 
 - **Status:** supported
 - **Scope:** Statics (also mutable) and constants as MiniRust globals with relocations between them. Constants holding floats, unions, trait-object pointers or pointers to functions, vtables or TypeIds are separate, unsupported features.
+- **Provided by:** upstream minimize
 
 <a id="panic"></a>
 ### Panics and unwinding (`panic`)
 
 - **Status:** supported
 - **Scope:** Panics (assertions, overflow checks, panic!, unwrap, ...) start unwinding through cleanup blocks; catch_unwind; panic=abort aborts. MiniRust models a panic without its message: the message is not formatted or printed and the payload is a null pointer, so the formatting machinery behind a panic is never entered.
+- **Provided by:** upstream minimize
 
 <a id="int2ptr"></a>
 ### Exposed provenance (int-to-pointer casts) (`int2ptr`)
 
 - **Status:** supported
 - **Scope:** expose_provenance / with_exposed_provenance and `as` casts between pointers and integers. interp resolves MiniRust's `predict` angelically; minirun cannot run it (no-reference).
+- **Provided by:** upstream minimize
 
 <a id="rust-intrinsics"></a>
 ### Rust intrinsics with a MiniRust translation (`rust-intrinsics`)
 
 - **Status:** supported
 - **Scope:** assert_inhabited, assert_zero_valid, assert_mem_uninitialized_valid, raw_eq, arith_offset, ptr_offset_from(_unsigned), ctpop, exact_div, size_of_val, align_of_val, cold_path.
+- **Provided by:** upstream minimize
+
+<a id="std-alloc"></a>
+### Heap allocation through std's global allocator (`std-alloc`)
+
+- **Status:** supported
+- **Scope:** Box::new, Vec, String, Rc, VecDeque, ... with the default global allocator: __rust_alloc, __rust_alloc_zeroed, __rust_dealloc, __rust_realloc and __rust_no_alloc_shim_is_unstable_v2 (the linker-generated shims, which have no MIR) become MiniRust functions built on the Allocate/Deallocate intrinsics. A program with its own #[global_allocator] is not (custom-global-allocator).
+- **Provided by:** our minimize patch `11-A1` (`patches/minimize/`)
+
+<a id="mem-intrinsics"></a>
+### Memory intrinsics: copy, fill, compare, swap (`mem-intrinsics`)
+
+- **Status:** supported
+- **Scope:** copy_nonoverlapping (also MIR's CopyNonOverlapping statement), copy, write_bytes, compare_bytes and typed_swap_nonoverlapping, as MiniRust functions that move or compare the abstract bytes one at a time (provenance and uninitialised bytes preserved, the intrinsics' UB conditions checked): ptr::copy, slice copies and comparisons, mem::swap. Volatile and unaligned accesses are not (volatile-intrinsics).
+- **Provided by:** our minimize patch `12-A2` (`patches/minimize/`)
+
+<a id="hint-intrinsics"></a>
+### Compiler hints (`hint-intrinsics`)
+
+- **Status:** supported
+- **Scope:** is_val_statically_known (always false, which Rust allows), black_box, likely, unlikely (identities) and select_unpredictable (a branch). The other introspection intrinsics are not (introspection-intrinsics).
+- **Provided by:** our minimize patch `13-A3A4` (`patches/minimize/`)
+
+<a id="bit-intrinsics"></a>
+### Bit-manipulation intrinsics (`bit-intrinsics`)
+
+- **Status:** supported
+- **Scope:** cttz, ctlz (and _nonzero), bswap, bitreverse, rotate_left/right as MiniRust code (MiniRust itself has only CountOnes): trailing_zeros, leading_zeros, swap_bytes, rotate_*, and core::fmt's integer formatting.
+- **Provided by:** our minimize patch `13-A3A4` (`patches/minimize/`)
+
+<a id="miri-alignment-promise"></a>
+### Miri's alignment promise (std compiled with cfg(miri)) (`miri-alignment-promise`)
+
+- **Status:** supported
+- **Scope:** miri_promise_symbolic_alignment, which std's slice code calls when compiled with --cfg=miri (as minimize compiles it), is a no-op: a promise to Miri's symbolic alignment check that MiniRust does not have. Miri's other extern functions are not (miri-extern).
+- **Provided by:** our minimize patch `13-A3A4` (`patches/minimize/`)
+
+<a id="uninhabited-enum"></a>
+### Uninhabited enums with variants (`uninhabited-enum`)
+
+- **Status:** supported
+- **Scope:** Enums all of whose variants are uninhabited (e.g. Result<!, !>, or a closure's ! result in OnceLock::get_or_try_init): upstream minimize panics on their layout (`entered unreachable code`, enums.rs, Variants::Empty); the patch translates every variant, with Discriminator::Invalid: no value of the type is valid.
+- **Provided by:** our minimize patch `07-M7` (`patches/minimize/`)
 
 <a id="minirust-io-alloc"></a>
 ### MiniRust's intrinsics crate: output, exit, heap (`minirust-io-alloc`)
 
 - **Status:** supported
 - **Scope:** print, eprint, exit, panic, allocate, deallocate of MiniRust's `intrinsics` crate (the tests of tests/minirust use these instead of std).
+- **Provided by:** upstream minimize
 
 <a id="minirust-concurrency"></a>
 ### MiniRust's intrinsics crate: threads, locks, atomics (`minirust-concurrency`)
 
 - **Status:** supported
 - **Scope:** spawn, join, create_lock, acquire, release, atomic_store, atomic_load, compare_exchange, atomic_fetch_add/sub of MiniRust's `intrinsics` crate. interp follows a fixed schedule (seeded); minirun picks one at random.
+- **Provided by:** upstream minimize
 
 <a id="pattern-type"></a>
 ### Pattern types (`pattern-type`)
 
 - **Status:** supported
 - **Scope:** Translated as the underlying type: the pattern's validity restriction and niches are not modelled.
+- **Provided by:** upstream minimize
+
+<a id="arith-intrinsics"></a>
+### Arithmetic intrinsics (`arith-intrinsics`)
+
+- **Status:** supported
+- **Scope:** saturating_add/sub as MiniRust functions (overflowing operation, then the bound on the side of the overflow, as Miri); disjoint_bitor, carrying_mul_add, unchecked_funnel_shl/shr and carryless_mul through their fallback bodies, which Miri also runs as their specification (#[miri::intrinsic_fallback_is_spec]; the precondition checks are their `assume`s; the census walks those bodies); exact_div (upstream). Iterator adapters (chain, step_by, skip, take), saturating_*, overflowing and widening multiplication. The 128-bit carrying_mul_add needs slice patterns (slice-pattern). Other arithmetic intrinsics are not (arith-intrinsics-other).
+- **Provided by:** our minimize patch `15-A5-1` (`patches/minimize/`)
+
+<a id="slice-pattern"></a>
+### Slice patterns (`slice-pattern`)
+
+- **Status:** supported
+- **Scope:** Patterns like [first, .., last] and [a, rest @ ..] on arrays and slices (first, last, split_first, str::parse, ...): a ConstantIndex projection becomes an Index (from the end: the length minus the offset), a Subslice the dereference of the first element's address at the subslice's type (an array, or a slice with the remaining length). Miri's check that the length is at least the pattern's minimum length (which rustc's MIR establishes before the projection) is not repeated: only hand-written MIR can violate it.
+- **Provided by:** our minimize patch `16-A5-2` (`patches/minimize/`)
+
+<a id="custom-dst"></a>
+### Custom dynamically sized types (`custom-dst`)
+
+- **Status:** supported
+- **Scope:** Structs whose last field is unsized (RcInner<[T]>, Rc<str>, Cell<[T]>, array::IntoIter's PolymorphicIter<[MaybeUninit<T>]>, user DSTs with slice, str or trait-object tails, nested) become MiniRust tuples with an unsized tail (spec/lang/types.md): field access, size_of_val/align_of_val and drops through wide pointers, and unsizing such a struct (`&S<[T; N]>` to `&S<[T]>`, `&S<T>` to `&S<dyn Tr>`). `for x in [a, b, c]` and the sorts reach it. Not covered: an `UnsafeCell` whose content is a trait object (minimize stops with an error).
+- **Provided by:** our minimize patch `18-A5-3` (`patches/minimize/`)
 
 <a id="float"></a>
 ### Floating point (`float`)
@@ -232,19 +317,19 @@ Every feature of `docs/features.toml`, supported first; the census facts that se
 - **Scope:** thread_local! and #[thread_local] statics (std uses them for stdout, panic counts, thread handles).
 - **Evidence:** MiniRust has no thread-local storage; minimize: `rvalue not supported: ThreadLocalRef`.
 
-<a id="std-alloc"></a>
-### Heap allocation through std's global allocator (`std-alloc`)
+<a id="custom-global-allocator"></a>
+### A program's own #[global_allocator] (`custom-global-allocator`)
 
 - **Status:** unsupported, cause **minimize**
-- **Scope:** Box::new, Vec, String, Rc, ... allocate through __rust_alloc/__rust_dealloc/__rust_realloc, which the linker generates and which have no MIR.
-- **Evidence:** minimize: `cannot call foreign function alloc::alloc::__rust_alloc`; MiniRust has Allocate/Deallocate intrinsics, but minimize maps only the `intrinsics` crate to them.
+- **Scope:** Heap allocation when the program declares its own #[global_allocator]: the shims would forward to it instead of MiniRust's Allocate/Deallocate.
+- **Evidence:** patched minimize (11-A1): `a #[global_allocator] is not supported (calling ...)`.
 
 <a id="miri-extern"></a>
-### Miri's extern functions (std compiled with cfg(miri)) (`miri-extern`)
+### Miri's other extern functions (`miri-extern`)
 
 - **Status:** unsupported, cause **minimize**
-- **Scope:** minimize compiles std with --cfg=miri (as Miri does), so std calls Miri's own extern functions: miri_promise_symbolic_alignment (slice alignment), miri_spin_loop, and tests call miri_* helpers.
-- **Evidence:** minimize: `cannot call foreign function std::intrinsics::miri_promise_symbolic_alignment...`; MiniRust provides none of Miri's extern API.
+- **Scope:** Miri's extern API other than the alignment promise: miri_spin_loop (std with cfg(miri)), and the miri_* helpers tests call (miri_get_alloc_id, miri_print_borrow_state, ...).
+- **Evidence:** minimize: `cannot call foreign function ...miri_...`; MiniRust provides none of Miri's extern API.
 
 <a id="panic-runtime"></a>
 ### std's panic runtime (`panic-runtime`)
@@ -274,33 +359,26 @@ Every feature of `docs/features.toml`, supported first; the census facts that se
 - **Scope:** AtomicUsize & co., Arc, Mutex/Once internals, fences: the atomic_* Rust intrinsics.
 - **Evidence:** MiniRust has AtomicLoad/AtomicStore/AtomicCompareExchange/AtomicFetchAndOp (no fences, no orderings); minimize maps only the `intrinsics` crate to them: `unsupported Rust intrinsic atomic_load`.
 
-<a id="bit-intrinsics"></a>
-### Bit-manipulation intrinsics (`bit-intrinsics`)
+<a id="arith-intrinsics-other"></a>
+### Other arithmetic intrinsics (`arith-intrinsics-other`)
 
 - **Status:** unsupported, cause **minimize**
-- **Scope:** cttz, ctlz (and _nonzero), bswap, bitreverse, rotate_left/right: trailing_zeros, leading_zeros, swap_bytes, rotate_*, and core::fmt's integer formatting (so every println!/assert_eq!/format!).
-- **Evidence:** MiniRust has only CountOnes; the others are expressible as MiniRust code but minimize has no translation: `unsupported Rust intrinsic cttz_nonzero`.
+- **Scope:** unchecked_*, *_with_overflow, wrapping_* and three_way_compare when they reach minimize as calls (rustc normally lowers them to MIR operators; no test does).
+- **Evidence:** Expressible with MiniRust's integer operators; minimize: `unsupported Rust intrinsic`.
 
-<a id="arith-intrinsics"></a>
-### Arithmetic intrinsics (`arith-intrinsics`)
-
-- **Status:** unsupported, cause **minimize**
-- **Scope:** saturating_add/sub, carrying_mul_add, carryless_mul, disjoint_bitor, funnel shifts, unchecked_* and *_with_overflow intrinsics not lowered to MIR operators, three_way_compare, ...
-- **Evidence:** Expressible with MiniRust's integer operators; minimize has no translation: `unsupported Rust intrinsic saturating_add`.
-
-<a id="mem-intrinsics"></a>
-### Memory intrinsics (`mem-intrinsics`)
+<a id="volatile-intrinsics"></a>
+### Volatile, unaligned-volatile and nontemporal accesses (`volatile-intrinsics`)
 
 - **Status:** unsupported, cause **minimize**
-- **Scope:** copy, copy_nonoverlapping (also as a MIR statement), write_bytes, compare_bytes, typed_swap_nonoverlapping, volatile and unaligned accesses: ptr::copy, slice copies and comparisons, mem::swap of large values.
-- **Evidence:** Expressible as MiniRust loops; minimize: `unsupported Rust intrinsic compare_bytes`, `NonDivergingIntrinsic not supported: CopyNonOverlapping`.
+- **Scope:** volatile_load/store, volatile_copy_*, volatile_set_memory, unaligned_volatile_*, nontemporal_store, and read_via_copy/write_via_move when not lowered by rustc: ptr::read_volatile & co.
+- **Evidence:** Expressible as MiniRust loads and stores (MiniRust has no notion of volatility); minimize has no translation: `unsupported Rust intrinsic volatile_load`.
 
-<a id="hint-intrinsics"></a>
-### Compiler hints and introspection (`hint-intrinsics`)
+<a id="introspection-intrinsics"></a>
+### Introspection and other compiler intrinsics (`introspection-intrinsics`)
 
 - **Status:** unsupported, cause **minimize**
-- **Scope:** is_val_statically_known, black_box, select_unpredictable, caller_location (#[track_caller]), contract checks, type_name/type_id, likely/unlikely, prefetch, ...
-- **Evidence:** No MiniRust counterpart is needed for most (they are identities or constants), but minimize has no translation: `unsupported Rust intrinsic is_val_statically_known`.
+- **Scope:** caller_location (#[track_caller]), contract checks, type_name/type_id, prefetch, ub_checks, const_eval_select, needs_drop, forget, discriminant_value, breakpoint, assume, ptr_guaranteed_cmp, ptr_mask, vtable_size/align, variant_count, min_align_of_val, size_of, align_of, when they reach minimize as calls (rustc lowers most of them to MIR first).
+- **Evidence:** Most are constants or identities, but minimize has no translation: `unsupported Rust intrinsic caller_location`.
 
 <a id="simd"></a>
 ### SIMD and target intrinsics (`simd`)
@@ -315,13 +393,6 @@ Every feature of `docs/features.toml`, supported first; the census facts that se
 - **Status:** unsupported, cause **minimize**
 - **Scope:** Any Rust intrinsic not listed above.
 - **Evidence:** minimize: `unsupported Rust intrinsic ...`.
-
-<a id="slice-pattern"></a>
-### Slice patterns (`slice-pattern`)
-
-- **Status:** unsupported, cause **minimize**
-- **Scope:** Patterns like [first, .., last] and [a, rest @ ..]: constant-index and subslice place projections.
-- **Evidence:** Expressible with MiniRust's Index and pointer arithmetic; minimize: `Place Projection not supported: ConstantIndex`.
 
 <a id="const-fn-ptr"></a>
 ### Function pointers, vtables and TypeIds in constants and statics (`const-fn-ptr`)
@@ -358,13 +429,6 @@ Every feature of `docs/features.toml`, supported first; the census facts that se
 - **Scope:** CoerceUnsized on a struct pointer type: Rc<T> → Rc<dyn Tr>, Arc<[T; N]> → Arc<[T]>, ...
 - **Evidence:** minimize only unsizes builtin pointers (builtin_deref fails: `called Option::unwrap() on a None value` in rvalue.rs).
 
-<a id="custom-dst"></a>
-### Custom dynamically sized types (`custom-dst`)
-
-- **Status:** unsupported, cause **minimize**
-- **Scope:** Structs whose last field is unsized (RcInner<[T]>, ArcInner<str>, user DSTs) and unsizing such a struct.
-- **Evidence:** MiniRust tuples have an unsized last field (spec/lang/types.md); minimize: `encountered unimplemented unsized type`.
-
 <a id="closure-fn-ptr"></a>
 ### Closures coerced to function pointers (`closure-fn-ptr`)
 
@@ -378,13 +442,6 @@ Every feature of `docs/features.toml`, supported first; the census facts that se
 - **Status:** unsupported, cause **minimize**
 - **Scope:** MIR Subtype casts (higher-ranked function pointer and trait-object subtyping).
 - **Evidence:** A no-op for MiniRust; minimize: `cast not supported: Subtype`.
-
-<a id="uninhabited-enum"></a>
-### Uninhabited enums with variants (`uninhabited-enum`)
-
-- **Status:** unsupported, cause **minimize**
-- **Scope:** Enums all of whose variants are uninhabited (e.g. Result<!, !>, or a closure's ! result in OnceLock::get_or_try_init).
-- **Evidence:** minimize panics with `internal error: entered unreachable code` (enums.rs, Variants::Empty).
 
 <a id="box-aggregate"></a>
 ### Box built from its parts (`box-aggregate`)
@@ -456,9 +513,36 @@ None: the catalog classifies every fact the census found.
 
 ### miri
 
-**Pass, not translated (2)**, by `minimize`'s cause:
+**Pass, not translated (265)**, by `minimize`'s cause:
 
+- 53 × unsupported intrinsic `cttz_nonzero`: pass/adjacent-allocs, pass/align, pass/associated-const.stack
+- 34 × foreign function `alloc::alloc::__rust_dealloc`: pass/align_strange_enum_discriminant_offset, pass/both_borrows/2phase.tree, pass/both_borrows/maybe_dangling.stack
+- 28 × MIR intrinsic not supported: CopyNonOverlapping: pass/binary-heap, pass/both_borrows/2phase.stack, pass/heap
+- 23 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`: pass/associated-const.tree, pass/bools, pass/drop_on_zst_array_elements
+- 21 × unsized type not supported: pass/align_offset_symbolic, pass/cast-rfc0401-vtable-kinds.stack, pass/cast-rfc0401-vtable-kinds.tree
+- 18 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`: pass/assume_bug.tree, pass/both_borrows/2phase.tree_implicit_writes, pass/closure-field-ty
+- 14 × unsupported intrinsic `is_val_statically_known`: pass/associated-const.tree_implicit_writes, pass/binops, pass/both_borrows/int-to-ptr.tree_implicit_writes
+- 13 × foreign function `alloc::alloc::__rust_alloc_zeroed`: pass/assume_bug.stack, pass/assume_bug.tree_implicit_writes, pass/both_borrows/maybe_dangling.tree
+- 12 × unsupported intrinsic `compare_bytes`: pass/c_enums, pass/char, pass/issues/issue-27901
+- 11 × foreign function `alloc::alloc::__rust_alloc`: pass/drop_through_trait_object, pass/option_box_transmute_ptr.stack, fail/alloc/deallocate-bad-alignment
+- 10 × unsupported intrinsic `typed_swap_nonoverlapping`: pass/disjoint-array-accesses.stack, pass/disjoint-array-accesses.tree, pass/disjoint-array-accesses.tree_implicit_writes
+- 4 × unsupported intrinsic `write_bytes`: pass/move-uninit-primval, fail/intrinsics/uninit_uninhabited_type, fail/intrinsics/write_bytes_overflow
+- 3 × unsupported intrinsic `copy`: pass/vecdeque.tree_implicit_writes, pass/zero-sized-accesses-and-offsets, fail/intrinsics/copy_overflow
+- 3 × foreign function `utils::miri_extern::miri_promise_symbolic_alignment`: fail/unaligned_pointers/promise_alignment.call_unaligned_ptr, fail/unaligned_pointers/promise_alignment.read_unaligned_ptr, fail/unaligned_pointers/promise_alignment_zero
+- 2 × unsupported intrinsic `ctlz_nonzero`: pass/intrinsics/integer, fail/intrinsics/ctlz_nonzero
+- 2 × unsupported intrinsic `select_unpredictable`: pass/intrinsics/select-unpredictable-drop, pass/option_eq
 - 2 × minimize out of memory (limit 8 GiB): pass/stacked_borrows/zst-field-retagging-terminates, fail/type-too-large
+- 2 × unsupported intrinsic `black_box`: fail/tree_borrows/subtree_traversal_skipping_diagnostics, fail/validity/invalid_bool_op
+- 1 × minimize panic in rvalue.rs: something is wrong with this enum: Enum {: pass/enums
+- 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 3, from_end: false }: pass/issues/issue-15080
+- 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 16384, from_end: false }: pass/issues/issue-17877
+- 1 × unsupported intrinsic `saturating_add`: pass/issues/issue-20575
+- 1 × rustc error: `…` returning `…` is not supported, only `…` is: pass/main_result
+- 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 4, from_end: false }: pass/subslice_array
+- 1 × Place Projection not supported: Subslice { from: 0, to: 1, from_end: true }: pass/vec-matching-fold
+- 1 × unsupported intrinsic `disjoint_bitor`: fail/intrinsics/disjoint_bitor
+- 1 × unsupported intrinsic `unchecked_funnel_shl`: fail/intrinsics/funnel_shl
+- 1 × unsupported intrinsic `unchecked_funnel_shr`: fail/intrinsics/funnel_shr
 
 **Census errors (8)**, 6 of them also fail in `minimize` (rustc rejects the program, a resource limit):
 
@@ -473,9 +557,123 @@ None: the catalog classifies every fact the census found.
 
 ### rustc-ui
 
-**Pass, not translated (3)**, by `minimize`'s cause:
+**Pass, not translated (1368)**, by `minimize`'s cause:
 
-- 1 × rustc error: rustc 1.50.3 is not supported by the following packages:: cfg/cfg-version/cfg-version-expand
-- 1 × minimize panic in rvalue.rs: explicit panic: coercion/coerce-many-with-ty-var
+- 400 × unsupported intrinsic `cttz_nonzero`: abi/nullable-pointer-ffi-compat, array-slice-vec/fixed_length_copy, array-slice-vec/huge-largest-array
+- 204 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`: abi/extern/extern-call-direct, array-slice-vec/slice, array-slice-vec/vec-fixed-length
+- 168 × unsupported intrinsic `compare_bytes`: array-slice-vec/check-static-slice, array-slice-vec/vec-macro-with-trailing-comma, associated-consts/associated-const-cross-crate
+- 140 × unsupported intrinsic `is_val_statically_known`: array-slice-vec/fixed-size-arrays-zero-size-types-8898, associated-consts/associated-const-access, associated-consts/associated-const-cross-crate-const-eval
+- 138 × foreign function `alloc::alloc::__rust_dealloc`: allocator/empty-alloc-nonnull-guarantee, array-slice-vec/empty-mutable-vec, array-slice-vec/vec-macro-rvalue-scope
+- 66 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`: array-slice-vec/variance-vec-covariant, array-slice-vec/vector-slice-matching-8498, associated-types/associated-types-binding-in-trait
+- 33 × foreign function `alloc::alloc::__rust_alloc`: array-slice-vec/ivec-pass-by-value, array-slice-vec/nested-vec-1, array-slice-vec/slice_binary_search
+- 33 × unsized type not supported: binop/augmented-assignment, cast/cast-rfc0401-vtable-kinds, codegen/dynamic-size-of-prefix-correctly-36278
+- 30 × MIR intrinsic not supported: CopyNonOverlapping: delegation/generics/mapping/free-to-free-pass, destructuring-assignment/tuple_destructure, drop/drop-on-ret
+- 27 × foreign function `alloc::alloc::__rust_alloc_zeroed`: array-slice-vec/issue-18425, array-slice-vec/vector-no-ann-2, autoref-autoderef/autoderef-method-on-trait
+- 22 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }: array-slice-vec/vec-matching-fold, binding/match-arm-statics, borrowck/borrowck-slice-pattern-element-loan-rpass
+- 20 × unsupported intrinsic `ctlz`: associated-types/associated-types-projection-in-supertrait, associated-types/default-associated-types, binding/borrowed-ptr-pattern-infallible
+- 9 × unsupported intrinsic `select_unpredictable`: binding/borrowed-ptr-pattern, const-generics/uninferred-consts-during-codegen-1, loop-match/nested
+- 9 × unsupported intrinsic `black_box`: codegen/shift-right-operand-mutation, consts/cast-discriminant-zst-enum, consts/const-ptr-nonnull-rpass
+- 7 × unsupported intrinsic `typed_swap_nonoverlapping`: box/unit/unique-swap, collections/vecdeque-append-operation-54477, for-loop-while/while-let
+- 7 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 2, from_end: false }: const-generics/associated-const-bindings/dyn-compat-self-const-projections-in-methods, destructuring-assignment/slice_destructure, drop/if-let-guards.e2024
+- 6 × unsupported intrinsic `copy`: precondition-checks/copy.null_src, precondition-checks/copy.null_dst, precondition-checks/copy.misaligned_src
+- 5 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 3, from_end: false }: array-slice-vec/vec-matching-fixed, array-slice-vec/vec-tail-matching, borrowck/borrowck-closures-slice-patterns-ok
+- 5 × rustc error: `…` returning `…` is not supported, only `…` is: rfcs/rfc-1937-termination-trait/termination-trait-for-box-dyn-error-ok, rfcs/rfc-1937-termination-trait/termination-trait-for-exitcode, rfcs/rfc-1937-termination-trait/termination-trait-for-result-box-error_ok
+- 4 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 4, from_end: false }: array-slice-vec/fixed-length-vector-pattern-matching-7784, binding/match-byte-array-patterns, binding/match-larger-const
+- 4 × unsupported intrinsic `write_bytes`: for-loop-while/for-loop-has-unit-body, precondition-checks/write_bytes.misaligned, structs-enums/enum-non-c-like-repr-c-and-int
+- 3 × unsupported intrinsic `saturating_add`: drop/or-pattern-drop-order, type-alias-impl-trait/type-alias-nested-impl-trait, whitespace/ascii_whitespace_excludes_vertical_tab
+- 2 × unsupported intrinsic `rotate_left`: derives/deriving-hash, issues/issue-16530
+- 2 × minimize panic in bb.rs: Expected Move or Copy operand for rust-call tuple argument: moves/bycopy_untupled.noopt, moves/bycopy_untupled.opt
+- 2 × Place Projection not supported: Subslice { from: 1, to: 0, from_end: true }: pattern/slice-pattern-recursion-15104, try-trait/try-operator-expansion-hygiene
+- 1 × Place Projection not supported: Subslice { from: 1, to: 1, from_end: true }: array-slice-vec/subslice-patterns-const-eval-match
+- 1 × Place Projection not supported: Subslice { from: 2, to: 2, from_end: false }: array-slice-vec/subslice-patterns-const-eval
+- 1 × InstanceKind::Virtual (Virtual(DefId(0:5 ~ fn_align_dyn[eb96]::Test::foo1), 4)) is for direct calls : attributes/fn-align-dyn
+- 1 × Place Projection not supported: Subslice { from: 0, to: 0, from_end: true }: binding/irrefutable-slice-patterns
+- 1 × Place Projection not supported: Subslice { from: 1, to: 2, from_end: false }: binding/zero_sized_subslice_match
+- 1 × InstanceKind::Virtual (Virtual(DefId(3:6937 ~ alloc[143e]::string::ToString::to_string), 3)) is for : cast/codegen-object-shim
+- 1 × unsupported intrinsic `carrying_mul_add`: codegen/issue-101585-128bit-repeat
+- 1 × InstanceKind::Virtual (Virtual(DefId(0:4 ~ dont_propagate_generic_instance[c8cd]::Trait::foo), 3)) i: const_prop/dont-propagate-generic-instance
+- 1 × unsupported intrinsic `bswap`: consts/const-endianess
+- 1 × Place Projection not supported: ConstantIndex { offset: 3, min_length: 4, from_end: false }: consts/deref_in_pattern
+- 1 × Place Projection not supported: ConstantIndex { offset: 2, min_length: 4, from_end: false }: consts/issue-broken-mir
 - 1 × minimize timed out: enum/issue-42747
+- 1 × minimize panic in rvalue.rs: something is wrong with this enum: Enum {: enum-discriminant/issue-61696
+- 1 × foreign function `core::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment: extern/extern-prelude-core
+- 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 8, from_end: false }: half-open-range-patterns/slice_pattern_syntax_problem2
+- 1 × unsupported intrinsic `cttz`: intrinsics/intrinsics-integer
+- 1 × Place Projection not supported: ConstantIndex { offset: 2, min_length: 10, from_end: false }: match/issue-46920-byte-array-patterns
+- 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1024, from_end: false }: match/match-large-array
+- 1 × unsupported intrinsic `ctlz_nonzero`: numbers-arithmetic/next-power-of-two-overflow-ndebug
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 2, from_end: true }: pattern/bindings-after-at/or-patterns-slice-patterns
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 2, from_end: false }: pattern/deref-patterns/bindings.implicit
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 1, from_end: true }: pattern/deref-patterns/closure_capture
+
+### rustc-mir-opt
+
+**Pass, not translated (40)**, by `minimize`'s cause:
+
+- 10 × foreign function `alloc::alloc::__rust_dealloc`: basic_assignment, derefer_inline_test, inline/unsized_argument
+- 7 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`: building/custom/arbitrary_let, building/custom/composite_return, building/custom/enums
+- 7 × unsupported intrinsic `cttz_nonzero`: building/match/never_patterns, const_prop/overwrite_with_const_with_params, copy-prop/mutate_through_pointer
+- 3 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`: box_partial_move, building/write_box_via_move, building/write_via_move
+- 2 × unsupported intrinsic `is_val_statically_known`: building/custom/arrays, building/custom/projections
+- 2 × unsupported intrinsic `black_box`: coverage/branch_match_arms, coverage/instrument_coverage_cleanup
+- 1 × Place Projection not supported: Subslice { from: 0, to: 1, from_end: false }: building/uniform_array_move_out
+- 1 × unsupported intrinsic `ctlz`: dest-prop/nrvo_miscompile_111005
+- 1 × unsupported intrinsic `compare_bytes`: gvn_repeat
+- 1 × unsupported intrinsic `rotate_right`: issue_101973
+- 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 3, from_end: false }: issue_76432
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 4, from_end: false }: issues/issue_75439
+- 1 × MIR intrinsic not supported: CopyNonOverlapping: no_spurious_drop_after_call
+- 1 × foreign function `alloc::alloc::__rust_alloc_zeroed`: pre-codegen/issue_117368_print_invalid_constant
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 3, from_end: false }: reference_prop
+
+### miri-test-libstd
+
+**Pass, not translated (2175)**, by `minimize`'s cause:
+
+- 499 × unsupported intrinsic `cttz_nonzero`: coretests/alloc/const_unchecked_layout, coretests/alloc/layout_errors, coretests/alloc/layout_accepts_all_valid_alignments
+- 307 × unsupported intrinsic `compare_bytes`: coretests/any/dyn_type_name, coretests/array/array_from_mut, coretests/ascii/test_to_ascii_uppercase
+- 244 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`: coretests/array/array_try_from, coretests/ascii/test_is_ascii_graphic, coretests/cell/cell_update
+- 208 × unsupported intrinsic `is_val_statically_known`: coretests/alloc/layout_debug_shows_log2_of_alignment, coretests/ascii/test_is_ascii_uppercase, coretests/ascii/test_is_ascii_digit
+- 119 × foreign function `alloc::alloc::__rust_dealloc`: coretests/array/array_from_ref, coretests/bool/test_bool, coretests/clone/test_clone_from
+- 112 × MIR intrinsic not supported: CopyNonOverlapping: coretests/asserting/capture_with_non_copyable_and_non_debuggable_elem_has_correct_params, coretests/cell/cell_replace, coretests/fmt/builders/debug_struct/test_field_with
+- 63 × unsized type not supported: coretests/array/iterator_rev_collect, coretests/array/iterator_nth, coretests/array/iterator_last
+- 63 × unsupported intrinsic `carrying_mul_add`: coretests/iter/traits/step/test_step_forward, coretests/num/i128/test_overflows, coretests/num/i128/test_bitwise_operators
+- 54 × unsupported intrinsic `copy`: coretests/slice/brute_force_rotate_test_1, coretests/slice/test_copy_within, coretests/slice/test_copy_within_panics_src_too_long
+- 53 × unsupported intrinsic `ctlz`: coretests/char/test_from_str, coretests/char/test_escape_debug, coretests/char/test_escape_unicode
+- 46 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }: coretests/ascii/test_eq_ignore_ascii_case, coretests/ascii/inference_works, coretests/ascii/test_escape_ascii
+- 44 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`: coretests/iter/adapters/zip/test_zip_nth_side_effects, coretests/iter/adapters/zip/test_zip_next_back_side_effects, coretests/iter/range/test_range_from_take_collect
+- 42 × unsupported intrinsic `saturating_add`: coretests/alloc/layout_round_up_to_align_edge_cases, coretests/alloc/layout_array_edge_cases, coretests/iter/adapters/chain/test_chain
+- 35 × unsupported intrinsic `typed_swap_nonoverlapping`: coretests/cell/refcell_swap_borrows, coretests/iter/traits/iterator/test_partition, coretests/mem/test_swap
+- 34 × unsupported intrinsic `saturating_sub`: coretests/fmt/num/test_format_int_exp_limits, coretests/iter/adapters/intersperse/test_intersperse_size_hint, coretests/iter/adapters/intersperse/test_intersperse_with
+- 33 × unsupported intrinsic `bswap`: coretests/net/ip_addr/test_from_str_socket_addr, coretests/net/ip_addr/test_ipv4_to_int, coretests/net/ip_addr/test_int_to_ipv4
+- 23 × foreign function `alloc::alloc::__rust_alloc`: coretests/fmt/builders/debug_struct/test_single, coretests/iter/adapters/zip/test_zip_nth_back_side_effects, coretests/iter/traits/iterator/test_any
+- 21 × unsupported intrinsic `rotate_left`: coretests/char/test_is_cased, coretests/char/test_is_lowercase, coretests/char/test_is_uppercase
+- 21 × unsupported intrinsic `disjoint_bitor`: coretests/num/u128/test_carrying_add, coretests/num/u128/test_borrowing_sub, coretests/num/u16/test_carrying_add
+- 17 × unsupported intrinsic `select_unpredictable`: coretests/char/test_is_titlecase, coretests/char/test_is_numeric, coretests/fmt/builders/debug_struct/test_multiple_and_non_exhaustive
+- 17 × foreign function `alloc::alloc::__rust_alloc_zeroed`: coretests/iter/traits/iterator/test_collect_into, alloctests/collections/binary_heap/test_into_iter_rev_collect, alloctests/rc/test_clone
+- 12 × unsupported intrinsic `ctlz_nonzero`: coretests/nonzero/nonzero_leading_zeros, coretests/nonzero/test_nonzero_isolate_highest_one, coretests/nonzero/test_nonzero_highest_one
+- 12 × unsupported intrinsic `carryless_mul`: coretests/num/u128/test_carryless_mul, coretests/num/u16/test_carryless_mul, coretests/num/u32/test_carryless_mul
+- 10 × Place Projection not supported: Subslice { from: 1, to: 0, from_end: true }: coretests/nonzero/test_from_str, coretests/num/i16/test_from_str, coretests/num/i32/test_from_str
+- 9 × unsupported intrinsic `bitreverse`: coretests/num/i16/test_leading_trailing_ones, coretests/num/i32/test_leading_trailing_ones, coretests/num/i8/test_leading_trailing_ones
+- 7 × unsupported intrinsic `write_bytes`: coretests/cmp/max_by_compare_argument_order, coretests/io/borrowed_buf/initialize_unfilled, coretests/io/borrowed_buf/set_init
+- 7 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 2, from_end: false }: coretests/intrinsics/carrying_mul_add_fallback_u128, coretests/intrinsics/carrying_mul_add_fallback_i128, coretests/net/ip_addr/ipv6_to_ipv4
+- 7 × unsupported intrinsic `cttz`: coretests/iter/adapters/peekable/test_peekable_next_if_map_mutation, coretests/num/i64/test_leading_trailing_ones, coretests/num/u16/test_leading_trailing_ones
+- 7 × unsupported intrinsic `rotate_right`: coretests/num/i128/test_rotate, coretests/num/i32/test_rotate, coretests/num/i8/test_rotate
+- 7 × unsupported intrinsic `unchecked_funnel_shl`: coretests/num/u128/test_funnel_shl_overflow, coretests/num/u16/test_funnel_shift, coretests/num/u16/test_funnel_shl_overflow
+- 6 × Place Projection not supported: Subslice { from: 0, to: 1, from_end: true }: coretests/mem/uninit_write_filled_no_drop_clones, coretests/slice/split_off_last_nonempty, coretests/slice/split_off_last_mut_nonempty
+- 6 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 8, from_end: false }: coretests/net/ip_addr/ipv6_properties, coretests/net/ip_addr/test_int_to_ipv6, coretests/net/ip_addr/ipv6_from_segments
+- 6 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 1, from_end: true }: alloctests/slice/test_last, alloctests/slice/test_last_mut, alloctests/slice/test_mut_last
+- 5 × unsupported intrinsic `unchecked_funnel_shr`: coretests/num/u128/test_funnel_shr_overflow, coretests/num/u16/test_funnel_shr_overflow, coretests/num/u32/test_funnel_shr_overflow
+- 4 × minimize out of memory (limit 8 GiB): coretests/slice/test_binary_search, coretests/slice/test_binary_search_by_overflow, coretests/slice/test_flatten_mut_size_overflow
+- 3 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 4, from_end: false }: coretests/net/ip_addr/ipv4_to_ipv6, coretests/net/ip_addr/structural_match, coretests/net/parser/ipv6_corner_failures
+- 3 × foreign function `alloc::alloc::__rust_realloc`: alloctests/heap/std_heap_overaligned_request, alloctests/string/test_utf16_invalid, alloctests/string/test_reserve_exact
+- 2 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 3, from_end: false }: coretests/slice/test_iter_ref_consistency, coretests/slice/test_get_disjoint_mut_normal_3
+- 1 × unsupported intrinsic `black_box`: coretests/hint/select_unpredictable_drop
+- 1 × minimize timed out: coretests/iter/adapters/flatten/test_trusted_len_flatten
+- 1 × Place Projection not supported: ConstantIndex { offset: 3, min_length: 16, from_end: false }: coretests/net/ip_addr/ipv6_to_ipv4_mapped
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 8, from_end: false }: coretests/net/ip_addr/ip_properties
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 4, from_end: false }: coretests/net/ip_addr/ipv4_properties
+- 1 × Place Projection not supported: ConstantIndex { offset: 8, min_length: 16, from_end: false }: coretests/net/ip_addr/ipv6_const
+- 1 × Place Projection not supported: ConstantIndex { offset: 11, min_length: 16, from_end: false }: coretests/net/parser/parse_ip
 

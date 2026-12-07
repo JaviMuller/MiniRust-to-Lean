@@ -1,0 +1,70 @@
+diff --git a/tooling/minimize/src/chunks.rs b/tooling/minimize/src/chunks.rs
+--- a/tooling/minimize/src/chunks.rs
++++ b/tooling/minimize/src/chunks.rs
+@@ -45,7 +45,9 @@
+     match ty {
+         Type::Int(int_ty) => mark_size(int_ty.size, markers),
+         Type::Bool => mark_size(Size::from_bytes_const(1), markers),
+-        Type::Ptr(_) => mark_size(DefaultTarget::PTR_SIZE, markers),
++        // A wide pointer also has its metadata (a length or a vtable pointer).
++        Type::Ptr(_) =>
++            mark_size(ty.layout::<DefaultTarget>().expect_size("pointers are sized"), markers),
+         Type::Tuple { sized_fields, unsized_field, .. } => {
+             assert!(unsized_field.extract().is_none(), "unsized types cannot be part of unions");
+             for (offset, ty) in sized_fields {
+diff --git a/tooling/minimize/tests/pass/union_wide_ptr.rs b/tooling/minimize/tests/pass/union_wide_ptr.rs
+--- /dev/null
++++ b/tooling/minimize/tests/pass/union_wide_ptr.rs
+@@ -0,0 +1,43 @@
++// A union field that is a wide pointer keeps its metadata (length or vtable) when the union is
++// copied.
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::mem::MaybeUninit;
++
++trait Shape {
++    fn area(&self) -> u64;
++}
++
++struct Square(u64);
++
++impl Shape for Square {
++    fn area(&self) -> u64 {
++        self.0 * self.0
++    }
++}
++
++union U<'a> {
++    bytes: &'a [u8],
++    int: u8,
++}
++
++fn main() {
++    let s = Square(7);
++    let m: MaybeUninit<&dyn Shape> = MaybeUninit::new(&s);
++    let m2 = m;
++    print(unsafe { m2.assume_init() }.area());
++
++    let arr = [1u8, 2, 3];
++    let m: MaybeUninit<&[u8]> = MaybeUninit::new(&arr[..]);
++    let m2 = m;
++    let r = unsafe { m2.assume_init() };
++    print(r.len());
++    print(r[2]);
++
++    let u = U { bytes: &arr[1..] };
++    let u2 = u;
++    print(unsafe { u2.bytes }.len());
++    let v = U { int: 5 };
++    print(unsafe { v.int });
++}
+diff --git a/tooling/minimize/tests/pass/union_wide_ptr.stdout b/tooling/minimize/tests/pass/union_wide_ptr.stdout
+--- /dev/null
++++ b/tooling/minimize/tests/pass/union_wide_ptr.stdout
+@@ -0,0 +1,5 @@
++49
++3
++3
++2
++5

@@ -5,21 +5,37 @@ _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file
 ## Current state (2026-12-05, session 12)
 
 On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
-- **Done this session:**
-  - `Proof/SignedDecode.lean`: a symbolic signed integer load is decoded in one rewrite (an
-    `i64` load 5.6 → 0.59 s). Same-time A/B on the 16 example proofs: no proof slower, total
-    508 → 503 s. Javier: a longer library build is fine when the proofs get faster.
-  - Type probe: every width, a struct, `Option<i64>` and an enum. No load is slow in `omega`.
-    `Option` and enum loads take 5-6 s outside `omega`, not looked into
-    (`docs/PERFORMANCE.md`).
-  - Plan C pilot finished: `sumSlice_total`/`sumSlice_partial` (`src/Examples/Slice/SumSlice.lean`,
-    every `xs` incl. `[]`, prints the wrapping sum), general lemmas in `Proof/Slice.lean`,
-    `TotallyCorrect.partialCorrect` in `Proof/Total.lean`.
-  - Full build ok (8:00 wall, `SumSlice` 434 s in the parallel build), `check_trusted.sh` ok
-    (2080 roots), `check_constructs.sh` ok (149).
-- **Next:** C2 second example (swap over any slice), C3 (heap predicate for Box lists/trees),
-  C4 (summaries for `exchange_malloc`, the shims, `drop_in_place<Box<T>>`, `Vec` growth); then
-  the final re-evaluation (step 5 of Javier's instructions, unchanged from session 11 below).
+- **Plan C2: two examples over slices of any length, both total and partial**
+  (`src/Examples/Slice/`):
+  - `sumSlice_total`: `sum` over `static INPUT: &[i64]`, every `xs` including `[]`; prints the
+    wrapping sum.
+  - `swapSlice_total`: VerificationGym's VE-0185 `swap`, translated as its algorithm (both
+    elements read, then both written). Holds for any `xs` and any `i`, `j` in bounds. The
+    postcondition is on the slice's final contents by global ID (`globalData m ⟨1⟩ =
+    i64Data ((xs.set i xs[j]).set j xs[i])`).
+  - General lemmas are in `Proof/Slice.lean` (element load/store `i64Data_load`/`i64Data_set`,
+    a symbolic-length global's initial store, `globalData`). `TotallyCorrect.partialCorrect`
+    (`Proof/Total.lean`) gives each partial version.
+- **Translation rule (Javier):** VerificationGym translations follow the original algorithm
+  first, idiomatic second (`docs/VERIFICATIONGYM-KICKOFF.md`). The batch in
+  `~/GitHub/verification-gym/translations/rust/` was written idiomatically and needs a fidelity
+  review there (e.g. its VE0185 uses `arr.swap`).
+- **Proof performance** (`docs/PERFORMANCE.md`, all measured with no proof slower):
+  - signed integer loads decode in one rewrite (`Proof/SignedDecode.lean`);
+  - `gen_picks` no longer uses `revert`;
+  - `allocHint` stays folded.
+  - Still open: `Machine.init` with many functions (about N^2.5). `slice::swap` through
+    `ptr::swap` has 48 functions with debug `ub_checks`, and its init does not finish.
+  - A run stopped by a limit now leaves its profile in `MINIRUST_PROFILE_FILE` (exec start
+    lines, per-answer `gen_picks` lines, slow `omega` calls).
+- **Plan:** step A7 (cleanup and documentation review, after A6) added at Javier's request.
+- **Next:**
+  1. C2's Kadane example.
+  2. C3 (heap predicate for `Box` lists and trees), C4 (library summaries); these will need init
+     with many functions (see the open item above).
+  3. A5: the remaining features, items 1-7 in the plan's order (and spec gap S1 before items
+     4-7), after part C (Javier).
+  4. The final re-evaluation (A6), then A7.
 
 ### Earlier state (2026-12-05, session 11)
 

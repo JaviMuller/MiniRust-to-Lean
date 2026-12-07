@@ -2,14 +2,11 @@
  {
   "name": "array_for_by_value",
   "native": "ok",
-  "blockers": [
-   "custom-dst"
-  ],
-  "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<i64, 3>::unsize_mut",
-   "ty:custom-dst": "<std::array::IntoIter<i64, 3> as std::iter::Iterator>::next"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/ty.rs:73:18: encountered unimplemented unsized type: std::array::iter::iter_inner::PolymorphicIter<[std::mem::MaybeUninit<i64>]>"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "array_iter_2d",
@@ -41,13 +38,11 @@
  {
   "name": "binaryheap",
   "native": "ok",
-  "blockers": [
-   "arith-intrinsics"
-  ],
-  "at": {
-   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_sub`"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "bit_ops",
@@ -70,14 +65,11 @@
  {
   "name": "box_tree",
   "native": "ok",
-  "blockers": [
-   "custom-dst"
-  ],
-  "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<i64, 3>::unsize_mut",
-   "ty:custom-dst": "<std::array::IntoIter<i64, 3> as std::iter::Iterator>::next"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/ty.rs:73:18: encountered unimplemented unsized type: std::array::iter::iter_inner::PolymorphicIter<[std::mem::MaybeUninit<i64>]>"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "box_tree_no_array",
@@ -122,24 +114,20 @@
  {
   "name": "checked_arith",
   "native": "ok",
-  "blockers": [
-   "arith-intrinsics"
-  ],
-  "at": {
-   "intrinsic:saturating_add": "core::num::<impl i64>::saturating_add"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "chunks_split",
   "native": "ok",
-  "blockers": [
-   "arith-intrinsics"
-  ],
-  "at": {
-   "intrinsic:saturating_add": "core::num::<impl usize>::saturating_add"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "closures_dyn",
@@ -237,39 +225,29 @@
  {
   "name": "iter_chain_fold",
   "native": "ok",
-  "blockers": [
-   "arith-intrinsics"
-  ],
-  "at": {
-   "intrinsic:saturating_add": "core::num::<impl usize>::saturating_add",
-   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "iter_combinators",
   "native": "ok",
-  "blockers": [
-   "arith-intrinsics"
-  ],
-  "at": {
-   "intrinsic:saturating_add": "core::num::<impl usize>::saturating_add"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/bb.rs:736:21: unsupported Rust intrinsic `saturating_add`"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "iter_sorted_dedup_by",
   "native": "ok",
   "blockers": [
-   "arith-intrinsics",
-   "const-union",
-   "custom-dst"
+   "const-union"
   ],
   "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
-   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new",
-   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
-   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new"
   },
   "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
  },
@@ -324,14 +302,11 @@
  {
   "name": "parse_int",
   "native": "ok",
-  "blockers": [
-   "slice-pattern"
-  ],
-  "at": {
-   "proj:ConstantIndex": "core::num::<impl i64>::from_ascii_radix",
-   "proj:Subslice": "core::num::<impl i64>::from_ascii_radix"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:467:25: Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "println",
@@ -405,28 +380,20 @@
  {
   "name": "slice_pattern",
   "native": "ok",
-  "blockers": [
-   "slice-pattern"
-  ],
-  "at": {
-   "proj:ConstantIndex": "main::s",
-   "proj:Subslice": "main::s"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:467:25: Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "slice_sort_array",
   "native": "ok",
   "blockers": [
-   "arith-intrinsics",
-   "const-union",
-   "custom-dst"
+   "const-union"
   ],
   "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
-   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new",
-   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
-   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new"
   },
   "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
  },
@@ -434,15 +401,10 @@
   "name": "sort_by_key",
   "native": "ok",
   "blockers": [
-   "arith-intrinsics",
-   "const-union",
-   "custom-dst"
+   "const-union"
   ],
   "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
-   "const:union": "core::slice::sort::stable::AlignedStorage::<(i64, u8), 4096>::new",
-   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
-   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+   "const:union": "core::slice::sort::stable::AlignedStorage::<(i64, u8), 4096>::new"
   },
   "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
  },
@@ -450,14 +412,11 @@
   "name": "sort_unstable",
   "native": "ok",
   "blockers": [
-   "const-fn-ptr",
-   "custom-dst"
+   "const-fn-ptr"
   ],
   "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
    "const:fn-ptr": "core::slice::sort::unstable::quicksort::partition::<i64, {closure@core::slice::sort::unstable::quicksort::quicksort<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> bool {<i64 as std::cmp::PartialOrd>::lt}>::{closure#0}}>",
-   "global:fn-ptr": "core::slice::sort::unstable::quicksort::partition::<i64, {closure@core::slice::sort::unstable::quicksort::quicksort<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> bool {<i64 as std::cmp::PartialOrd>::lt}>::{closure#0}}>",
-   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+   "global:fn-ptr": "core::slice::sort::unstable::quicksort::partition::<i64, {closure@core::slice::sort::unstable::quicksort::quicksort<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> bool {<i64 as std::cmp::PartialOrd>::lt}>::{closure#0}}>"
   },
   "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:41:21: Function pointers are currently not supported"
  },
@@ -503,15 +462,10 @@
   "name": "strings_sort_cmp",
   "native": "ok",
   "blockers": [
-   "arith-intrinsics",
-   "const-union",
-   "custom-dst"
+   "const-union"
   ],
   "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
-   "const:union": "core::slice::sort::stable::AlignedStorage::<std::string::String, 4096>::new",
-   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
-   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+   "const:union": "core::slice::sort::stable::AlignedStorage::<std::string::String, 4096>::new"
   },
   "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
  },
@@ -573,29 +527,21 @@
   "name": "vec_sort",
   "native": "ok",
   "blockers": [
-   "arith-intrinsics",
-   "const-union",
-   "custom-dst"
+   "const-union"
   ],
   "at": {
-   "cast:unsize:struct-tail": "std::array::IntoIter::<usize, 2>::unsize_mut",
-   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new",
-   "intrinsic:saturating_sub": "core::num::<impl usize>::saturating_sub",
-   "ty:custom-dst": "<std::array::IntoIter<usize, 2> as std::iter::Iterator>::next"
+   "const:union": "core::slice::sort::stable::AlignedStorage::<i64, 4096>::new"
   },
   "minimize": "FAIL: error: internal compiler error: minimize/src/constant.rs:123:17: Constant Unions are currently not supported!"
  },
  {
   "name": "vec_with_capacity_pop",
   "native": "ok",
-  "blockers": [
-   "slice-pattern"
-  ],
-  "at": {
-   "proj:ConstantIndex": "core::slice::<impl [i64]>::first",
-   "proj:ConstantIndex:from-end": "core::slice::<impl [i64]>::last"
-  },
-  "minimize": "FAIL: error: internal compiler error: minimize/src/rvalue.rs:467:25: Place Projection not supported: ConstantIndex { offset: 1, min_length: 1, from_end: true }"
+  "blockers": [],
+  "at": {},
+  "minimize": "ok",
+  "minirun": "stop",
+  "interp": "stop"
  },
  {
   "name": "vecdeque",

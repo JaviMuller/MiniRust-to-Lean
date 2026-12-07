@@ -24,6 +24,7 @@
 #![feature(rustc_private)]
 
 extern crate rustc_abi;
+extern crate rustc_ast;
 extern crate rustc_driver;
 extern crate rustc_hir;
 extern crate rustc_interface;
@@ -484,6 +485,14 @@ impl<'tcx> Census<'tcx> {
         let def_id = inst.def_id();
         if let InstanceKind::Intrinsic(_) = inst.def {
             self.fact(format!("intrinsic:{}", tcx.item_name(def_id)));
+            // An intrinsic whose fallback body is its specification (Miri runs that body when
+            // it does not implement the intrinsic itself): the body is reached too.
+            let fallback_is_spec = [rustc_span::sym::miri, rustc_span::Symbol::intern("intrinsic_fallback_is_spec")];
+            if !tcx.intrinsic(def_id).unwrap().must_be_overridden
+                && tcx.get_attrs_by_path(def_id, &fallback_is_spec).next().is_some()
+            {
+                self.enqueue(Instance { def: InstanceKind::Item(def_id), args: inst.args });
+            }
             return;
         }
         if tcx.crate_name(def_id.krate).as_str() == "intrinsics" {
@@ -496,7 +505,16 @@ impl<'tcx> Census<'tcx> {
             return;
         }
         if tcx.is_foreign_item(def_id) {
-            self.fact(format!("foreign:{}", tcx.def_path_str(def_id)));
+            let path = tcx.def_path_str(def_id);
+            // The allocator shims forward to the program's own `#[global_allocator]`, if it
+            // declares one (the patched minimize supports only the default allocator).
+            if path.starts_with("alloc::alloc::__rust_")
+                && matches!(tcx.allocator_kind(()), Some(rustc_ast::expand::allocator::AllocatorKind::Global))
+            {
+                self.fact("alloc:custom-global-allocator".into());
+            } else {
+                self.fact(format!("foreign:{path}"));
+            }
             return;
         }
         self.enqueue(inst);
@@ -756,6 +774,9 @@ fn main() {
         .collect();
     args.splice(1..1, DEFAULT_ARGS.iter().map(ToString::to_string));
     match std::env::var("MINIRUST_SYSROOT") {
+        // A command that names its sysroot keeps it (the rustc-ui exporter passes minimize's
+        // sysroot for tests with `rustc-env:`; a second `--sysroot` is a rustc error).
+        Ok(_) if args.iter().any(|a| a.starts_with("--sysroot")) => {}
         Ok(dir) => args.insert(1, format!("--sysroot={dir}")),
         Err(_) => {
             eprintln!("mir-census: set MINIRUST_SYSROOT to the sysroot minimize built");

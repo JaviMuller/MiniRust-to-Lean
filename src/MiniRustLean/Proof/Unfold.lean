@@ -497,7 +497,8 @@ initialize omegaMemo : IO.Ref (Std.HashMap (Expr × Array (FVarId × Expr)) (Opt
   IO.mkRef {}
 
 /-- Whether `omega` may say something about `e`: it mentions a variable of type `Int` or `Nat`
-(an oracle answer, a loop counter) or the length of a list variable. Other terms with free
+(an oracle answer, a loop counter) or the length of a list that mentions a variable (`xs`, or
+`xs.flatMap i64LE`: the bounds check of `a[0]` asks only `8 ≤ (xs.flatMap i64LE).length`). Other terms with free
 variables (e.g. lists of allocations that mention addresses) are skipped: `omega` would fail on
 them, twice per comparison. -/
 def omegaRelevant (e : Expr) : MetaM Bool := do
@@ -507,7 +508,7 @@ def omegaRelevant (e : Expr) : MetaM Bool := do
     | .fvar id => match lctx.find? id with
       | some d => d.type.isConstOf ``Int || d.type.isConstOf ``Nat
       | none => false
-    | _ => s.isAppOfArity ``List.length 2 && s.appArg!.isFVar).isSome
+    | _ => s.isAppOfArity ``List.length 2 && s.appArg!.hasFVar).isSome
 
 /-- Is `ty` a fact `omega` can use: `=`, `≠`, `≤`, `<`, `≥`, `>` over `Int` or `Nat`, possibly
 negated. (Other hypotheses, e.g. `noOverlap … = true` about allocation arrays, only cost `omega`
@@ -643,11 +644,27 @@ initialize omegaShapeMemo : IO.Ref (Std.HashMap Expr (Option Name)) ← IO.mkRef
 /-- `omega` on `p` without facts, through `omegaShapeMemo`; `none` (not decided here) when `p`'s
 variables cannot be abstracted into a closed statement. -/
 def proveByOmegaShape (p : Expr) : MetaM (Option (Option Expr)) := do
+  -- The atoms that are not variables (`omegaAtoms`: e.g. a whole oracle answer
+  -- `o.pick k … pred`, whose predicate holds the memory with the earlier answers) become
+  -- variables first. `omega` cannot look inside them, but it traverses them as trees: during
+  -- `Machine.init` each answer holds the previous one several times, and the time of `omega` on
+  -- `1 ≤ o.pick k …` grew 3× per allocation (78 s at the 12th). Abstracted, the question is
+  -- `∀ x, 1 ≤ x`, decided once and then found in `omegaShapeMemo`.
+  let atoms := (omegaAtoms p).toArray.filter fun a => !a.isFVar
+  let decls ← atoms.mapM fun a => return ((`x : Name), fun _ => inferType a)
+  withLocalDeclsD decls fun avs => do
+  let amap : Std.HashMap Expr Expr := (atoms.zip avs).foldl (fun m (a, v) => m.insert a v) {}
+  let p := if atoms.isEmpty then p else
+    p.replace fun s => amap.get? s.consumeMData
   let fvs := (collectFVars {} p).fvarIds
   let xs := fvs.map mkFVar
   let closed ← try mkForallFVars xs p catch _ => return none
   if closed.hasFVar || closed.hasMVar then return none
-  let apply (c : Name) : Expr := mkAppN (mkConst c) xs
+  -- the proof is applied to the atoms themselves, not to their temporary variables
+  let vmap : Std.HashMap FVarId Expr :=
+    (atoms.zip avs).foldl (fun m (a, v) => m.insert v.fvarId! a) {}
+  let args := xs.map fun x => (vmap.get? x.fvarId!).getD x
+  let apply (c : Name) : Expr := mkAppN (mkConst c) args
   if let some r := (← omegaShapeMemo.get).get? closed then
     match r with
     | none => return some none

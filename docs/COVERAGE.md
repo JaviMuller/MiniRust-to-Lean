@@ -6,14 +6,14 @@ Translated: among the cases given to minimize (cases skipped before translation,
 
 | Suite | Cases | Translated by minimize | minirun = suite | interp = minirun (agreement) | interp = suite | agree | disagree | nondeterministic | no-reference | out-of-fuel | timeout | import-error | skipped | not-translated | interp time | interp import+run | minirun time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11.3 s | 1.2 s | 4.7 s |
-| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 343/344 (99.7%) | 333/344 (96.8%) | 343 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 25.5 s | 0.2 s | 3.8 s |
-| miri | 1196 | 298/1032 (28.9%) | 180/298 (60.4%) | 254/298 (85.2%) | 218/298 (73.2%) | 254 | 0 | 0 | 44 | 0 | 0 | 0 | 164 | 734 | 13.0 s | 1.2 s | 1.7 s |
-| rustc-ui | 4177 | 1021/3575 (28.6%) | 946/1021 (92.7%) | 1012/1021 (99.1%) | 951/1021 (93.1%) | 1012 | 1 | 0 | 8 | 0 | 0 | 0 | 602 | 2554 | 72.7 s | 36.6 s | 3721.5 s |
-| rustc-mir-opt | 273 | 183/268 (68.3%) | 172/183 (94.0%) | 177/183 (96.7%) | 173/183 (94.5%) | 177 | 0 | 0 | 1 | 5 | 0 | 0 | 5 | 85 | 232.9 s | 224.9 s | 1511.2 s |
-| miri-test-libstd | 3766 | 369/3368 (11.0%) | 369/369 (100.0%) | 369/369 (100.0%) | 369/369 (100.0%) | 369 | 0 | 0 | 0 | 0 | 0 | 0 | 398 | 2999 | 19.0 s | 1.3 s | 14.2 s |
+| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9.7 s | 1.1 s | 6.2 s |
+| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 343/344 (99.7%) | 333/344 (96.8%) | 343 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 20.7 s | 0.3 s | 3.8 s |
+| miri | 1196 | 298/1032 (28.9%) | 188/298 (63.1%) | 254/298 (85.2%) | 226/298 (75.8%) | 254 | 0 | 0 | 44 | 0 | 0 | 0 | 164 | 734 | 11.7 s | 1.0 s | 1.8 s |
+| rustc-ui | 4177 | 1019/3575 (28.5%) | 953/1019 (93.5%) | 1010/1019 (99.1%) | 958/1019 (94.0%) | 1010 | 1 | 0 | 8 | 0 | 0 | 0 | 602 | 2556 | 71.2 s | 35.5 s | 411.2 s |
+| rustc-mir-opt | 273 | 183/268 (68.3%) | 173/183 (94.5%) | 177/183 (96.7%) | 174/183 (95.1%) | 177 | 0 | 0 | 1 | 5 | 0 | 0 | 5 | 85 | 207.3 s | 200.0 s | 1508.8 s |
+| miri-test-libstd | 3766 | 370/3368 (11.0%) | 370/370 (100.0%) | 370/370 (100.0%) | 370/370 (100.0%) | 370 | 0 | 0 | 0 | 0 | 0 | 0 | 398 | 2998 | 13.8 s | 0.9 s | 7.0 s |
 
-Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 141 tests, 16 jobs, minitest 343 tests, 16 jobs, miri 298 tests, 6 jobs, rustc-ui 1021 tests, 1 jobs, rustc-mir-opt 183 tests, 6 jobs, miri-test-libstd 369 tests, 12 jobs.
+Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 141 tests, 16 jobs, minitest 343 tests, 16 jobs, miri 298 tests, 4 jobs, rustc-ui 1019 tests, 4 jobs, rustc-mir-opt 183 tests, 4 jobs, miri-test-libstd 370 tests, 4 jobs.
 
 ## Feature filter
 
@@ -22,10 +22,10 @@ Times: sum of per-test process wall times (start to exit, JSON import included) 
 | Suite | Census | Filtered | Pass | Pass, not translated | Filtered, translated | Census error | Agreement on pass | Top blockers (tests, sole blocker) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | minirust | 141 | 0 | 141 | 0 | 0 | 0 | 141/141 (100.0%) |  |
-| miri | 1032 | 724 | 300 | 2 | 0 | 8 | 254/298 (85.2%) | `mem-intrinsics` 500 (32), `miri-extern` 489 (23), `bit-intrinsics` 463 (2), `hint-intrinsics` 452 (6) |
-| rustc-ui | 3575 | 2551 | 1024 | 3 | 0 | 0 | 1012/1021 (99.1%) | `mem-intrinsics` 2234 (25), `bit-intrinsics` 2212 (0), `miri-extern` 2210 (0), `hint-intrinsics` 2193 (19) |
-| rustc-mir-opt | 268 | 85 | 183 | 0 | 0 | 0 | 177/183 (96.7%) | `bit-intrinsics` 48 (0), `miri-extern` 48 (0), `hint-intrinsics` 47 (2), `mem-intrinsics` 46 (0) |
-| miri-test-libstd | 3368 | 2999 | 369 | 0 | 0 | 0 | 369/369 (100.0%) | `bit-intrinsics` 2748 (5), `miri-extern` 2736 (0), `mem-intrinsics` 2662 (23), `hint-intrinsics` 2605 (3) |
+| miri | 1032 | 492 | 532 | 234 | 0 | 8 | 254/298 (85.2%) | `box-aggregate` 245 (22), `custom-dst` 228 (21), `std-atomics` 227 (10), `const-fn-ptr` 205 (2) |
+| rustc-ui | 3575 | 1296 | 2279 | 1260 | 0 | 0 | 1010/1019 (99.1%) | `const-fn-ptr` 806 (35), `std-atomics` 779 (19), `custom-dst` 770 (33), `slice-pattern` 766 (49) |
+| rustc-mir-opt | 268 | 49 | 219 | 36 | 0 | 0 | 177/183 (96.7%) | `slice-pattern` 25 (4), `const-fn-ptr` 23 (1), `box-aggregate` 22 (1), `thread-local` 22 (2) |
+| miri-test-libstd | 3368 | 1362 | 2006 | 1636 | 0 | 0 | 370/370 (100.0%) | `arith-intrinsics` 709 (329), `slice-pattern` 476 (114), `float` 411 (91), `custom-dst` 297 (58) |
 
 ## minirust
 
@@ -33,11 +33,11 @@ Disagreements: none.
 
 Slowest (interp / minirun wall time):
 
-- `ub/ptr_byte_order_matters`: 453 ms / 842 ms
-- `pass/stdlib_mir`: 347 ms / 689 ms
-- `pass/slice`: 130 ms / 300 ms
-- `pass/closure_iterator_combinator`: 126 ms / 285 ms
-- `pass/ops`: 123 ms / 194 ms
+- `ub/ptr_byte_order_matters`: 375 ms / 1039 ms
+- `pass/stdlib_mir`: 331 ms / 788 ms
+- `pass/slice`: 107 ms / 396 ms
+- `pass/never`: 100 ms / 14 ms
+- `pass/ops`: 99 ms / 282 ms
 
 ## minitest
 
@@ -47,11 +47,11 @@ Agree with another of minirun's runs (not its first): 4.
 
 Slowest (interp / minirun wall time):
 
-- `atomic_fetch/atomic_fetch_arg_1.0`: 136 ms / 15 ms
-- `enum_representation/ill_formed_discriminator_overlaps_2.0`: 135 ms / 13 ms
-- `ptr/pointer_rel.0`: 130 ms / 9 ms
-- `packed/packed_works.0`: 124 ms / 8 ms
-- `int/div_exact_arith.0`: 120 ms / 14 ms
+- `compare_exchange/compare_exchange_arg_1_type.0`: 97 ms / 9 ms
+- `place_mention/place_mention_not_ignored.0`: 96 ms / 8 ms
+- `compare_exchange/compare_exchange_arg_2_type.0`: 94 ms / 13 ms
+- `compute_align/align_of_struct.0`: 92 ms / 11 ms
+- `catch_unwind/catch_unwind.0`: 88 ms / 14 ms
 
 ## miri
 
@@ -104,56 +104,57 @@ No reference (minirun crashed; interp compared with the suite only, 38/44 match)
 - `fail/validity/cast_fn_ptr_invalid_callee_arg`: interp ub, = suite
 - `fail/validity/cast_fn_ptr_invalid_caller_ret`: interp ub, = suite
 
+Agree with another of minirun's runs (not its first): 1.
+
 minirun ≠ suite, by reason (the exporter's `mismatch_class`):
 
 - 47 × aliasing model (Stacked/Tree Borrows)
 - 44 × minirun crash: libspecr `predict` not implemented (int-to-pointer cast)
-- 15 × MiniRust semantics differ from Miri
-- 4 × minimize bug: program not well-formed
+- 10 × MiniRust semantics differ from Miri
 - 4 × Miri flag: -Zmiri-disable-alignment-check, -Zmiri-disable-validation
 - 3 × Miri flag: -Zmiri-disable-alignment-check
-- 1 × Miri flag: -Zmiri-disable-validation
+- 2 × Miri flag: -Zmiri-disable-validation
 
-Not translated by minimize, top causes (139 distinct; all in `docs/coverage.json`):
+Not translated by minimize, top causes (137 distinct; all in `docs/coverage.json`):
 
-- 61 × unsized type not supported
-- 54 × unsupported intrinsic `cttz_nonzero`
-- 34 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`
-- 31 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
-- 29 × MIR intrinsic not supported: CopyNonOverlapping
-- 27 × minimize panic in constant.rs: unsupported!
-- 26 × invalid aggregate type: Ptr(Box)
-- 25 × foreign function `alloc::alloc::__rust_dealloc`
-- 23 × type not supported: Coroutine
-- 21 × type not supported: f32
+- 68 × unsized type not supported
+- 55 × unsupported intrinsic `cttz_nonzero`
+- 44 × foreign function `alloc::alloc::__rust_dealloc`
+- 35 × minimize panic in constant.rs: unsupported!
+- 30 × MIR intrinsic not supported: CopyNonOverlapping
+- 23 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
+- 22 × type not supported: Coroutine
+- 20 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`
+- 20 × invalid aggregate type: Ptr(Box)
+- 20 × type not supported: f32
 - 20 × unsupported intrinsic `float_to_int_unchecked`
-- 19 × foreign function `libc::unix::pthread_join`
-- 18 × unsupported intrinsic `is_val_statically_known`
-- 17 × foreign function `alloc::alloc::__rust_alloc`
-- 16 × unsupported intrinsic `atomic_load`
-- 15 × unsupported intrinsic `typed_swap_nonoverlapping`
-- 14 × minimize panic in enums.rs: internal error: entered unreachable code
-- 13 × Terminator not supported: terminate(abi)
-- 12 × unsupported intrinsic `compare_bytes`
-- 12 × foreign function `utils::miri_extern::miri_pointer_name`
-- 10 × foreign function `alloc::alloc::__rust_alloc_zeroed`
+- 17 × unsupported intrinsic `is_val_statically_known`
+- 15 × foreign function `alloc::alloc::__rust_alloc_zeroed`
+- 15 × unsupported intrinsic `compare_bytes`
+- 13 × unsupported intrinsic `atomic_load`
+- 12 × unsupported intrinsic `typed_swap_nonoverlapping`
+- 12 × foreign function `libc::unix::pthread_detach`
+- 12 × foreign function `alloc::alloc::__rust_alloc`
+- 11 × unsupported intrinsic `atomic_store`
+- 10 × rvalue not supported: ThreadLocalRef
 - 10 × minimize panic in program.rs: called `Option::unwrap()` on a `None` value
 - 9 × cast not supported: PointerCoercion(ClosureFnPointer(Safe))
+- 9 × Terminator not supported: terminate(abi)
 - 9 × type not supported: f64
-- 8 × rvalue not supported: ThreadLocalRef
+- 9 × foreign function `libc::unix::pthread_join`
 
 Slowest (interp / minirun wall time):
 
-- `pass/stacked_borrows/unknown-bottom-gc`: 736 ms / 8 ms
-- `fail/alloc/alloc_error_handler`: 63 ms / 94 ms
-- `fail/validity/box-custom-alloc-dangling-ptr`: 61 ms / 56 ms
-- `pass/align_repeat_into_packed_field`: 60 ms / 163 ms
-- `fail/validity/box-custom-alloc-invalid-alloc`: 60 ms / 31 ms
+- `pass/stacked_borrows/unknown-bottom-gc`: 577 ms / 7 ms
+- `pass/align_repeat_into_packed_field`: 60 ms / 158 ms
+- `fail/tree_borrows/wildcard/cross_tree_from_main`: 59 ms / 3 ms
+- `fail/validity/box-custom-alloc-dangling-ptr`: 55 ms / 92 ms
+- `fail/alloc/alloc_error_handler`: 54 ms / 77 ms
 
 ## rustc-ui
 
 Disagreements:
-- `for-loop-while/long-while`: got stop none / stdout "", reference {"outcome":"timeout","time_ms":3600234}
+- `for-loop-while/long-while`: got stop none / stdout "", reference {"outcome":"timeout","time_ms":300148}
 
 No reference (minirun crashed; interp compared with the suite only, 4/8 match):
 
@@ -168,49 +169,47 @@ No reference (minirun crashed; interp compared with the suite only, 4/8 match):
 
 minirun ≠ suite, by reason (the exporter's `mismatch_class`):
 
-- 52 × UB that rustc's run-time checks turn into a panic
+- 53 × UB that rustc's run-time checks turn into a panic
 - 8 × minirun crash: libspecr `predict` not implemented (int-to-pointer cast)
-- 5 × minimize bug: program not well-formed
-- 5 × minimize: `main` returning a value (Termination trait) is not supported
 - 2 × MiniRust differs from the native binary
 - 2 × MiniRust reports UB the native binary does not show
 - 1 × minirun timeout
 
-Not translated by minimize, top causes (116 distinct; all in `docs/coverage.json`):
+Not translated by minimize, top causes (112 distinct; all in `docs/coverage.json`):
 
-- 410 × unsupported intrinsic `cttz_nonzero`
-- 229 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
-- 209 × minimize panic in constant.rs: unsupported!
-- 185 × foreign function `alloc::alloc::__rust_dealloc`
-- 176 × unsupported intrinsic `compare_bytes`
-- 138 × unsupported intrinsic `is_val_statically_known`
-- 111 × type not supported: Coroutine
-- 96 × minimize panic in enums.rs: internal error: entered unreachable code
-- 93 × unsized type not supported
+- 417 × unsupported intrinsic `cttz_nonzero`
+- 232 × minimize panic in constant.rs: unsupported!
+- 209 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
+- 189 × unsupported intrinsic `compare_bytes`
+- 163 × unsupported intrinsic `is_val_statically_known`
+- 160 × foreign function `alloc::alloc::__rust_dealloc`
+- 109 × type not supported: Coroutine
+- 96 × unsized type not supported
+- 83 × unsupported intrinsic `caller_location`
 - 80 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`
-- 77 × unsupported intrinsic `caller_location`
-- 68 × type not supported: f64
-- 42 × type not supported: f32
+- 67 × type not supported: f64
+- 43 × type not supported: f32
+- 42 × unsupported intrinsic `atomic_load`
+- 38 × foreign function `alloc::alloc::__rust_alloc`
+- 36 × foreign function `alloc::alloc::__rust_alloc_zeroed`
 - 36 × unsupported intrinsic `black_box`
 - 35 × MIR intrinsic not supported: CopyNonOverlapping
-- 35 × unsupported intrinsic `contract_check_requires`
-- 30 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }
-- 30 × unsupported intrinsic `ctlz`
-- 26 × foreign function `libc::unix::pthread_join`
-- 26 × Terminator not supported: terminate(abi)
+- 31 × unsupported intrinsic `contract_check_requires`
+- 29 × Terminator not supported: terminate(abi)
+- 28 × foreign function `libc::unix::pthread_join`
+- 28 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }
+- 27 × unsupported intrinsic `contract_check_ensures`
 - 25 × cast not supported: Subtype
-- 25 × foreign function `alloc::alloc::__rust_alloc`
-- 23 × unsupported intrinsic `atomic_load`
-- 23 × unsupported intrinsic `contract_check_ensures`
-- 21 × foreign function `alloc::alloc::__rust_alloc_zeroed`
+- 23 × invalid aggregate type: Ptr(Box)
+- 22 × unsupported intrinsic `ctlz`
 
 Slowest (interp / minirun wall time):
 
-- `for-loop-while/long-while`: 34267 ms / 3600234 ms
-- `closures/many-closures`: 1208 ms / 113445 ms
-- `parser/slowparse-bstring`: 133 ms / 92 ms
-- `parser/slowparse-string`: 122 ms / 83 ms
-- `consts/const-bitshift-rhs-inference`: 100 ms / 684 ms
+- `for-loop-while/long-while`: 33036 ms / 300148 ms
+- `closures/many-closures`: 1126 ms / 103758 ms
+- `parser/slowparse-bstring`: 129 ms / 79 ms
+- `parser/slowparse-string`: 128 ms / 62 ms
+- `consts/const-bitshift-rhs-inference`: 104 ms / 487 ms
 
 ## rustc-mir-opt
 
@@ -223,84 +222,84 @@ No reference (minirun crashed; interp compared with the suite only, 1/1 match):
 minirun ≠ suite, by reason (the exporter's `mismatch_class`):
 
 - 5 × minirun timeout
-- 3 × MiniRust reports UB the native binary does not show
+- 2 × MiniRust reports UB the native binary does not show
 - 2 × UB that rustc's run-time checks turn into a panic
 - 1 × minirun crash: libspecr `predict` not implemented (int-to-pointer cast)
 
-Not translated by minimize, top causes (25 distinct; all in `docs/coverage.json`):
+Not translated by minimize, top causes (26 distinct; all in `docs/coverage.json`):
 
-- 11 × unsupported intrinsic `cttz_nonzero`
+- 11 × foreign function `alloc::alloc::__rust_dealloc`
 - 10 × type not supported: f32
-- 8 × foreign function `alloc::alloc::__rust_dealloc`
-- 7 × minimize panic in constant.rs: unsupported!
+- 8 × minimize panic in constant.rs: unsupported!
+- 7 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
+- 7 × unsupported intrinsic `cttz_nonzero`
 - 6 × type not supported: Coroutine
-- 5 × unsupported intrinsic `is_val_statically_known`
-- 5 × minimize panic in enums.rs: internal error: entered unreachable code
-- 4 × unsupported intrinsic `caller_location`
-- 4 × foreign function `alloc::alloc::__rust_alloc_zeroed`
+- 4 × cast not supported: PointerCoercion(ClosureFnPointer(Safe))
+- 4 × unsized type not supported
 - 3 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`
-- 3 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
-- 3 × cast not supported: PointerCoercion(ClosureFnPointer(Safe))
-- 2 × unsupported intrinsic `black_box`
-- 2 × foreign function `alloc::alloc::__rust_alloc`
-- 2 × rvalue not supported: ThreadLocalRef
-- 1 × unsupported intrinsic `compare_bytes`
-- 1 × Place Projection not supported: Subslice { from: 0, to: 2, from_end: false }
+- 3 × unsupported intrinsic `is_val_statically_known`
+- 3 × rvalue not supported: ThreadLocalRef
+- 3 × unsupported intrinsic `black_box`
+- 2 × unsupported intrinsic `caller_location`
+- 2 × foreign function `libc::unix::linux_like::linux::syscall`
+- 1 × Place Projection not supported: Subslice { from: 0, to: 1, from_end: false }
 - 1 × minimize panic in rvalue.rs: called `Option::unwrap()` on a `None` value
+- 1 × unsupported intrinsic `ctlz`
+- 1 × unsupported intrinsic `compare_bytes`
 - 1 × unsupported intrinsic `rotate_right`
-- 1 × unsized type not supported
 - 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 3, from_end: false }
-- 1 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 4, from_end: false }
+- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 4, from_end: false }
 - 1 × type not supported: f64
+- 1 × Unsupported super trait unsizing coercion
 - 1 × MIR intrinsic not supported: CopyNonOverlapping
-- 1 × Place Projection not supported: ConstantIndex { offset: 1, min_length: 3, from_end: false }
+- 1 × foreign function `alloc::alloc::__rust_alloc_zeroed`
 
 Out of fuel: `early_otherwise_branch`, `inline/cycle`, `inline/inline_cycle`, `inline/inline_cycle_generic`, `inline/issue_106141`
 
 Slowest (interp / minirun wall time):
 
-- `inline/cycle`: 80604 ms / 300118 ms
-- `inline/inline_cycle`: 49736 ms / 300121 ms
-- `inline/inline_cycle_generic`: 49031 ms / 300120 ms
-- `early_otherwise_branch`: 29418 ms / 300105 ms
-- `inline/issue_106141`: 15469 ms / 300089 ms
+- `inline/cycle`: 69587 ms / 300103 ms
+- `inline/inline_cycle`: 46714 ms / 300111 ms
+- `inline/inline_cycle_generic`: 45211 ms / 300015 ms
+- `early_otherwise_branch`: 24734 ms / 300101 ms
+- `inline/issue_106141`: 13176 ms / 300040 ms
 
 ## miri-test-libstd
 
 Disagreements: none.
 
-Not translated by minimize, top causes (91 distinct; all in `docs/coverage.json`):
+Not translated by minimize, top causes (90 distinct; all in `docs/coverage.json`):
 
-- 492 × unsupported intrinsic `cttz_nonzero`
-- 321 × unsupported intrinsic `compare_bytes`
-- 265 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
-- 205 × unsupported intrinsic `is_val_statically_known`
+- 509 × unsupported intrinsic `cttz_nonzero`
+- 319 × unsupported intrinsic `compare_bytes`
+- 247 × foreign function `std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment`
+- 213 × unsupported intrinsic `is_val_statically_known`
 - 179 × unsized type not supported
-- 136 × type not supported: f64
-- 131 × MIR intrinsic not supported: CopyNonOverlapping
-- 125 × foreign function `alloc::alloc::__rust_dealloc`
-- 110 × type not supported: f32
-- 65 × unsupported intrinsic `carrying_mul_add`
-- 65 × type not supported: f16
-- 60 × unsupported intrinsic `ctlz`
-- 59 × unsupported intrinsic `copy`
+- 140 × type not supported: f64
+- 134 × foreign function `alloc::alloc::__rust_dealloc`
+- 121 × MIR intrinsic not supported: CopyNonOverlapping
+- 107 × type not supported: f32
+- 68 × type not supported: f16
+- 63 × unsupported intrinsic `carrying_mul_add`
+- 56 × unsupported intrinsic `ctlz`
+- 55 × unsupported intrinsic `copy`
+- 52 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`
 - 50 × type not supported: f128
-- 49 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }
-- 49 × foreign function `alloc::alloc::__rust_no_alloc_shim_is_unstable_v2`
-- 43 × minimize panic in constant.rs: unsupported!
-- 41 × unsupported intrinsic `saturating_add`
-- 40 × unsupported intrinsic `saturating_sub`
+- 48 × unsupported intrinsic `saturating_add`
+- 47 × Place Projection not supported: ConstantIndex { offset: 0, min_length: 1, from_end: false }
+- 42 × minimize panic in constant.rs: unsupported!
+- 39 × unsupported intrinsic `saturating_sub`
 - 37 × cast not supported: PointerCoercion(ClosureFnPointer(Safe))
-- 33 × unsupported intrinsic `typed_swap_nonoverlapping`
-- 28 × unsupported intrinsic `bswap`
-- 26 × foreign function `alloc::alloc::__rust_alloc`
-- 25 × unsupported intrinsic `atomic_load`
-- 25 × foreign function `alloc::alloc::__rust_alloc_zeroed`
+- 36 × unsupported intrinsic `typed_swap_nonoverlapping`
+- 33 × unsupported intrinsic `bswap`
+- 32 × unsupported intrinsic `atomic_load`
+- 29 × foreign function `alloc::alloc::__rust_alloc`
+- 24 × unsupported intrinsic `rotate_left`
 
 Slowest (interp / minirun wall time):
 
-- `coretests/iter/traits/iterator/test_eq_by`: 170 ms / 2736 ms
-- `coretests/iter/test_multi_iter`: 118 ms / 794 ms
-- `alloctests/str/test_iterator_clone`: 108 ms / 1591 ms
-- `coretests/num/bignum/test_ord`: 88 ms / 532 ms
-- `coretests/iter/adapters/cloned/test_cloned_side_effects`: 87 ms / 208 ms
+- `coretests/iter/traits/iterator/test_eq_by`: 115 ms / 1247 ms
+- `alloctests/str/test_iterator_clone`: 91 ms / 1129 ms
+- `coretests/iter/test_multi_iter`: 78 ms / 347 ms
+- `alloctests/str/test_is_whitespace`: 66 ms / 462 ms
+- `coretests/num/bignum/test_ord`: 66 ms / 269 ms

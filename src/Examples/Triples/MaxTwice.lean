@@ -1,6 +1,7 @@
 import MiniRustLean.Proof.Call
 import MiniRustLean.Proof.Bytes
 import Examples.Programs
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `maxTwice_spec`: one function summary, used at two calls
@@ -41,7 +42,7 @@ def maxFrame (k : Nat) (x0 x1 x2 : Int) (nb : BbName) (ub : Option BbName) (r : 
 /-- **Summary of `max`**: called with `i32` values `x`, `y` from any caller, in any context, `max`
 returns `max x y` without stopping the program. -/
 theorem max_summary (o : Oracle) (A B C a_0 a_1 a_2 : Int) (x y : Int)
-    (hx0 : -2147483648 ≤ x) (hx : x < 2147483648) (hy0 : -2147483648 ≤ y) (hy : y < 2147483648) :
+    (hx : I32 x) (hy : I32 y) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -57,6 +58,8 @@ theorem max_summary (o : Oracle) (A B C a_0 a_1 a_2 : Int) (x y : Int)
           (pre ++ [⟨Array.replicate 4 .Uninit, x0, 4, .Stack, true, ()⟩, ⟨i32Bytes x, x1, 4, .Stack, true, ()⟩,
             ⟨i32Bytes y, x2, 4, .Stack, true, ()⟩])
           acc (maxFrame k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
+  obtain ⟨hx0, hx⟩ := I32.bounds hx
+  obtain ⟨hy0, hy⟩ := I32.bounds hy
   intro pre k r raddr x0 x1 x2 acc cf callers nb ub c out hk hslot hr hr' hr'' h0 h0' h0'' h1 h1' h1'' h2 h2' h2''
   subst hk
   obtain ⟨b0, b1, b2, b3, hrl, hR, hR'⟩ := hslot.elim4
@@ -67,19 +70,22 @@ theorem max_summary (o : Oracle) (A B C a_0 a_1 a_2 : Int) (x y : Int)
 /-- **`max(max(a, b), c)` is the greatest of the three**: for all `i32` values, the program prints
 `max (max a b) c` and stops, for all fuel and all oracles. One summary, used at both calls. -/
 theorem maxTwice_spec (fuel : Nat) (o : Oracle) (a b c : Int)
-    (ha0 : -2147483648 ≤ a) (ha : a < 2147483648) (hb0 : -2147483648 ≤ b) (hb : b < 2147483648)
-    (hc0 : -2147483648 ≤ c) (hc : c < 2147483648) :
+    (ha : I32 a) (hb : I32 b)
+    (hc : I32 c) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{max (max a b) c}\n")
       (interp BasicMemory () fuel (maxTwiceProg a b c) o) := by
+  obtain ⟨ha0, ha1⟩ := I32.bounds ha
+  obtain ⟨hb0, hb1⟩ := I32.bounds hb
+  obtain ⟨hc0, hc1⟩ := I32.bounds hc
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   -- up to the call `max(a, b)`
   iterate 6 minirust_step
-  minirust_call (max_summary o a b c _ _ _ a b ha0 ha hb0 hb) entering 3
+  minirust_call (max_summary o a b c _ _ _ a b ha hb) entering 3
   simp only [soloMachine, maxFnPtrs, i32Bytes]
   -- the call `max(max(a, b), c)`
   iterate 1 minirust_step
-  minirust_call (max_summary o a b c _ _ _ (max a b) c (by omega) (by omega) hc0 hc) entering 3
+  minirust_call (max_summary o a b c _ _ _ (max a b) c (by simp only [I32_iff] at ha hb ⊢; omega) hc) entering 3
   simp only [soloMachine, maxFnPtrs, i32Bytes]
   repeat minirust_step
   minirust_no_leak

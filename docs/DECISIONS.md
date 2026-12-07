@@ -724,3 +724,71 @@ the type's bounds. The decode is not specialized to the measured programs: there
 width. `interp` and the spec port are unchanged. Pre-rewrites are tried at every node, so the
 change was gated on the example benchmark: no proof got slower, total −1%. Javier: a longer
 library build is acceptable when the proofs get faster.
+
+## 2026-12-05: Integer ranges by type name (`Proof/IntRange.lean`)
+
+Javier: theorems state an input's range by its Rust type, `(ha : I32 a)`,
+`(hb : ∀ x ∈ xs, I64 x)`, instead of two numerals. The names `I8` … `I128`, `Isize`, `U8` …
+`U128`, `Usize` are VerificationGym's (`VG.Rust`, `adapters/rust/VGRust/Binding.lean`), so
+statements read the same in both projects. Here each is an `abbrev` for its bounds
+(`-2^31 ≤ i ∧ i ≤ 2^31 - 1`), defined directly rather than through VerificationGym's `IntTy.Fits`
+(this project does not have `IntTy`); both unfold to the same propositions. `isize`/`usize` are
+64-bit (the `x86_64` target). Each has a `@[simp]` lemma to numerals (`omega`'s form) and a lemma
+equating it with the spec's `IntType::can_represent`. The example proofs start with
+`obtain ⟨ha0, ha⟩ := I32.bounds ha`, which gives back the old pair, so the proof bodies and the
+theorems' meaning are unchanged. Bounds that are not a type's range stay numerals (addresses
+`a + 8 < 2^64`, `8 * xs.length < 2^63`, `sumTo v < 2^64` on a `Nat`).
+
+## 2026-12-05: The feature catalog names the patch that provides a feature
+
+Javier: `docs/features.toml` lagged behind patches 11-13: heap allocation, the memory, hint and
+bit intrinsics and Miri's alignment promise were still `unsupported`, so the census filtered
+programs that the patched minimize translates (all 10 VerificationGym translations, 80 programs,
+on which native, `minirun` and `interp` agree). Each such feature is now `supported` with
+`provided_by = "<NN>-<id>"` (the patch in `patches/minimize/`); a supported feature without it
+is translated by upstream minimize. What a patch does not cover is its own `unsupported` entry:
+`custom-global-allocator` (a new census fact, `alloc:custom-global-allocator`, emitted instead of
+the `__rust_*` foreign call when the program declares a `#[global_allocator]`),
+`volatile-intrinsics`, `introspection-intrinsics`, and `miri-extern` (Miri's other extern
+functions). `docs/FEATURES.md` shows "Provided by" for every supported feature.
+
+## 2026-12-06: Intrinsics with a specification fallback body run that body (patch 15)
+
+Plan A5, item 1. Of the arithmetic intrinsics programs reach, only `saturating_add` and
+`saturating_sub` have no body; `disjoint_bitor`, `carrying_mul_add`, `unchecked_funnel_shl/shr`
+and `carryless_mul` have a fallback body marked `#[miri::intrinsic_fallback_is_spec]`, which Miri
+runs as their specification (with `assume` for their preconditions). **Choice:** minimize
+translates an intrinsic it has no translation for, but whose fallback is marked that way, as a
+call of that body (the rule Miri applies, by the attribute, not a list of names); the saturating
+operations are MiniRust functions written after Miri's `saturating_arith`. **Why:** the fallback
+is the library's own definition and Miri's oracle, so the UB conditions are Miri's by
+construction, and new fallback intrinsics need no new code. The census (`tools/mir-census`) also
+enters these bodies, since minimize translates them: the 128-bit `carrying_mul_add`, for
+example, reaches slice patterns there.
+
+## 2026-12-06: Subslice projections as pointer arithmetic (patch 16)
+
+Plan A5, item 2. MiniRust has an `Index` place but no place for a subslice (`[a, rest @ ..]`).
+**Choice:** minimize translates `ConstantIndex` to `Index` (bounds-checked; from the end, the
+length minus the offset) and `Subslice { from, to }` to the dereference of the address of element
+`from` (an in-bounds `PtrOffset` of the base's thin pointer) at the subslice's type, an array or a
+slice whose metadata is the remaining length. **Why:** no spec change, and the in-bounds offset
+plus the dereference give the same UB as Miri's projection on any MIR rustc produces. Miri's
+extra check that the length is at least the pattern's `min_length` is not repeated: rustc's MIR
+tests the length before it projects, so only hand-written MIR can tell the difference (recorded
+in `patches/minimize/README.md`).
+
+## 2026-12-06: Custom DSTs as tuples with an unsized tail (patch 18), and bug M15 (patch 17)
+
+Plan A5, item 3. **Choice:** a struct whose last field is unsized becomes MiniRust's
+`Type::Tuple` with that field as `unsized_field`; the head ends (`end`) at the tail's offset in
+rustc's layout, and MiniRust rounds it up to the tail's dynamic alignment as rustc does. Unsizing
+a pointer to such a struct goes through `struct_lockstep_tails_for_codegen`, so the metadata
+(length or vtable) is that of the tails, the same function codegen and Miri use. **Why:** the spec
+already has unsized tuples, so no spec change; rustc's own helpers keep the layout and the
+metadata equal to the compiler's.
+
+Testing it exposed a separate `minimize` bug, M15 (`docs/UPSTREAM-BUGS.md`): a wide pointer in a
+union lost its metadata, which `array::IntoIter` (a custom DST over `MaybeUninit<T>`) reaches for
+any `for x in [&a, &b]` over trait objects. It gets its own patch (17), before the feature
+(18), so that it can go upstream as a bug fix on its own.

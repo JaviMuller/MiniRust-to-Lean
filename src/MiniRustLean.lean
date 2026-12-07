@@ -9,3 +9,4 @@ import MiniRustLean.Proof.Call
 import MiniRustLean.Proof.Angelic
 import MiniRustLean.Proof.TreeBorrows
 import MiniRustLean.Proof.Slice
+import MiniRustLean.Proof.IntRange

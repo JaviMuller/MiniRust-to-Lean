@@ -1,0 +1,287 @@
+diff --git a/tooling/minimize/src/rvalue.rs b/tooling/minimize/src/rvalue.rs
+--- a/tooling/minimize/src/rvalue.rs
++++ b/tooling/minimize/src/rvalue.rs
+@@ -288,6 +288,14 @@
+                             smir::internal(self.tcx, operand_ty).builtin_deref(true).unwrap();
+                         let new_pointee_rs_ty =
+                             smir::internal(self.tcx, *cast_ty).builtin_deref(true).unwrap();
++                        // Unsizing a struct unsizes its last field (`S<[T; N]>` to `S<[T]>`):
++                        // the metadata is that of the tails.
++                        let (old_pointee_rs_ty, new_pointee_rs_ty) =
++                            self.tcx.struct_lockstep_tails_for_codegen(
++                                old_pointee_rs_ty,
++                                new_pointee_rs_ty,
++                                self.typing_env(),
++                            );
+ 
+                         let Type::Ptr(new_ptr_ty) = self.translate_ty_smir(*cast_ty, span) else {
+                             rs::span_bug!(span, "ptr to ptr cast to non-pointer");
+diff --git a/tooling/minimize/src/ty.rs b/tooling/minimize/src/ty.rs
+--- a/tooling/minimize/src/ty.rs
++++ b/tooling/minimize/src/ty.rs
+@@ -70,10 +70,63 @@
+                     unpin,
+                 }
+             }
++            &rs::TyKind::Adt(adt_def, _) if adt_def.is_struct() => {
++                // A struct with an unsized last field (custom DST), laid out as
++                // `translate_unsized_struct` does. Built from rustc's layout rather than from
++                // `translate_ty`, since the struct may contain a reference to itself.
++                let tail = layout.fields().count() - 1;
++                let head = TupleHeadLayout {
++                    end: translate_size(layout.fields().offset(tail)),
++                    align: translate_align(layout.align().abi),
++                    packed_align: adt_def.repr().pack.map(|p| translate_align(p)),
++                };
++                let tail_ty = self.rs_layout_of(ty).field(self, tail).ty;
++                let tail = self.pointee_info_of(tail_ty, span).layout;
++                let layout = LayoutStrategy::Tuple { head, tail: GcCow::new(tail) };
++                let unsafe_cells = self.unsized_struct_cells(ty, span);
++                PointeeInfo { layout, inhabited, unsafe_cells, freeze, unpin }
++            }
+             _ => rs::span_bug!(span, "encountered unimplemented unsized type: {ty}"),
+         }
+     }
+ 
++    /// Where the `UnsafeCell`s of a struct with an unsized last field are: those of its sized
++    /// fields, then those of its tail.
++    fn unsized_struct_cells(&mut self, ty: rs::Ty<'tcx>, span: rs::Span) -> UnsafeCellStrategy {
++        let rs::TyKind::Adt(adt_def, _) = ty.kind() else { unreachable!() };
++        let layout = self.rs_layout_of(ty);
++        let tail = layout.fields.count() - 1;
++        let tail_ty = layout.field(self, tail).ty;
++        if adt_def.is_unsafe_cell() {
++            // All of an `UnsafeCell<[T]>` is interior mutable.
++            let elem_size = match tail_ty.kind() {
++                rs::TyKind::Slice(elem) => self.rs_layout_of(*elem).size,
++                rs::TyKind::Str => rs::Size::from_bytes(1),
++                _ => rs::span_bug!(span, "unsupported unsized `UnsafeCell`: {ty}"),
++            };
++            let element_cells = list![(Size::ZERO, translate_size(elem_size))];
++            return UnsafeCellStrategy::Tuple {
++                head_cells: List::new(),
++                tail_cells: GcCow::new(UnsafeCellStrategy::Slice { element_cells }),
++            };
++        }
++        let mut head_cells: Vec<(Offset, Size)> = (0..tail)
++            .flat_map(|i| {
++                let offset = translate_size(layout.fields.offset(i));
++                let field_ty = layout.field(self, i).ty;
++                self.cells_in_sized_ty(field_ty, span)
++                    .into_iter()
++                    .map(move |(start, len)| (start + offset, len))
++            })
++            .collect();
++        head_cells.sort_by_key(|a| a.0);
++        let tail_cells = self.pointee_info_of(tail_ty, span).unsafe_cells;
++        UnsafeCellStrategy::Tuple {
++            head_cells: head_cells.into_iter().collect(),
++            tail_cells: GcCow::new(tail_cells),
++        }
++    }
++
+     pub fn pointee_info_of_smir(&mut self, ty: smir::Ty, span: rs::Span) -> PointeeInfo {
+         self.pointee_info_of(smir::internal(self.tcx, ty), span)
+     }
+@@ -212,6 +265,9 @@
+                 let pointee = self.pointee_info_of(ty, span);
+                 Type::Ptr(PtrType::Box { pointee })
+             }
++            rs::TyKind::Adt(adt_def, sref)
++                if adt_def.is_struct() && !self.rs_layout_of(ty).is_sized() =>
++                self.translate_unsized_struct(ty, *adt_def, sref, span),
+             rs::TyKind::Adt(adt_def, sref) if adt_def.is_struct() => {
+                 let (fields, size, align) = self.translate_non_enum_adt(ty, *adt_def, sref, span);
+                 build::tuple_ty(&fields.iter().collect::<Vec<_>>(), size, align)
+@@ -323,6 +379,31 @@
+ 
+         (fields, size, align)
+     }
++
++    /// A struct whose last field is unsized (a custom DST, e.g. `RcInner<[T]>`): a tuple with an
++    /// unsized tail. Its head ends at the tail's offset in rustc's layout, which rustc (like
++    /// MiniRust) rounds up to the tail's alignment once that is known from the metadata.
++    fn translate_unsized_struct(
++        &mut self,
++        ty: rs::Ty<'tcx>,
++        adt_def: rs::AdtDef<'tcx>,
++        sref: rs::GenericArgsRef<'tcx>,
++        span: rs::Span,
++    ) -> Type {
++        let layout = self.rs_layout_of(ty).layout;
++        let fields = self.translate_adt_variant_fields(
++            Some(layout.fields()),
++            adt_def.non_enum_variant(),
++            sref,
++            span,
++        );
++        // The unsized field is the last one (Rust requires it).
++        let mut fields: Vec<(Offset, Type)> = fields.iter().collect();
++        let (tail_offset, tail_ty) = fields.pop().unwrap();
++        let align = translate_align(layout.align().abi);
++        let packed_align = adt_def.repr().pack.map(|p| translate_align(p));
++        build::unsized_tuple_ty(&fields, tail_ty, tail_offset, align, packed_align)
++    }
+ }
+ 
+ pub fn translate_mutbl(mutbl: rs::Mutability) -> Mutability {
+diff --git a/tooling/minimize/tests/pass/custom_dst.rs b/tooling/minimize/tests/pass/custom_dst.rs
+--- /dev/null
++++ b/tooling/minimize/tests/pass/custom_dst.rs
+@@ -0,0 +1,110 @@
++// Structs whose last field is unsized (custom DSTs): unsizing a struct, field access through
++// the unsized tail (slice and trait-object tails), size_of_val/align_of_val, nesting, and the
++// library types built on them (`Rc<[T]>`, `Rc<str>`, `Cell<[T]>`, `array::IntoIter`).
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::cell::Cell;
++use std::mem::{align_of_val, size_of_val};
++use std::rc::Rc;
++
++struct Wrapper<T: ?Sized> {
++    tag: u8,
++    data: T,
++}
++
++trait Shape {
++    fn area(&self) -> u64;
++}
++
++struct Square(u64);
++
++impl Shape for Square {
++    fn area(&self) -> u64 {
++        self.0 * self.0
++    }
++}
++
++#[repr(align(16))]
++struct Big(u8);
++
++impl Shape for Big {
++    fn area(&self) -> u64 {
++        self.0 as u64
++    }
++}
++
++// A custom DST that refers to itself.
++struct Node<'a, T: ?Sized> {
++    next: Option<&'a Node<'a, dyn Shape>>,
++    tail: T,
++}
++
++fn sum(w: &Wrapper<[i32]>) -> i32 {
++    w.tag as i32 + w.data.iter().sum::<i32>()
++}
++
++fn bump(w: &mut Wrapper<[i32]>) {
++    for x in w.data.iter_mut() {
++        *x += 1;
++    }
++    w.tag += 1;
++}
++
++fn main() {
++    // Slice tail.
++    let mut w = Wrapper { tag: 3, data: [10, 20, 30] };
++    let r: &Wrapper<[i32]> = &w;
++    print(sum(r));
++    print(r.data.len());
++    print(size_of_val(r));
++    print(align_of_val(r));
++    bump(&mut w);
++    print(sum(&w));
++
++    // Trait-object tail: the tail's offset depends on the vtable's alignment.
++    let s = Wrapper { tag: 1, data: Square(7) };
++    let b = Wrapper { tag: 2, data: Big(9) };
++    let shapes: [&Wrapper<dyn Shape>; 2] = [&s, &b];
++    for sh in shapes {
++        print(sh.tag as u64 * 1000 + sh.data.area());
++        print(size_of_val(sh));
++        print(align_of_val(sh));
++    }
++
++    // Nested custom DSTs.
++    let n = Wrapper { tag: 5, data: Wrapper { tag: 6, data: [1u16, 2, 3, 4] } };
++    let n: &Wrapper<Wrapper<[u16]>> = &n;
++    print(n.tag as usize + n.data.tag as usize + n.data.data.len());
++    print(size_of_val(n));
++
++    let first = Node { next: None, tail: Square(2) };
++    let second = Node { next: Some(&first), tail: Square(3) };
++    let mut node: &Node<dyn Shape> = &second;
++    let mut areas = 0;
++    loop {
++        areas += node.tail.area();
++        match node.next {
++            Some(n) => node = n,
++            None => break,
++        }
++    }
++    print(areas);
++
++    // Library types.
++    let rc: Rc<[i32]> = Rc::from(vec![4, 5, 6]);
++    let rc2 = rc.clone();
++    print(rc2.iter().sum::<i32>());
++    print(Rc::strong_count(&rc));
++    let name: Rc<str> = Rc::from("minirust");
++    print(name.len());
++    let mut arr = [1, 2, 3];
++    let cells: &[Cell<i32>] = Cell::from_mut(&mut arr[..]).as_slice_of_cells();
++    cells[0].set(cells[1].get() + cells[2].get());
++    print(arr[0]);
++    let mut total = 0;
++    for x in [11, 22, 33] {
++        total += x;
++    }
++    print(total);
++}
+diff --git a/tooling/minimize/tests/pass/custom_dst.stdout b/tooling/minimize/tests/pass/custom_dst.stdout
+--- /dev/null
++++ b/tooling/minimize/tests/pass/custom_dst.stdout
+@@ -0,0 +1,19 @@
++63
++3
++16
++4
++67
++1049
++16
++8
++2009
++32
++16
++15
++12
++13
++15
++2
++8
++5
++66
+diff --git a/tooling/minimize/tests/ub/custom_dst_out_of_bounds.rs b/tooling/minimize/tests/ub/custom_dst_out_of_bounds.rs
+--- /dev/null
++++ b/tooling/minimize/tests/ub/custom_dst_out_of_bounds.rs
+@@ -0,0 +1,14 @@
++// A pointer to a custom DST whose metadata claims more elements than the allocation holds: the
++// tail's last element is outside the allocation.
++struct Wrapper<T: ?Sized> {
++    tag: u8,
++    data: T,
++}
++
++fn main() {
++    let w = Wrapper { tag: 1u8, data: [1u8, 2, 3] };
++    let p = &w as *const Wrapper<[u8; 3]> as *const u8;
++    let fake = std::ptr::slice_from_raw_parts(p, 5) as *const Wrapper<[u8]>;
++    let _x = unsafe { (*fake).data[4] };
++    let _ = w.tag;
++}
+diff --git a/tooling/minimize/tests/ub/custom_dst_out_of_bounds.stderr b/tooling/minimize/tests/ub/custom_dst_out_of_bounds.stderr
+--- /dev/null
++++ b/tooling/minimize/tests/ub/custom_dst_out_of_bounds.stderr
+@@ -0,0 +1 @@
++fatal error: UB: dereferencing pointer outside the bounds of its allocation

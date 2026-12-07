@@ -1,0 +1,287 @@
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -542,6 +542,8 @@
+         destination: &rs::Place<'tcx>,
+         target: &Option<rs::BasicBlock>,
+         span: rs::Span,
++        unwind: rs::UnwindAction,
++        bb: &rs::BasicBlockData<'tcx>,
+     ) -> TerminatorResult {
+         let intrinsic_name = self.tcx.item_name(intrinsic.def_id());
+         // Hints that do not change the value.
+@@ -733,6 +735,38 @@
+                 let terminator = build::abort();
+                 TerminatorResult { stmts: list![], terminator }
+             }
++            _ if shims::fallback_is_spec(self.tcx, intrinsic.def_id()) => {
++                // Like Miri, call the intrinsic's fallback body, which is its specification.
++                let fallback = rs::Instance {
++                    def: rs::InstanceKind::Item(intrinsic.def_id()),
++                    args: intrinsic.args,
++                };
++                let abi = self
++                    .tcx
++                    .fn_abi_of_instance(
++                        self.typing_env().as_query_input((fallback, rs::List::empty())),
++                    )
++                    .unwrap();
++                let arguments = args
++                    .iter()
++                    .map(|x| {
++                        match &x.node {
++                            rs::Operand::Move(place) =>
++                                ArgumentExpr::InPlace(self.translate_place(&place, x.span)),
++                            op => ArgumentExpr::ByValue(self.translate_operand(op, x.span)),
++                        }
++                    })
++                    .collect();
++                let terminator = Terminator::Call {
++                    callee: build::fn_ptr(self.cx.get_fn_name(fallback)),
++                    calling_convention: translate_calling_convention(abi.conv),
++                    arguments,
++                    ret: self.translate_place(destination, span),
++                    next_block: target.as_ref().map(|t| self.bb_name_map[t]),
++                    unwind_block: Some(self.translate_unwind_action(unwind, bb)),
++                };
++                TerminatorResult { stmts: list![], terminator }
++            }
+             name => rs::span_bug!(span, "unsupported Rust intrinsic `{}`", name),
+         }
+     }
+@@ -870,7 +904,15 @@
+ 
+         if matches!(instance.def, rs::InstanceKind::Intrinsic(_)) {
+             // A Rust intrinsic.
+-            return self.translate_rs_intrinsic(instance, rs_args, destination, target, span);
++            return self.translate_rs_intrinsic(
++                instance,
++                rs_args,
++                destination,
++                target,
++                span,
++                unwind,
++                bb,
++            );
+         }
+ 
+         let terminator = if self.tcx.crate_name(f.krate).as_str() == "intrinsics" {
+diff --git a/tooling/minimize/src/shims.rs b/tooling/minimize/src/shims.rs
+--- a/tooling/minimize/src/shims.rs
++++ b/tooling/minimize/src/shims.rs
+@@ -384,7 +384,8 @@
+ 
+ /// Other intrinsics provided as MiniRust functions (one per intrinsic and type): the bit
+ /// intrinsics as straight-line integer expressions (MiniRust has `CountOnes`, shifts and bitwise
+-/// operators; plain integer operators wrap), and `select_unpredictable` as an `if`.
++/// operators; plain integer operators wrap), `select_unpredictable` as an `if`, and the
++/// saturating operations from the overflowing ones.
+ #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+ pub enum OpShim<'tcx> {
+     /// `cttz::<T>(x) -> u32`, and `cttz_nonzero` (UB on 0)
+@@ -401,6 +402,8 @@
+     RotateRight(rs::Ty<'tcx>),
+     /// `select_unpredictable::<T>(b, true_val, false_val) -> T`
+     SelectUnpredictable(rs::Ty<'tcx>),
++    /// `saturating_add::<T>(a, b) -> T` and `saturating_sub` (`sub: true`)
++    Saturating { ty: rs::Ty<'tcx>, sub: bool },
+ }
+ 
+ impl<'tcx> OpShim<'tcx> {
+@@ -416,11 +419,23 @@
+             rs::sym::rotate_left => OpShim::RotateLeft(ty()),
+             rs::sym::rotate_right => OpShim::RotateRight(ty()),
+             rs::sym::select_unpredictable => OpShim::SelectUnpredictable(ty()),
++            rs::sym::saturating_add => OpShim::Saturating { ty: ty(), sub: false },
++            rs::sym::saturating_sub => OpShim::Saturating { ty: ty(), sub: true },
+             _ => return None,
+         })
+     }
+ }
+ 
++/// Whether the intrinsic has a fallback body that is its specification
++/// (`#[miri::intrinsic_fallback_is_spec]`): Miri runs that body for the intrinsics it does not
++/// implement itself, e.g. `disjoint_bitor`, `carrying_mul_add`, the funnel shifts and
++/// `carryless_mul`. The fallbacks check their preconditions with `assume`.
++pub fn fallback_is_spec(tcx: rs::TyCtxt<'_>, def_id: rustc_hir::def_id::DefId) -> bool {
++    let path = [rs::sym::miri, rustc_span::Symbol::intern("intrinsic_fallback_is_spec")];
++    !tcx.intrinsic(def_id).unwrap().must_be_overridden
++        && tcx.get_attrs_by_path(def_id, &path).next().is_some()
++}
++
+ fn int_const(i: impl Into<Int>, ty: IntType) -> ValueExpr {
+     ValueExpr::Constant(Constant::Int(i.into()), Type::Int(ty))
+ }
+@@ -560,6 +575,42 @@
+                 let fv = f.declare_arg_with_ty(t);
+                 f.if_(load(b), |f| f.assign(ret, load(tv)), |f| f.assign(ret, load(fv)));
+             }
++            OpShim::Saturating { ty, sub } => {
++                // As Miri (`saturating_arith`): on overflow, the bound on the side of the
++                // overflow: for signed integers the sign of `a` gives it, unsigned addition
++                // saturates at the maximum and subtraction at 0.
++                let ity = int_of(self, ty);
++                let bits = u32::from(ity.size.bits().try_to_u8().unwrap());
++                let (min, max) = if ity.signed == Signedness::Signed {
++                    (Int::from(i128::MIN >> (128 - bits)), Int::from(i128::MAX >> (128 - bits)))
++                } else {
++                    (Int::from(0u8), Int::from(u128::MAX >> (128 - bits)))
++                };
++                let pair_ty = rs::Ty::new_tup(self.tcx, &[ty, self.tcx.types.bool]);
++                let pair_ty = self.translate_ty(pair_ty, rs::DUMMY_SP);
++                let ret = f.declare_ret_with_ty(Type::Int(ity));
++                let a = f.declare_arg_with_ty(Type::Int(ity));
++                let b = f.declare_arg_with_ty(Type::Int(ity));
++                let pair = f.declare_local_with_ty(pair_ty);
++                f.storage_live(pair);
++                let op = if sub { build::overflow_sub } else { build::overflow_add };
++                f.assign(pair, op(load(a), load(b)));
++                f.if_(
++                    load(build::field(pair, 1)),
++                    |f| {
++                        if ity.signed == Signedness::Signed {
++                            f.if_(
++                                build::ge(load(a), int_const(0, ity)),
++                                |f| f.assign(ret, int_const(max, ity)),
++                                |f| f.assign(ret, int_const(min, ity)),
++                            );
++                        } else {
++                            f.assign(ret, int_const(if sub { min } else { max }, ity));
++                        }
++                    },
++                    |f| f.assign(ret, load(build::field(pair, 0))),
++                );
++            }
+         }
+         f.return_();
+         f.finish()
+diff --git a/tooling/minimize/tests/pass/arith_intrinsics.rs b/tooling/minimize/tests/pass/arith_intrinsics.rs
+--- /dev/null
++++ b/tooling/minimize/tests/pass/arith_intrinsics.rs
+@@ -0,0 +1,61 @@
++// The arithmetic intrinsics minimize provides: the saturating operations as MiniRust functions,
++// and the ones whose fallback body is their specification (`disjoint_bitor`, `carrying_mul_add`,
++// the funnel shifts, `carryless_mul`) through that body, as Miri does.
++#![feature(core_intrinsics, funnel_shifts, uint_carryless_mul)]
++#![allow(internal_features)]
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::hint::black_box;
++
++macro_rules! saturating {
++    ($t:ty, $($v:expr),*) => {{
++        let vs = [$($v as $t),*];
++        let mut h: u64 = 0;
++        for &a in vs.iter() {
++            for &b in vs.iter() {
++                h = h.wrapping_mul(31).wrapping_add(black_box(a).saturating_add(b) as u64);
++                h = h.wrapping_mul(31).wrapping_add(black_box(a).saturating_sub(b) as u64);
++            }
++        }
++        print(h);
++    }};
++}
++
++fn main() {
++    saturating!(u8, 0, 1, 0x80, u8::MAX);
++    saturating!(i8, i8::MIN, -1, 0, 1, i8::MAX);
++    saturating!(u16, 0, 1, 0x8000, u16::MAX);
++    saturating!(i16, i16::MIN, -1, 0, 1, i16::MAX);
++    saturating!(u32, 0, 1, 0x8000_0000u32, u32::MAX);
++    saturating!(i32, i32::MIN, -1, 0, 1, i32::MAX);
++    saturating!(u64, 0, 1, 1u64 << 63, u64::MAX);
++    saturating!(i64, i64::MIN, -1, 0, 1, i64::MAX);
++    saturating!(u128, 0, 1, 1u128 << 127, u128::MAX);
++    saturating!(i128, i128::MIN, -1, 0, 1, i128::MAX);
++    saturating!(usize, 0, 1, usize::MAX);
++    saturating!(isize, isize::MIN, 0, isize::MAX);
++
++    // `disjoint_bitor` (no bits in common).
++    print(unsafe { std::intrinsics::disjoint_bitor(black_box(0b0110_0000u8), 0b0000_1001) });
++    print(unsafe { std::intrinsics::disjoint_bitor(black_box(-256i32), 0xff) });
++
++    // `carrying_mul_add`: the full product plus two addends, as (low, high).
++    let (lo, hi) = std::intrinsics::carrying_mul_add(black_box(u64::MAX), u64::MAX, u64::MAX, 7);
++    print(lo);
++    print(hi);
++    let (lo, hi) = std::intrinsics::carrying_mul_add(black_box(-100i8), 100, 3, -4);
++    print(lo);
++    print(hi);
++
++    // Funnel shifts, through the safe methods.
++    print(black_box(0x1234u16).funnel_shl(0xabcd, 4));
++    print(black_box(0x1234u16).funnel_shr(0xabcd, 4));
++    print(black_box(0x1234_5678u32).funnel_shl(0x9abc_def0, 0));
++    print(black_box(0x1234_5678u32).funnel_shr(0x9abc_def0, 0));
++    print(black_box(1u128).funnel_shl(u128::MAX, 127));
++
++    // Carryless multiplication.
++    print(black_box(0b1011u8).carryless_mul(0b0110));
++    print(black_box(u64::MAX).carryless_mul(3));
++}
+diff --git a/tooling/minimize/tests/pass/arith_intrinsics.stdout b/tooling/minimize/tests/pass/arith_intrinsics.stdout
+--- /dev/null
++++ b/tooling/minimize/tests/pass/arith_intrinsics.stdout
+@@ -0,0 +1,25 @@
++12124815357508454462
++9240803046333905509
++3840184076959100606
++7305275898945108581
++5772864143701356222
++2977535712252426853
++9010506589171920574
++13010082336452672101
++18233878626026696382
++13010082336452672101
++13505752892995843487
++12475122195032385955
++105
++-1
++7
++18446744073709551615
++239
++-40
++9034
++19132
++305419896
++2596069104
++340282366920938463463374607431768211455
++58
++1
+diff --git a/tooling/minimize/tests/ub/disjoint_bitor_overlap.rs b/tooling/minimize/tests/ub/disjoint_bitor_overlap.rs
+--- /dev/null
++++ b/tooling/minimize/tests/ub/disjoint_bitor_overlap.rs
+@@ -0,0 +1,9 @@
++// `disjoint_bitor` requires that its arguments have no bit in common: the fallback body that
++// minimize translates checks it with `assume` (Miri: "`assume` called with `false`").
++#![feature(core_intrinsics)]
++#![allow(internal_features)]
++
++fn main() {
++    let x = std::hint::black_box(0b0110_1001u8);
++    unsafe { std::intrinsics::disjoint_bitor(x, 0b1000_1110) };
++}
+diff --git a/tooling/minimize/tests/ub/disjoint_bitor_overlap.stderr b/tooling/minimize/tests/ub/disjoint_bitor_overlap.stderr
+--- /dev/null
++++ b/tooling/minimize/tests/ub/disjoint_bitor_overlap.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated
+diff --git a/tooling/minimize/tests/ub/funnel_shl_too_far.rs b/tooling/minimize/tests/ub/funnel_shl_too_far.rs
+--- /dev/null
++++ b/tooling/minimize/tests/ub/funnel_shl_too_far.rs
+@@ -0,0 +1,9 @@
++// `unchecked_funnel_shl` requires a shift smaller than the width: the fallback body that
++// minimize translates checks it with `assume` (Miri: "`assume` called with `false`").
++#![feature(core_intrinsics, funnel_shifts)]
++#![allow(internal_features)]
++
++fn main() {
++    let x = std::hint::black_box(1u32);
++    unsafe { std::intrinsics::unchecked_funnel_shl(x, 2, 32) };
++}
+diff --git a/tooling/minimize/tests/ub/funnel_shl_too_far.stderr b/tooling/minimize/tests/ub/funnel_shl_too_far.stderr
+--- /dev/null
++++ b/tooling/minimize/tests/ub/funnel_shl_too_far.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated

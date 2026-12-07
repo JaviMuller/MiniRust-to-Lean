@@ -8,6 +8,8 @@
 # Each [[feature]]:
 #   id, title
 #   status  "supported" | "unsupported"
+#   provided_by  supported only, when a patch of ours provides it (patches/minimize/NN-<id>-*.patch,
+#           named by its NN-<id>); absent: upstream minimize at the pinned commit translates it
 #   scope   what exactly is (or is not) covered
 #   cause   unsupported only: where the gap is
 #             "spec"         MiniRust has no model of it (upstream/minirust/spec)
@@ -137,6 +139,58 @@ facts = ["intrinsic:assert_inhabited", "intrinsic:assert_zero_valid",
          "intrinsic:cold_path"]
 
 [[feature]]
+id = "std-alloc"
+title = "Heap allocation through std's global allocator"
+status = "supported"
+provided_by = "11-A1"
+scope = """Box::new, Vec, String, Rc, VecDeque, ... with the default global allocator: __rust_alloc, __rust_alloc_zeroed, __rust_dealloc, __rust_realloc and __rust_no_alloc_shim_is_unstable_v2 (the linker-generated shims, which have no MIR) become MiniRust functions built on the Allocate/Deallocate intrinsics. A program with its own #[global_allocator] is not (custom-global-allocator)."""
+facts = ["foreign:alloc::alloc::__rust_*"]
+
+[[feature]]
+id = "mem-intrinsics"
+title = "Memory intrinsics: copy, fill, compare, swap"
+status = "supported"
+provided_by = "12-A2"
+scope = """copy_nonoverlapping (also MIR's CopyNonOverlapping statement), copy, write_bytes, compare_bytes and typed_swap_nonoverlapping, as MiniRust functions that move or compare the abstract bytes one at a time (provenance and uninitialised bytes preserved, the intrinsics' UB conditions checked): ptr::copy, slice copies and comparisons, mem::swap. Volatile and unaligned accesses are not (volatile-intrinsics)."""
+facts = ["stmt:CopyNonOverlapping", "intrinsic:copy", "intrinsic:copy_nonoverlapping",
+         "intrinsic:write_bytes", "intrinsic:compare_bytes", "intrinsic:typed_swap_nonoverlapping"]
+
+[[feature]]
+id = "hint-intrinsics"
+title = "Compiler hints"
+status = "supported"
+provided_by = "13-A3A4"
+scope = """is_val_statically_known (always false, which Rust allows), black_box, likely, unlikely (identities) and select_unpredictable (a branch). The other introspection intrinsics are not (introspection-intrinsics)."""
+facts = ["intrinsic:is_val_statically_known", "intrinsic:black_box", "intrinsic:select_unpredictable",
+         "intrinsic:likely", "intrinsic:unlikely"]
+
+[[feature]]
+id = "bit-intrinsics"
+title = "Bit-manipulation intrinsics"
+status = "supported"
+provided_by = "13-A3A4"
+scope = """cttz, ctlz (and _nonzero), bswap, bitreverse, rotate_left/right as MiniRust code (MiniRust itself has only CountOnes): trailing_zeros, leading_zeros, swap_bytes, rotate_*, and core::fmt's integer formatting."""
+facts = ["intrinsic:cttz*", "intrinsic:ctlz*", "intrinsic:bswap", "intrinsic:bitreverse",
+         "intrinsic:rotate_*"]
+
+[[feature]]
+id = "miri-alignment-promise"
+title = "Miri's alignment promise (std compiled with cfg(miri))"
+status = "supported"
+provided_by = "13-A3A4"
+scope = """miri_promise_symbolic_alignment, which std's slice code calls when compiled with --cfg=miri (as minimize compiles it), is a no-op: a promise to Miri's symbolic alignment check that MiniRust does not have. Miri's other extern functions are not (miri-extern)."""
+facts = ["foreign:*miri_promise_symbolic_alignment*"]
+
+[[feature]]
+id = "uninhabited-enum"
+title = "Uninhabited enums with variants"
+status = "supported"
+provided_by = "07-M7"
+scope = """Enums all of whose variants are uninhabited (e.g. Result<!, !>, or a closure's ! result in OnceLock::get_or_try_init): upstream minimize panics on their layout (`entered unreachable code`, enums.rs, Variants::Empty); the patch translates every variant, with \
+Discriminator::Invalid: no value of the type is valid."""
+facts = ["ty:enum:uninhabited-with-variants"]
+
+[[feature]]
 id = "minirust-io-alloc"
 title = "MiniRust's intrinsics crate: output, exit, heap"
 status = "supported"
@@ -190,21 +244,21 @@ detail = "MiniRust has no thread-local storage; minimize: `rvalue not supported:
 facts = ["rvalue:ThreadLocalRef", "global:thread-local-static", "fn:thread-local-shim"]
 
 [[feature]]
-id = "std-alloc"
-title = "Heap allocation through std's global allocator"
+id = "custom-global-allocator"
+title = "A program's own #[global_allocator]"
 status = "unsupported"
 cause = "minimize"
-scope = "Box::new, Vec, String, Rc, ... allocate through __rust_alloc/__rust_dealloc/__rust_realloc, which the linker generates and which have no MIR."
-detail = "minimize: `cannot call foreign function alloc::alloc::__rust_alloc`; MiniRust has Allocate/Deallocate intrinsics, but minimize maps only the `intrinsics` crate to them."
-facts = ["foreign:alloc::alloc::__rust_*"]
+scope = "Heap allocation when the program declares its own #[global_allocator]: the shims would forward to it instead of MiniRust's Allocate/Deallocate."
+detail = "patched minimize (11-A1): `a #[global_allocator] is not supported (calling ...)`."
+facts = ["alloc:custom-global-allocator"]
 
 [[feature]]
 id = "miri-extern"
-title = "Miri's extern functions (std compiled with cfg(miri))"
+title = "Miri's other extern functions"
 status = "unsupported"
 cause = "minimize"
-scope = "minimize compiles std with --cfg=miri (as Miri does), so std calls Miri's own extern functions: miri_promise_symbolic_alignment (slice alignment), miri_spin_loop, and tests call miri_* helpers."
-detail = "minimize: `cannot call foreign function std::intrinsics::miri_promise_symbolic_alignment...`; MiniRust provides none of Miri's extern API."
+scope = "Miri's extern API other than the alignment promise: miri_spin_loop (std with cfg(miri)), and the miri_* helpers tests call (miri_get_alloc_id, miri_print_borrow_state, ...)."
+detail = "minimize: `cannot call foreign function ...miri_...`; MiniRust provides none of Miri's extern API."
 facts = ["foreign:*miri_*"]
 
 [[feature]]
@@ -244,49 +298,44 @@ detail = "MiniRust has AtomicLoad/AtomicStore/AtomicCompareExchange/AtomicFetchA
 facts = ["intrinsic:atomic_*"]
 
 [[feature]]
-id = "bit-intrinsics"
-title = "Bit-manipulation intrinsics"
-status = "unsupported"
-cause = "minimize"
-scope = "cttz, ctlz (and _nonzero), bswap, bitreverse, rotate_left/right: trailing_zeros, leading_zeros, swap_bytes, rotate_*, and core::fmt's integer formatting (so every println!/assert_eq!/format!)."
-detail = "MiniRust has only CountOnes; the others are expressible as MiniRust code but minimize has no translation: `unsupported Rust intrinsic cttz_nonzero`."
-facts = ["intrinsic:cttz*", "intrinsic:ctlz*", "intrinsic:bswap", "intrinsic:bitreverse",
-         "intrinsic:rotate_*"]
-
-[[feature]]
 id = "arith-intrinsics"
 title = "Arithmetic intrinsics"
-status = "unsupported"
-cause = "minimize"
-scope = "saturating_add/sub, carrying_mul_add, carryless_mul, disjoint_bitor, funnel shifts, unchecked_* and *_with_overflow intrinsics not lowered to MIR operators, three_way_compare, ..."
-detail = "Expressible with MiniRust's integer operators; minimize has no translation: `unsupported Rust intrinsic saturating_add`."
-facts = ["intrinsic:saturating_*", "intrinsic:carrying_*", "intrinsic:carryless_*",
-         "intrinsic:disjoint_bitor", "intrinsic:*funnel*", "intrinsic:unchecked_*",
-         "intrinsic:*_with_overflow", "intrinsic:wrapping_*", "intrinsic:three_way_compare",
-         "intrinsic:mul_with_overflow", "intrinsic:exact_div"]
+status = "supported"
+provided_by = "15-A5-1"
+scope = """saturating_add/sub as MiniRust functions (overflowing operation, then the bound on the side of the overflow, as Miri); disjoint_bitor, carrying_mul_add, unchecked_funnel_shl/shr and carryless_mul through their fallback bodies, which Miri also runs as their specification (#[miri::intrinsic_fallback_is_spec]; the precondition checks are their `assume`s; the census walks those bodies); exact_div (upstream). Iterator adapters (chain, step_by, skip, take), saturating_*, overflowing and widening multiplication. The 128-bit carrying_mul_add needs slice patterns (slice-pattern). Other arithmetic intrinsics are not (arith-intrinsics-other)."""
+facts = ["intrinsic:saturating_add", "intrinsic:saturating_sub", "intrinsic:carrying_mul_add",
+         "intrinsic:carryless_mul", "intrinsic:disjoint_bitor", "intrinsic:unchecked_funnel_shl",
+         "intrinsic:unchecked_funnel_shr", "intrinsic:exact_div"]
 
 [[feature]]
-id = "mem-intrinsics"
-title = "Memory intrinsics"
+id = "arith-intrinsics-other"
+title = "Other arithmetic intrinsics"
 status = "unsupported"
 cause = "minimize"
-scope = "copy, copy_nonoverlapping (also as a MIR statement), write_bytes, compare_bytes, typed_swap_nonoverlapping, volatile and unaligned accesses: ptr::copy, slice copies and comparisons, mem::swap of large values."
-detail = "Expressible as MiniRust loops; minimize: `unsupported Rust intrinsic compare_bytes`, `NonDivergingIntrinsic not supported: CopyNonOverlapping`."
-facts = ["stmt:CopyNonOverlapping", "intrinsic:copy", "intrinsic:copy_nonoverlapping",
-         "intrinsic:write_bytes", "intrinsic:compare_bytes", "intrinsic:typed_swap_nonoverlapping",
-         "intrinsic:volatile_*", "intrinsic:unaligned_volatile_*", "intrinsic:nontemporal_store",
+scope = "unchecked_*, *_with_overflow, wrapping_* and three_way_compare when they reach minimize as calls (rustc normally lowers them to MIR operators; no test does)."
+detail = "Expressible with MiniRust's integer operators; minimize: `unsupported Rust intrinsic`."
+facts = ["intrinsic:unchecked_*", "intrinsic:*_with_overflow", "intrinsic:wrapping_*",
+         "intrinsic:three_way_compare"]
+
+[[feature]]
+id = "volatile-intrinsics"
+title = "Volatile, unaligned-volatile and nontemporal accesses"
+status = "unsupported"
+cause = "minimize"
+scope = "volatile_load/store, volatile_copy_*, volatile_set_memory, unaligned_volatile_*, nontemporal_store, and read_via_copy/write_via_move when not lowered by rustc: ptr::read_volatile & co."
+detail = "Expressible as MiniRust loads and stores (MiniRust has no notion of volatility); minimize has no translation: `unsupported Rust intrinsic volatile_load`."
+facts = ["intrinsic:volatile_*", "intrinsic:unaligned_volatile_*", "intrinsic:nontemporal_store",
          "intrinsic:read_via_copy", "intrinsic:write_via_move"]
 
 [[feature]]
-id = "hint-intrinsics"
-title = "Compiler hints and introspection"
+id = "introspection-intrinsics"
+title = "Introspection and other compiler intrinsics"
 status = "unsupported"
 cause = "minimize"
-scope = "is_val_statically_known, black_box, select_unpredictable, caller_location (#[track_caller]), contract checks, type_name/type_id, likely/unlikely, prefetch, ..."
-detail = "No MiniRust counterpart is needed for most (they are identities or constants), but minimize has no translation: `unsupported Rust intrinsic is_val_statically_known`."
-facts = ["intrinsic:is_val_statically_known", "intrinsic:black_box", "intrinsic:select_unpredictable",
-         "intrinsic:caller_location", "intrinsic:contract_*", "intrinsic:type_name", "intrinsic:type_id*",
-         "intrinsic:likely", "intrinsic:unlikely", "intrinsic:prefetch_*", "intrinsic:ub_checks",
+scope = "caller_location (#[track_caller]), contract checks, type_name/type_id, prefetch, ub_checks, const_eval_select, needs_drop, forget, discriminant_value, breakpoint, assume, ptr_guaranteed_cmp, ptr_mask, vtable_size/align, variant_count, min_align_of_val, size_of, align_of, when they reach minimize as calls (rustc lowers most of them to MIR first)."
+detail = "Most are constants or identities, but minimize has no translation: `unsupported Rust intrinsic caller_location`."
+facts = ["intrinsic:caller_location", "intrinsic:contract_*", "intrinsic:type_name", "intrinsic:type_id*",
+         "intrinsic:prefetch_*", "intrinsic:ub_checks",
          "intrinsic:const_eval_select", "intrinsic:needs_drop", "intrinsic:forget",
          "intrinsic:discriminant_value", "intrinsic:breakpoint", "intrinsic:assume",
          "intrinsic:ptr_guaranteed_cmp", "intrinsic:ptr_mask", "intrinsic:vtable_*",
@@ -313,10 +362,9 @@ facts = ["intrinsic:*"]
 [[feature]]
 id = "slice-pattern"
 title = "Slice patterns"
-status = "unsupported"
-cause = "minimize"
-scope = "Patterns like [first, .., last] and [a, rest @ ..]: constant-index and subslice place projections."
-detail = "Expressible with MiniRust's Index and pointer arithmetic; minimize: `Place Projection not supported: ConstantIndex`."
+status = "supported"
+provided_by = "16-A5-2"
+scope = """Patterns like [first, .., last] and [a, rest @ ..] on arrays and slices (first, last, split_first, str::parse, ...): a ConstantIndex projection becomes an Index (from the end: the length minus the offset), a Subslice the dereference of the first element's address at the subslice's type (an array, or a slice with the remaining length). Miri's check that the length is at least the pattern's minimum length (which rustc's MIR establishes before the projection) is not repeated: only hand-written MIR can violate it."""
 facts = ["proj:ConstantIndex*", "proj:Subslice"]
 
 [[feature]]
@@ -367,10 +415,9 @@ facts = ["cast:unsize:smart-pointer"]
 [[feature]]
 id = "custom-dst"
 title = "Custom dynamically sized types"
-status = "unsupported"
-cause = "minimize"
-scope = "Structs whose last field is unsized (RcInner<[T]>, ArcInner<str>, user DSTs) and unsizing such a struct."
-detail = "MiniRust tuples have an unsized last field (spec/lang/types.md); minimize: `encountered unimplemented unsized type`."
+status = "supported"
+provided_by = "18-A5-3"
+scope = """Structs whose last field is unsized (RcInner<[T]>, Rc<str>, Cell<[T]>, array::IntoIter's PolymorphicIter<[MaybeUninit<T>]>, user DSTs with slice, str or trait-object tails, nested) become MiniRust tuples with an unsized tail (spec/lang/types.md): field access, size_of_val/align_of_val and drops through wide pointers, and unsizing such a struct (`&S<[T; N]>` to `&S<[T]>`, `&S<T>` to `&S<dyn Tr>`). `for x in [a, b, c]` and the sorts reach it. Not covered: an `UnsafeCell` whose content is a trait object (minimize stops with an error)."""
 facts = ["ty:custom-dst", "cast:unsize:struct-tail"]
 
 [[feature]]
@@ -390,15 +437,6 @@ cause = "minimize"
 scope = "MIR Subtype casts (higher-ranked function pointer and trait-object subtyping)."
 detail = "A no-op for MiniRust; minimize: `cast not supported: Subtype`."
 facts = ["cast:Subtype"]
-
-[[feature]]
-id = "uninhabited-enum"
-title = "Uninhabited enums with variants"
-status = "unsupported"
-cause = "minimize"
-scope = "Enums all of whose variants are uninhabited (e.g. Result<!, !>, or a closure's ! result in OnceLock::get_or_try_init)."
-detail = "minimize panics with `internal error: entered unreachable code` (enums.rs, Variants::Empty)."
-facts = ["ty:enum:uninhabited-with-variants"]
 
 [[feature]]
 id = "box-aggregate"

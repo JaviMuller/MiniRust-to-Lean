@@ -357,6 +357,10 @@ def write_report(catalog: list[dict]) -> dict:
         L += [f'<a id="{f["id"]}"></a>', f"### {f['title']} (`{f['id']}`)", "",
               f"- **Status:** {f['status']}" + (f", cause **{f['cause']}**" if f.get("cause") else ""),
               f"- **Scope:** {f['scope']}"]
+        if f["status"] == "supported":
+            L.append("- **Provided by:** " + (
+                f"our minimize patch `{f['provided_by']}` (`patches/minimize/`)"
+                if f.get("provided_by") else "upstream minimize"))
         if f.get("detail"):
             L.append(f"- **Evidence:** {f['detail']}")
         L.append("")

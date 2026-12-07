@@ -1,6 +1,7 @@
 import Examples.Programs
 import MiniRustLean.Proof.Tactic
 import MiniRustLean.Proof.Slice
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `swapSlice_total`: VE-0185 `swap` over a slice of any length
@@ -44,9 +45,11 @@ def swapSliceProg (xs : List Int) (i j : Int) : Program := { swapSlice0 with glo
 theorem swapSlice_total (xs : List Int) (i j : Int)
     (hxs : 8 * xs.length < 9223372036854775808)
     (hi0 : 0 ≤ i) (hi : i < xs.length) (hj0 : 0 ≤ j) (hj : j < xs.length)
-    (hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808) :
+    (hb : ∀ x ∈ xs, I64 x) :
     TotallyCorrect BasicMemory () (swapSliceProg xs i j) (fun r m => r = .term .MachineStop ∧
       globalData m ⟨1⟩ = some (i64Data ((xs.set i.toNat xs[j.toNat]!).set j.toNat xs[i.toNat]!)).toArray) := by
+  replace hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808 :=
+    fun x h => I64.bounds (hb x h)
   have hwf : (swapSliceProg xs i j).check_wf = .ok () := by rfl
   have hg : (swapSliceProg xs i j).globals = swapGlobals xs i j := rfl
   simp only [swapGlobals, List.map_cons, List.map_nil] at hg
@@ -100,7 +103,7 @@ theorem swapSlice_total (xs : List Int) (i j : Int)
 theorem swapSlice_partial (xs : List Int) (i j : Int)
     (hxs : 8 * xs.length < 9223372036854775808)
     (hi0 : 0 ≤ i) (hi : i < xs.length) (hj0 : 0 ≤ j) (hj : j < xs.length)
-    (hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808) (o : Oracle) (fuel : Nat) :
+    (hb : ∀ x ∈ xs, I64 x) (o : Oracle) (fuel : Nat) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧
       globalData m ⟨1⟩ = some (i64Data ((xs.set i.toNat xs[j.toNat]!).set j.toNat xs[i.toNat]!)).toArray)
       (interp BasicMemory () fuel (swapSliceProg xs i j) o) :=

@@ -1,6 +1,7 @@
 import Examples.Programs
 import MiniRustLean.Proof.Tactic
 import MiniRustLean.Proof.Slice
+import MiniRustLean.Proof.IntRange
 
 /-!
 # `sumSlice_total`: a loop over a slice of any length
@@ -287,9 +288,11 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
 `8 * len < 2^63`, so that the slice fits in memory), every run of `sum_slice.rs` with `INPUT = xs`
 ends, printing the wrapping sum of `xs`. -/
 theorem sumSlice_total (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808)
-    (hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808) :
+    (hb : ∀ x ∈ xs, I64 x) :
     TotallyCorrect BasicMemory () (sumSliceProg xs)
       (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{wsum xs}\n") := by
+  replace hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808 :=
+    fun x h => I64.bounds (hb x h)
   refine TotallyCorrect.of_init fun o => ?_
   have hwf : (sumSliceProg xs).check_wf = .ok () := by rfl
   have hg : (sumSliceProg xs).globals =
@@ -367,7 +370,7 @@ theorem sumSlice_total (xs : List Int) (hxs : 8 * xs.length < 922337203685477580
 
 /-- Partial correctness of `sum` over any slice, from `sumSlice_total`. -/
 theorem sumSlice_partial (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808)
-    (hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808) (o : Oracle) (fuel : Nat) :
+    (hb : ∀ x ∈ xs, I64 x) (o : Oracle) (fuel : Nat) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{wsum xs}\n")
       (interp BasicMemory () fuel (sumSliceProg xs) o) :=
   (sumSlice_total xs hxs hb).partialCorrect o fuel
