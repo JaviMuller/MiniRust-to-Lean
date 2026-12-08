@@ -2,7 +2,44 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-05, session 12)
+## Current state (2026-12-08)
+
+On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
+- **Part C: C1-C3 done, C4 next** (`docs/PLAN-VG-SUPPORT.md` header table):
+  - C2: `sumSlice_total`, `swapSlice_total` (VE-0185) and `kadane_total` (AV-0046,
+    `src/Examples/Slice/Kadane.lean`): every non-empty `xs` whose elements and subarray sums fit in
+    `i64` prints a value meeting AV-0046's postcondition. Both calls of `max` use its summary
+    (`Slice/KadaneMax.lean`); the loop is two theorems, `kad_loop_step` (one iteration) and
+    `kad_loop_exit`, so that each proof term stays small enough to check.
+  - C3: HS-0108 `get_next` and AV-0009 BST `search` as total summaries over any list or tree in
+    any caller's memory (`Proof/Heap.lean`, `src/Examples/Heap/`; the statement is explained in
+    `docs/DECISIONS.md`, 2026-12-08). Whole-program theorems for their drivers wait for C4.
+- **Proof layer:** `minirust_split_allocs` accepts any right spine of `::`/`++` ending in a list
+  literal (a call inside a loop whose invariant has a symbolic `tail` of allocations);
+  `TotallyCorrect.weaken`; lazy `Leads`/`Reaches` targets, the `omega` budget and memo check.
+  A/B: no proof slower.
+- **Build:** warning-free (`allowNonModules = true` in `lakefile.toml` for Mathlib's module-system
+  warning; the linter warnings are fixed in the sources). A full `lake build` with several heavy
+  examples stale is OOM-killed at 16 GB (Lake elaborates them in parallel): after a proof-layer
+  change, build `Examples.Slice.Kadane` (about 15 min, peak about 12 GB),
+  `Examples.Heap.BstSearch` (about 15 min, 9 GB), `Examples.Slice.SumSlice` and
+  `Examples.Slice.SwapSlice` one at a time, then `lake build`.
+- **Proof workflow on big files:** check with one capped `lake env lean` per batch of edits, with
+  the finished theorems replaced by `sorry` to re-check only the end. The live Lean server's
+  incremental re-checks of a 2000-line proof are OOM-killed (old and new snapshots together).
+- **C4 first findings:** `Box::new(7)` followed by `print` translates to 80 MiniRust functions,
+  all reachable from `main` (allocation, panic and unwind paths). `Machine.init` cost grows
+  quickly with the number of functions (`docs/PERFORMANCE.md`: 48 functions take about 100 s),
+  so C4 starts by measuring init at 80-90 functions.
+- **Next:**
+  1. C4: library summaries (`exchange_malloc`, the allocator shims, `drop_in_place<Box<T>>`,
+     `RawVec` growth, the copy loops), with steps and time of `Box::new`/`Vec::push` with and
+     without them; then whole-program theorems for the `get_next` and `search` drivers.
+  2. A5 items 4-7 (after spec gap S1), A6 (final re-export, coverage, catalog), A7 (cleanup and
+     documentation review), and at the end the question to Javier on optimisations vs general
+     proof enablers (plan, A7).
+
+### Earlier state (2026-12-05, session 12)
 
 On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
 - **Plan C2: two examples over slices of any length, both total and partial**

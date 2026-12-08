@@ -3,3 +3,7 @@ import Examples.Triples
 import Examples.Total
 import Examples.Slice.SumSlice
 import Examples.Slice.SwapSlice
+import Examples.Slice.KadaneMax
+import Examples.Slice.Kadane
+import Examples.Heap.GetNext
+import Examples.Heap.BstSearch

@@ -69,8 +69,8 @@ applies. `tests/minirust/manifest.json` is the existing example; its shape is:
 ```
 
 MiniRust exits with 101 for both UB and abort, so compare `expected.outcome`, not exit codes.
-`minimize` serialises maps in hash order, so the key order inside `json/*.json` can change from
-one export to the next. Worse, `minimize` also *numbers* locals and basic blocks in hash order,
-so two exports of the same test can differ as values too (e.g. two blocks swap names): they are
-equal only up to renaming. Never diff exports to detect changes; re-verify them with `minirun`
-(`export_<suite>_tests.py --verify`) instead.
+The patched `minimize` writes the same JSON for the same program every time (patch
+`19-C4-deterministic-output`: functions and blocks are translated in a fixed order, maps are
+written sorted by key). Exports made before that patch, or by upstream `minimize`, are equal to
+it only up to renaming of functions, blocks and locals, and list map entries in hash order.
+Still re-verify every export with `minirun` (`export_<suite>_tests.py --verify`).

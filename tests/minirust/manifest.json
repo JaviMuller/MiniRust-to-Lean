@@ -1,9 +1,9 @@
 {
   "corpus": "minirust",
-  "generated_at": "2026-12-05T12:24:03+00:00",
-  "reference_generated_at": "2026-12-05T12:24:03+00:00",
+  "generated_at": "2026-12-08T21:18:14+00:00",
+  "reference_generated_at": "2026-12-08T21:18:14+00:00",
   "reference_jobs": 16,
-  "repo_commit": "4356664d46e7e056253856bdb715aae246b56d62",
+  "repo_commit": "b47671941c7579448f618121ff6e6501cda15682",
   "minirust_commit": "d55ab41f2988e481ccbd331cd187544f1c9b60ef",
   "minimize_patches": [
     "01-M1-drop-unwind.patch",
@@ -19,7 +19,12 @@
     "11-A1-alloc-shims.patch",
     "12-A2-mem-intrinsics.patch",
     "13-A3A4-hint-bit-intrinsics.patch",
-    "14-M14-drop-unsized-place.patch"
+    "14-M14-drop-unsized-place.patch",
+    "15-A5-1-arith-intrinsics.patch",
+    "16-A5-2-slice-patterns.patch",
+    "17-M15-union-wide-ptr.patch",
+    "18-A5-3-custom-dst.patch",
+    "19-C4-deterministic-output.patch"
   ],
   "rust_toolchain": "nightly-2026-05-01",
   "base_rustc_flags": [
@@ -49,7 +54,7 @@
         "stdout": "0\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 10
+        "time_ms": 5
       },
       "minirun_verified": true
     },
@@ -73,7 +78,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 19
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -97,7 +102,7 @@
         "stdout": "0\n1\n2\n3\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 12
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -121,7 +126,7 @@
         "stdout": "1\n2\n3\n2\n3\n3\n6\n3\n2\n6\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 9
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -145,7 +150,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 12
+        "time_ms": 7
       },
       "minirun_verified": true
     },
@@ -169,7 +174,7 @@
         "stdout": "2\n42\ntrue\n3628800\n11\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 44
+        "time_ms": 41
       },
       "minirun_verified": true
     },
@@ -193,7 +198,7 @@
         "stdout": "0\n42\n0\n-1\n255\n24\n1\n0\n0\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 22
+        "time_ms": 34
       },
       "minirun_verified": true
     },
@@ -217,7 +222,7 @@
         "stdout": "0\n1\n2\n3\n4\n5\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 71
+        "time_ms": 60
       },
       "minirun_verified": true
     },
@@ -241,7 +246,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 29
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -265,7 +270,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 374
+        "time_ms": 315
       },
       "minirun_verified": true
     },
@@ -289,7 +294,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 58
+        "time_ms": 46
       },
       "minirun_verified": true
     },
@@ -313,7 +318,7 @@
         "stdout": "2\n3\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 7
+        "time_ms": 6
       },
       "minirun_verified": true
     },
@@ -337,7 +342,7 @@
         "stdout": "42\n42\n42\n42\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 39
+        "time_ms": 35
       },
       "minirun_verified": true
     },
@@ -361,7 +366,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 24
+        "time_ms": 28
       },
       "minirun_verified": true
     },
@@ -385,7 +390,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 77
+        "time_ms": 56
       },
       "minirun_verified": true
     },
@@ -409,7 +414,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 27
+        "time_ms": 30
       },
       "minirun_verified": true
     },
@@ -433,7 +438,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 9
+        "time_ms": 15
       },
       "minirun_verified": true
     },
@@ -481,7 +486,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 34
+        "time_ms": 20
       },
       "minirun_verified": true
     },
@@ -505,7 +510,7 @@
         "stdout": "1\n2\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 31
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -529,7 +534,7 @@
         "stdout": "21\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 31
+        "time_ms": 28
       },
       "minirun_verified": true
     },
@@ -553,7 +558,7 @@
         "stdout": "52\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 19
+        "time_ms": 20
       },
       "minirun_verified": true
     },
@@ -577,7 +582,7 @@
         "stdout": "1\n10\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 15
+        "time_ms": 11
       },
       "minirun_verified": true
     },
@@ -601,7 +606,7 @@
         "stdout": "24\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 19
+        "time_ms": 18
       },
       "minirun_verified": true
     },
@@ -625,7 +630,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 27
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -649,7 +654,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 24
+        "time_ms": 9
       },
       "minirun_verified": true
     },
@@ -673,7 +678,7 @@
         "stdout": "0\n1\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 17
+        "time_ms": 18
       },
       "minirun_verified": true
     },
@@ -697,7 +702,7 @@
         "stdout": "1\n10\n111\n1110\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 24
+        "time_ms": 16
       },
       "minirun_verified": true
     },
@@ -721,7 +726,7 @@
         "stdout": "42\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 16
+        "time_ms": 11
       },
       "minirun_verified": true
     },
@@ -745,7 +750,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 14
+        "time_ms": 9
       },
       "minirun_verified": true
     },
@@ -798,7 +803,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 30
+        "time_ms": 26
       },
       "minirun_verified": true
     },
@@ -825,7 +830,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 26
+        "time_ms": 20
       },
       "minirun_verified": true
     },
@@ -849,7 +854,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 282
+        "time_ms": 227
       },
       "minirun_verified": true
     },
@@ -875,7 +880,7 @@
         "stdout": "0\n0\n255\n-2147483648\n-2147483648\n2147483647\n2147483647\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 20
+        "time_ms": 16
       },
       "minirun_verified": true
     },
@@ -899,7 +904,7 @@
         "stdout": "42\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 8
+        "time_ms": 6
       },
       "minirun_verified": true
     },
@@ -925,7 +930,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 102
+        "time_ms": 106
       },
       "minirun_verified": true
     },
@@ -953,7 +958,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 145
+        "time_ms": 116
       },
       "minirun_verified": true
     },
@@ -977,7 +982,7 @@
         "stdout": "2\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 15
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -1001,7 +1006,7 @@
         "stdout": "3\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 13
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -1025,7 +1030,7 @@
         "stdout": "2\n3\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 9
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -1073,7 +1078,7 @@
         "stdout": "2\n2\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 12
+        "time_ms": 9
       },
       "minirun_verified": true
     },
@@ -1097,7 +1102,7 @@
         "stdout": "2\n2\n2\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 7
+        "time_ms": 16
       },
       "minirun_verified": true
     },
@@ -1121,7 +1126,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 52
+        "time_ms": 53
       },
       "minirun_verified": true
     },
@@ -1145,7 +1150,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 396
+        "time_ms": 330
       },
       "minirun_verified": true
     },
@@ -1169,7 +1174,7 @@
         "stdout": "2\n2\n2\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 24
+        "time_ms": 15
       },
       "minirun_verified": true
     },
@@ -1193,7 +1198,7 @@
         "stdout": "1\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 16
+        "time_ms": 8
       },
       "minirun_verified": true
     },
@@ -1241,7 +1246,7 @@
         "stdout": "",
         "stderr": "42\n",
         "exit_code": 0,
-        "time_ms": 20
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -1265,7 +1270,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 788
+        "time_ms": 771
       },
       "minirun_verified": true
     },
@@ -1289,7 +1294,7 @@
         "stdout": "42\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 14
+        "time_ms": 5
       },
       "minirun_verified": true
     },
@@ -1313,7 +1318,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 104
+        "time_ms": 84
       },
       "minirun_verified": true
     },
@@ -1337,7 +1342,7 @@
         "stdout": "21\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 13
+        "time_ms": 8
       },
       "minirun_verified": true
     },
@@ -1361,7 +1366,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 12
+        "time_ms": 9
       },
       "minirun_verified": true
     },
@@ -1385,7 +1390,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 52
+        "time_ms": 35
       },
       "minirun_verified": true
     },
@@ -1411,7 +1416,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 16
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -1437,7 +1442,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 155
+        "time_ms": 139
       },
       "minirun_verified": true
     },
@@ -1463,7 +1468,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 42
+        "time_ms": 70
       },
       "minirun_verified": true
     },
@@ -1489,7 +1494,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 24
+        "time_ms": 40
       },
       "minirun_verified": true
     },
@@ -1515,7 +1520,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 54
+        "time_ms": 43
       },
       "minirun_verified": true
     },
@@ -1541,7 +1546,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 8
+        "time_ms": 18
       },
       "minirun_verified": true
     },
@@ -1567,7 +1572,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 5
+        "time_ms": 13
       },
       "minirun_verified": true
     },
@@ -1593,7 +1598,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 21
+        "time_ms": 12
       },
       "minirun_verified": true
     },
@@ -1619,7 +1624,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 71
+        "time_ms": 34
       },
       "minirun_verified": true
     },
@@ -1645,7 +1650,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 20
+        "time_ms": 26
       },
       "minirun_verified": true
     },
@@ -1671,7 +1676,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 46
+        "time_ms": 74
       },
       "minirun_verified": true
     },
@@ -1698,7 +1703,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 17
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -1724,7 +1729,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 50
+        "time_ms": 26
       },
       "minirun_verified": true
     },
@@ -1750,7 +1755,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 26
+        "time_ms": 33
       },
       "minirun_verified": true
     },
@@ -1776,7 +1781,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 20
+        "time_ms": 22
       },
       "minirun_verified": true
     },
@@ -1802,7 +1807,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 123
+        "time_ms": 92
       },
       "minirun_verified": true
     },
@@ -1828,7 +1833,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 64
+        "time_ms": 47
       },
       "minirun_verified": true
     },
@@ -1854,7 +1859,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 57
+        "time_ms": 62
       },
       "minirun_verified": true
     },
@@ -1878,7 +1883,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 3
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -1902,7 +1907,7 @@
         "stdout": "18\n20\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 19
+        "time_ms": 20
       },
       "minirun_verified": true
     },
@@ -1926,7 +1931,7 @@
         "stdout": "20\n",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 17
+        "time_ms": 34
       },
       "minirun_verified": true
     },
@@ -1952,7 +1957,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 9
+        "time_ms": 12
       },
       "minirun_verified": true
     },
@@ -1980,7 +1985,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 14
+        "time_ms": 11
       },
       "minirun_verified": true
     },
@@ -2004,7 +2009,7 @@
         "stdout": "",
         "stderr": "",
         "exit_code": 0,
-        "time_ms": 29
+        "time_ms": 12
       },
       "minirun_verified": true
     },
@@ -2030,7 +2035,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: `Assume` intrinsic called on condition that is violated\n",
         "exit_code": 101,
-        "time_ms": 29
+        "time_ms": 7
       },
       "minirun_verified": true
     },
@@ -2056,7 +2061,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: unwinding from a function where the caller did not specify an unwind_block\n",
         "exit_code": 101,
-        "time_ms": 17
+        "time_ms": 7
       },
       "minirun_verified": true
     },
@@ -2082,7 +2087,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: invalid pointer for vtable lookup\n",
         "exit_code": 101,
-        "time_ms": 22
+        "time_ms": 8
       },
       "minirun_verified": true
     },
@@ -2108,7 +2113,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 12
       },
       "minirun_verified": true
     },
@@ -2134,7 +2139,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: null safe pointer\n",
         "exit_code": 101,
-        "time_ms": 15
+        "time_ms": 13
       },
       "minirun_verified": true
     },
@@ -2160,7 +2165,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: unaligned safe pointer\n",
         "exit_code": 101,
-        "time_ms": 21
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -2186,7 +2191,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 16
+        "time_ms": 20
       },
       "minirun_verified": true
     },
@@ -2212,7 +2217,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: division by zero\n",
         "exit_code": 101,
-        "time_ms": 16
+        "time_ms": 9
       },
       "minirun_verified": true
     },
@@ -2238,7 +2243,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
         "exit_code": 101,
-        "time_ms": 23
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -2264,7 +2269,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -2290,7 +2295,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: ValueExpr::GetDiscriminant encountered invalid discriminant.\n",
         "exit_code": 101,
-        "time_ms": 15
+        "time_ms": 11
       },
       "minirun_verified": true
     },
@@ -2316,7 +2321,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: transmuted value is not valid at new type\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 19
       },
       "minirun_verified": true
     },
@@ -2342,7 +2347,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer to dead allocation\n",
         "exit_code": 101,
-        "time_ms": 11
+        "time_ms": 9
       },
       "minirun_verified": true
     },
@@ -2368,7 +2373,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: null function pointer\n",
         "exit_code": 101,
-        "time_ms": 11
+        "time_ms": 12
       },
       "minirun_verified": true
     },
@@ -2394,7 +2399,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 11
+        "time_ms": 7
       },
       "minirun_verified": true
     },
@@ -2420,7 +2425,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer outside the bounds of its allocation\n",
         "exit_code": 101,
-        "time_ms": 14
+        "time_ms": 19
       },
       "minirun_verified": true
     },
@@ -2446,7 +2451,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer without provenance\n",
         "exit_code": 101,
-        "time_ms": 1039
+        "time_ms": 1024
       },
       "minirun_verified": true
     },
@@ -2472,7 +2477,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: PtrOffsetFrom: negative result with `nonneg` flag set\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -2498,7 +2503,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: non-zero remainder in exact division\n",
         "exit_code": 101,
-        "time_ms": 23
+        "time_ms": 15
       },
       "minirun_verified": true
     },
@@ -2524,7 +2529,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: dereferencing pointer to dead allocation\n",
         "exit_code": 101,
-        "time_ms": 10
+        "time_ms": 11
       },
       "minirun_verified": true
     },
@@ -2550,7 +2555,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 20
+        "time_ms": 23
       },
       "minirun_verified": true
     },
@@ -2578,7 +2583,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 42
+        "time_ms": 27
       },
       "minirun_verified": true
     },
@@ -2606,7 +2611,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 27
+        "time_ms": 22
       },
       "minirun_verified": true
     },
@@ -2634,7 +2639,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -2662,7 +2667,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 8
+        "time_ms": 7
       },
       "minirun_verified": true
     },
@@ -2690,7 +2695,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 4
+        "time_ms": 6
       },
       "minirun_verified": true
     },
@@ -2718,7 +2723,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 12
+        "time_ms": 6
       },
       "minirun_verified": true
     },
@@ -2746,7 +2751,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: non-dereferenceable safe pointer\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -2774,7 +2779,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 23
+        "time_ms": 16
       },
       "minirun_verified": true
     },
@@ -2802,7 +2807,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 25
+        "time_ms": 24
       },
       "minirun_verified": true
     },
@@ -2830,7 +2835,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 26
+        "time_ms": 22
       },
       "minirun_verified": true
     },
@@ -2858,7 +2863,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -2886,7 +2891,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 8
       },
       "minirun_verified": true
     },
@@ -2914,7 +2919,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 5
+        "time_ms": 13
       },
       "minirun_verified": true
     },
@@ -2943,7 +2948,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 22
+        "time_ms": 12
       },
       "minirun_verified": true
     },
@@ -2972,7 +2977,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 16
+        "time_ms": 13
       },
       "minirun_verified": true
     },
@@ -3001,7 +3006,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
         "exit_code": 101,
-        "time_ms": 19
+        "time_ms": 15
       },
       "minirun_verified": true
     },
@@ -3030,7 +3035,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
         "exit_code": 101,
-        "time_ms": 14
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -3059,7 +3064,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
         "exit_code": 101,
-        "time_ms": 14
+        "time_ms": 16
       },
       "minirun_verified": true
     },
@@ -3088,7 +3093,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Frozen reference\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -3116,7 +3121,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -3144,7 +3149,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: deallocating strongly protected allocation\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 11
       },
       "minirun_verified": true
     },
@@ -3200,7 +3205,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
         "exit_code": 101,
-        "time_ms": 10
+        "time_ms": 8
       },
       "minirun_verified": true
     },
@@ -3228,7 +3233,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Frozen reference which had a local read\n",
         "exit_code": 101,
-        "time_ms": 13
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -3256,7 +3261,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign write of protected Reserved reference which had a local read\n",
         "exit_code": 101,
-        "time_ms": 10
+        "time_ms": 17
       },
       "minirun_verified": true
     },
@@ -3284,7 +3289,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
         "exit_code": 101,
-        "time_ms": 15
+        "time_ms": 16
       },
       "minirun_verified": true
     },
@@ -3312,7 +3317,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write to protected Reserved reference that had a foreign read\n",
         "exit_code": 101,
-        "time_ms": 25
+        "time_ms": 21
       },
       "minirun_verified": true
     },
@@ -3340,7 +3345,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local read of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 16
+        "time_ms": 14
       },
       "minirun_verified": true
     },
@@ -3370,7 +3375,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 29
+        "time_ms": 36
       },
       "minirun_verified": true
     },
@@ -3400,7 +3405,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: local write of Disabled reference\n",
         "exit_code": 101,
-        "time_ms": 33
+        "time_ms": 26
       },
       "minirun_verified": true
     },
@@ -3428,7 +3433,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Tree Borrows: foreign read of protected Unique reference\n",
         "exit_code": 101,
-        "time_ms": 11
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -3480,7 +3485,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: loading from a place based on a misaligned pointer\n",
         "exit_code": 101,
-        "time_ms": 10
+        "time_ms": 12
       },
       "minirun_verified": true
     },
@@ -3506,7 +3511,7 @@
         "stdout": "",
         "stderr": "fatal error: UB: Value::Ptr: invalid vtable in metadata\n",
         "exit_code": 101,
-        "time_ms": 9
+        "time_ms": 10
       },
       "minirun_verified": true
     },
@@ -3554,7 +3559,7 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 7
+        "time_ms": 5
       },
       "minirun_verified": true
     },
@@ -3605,7 +3610,7 @@
         "stdout": "",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 6
+        "time_ms": 5
       },
       "minirun_verified": true
     },
@@ -3632,7 +3637,7 @@
         "stdout": "20\n25\n33\n50\n100\n",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 14
+        "time_ms": 17
       },
       "minirun_verified": true
     },
@@ -3656,7 +3661,7 @@
         "stdout": "20\n25\n33\n50\n100\n0\n1\n2\n3\n4\n5\n",
         "stderr": "fatal error: program aborted\n",
         "exit_code": 101,
-        "time_ms": 26
+        "time_ms": 24
       },
       "minirun_verified": true
     }

@@ -165,7 +165,7 @@ theorem partialCorrect_interp (Q : Outcome → Machine M → Prop) (params : Mem
 /-- With one thread, every valid thread choice is `0`. -/
 @[simp] theorem contains_single (x : Int) :
     ({ start := 0, «end» := 1, divisor := 1 } : IntDistribution).contains x = decide (x = 0) := by
-  by_cases h : x = 0 <;> simp [IntDistribution.contains, h] <;> omega
+  by_cases h : x = 0 <;> simp [IntDistribution.contains, h]; omega
 
 /-- The `simp` call behind `minirust_exec` (`MiniRustLean.Proof.Tactic`). Symbolic execution of
 a concrete program: unfold the interpreter with `minirust_unfold`,

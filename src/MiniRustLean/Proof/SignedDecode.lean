@@ -58,7 +58,7 @@ theorem decode_signed16_emod (v : Int) :
     Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (by omega))
 
   have l0 : n / 256 * 256 + n % 256 = n := Nat.div_add_mod' n 256
-  simp only [Int.toNat_natCast, UInt8.toNat_ofNat', List.foldl_cons, List.foldl_nil, Nat.reduceMul,
+  simp only [Int.toNat_natCast, UInt8.toNat_ofNat', List.foldl_cons, List.foldl_nil,
     Nat.mod_mod, etop] at *
   generalize n / 256 = q1 at *
   have b0 : n % 256 < 256 := Nat.mod_lt _ (by decide)

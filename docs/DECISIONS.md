@@ -792,3 +792,31 @@ Testing it exposed a separate `minimize` bug, M15 (`docs/UPSTREAM-BUGS.md`): a w
 union lost its metadata, which `array::IntoIter` (a custom DST over `MaybeUninit<T>`) reaches for
 any `for x in [&a, &b]` over trait objects. It gets its own patch (17), before the feature
 (18), so that it can go upstream as a bug fix on its own.
+
+## 2026-12-08: Heap inputs (plan C3) are stated as summaries over any caller's memory
+
+Plan C3, `get_next` (HS-0108) and BST `search` (AV-0009). **Choice:** each theorem is a total
+summary of the translated function (`Reaches` from the machine right after its call to the
+machine after its return, `Proof/Call.lean`) whose caller context is symbolic: the caller's
+allocations `pre` are a variable, and a predicate defined by recursion on the specification's
+abstract value says that the input is stored there: `ListAt pre p xs ids` (list `xs` at pointer
+`p`, node `i` in allocation `ids[i]`), `TreeAt pre p t` (AV-0009's own `BinarySearchTree` `t`).
+Every node is a live heap allocation of the node's size, at an address a `Box` may point to, with
+the value's bytes and its children's pointers, i.e. what `Box::new` makes; values are `i64`s, the
+Rust signature's restriction of the specification's `Int`. The function-pointer table is a
+variable too, with only the entries the function calls (`FnAt`). The precondition is the
+specification's, verbatim (`search_precond t x`, i.e. `is_bst t`; HS-0108's non-empty list is
+the node `x` itself), and the postcondition is the specification's, read on the memory after the
+call: AV-0009's `search_postcond t x result` for the `bool` in the return place; for HS-0108, `x`
+holds `[h]` and the result points to `t` in the same nodes. Both also state the frame: the input
+structure is still stored, every other caller allocation is unchanged.
+**Why faithful:** the specification quantifies over abstract values (every list, every tree);
+the summary quantifies over every memory that holds that value, whoever built it, and over every
+caller, so each abstract input is covered by every concrete layout `Box` can give it, and nothing
+about the input is fixed by a driver. A driver that builds the input from a symbolic `xs` would
+prove the function only for the memories that driver produces. A whole-program theorem from
+`Machine.init` additionally needs `main` to build a structure of symbolic size on the heap
+(`Box::new` in a loop through the allocator shims) and the drop glue to free it (recursive
+`drop_in_place`), i.e. plan C4's library summaries, and an init of about 90 functions; the
+summaries are what such a proof (or VerificationGym's entry function) composes with, by
+`minirust_call`. The drivers in `src/Examples/rust/` serve the run check (`interp` = `minirun`).

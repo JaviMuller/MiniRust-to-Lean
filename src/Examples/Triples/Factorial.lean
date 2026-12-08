@@ -131,14 +131,9 @@ printed); the hypotheses about addresses (alignment, bounds) are the ones symbol
 established when the locals were allocated. -/
 theorem fact_loop (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
     (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32 : Int)
-    (h10 : a_10 % 8 = 0) (h12 : a_12 % 8 = 0) (h13 : a_13 % 8 = 0) (h17 : a_17 % 8 = 0)
-    (h19 : a_19 % 8 = 0) (h26 : a_26 % 8 = 0) (h29 : a_29 % 8 = 0)
-    (h10' : 0 < a_10) (h12' : 0 < a_12) (h13' : 0 < a_13) (h17' : 0 < a_17) (h19' : 0 < a_19)
-    (h26' : 0 < a_26) (h29' : 0 < a_29)
-    (h10'' : a_10 + 8 < 18446744073709551616) (h12'' : a_12 + 8 < 18446744073709551616)
-    (h13'' : a_13 + 8 < 18446744073709551616)
-    (h17'' : a_17 + 16 < 18446744073709551616) (h19'' : a_19 + 16 < 18446744073709551616)
-    (h26'' : a_26 + 8 < 18446744073709551616) (h29'' : a_29 + 8 < 18446744073709551616)
+    (h10 : a_10 % 8 = 0) (h12 : a_12 % 8 = 0) (h17 : a_17 % 8 = 0) (h19 : a_19 % 8 = 0)
+    (h17' : 0 < a_17) (h19' : 0 < a_19) (h17'' : a_17 + 16 < 18446744073709551616)
+    (h19'' : a_19 + 16 < 18446744073709551616)
     (Q : Outcome → Machine BasicMemory → Prop)
     (hQ : PrintsFactorial n Q)
     (m : Machine BasicMemory)
@@ -168,7 +163,6 @@ theorem fact_loop (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
     simp only [u64Bytes]
     minirust_exec
     minirust_branches
-    all_goals (repeat minirust_intro1)
     iterate 20 minirust_step
     -- Back at the loop header, after `j + 1` iterations.
     refine Leads.here ⟨j + 1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
@@ -192,15 +186,12 @@ theorem fact_loop (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
     simp only [u64Bytes]
     minirust_exec
     minirust_branches
-    all_goals (repeat minirust_intro1)
     repeat minirust_step
     -- The leak check split the end of the run in two: no live heap allocation (the program
     -- stops after printing `n!`), or a leak, which contradicts `hnoheap`.
     all_goals first
       | (intro _; unfold PrintsFactorial at hQ; apply hQ; simp)
-      | (unfold PrintsFactorial at hQ; apply hQ; simp)
       | (exfalso; exact hnoheap _ (by assumption) (by assumption) (by assumption))
-      | (exfalso; contradiction)
 
 /-- **The iterative factorial is correct and safe**: for every `n` with `0 ≤ n ≤ 20` (exactly the
 `n` for which `n!` fits in a `u64`), `print(factorial(n))` stops normally and prints `n!`, for
@@ -216,10 +207,8 @@ theorem factorial_spec (fuel : Nat) (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn :
   · refine Exec.of_cycle ?_
     intro m hm
     exact fact_loop o n hn0 hn a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26
-      a_29 a_32 (by assumption) (by assumption) (by assumption) (by assumption) (by assumption)
-      (by assumption) (by assumption) (by omega) (by omega) (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-      (by omega) _ (by unfold PrintsFactorial; exact fun m h => ⟨rfl, h⟩) m hm
+      a_29 a_32 (by assumption) (by assumption) (by assumption) (by assumption) (by omega)
+      (by omega) (by omega) (by omega) _ (by unfold PrintsFactorial; exact fun m h => ⟨rfl, h⟩) m hm
   · -- Loop entry: `j = 0`, `r = 0! = 1`, `i = 1`.
     intro m hm
     subst hm

@@ -2,6 +2,7 @@ import MiniRustLean.Interp
 import MiniRustLean.Mem.TreeBorrows.Memory
 import MiniRustLean.Frontend.Json
 import MiniRustLean.Frontend.Elab
+import MiniRustLean.Frontend.Function
 import MiniRustLean.Proof.WP
 import MiniRustLean.Proof.Total
 import MiniRustLean.Proof.Tactic
@@ -10,3 +11,4 @@ import MiniRustLean.Proof.Angelic
 import MiniRustLean.Proof.TreeBorrows
 import MiniRustLean.Proof.Slice
 import MiniRustLean.Proof.IntRange
+import MiniRustLean.Proof.Heap

@@ -486,6 +486,19 @@ end MiniRust
 namespace MiniRust.Tactic
 open Lean Meta Elab Tactic
 
+/-- Heartbeats (thousands, as `maxHeartbeats`) for `closeNew`'s `omega`: closing a goal there
+is optional, so a problem that is not decided within this budget counts as not closed. Without a
+budget, a case split of `omega` over the facts connected to a step's new hypotheses (in Kadane's
+loop, the bytes of the loaded `i64`, by `%` and `/`) ran until the memory limit. -/
+def closeNewOmegaBudget : Nat := 200000
+
+/-- `x` with a budget of `n` thousand heartbeats of its own; `none` if it runs out. -/
+def withHeartbeatBudget {α : Type} (n : Nat) (x : MetaM α) : MetaM (Option α) :=
+  tryCatchRuntimeEx
+    (some <$> withCurrHeartbeats
+      (withTheReader Core.Context (fun c => { c with maxHeartbeats := n * 1000 }) x))
+    fun e => if e.isRuntime then pure none else throw e
+
 /-- Try to close a `Leads` goal `g` whose hypotheses `new` were added by the last step, the
 others having been tried when they were added (`minirust_step`). A contradiction then involves a
 new hypothesis: `omega` gets the new hypotheses and the hypotheses connected to them through
@@ -524,7 +537,9 @@ def closeNew (g : MVarId) (new : Array FVarId) : TacticM Bool := g.withContext d
   let s ← saveState
   try
     let f ← mkFreshExprSyntheticOpaqueMVar (mkConst ``False)
-    Lean.Elab.Tactic.Omega.omega facts.toList f.mvarId!
+    let some () ← withHeartbeatBudget closeNewOmegaBudget
+        (Lean.Elab.Tactic.Omega.omega facts.toList f.mvarId!)
+      | throwError "closeNew: omega out of budget"
     -- as the `omega` tactic does: hide the proof in a theorem (with `let`s of `omega` unfolded)
     let pf ← mkAuxTheorem (mkConst ``False) (← instantiateMVars f) (zetaDelta := true)
     g.assign (← mkFalseElim (← g.getType) pf)
@@ -728,11 +743,12 @@ partial def listLit? (e : Expr) : MetaM (Option (Expr × List Expr)) := do
     | none => return none
   return none
 
-/-- Regroup the allocation list of the goal's machine, `h₁ :: … :: hₘ :: (l ++ [x₁, …, xₙ])` or a
-literal `[x₁, …, xₙ]`, as `pre ++ [xₙ₋ₖ₊₁, …, xₙ]`: the callee's `k` entry allocations last, as in
-the entry machine of a summary (`pre ++ [entry allocations]`), so that the two unify. (The first
-form is what a caller's allocations look like after an earlier summarised call: the caller's,
-then the dead `junk` of that call, then the new ones.) -/
+/-- Regroup the allocation list of the goal's machine as `pre ++ [xₙ₋ₖ₊₁, …, xₙ]`: the callee's `k`
+entry allocations last, as in the entry machine of a summary (`pre ++ [entry allocations]`), so
+that the two unify. The list is any right spine of `::` and `++` that ends in a list literal:
+`[x₁, …, xₙ]`, `h₁ :: … :: (l ++ [x₁, …, xₙ])`, or `h :: (l₁ ++ (h' :: (l₂ ++ […])))` and the like
+(a caller's allocations after earlier summarised calls: the caller's, then the dead `junk` of each
+call; in a loop, also the invariant's `tail`). The last `k` elements of the spine are split off. -/
 elab "minirust_split_allocs " k:num : tactic => withMainContext do
   let k := k.getNat
   let tgt ← instantiateMVars (← getMainTarget)
@@ -742,30 +758,38 @@ elab "minirust_split_allocs " k:num : tactic => withMainContext do
   unless arr.isAppOfArity ``List.toArray 2 do
     throwError "minirust_split_allocs: the allocations are not a list"
   let l := arr.appArg!
-  -- `l = h₁ :: … :: hₘ :: tail`
-  let mut heads : Array Expr := #[]
-  let mut tail := l
-  while tail.isAppOfArity ``List.cons 3 do
-    heads := heads.push tail.appFn!.appArg!
-    tail := tail.appArg!
   let ty ← instantiateMVars ((← inferType l).appArg!)
+  -- the spine before the final literal: `.inl x` an element, `.inr l` a list
+  let mut pieces : Array (Expr ⊕ Expr) := #[]
+  let mut cur := l
+  let mut xs : List Expr := []
+  repeat
+    if cur.isAppOfArity ``List.cons 3 then
+      pieces := pieces.push (.inl cur.appFn!.appArg!); cur := cur.appArg!
+    else if cur.isAppOfArity ``List.nil 1 then
+      break
+    else if cur.isAppOfArity ``HAppend.hAppend 6 then
+      pieces := pieces.push (.inr cur.appFn!.appArg!)
+      if let some (_, ys) ← listLit? cur.appArg! then
+        xs := ys; break
+      cur := cur.appArg!
+    else throwError "minirust_split_allocs: the allocations do not end with a list literal"
+  -- elements just before the literal (or the whole literal `l`) belong to its end
+  while xs.length < k do
+    match pieces.back? with
+    | some (.inl x) => pieces := pieces.pop; xs := x :: xs
+    | _ => throwError "minirust_split_allocs: fewer than {k} allocations at the end"
   let mkLit (ys : List Expr) : MetaM Expr :=
     ys.foldrM (fun y acc => mkAppM ``List.cons #[y, acc]) (mkApp (mkConst ``List.nil [Level.zero]) ty)
-  -- the allocations to split: the end of the literal `l`, or the literal after `l₀ ++`
-  let (base?, xs) ← if tail.isAppOfArity ``List.nil 1 then pure (none, heads.toList)
-    else if tail.isAppOfArity ``HAppend.hAppend 6 then
-      let some (_, xs) ← listLit? tail.appArg!
-        | throwError "minirust_split_allocs: the allocations do not end with a list literal"
-      pure (some tail.appFn!.appArg!, xs)
-    else throwError "minirust_split_allocs: the allocations do not end with a list literal"
-  unless k ≤ xs.length do throwError "minirust_split_allocs: fewer than {k} allocations at the end"
   let l₂ ← mkLit (xs.drop (xs.length - k))
-  let pre ← match base? with
-    | none => mkLit (xs.take (xs.length - k))
-    | some l₀ =>
-      let body ← if xs.length == k then pure l₀
-        else mkAppM ``HAppend.hAppend #[l₀, ← mkLit (xs.take (xs.length - k))]
-      heads.foldrM (fun h acc => mkAppM ``List.cons #[h, acc]) body
+  let rest := xs.take (xs.length - k)
+  -- `pre`: the spine with the rest of the literal; a last list piece `l₀` stays `l₀` (not `l₀ ++ []`)
+  let (front, base) ← match rest, pieces.back? with
+    | [], some (.inr l₀) => pure (pieces.pop, l₀)
+    | _, _ => do pure (pieces, ← mkLit rest)
+  let pre ← front.foldrM (fun p acc => match p with
+    | .inl x => mkAppM ``List.cons #[x, acc]
+    | .inr l' => mkAppM ``HAppend.hAppend #[l', acc]) base
   let new ← mkAppM ``HAppend.hAppend #[pre, l₂]
   -- `l = new` by reassociating
   let pfm ← mkFreshExprMVar (← mkEq l new)

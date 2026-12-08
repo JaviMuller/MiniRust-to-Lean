@@ -66,9 +66,9 @@ theorem step_run'_single (o : Oracle) (m : Machine M) (t : Thread M) (f : StackF
   refine ite_congr (propext (and_iff_left_of_imp (fun _ => by simp [hth, hen])))
     (fun _ => ?_) (fun _ => rfl)
   simp only [MachineM.bindK_ok, MachineM.run'_modify, MachineM.run'_bind, getCurFrame,
-    MachineM.run'_get, MachineM.run'_liftResult, curFrame, activeThread, Thread.curFrame, hth, hst,
-    hb, unwrapOr, stepBody, Int.toNat_zero, List.getElem?_cons_zero, MachineM.run'_pure, hact]
-  simp only [pure_bind, hst, MachineM.bindK_ok, MachineM.run'_pure, hb, except_pure, except_bind_ok]
+    MachineM.run'_get, MachineM.run'_liftResult, curFrame, activeThread, Thread.curFrame, hth,
+    unwrapOr, stepBody, Int.toNat_zero, List.getElem?_cons_zero]
+  simp only [hst, MachineM.bindK_ok, MachineM.run'_pure, hb, except_pure, except_bind_ok]
 
 /-! ## Statements whose cost is in their lookups (plan step 4.2, per-statement lemmas)
 
@@ -112,7 +112,7 @@ theorem stepBody_storageLive_fresh (o : Oracle) (m : Machine M) (t : Thread M) (
     hst, hact, storage_live, storage_dead, hdead, hty, Ty.expectSize, Ty.expectAlign, hl,
     LayoutStrategy.size?, LayoutStrategy.align?, MachineM.run'_liftResult, bind_assoc, pure_bind,
     except_pure, except_bind_ok, List.getElem?_cons_zero, seqRight_eq_bind, MachineM.run'_bind,
-    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
+    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt]
 
 /-- `StorageLive` of a live local: deallocate the old storage, then allocate. -/
 theorem stepBody_storageLive_live (o : Oracle) (m : Machine M) (t : Thread M) (f : StackFrame M)
@@ -165,7 +165,7 @@ theorem stepBody_storageDead_dead (o : Oracle) (m : Machine M) (t : Thread M) (f
     hst, hact, storage_dead, hdead, hty, Ty.expectSize, Ty.expectAlign, hl,
     LayoutStrategy.size?, LayoutStrategy.align?, MachineM.run'_liftResult, bind_assoc, pure_bind,
     except_pure, except_bind_ok, List.getElem?_cons_zero, seqRight_eq_bind, MachineM.run'_bind,
-    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt, bindK_bindK]
+    MachineM.run'_get, MachineM.bindK_ok, MachineM.run'_pure, afterStmt]
 
 /-- **Any statement** (the fallback when no statement-specific lemma applies): the statement's
 evaluation, then `next_stmt + 1` and the data-race check. Skips the statement lookup and the
@@ -177,8 +177,8 @@ theorem stepBody_stmt (o : Oracle) (m : Machine M) (f : StackFrame M) (b : Basic
       MachineM.bindK ((eval_statement s).run' o m) (fun _ m' =>
         (tryMutateCurFrame (fun frame => pure ((), { frame with next_stmt := frame.next_stmt + 1 })) *>
           (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev))).run' o m') := by
-  simp only [stepBody, next_stmt_lt hs, hs, Bool.false_eq_true, ite_false, unwrapOr, bind_assoc,
-    pure_bind, seqRight_eq_bind, MachineM.run'_bind, bindK_bindK]
+  simp only [stepBody, next_stmt_lt hs, hs, Bool.false_eq_true, ite_false, unwrapOr,
+    pure_bind, seqRight_eq_bind, MachineM.run'_bind]
 
 /-- **The terminator** (the frame is past the block's last statement): its evaluation, then the
 data-race check. Skips `stepBody`'s dispatch. -/
@@ -187,6 +187,6 @@ theorem stepBody_terminator (o : Oracle) (m : Machine M) (f : StackFrame M) (b :
     (stepBody f b prev).run' o m =
       MachineM.bindK ((eval_terminator b.terminator).run' o m) (fun _ m' =>
         (do let m ← get; liftResult (m.mem.check_data_races m.active_thread prev) : MachineM M Unit).run' o m') := by
-  simp only [stepBody, hend, ite_true, MachineM.run'_bind, bindK_bindK]
+  simp only [stepBody, hend, ite_true, MachineM.run'_bind]
 
 end MiniRust

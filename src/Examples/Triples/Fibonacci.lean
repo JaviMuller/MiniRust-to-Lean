@@ -136,15 +136,9 @@ with `fib n` printed (`j + 1 = n`). `Q` is any postcondition that holds when `fi
 theorem fib_loop (o : Oracle) (n : Int) (hn1 : 1 ≤ n) (hn : n ≤ 93)
     (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_25 a_28 a_30 a_32 a_41 a_44
       a_47 a_50 : Int)
-    (h10 : a_10 % 8 = 0) (h12 : a_12 % 8 = 0) (h13 : a_13 % 8 = 0) (h19 : a_19 % 8 = 0)
-    (h21 : a_21 % 8 = 0) (h41 : a_41 % 8 = 0) (h44 : a_44 % 8 = 0) (h47 : a_47 % 8 = 0)
-    (h10' : 0 < a_10) (h12' : 0 < a_12) (h13' : 0 < a_13) (h19' : 0 < a_19) (h21' : 0 < a_21)
-    (h41' : 0 < a_41) (h44' : 0 < a_44) (h47' : 0 < a_47)
-    (h10'' : a_10 + 8 < 18446744073709551616) (h12'' : a_12 + 8 < 18446744073709551616)
-    (h13'' : a_13 + 8 < 18446744073709551616)
-    (h19'' : a_19 + 16 < 18446744073709551616) (h21'' : a_21 + 16 < 18446744073709551616)
-    (h41'' : a_41 + 8 < 18446744073709551616) (h44'' : a_44 + 8 < 18446744073709551616)
-    (h47'' : a_47 + 8 < 18446744073709551616)
+    (h10 : a_10 % 8 = 0) (h12 : a_12 % 8 = 0) (h19 : a_19 % 8 = 0) (h21 : a_21 % 8 = 0)
+    (h19' : 0 < a_19) (h21' : 0 < a_21) (h19'' : a_19 + 16 < 18446744073709551616)
+    (h21'' : a_21 + 16 < 18446744073709551616)
     (Q : Outcome → Machine BasicMemory → Prop)
     (hQ : PrintsFib n Q)
     (m : Machine BasicMemory)
@@ -177,7 +171,6 @@ theorem fib_loop (o : Oracle) (n : Int) (hn1 : 1 ≤ n) (hn : n ≤ 93)
     simp only [u64Bytes]
     minirust_exec
     minirust_branches
-    all_goals (repeat minirust_intro1)
     iterate 33 minirust_step
     -- Back at the loop header, after `j + 1` iterations: `a = fib (j + 1)`, `b = fib (j + 2)`.
     refine Leads.here ⟨j + 1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
@@ -199,15 +192,12 @@ theorem fib_loop (o : Oracle) (n : Int) (hn1 : 1 ≤ n) (hn : n ≤ 93)
     simp only [u64Bytes]
     minirust_exec
     minirust_branches
-    all_goals (repeat minirust_intro1)
     repeat minirust_step
     -- The leak check split the end of the run in two: no live heap allocation (the program
     -- stops after printing `fib n`), or a leak, which contradicts `hnoheap`.
     all_goals first
       | (intro _; unfold PrintsFib at hQ; apply hQ; simp [htn])
-      | (unfold PrintsFib at hQ; apply hQ; simp [htn])
       | (exfalso; exact hnoheap _ (by assumption) (by assumption) (by assumption))
-      | (exfalso; contradiction)
 
 /-- **The constant-space Fibonacci is correct and safe**: for every `n` with `0 ≤ n ≤ 93`
 (exactly the `n` for which `fib n` fits in a `u64`), `print(fibonacci(n))` stops normally and
@@ -231,10 +221,8 @@ theorem fibonacci_spec (fuel : Nat) (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn :
     intro m hm
     exact fib_loop o n hn1 hn a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_25
       a_28 a_30 a_32 a_41 a_44 a_47 a_50 (by assumption) (by assumption) (by assumption)
-      (by assumption) (by assumption) (by assumption) (by assumption) (by assumption)
-      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-      _ (by unfold PrintsFib; exact fun m h => ⟨rfl, h⟩) m hm
+      (by assumption) (by omega) (by omega) (by omega) (by omega) _
+      (by unfold PrintsFib; exact fun m h => ⟨rfl, h⟩) m hm
   · -- Loop entry: `j = 0`, `a = fib 0 = 0`, `b = fib 1 = 1`, `i = 1`.
     intro m hm
     subst hm

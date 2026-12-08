@@ -143,8 +143,9 @@ python3 -I scripts/vendor_upstream.py [minirust|rust|miri-test-libstd]
 MiniRust prints errors as `fatal error: UB: <msg>` / `fatal error: program aborted` / … and exits
 101 for UB and abort alike: **compare outcomes, not exit codes**. The mapping is in
 `upstream/minirust/tooling/miniutil/src/cli.rs` and `parse_outcome` in the export script.
-`minimize` serialises maps in hash order and also numbers locals and blocks in hash order, so two
-exports of the same test are equal only up to renaming: never diff them, re-verify with `minirun`.
+The patched `minimize` is deterministic (patch 19: names in a fixed order, maps sorted by key), so
+two exports of the same file are byte-identical; `MINIMIZE_FN_NAMES=<file>` also writes each
+function's Rust name. Still re-verify every export with `minirun`.
 
 ## Test suites (in the order to use them)
 

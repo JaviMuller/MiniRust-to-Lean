@@ -1,6 +1,10 @@
 name = "MiniRustLean"
 version = "0.1.0"
 defaultTargets = ["MiniRustLean", "Examples", "minirust-lean"]
+# Our files are not module-system files (`module` header) while Mathlib's are: Lake would warn on
+# every Mathlib import. The module system changes visibility and unfolding, which every proof here
+# relies on, so we keep classic files and say so (Lake's opt-out for that warning).
+allowNonModules = true
 
 # Mathlib is pinned to its v4.36.0 tag (PINS.toml [lean]); lake-manifest.json records the commit.
 # Only the proof layer and the examples import it, module by module. The executable core

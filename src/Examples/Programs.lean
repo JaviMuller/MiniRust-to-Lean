@@ -63,5 +63,8 @@ minirust_program sumSlice0 from "rust/sum_slice.json"
 -- on `static mut INPUT: &mut [i64]` with indices `static I`, `J`. `Examples.Slice.SwapSlice`
 -- replaces its globals (slice reference, elements, `I`, `J`) by those of any `xs`, `i`, `j`.
 minirust_program swapSlice0 from "rust/swap_slice.json"
+-- `rust/kadane.rs`: AV-0046 `maximum_subarray_sum` as its algorithm (Kadane, with `std::cmp::max`)
+-- on `static INPUT: &[i64]`. `Examples.Slice.KadaneMax` replaces its globals by those of any `xs`.
+minirust_program kadane0 from "rust/kadane.json"
 
 end MiniRust.Examples

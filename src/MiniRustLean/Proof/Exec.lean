@@ -305,4 +305,20 @@ theorem partialCorrect_of_init {Q : Outcome → Machine M → Prop} {params : Me
     · exact Or.inr (Or.inr (by simpa [toOutcome] using h))
   · exact h fuel m rfl
 
+/-- `simp` on a `Leads` goal simplifies only the last argument (the machine, or the step's result of
+`AfterStep`) and the rules for the head (`afterStep_ok`, `afterStep_ite`, …), never the target `I` or the outcome
+condition `Q` (`MiniRust.Simprocs.lazyK`). `@[congr]` alone does not ensure this: when the machine
+does not change (the `try minirust_exec` after a step), `simp` drops the congruence lemma and
+simplifies every argument; in a loop proof the target holds the variant
+(`xs.length - y < xs.length - i` under `∃ y`), and the `omega` simprocs' case splits on it, with
+the loop's address facts, did not finish (Kadane's loop step). -/
+simproc ↓ [minirust_unfold] lazyLeads (Leads _ _ _ _) := fun e => do
+  unless e.isAppOf ``Leads do return .continue
+  Simprocs.lazyK e (e.getAppNumArgs - 1)
+
+/-- `lazyLeads` (`Proof/Exec.lean`) for `AfterStep`: `simp` simplifies only the step's result. -/
+simproc ↓ [minirust_unfold] lazyAfterStep (AfterStep _ _ _) := fun e => do
+  unless e.isAppOf ``AfterStep do return .continue
+  Simprocs.lazyK e (e.getAppNumArgs - 1)
+
 end MiniRust

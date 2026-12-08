@@ -259,6 +259,16 @@ theorem TotallyCorrect.of_init {Q : Outcome → Machine M → Prop} {params : Me
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hf
   exact hn.mono k
 
+/-- A weaker postcondition: `Q` implies `Q'` on every outcome. -/
+theorem TotallyCorrect.weaken {Q Q' : Outcome → Machine M → Prop} {params : Memory.Params M}
+    {prog : Program} (h : TotallyCorrect M params prog Q) (hq : ∀ r m, Q r m → Q' r m) :
+    TotallyCorrect M params prog Q' := by
+  intro o
+  obtain ⟨N, hN⟩ := h o
+  refine ⟨N, fun fuel hf => ?_⟩
+  obtain ⟨h1, h2⟩ := hN fuel hf
+  exact ⟨h1, h2.imp_right (hq _ _)⟩
+
 /-- Total correctness implies partial correctness with every fuel: a run that does not run out
 of fuel gives the same result with more fuel (`interp_mono`), where `TotallyCorrect` applies. -/
 theorem TotallyCorrect.partialCorrect {Q : Outcome → Machine M → Prop} {params : Memory.Params M}
@@ -270,5 +280,15 @@ theorem TotallyCorrect.partialCorrect {Q : Outcome → Machine M → Prop} {para
   · have h2 := hN (fuel + N) (Nat.le_add_left N fuel)
     rw [interp_mono params fuel N prog o hf] at h2
     exact h2.toPartialCorrect
+
+/-- `lazyLeads` (`Proof/Exec.lean`) for `Reaches`: `simp` simplifies only the machine. -/
+simproc ↓ [minirust_unfold] lazyReaches (Reaches _ _ _ _) := fun e => do
+  unless e.isAppOf ``Reaches do return .continue
+  Simprocs.lazyK e (e.getAppNumArgs - 1)
+
+/-- `lazyLeads` (`Proof/Exec.lean`) for `AfterStepT`: `simp` simplifies only the step's result. -/
+simproc ↓ [minirust_unfold] lazyAfterStepT (AfterStepT _ _ _) := fun e => do
+  unless e.isAppOf ``AfterStepT do return .continue
+  Simprocs.lazyK e (e.getAppNumArgs - 1)
 
 end MiniRust

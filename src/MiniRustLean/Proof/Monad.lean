@@ -161,7 +161,7 @@ theorem run'_predict {α : Type} (l : List α) :
           one of the {l.length} candidates"), { m with choices := m.choices + 1 }) := by
   simp only [MonadPredict.predict, MachineM.predict, run'_bind, run'_read, run'_get, run'_set,
     bindK_ok]
-  cases h : l[o.predict m.choices l.length]? <;> simp only [h] <;> rfl
+  cases h : l[o.predict m.choices l.length]? <;> simp only <;> rfl
 
 /-- A `pick` from `{0}` (e.g. the thread pick with one thread): the only valid answer is `0`,
 so the success branch continues with the literal `0`. -/

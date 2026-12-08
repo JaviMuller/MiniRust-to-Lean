@@ -31,6 +31,6 @@ theorem option_spec (fuel : Nat) (o : Oracle) (v d₁ d₂ : Int)
   refine partialCorrect_of_init ?_ fuel
   minirust_init
   repeat' minirust_step
-  all_goals simp only [String.append_assoc]
+  simp only [String.append_assoc]
 
 end MiniRust.Examples

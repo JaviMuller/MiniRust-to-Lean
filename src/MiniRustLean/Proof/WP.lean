@@ -38,7 +38,7 @@ theorem wp_eq {α : Type} (x : MachineM M α) (post : α → Oracle → Machine 
   simp only [MachineM.run', ReaderT.run, ExceptT.run, Id.run]
   rcases h : x o m with ⟨⟨⟩ | ⟨⟩, _⟩ <;>
     simp [h, WP.wp, WP.trans, PredTrans.pushArg, PredTrans.pushExceptT, ExceptT.run,
-      ReaderT.run, StateT.run, Id.run]
+      ReaderT.run, StateT.run]
 
 /-- A `Std.WP` triple about `MachineM` is a statement about its runs. -/
 theorem triple_iff {α : Type} (x : MachineM M α) (P : Oracle → Machine M → Prop)

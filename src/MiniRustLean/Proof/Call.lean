@@ -198,9 +198,12 @@ macro_rules
       have hnoheap := CallExit.junk_noHeap hjunk))
 
 /-- Close a summary's proof at the callee's return: the machine is the `CallExit` machine (the
-junk is the callee's allocations, all dead). -/
+junk is the callee's allocations, all dead). The target is first simplified as the machine was
+(`minirust_exec`: the same rules and hypotheses), so that the two match by `rfl`: during the steps
+`simp` never enters the target (`lazyLeads`). -/
 macro "minirust_return" : tactic => `(tactic| (
     first | refine Leads.here (M := BasicMemory) ?_ | refine Reaches.here (M := BasicMemory) ?_
+    try minirust_exec
     unfold CallExit
     refine ⟨_, _, _, ?_, rfl⟩
     first

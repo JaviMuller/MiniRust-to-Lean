@@ -322,6 +322,21 @@ dsimproc [minirust_unfold] reduceArrayReplicate (Array.replicate _ _) := fun e =
   let l ← mkListLit α (List.replicate n x)
   return .done (← mkAppM ``List.toArray #[l])
 
+/-- `n + a + b` with literals `a`, `b` (`n` anything) as `n + c`, `c = a + b`, so that additions of
+numerals to a term fold (`Nat.reduceAdd` folds only when both sides are numerals). The id of a new
+allocation is the length of the allocation list; when that list contains a variable `tail` (a loop
+invariant), the length is `tail.length + 4 + 1 + 1 + …`, one `+ 1` per allocation: in Kadane's
+loop every frame and pointer of an iteration carried a chain of ~60 additions. A simproc, not a
+lemma: a lemma with `no_index` numerals `OfNat.ofNat a` also matches non-numerals (for `Nat`,
+`OfNat.ofNat a` unifies with any term), so it would reassociate every addition. -/
+simproc [minirust_unfold] reduceNatAddLitAssoc ((_ : Nat) + _) := fun e => do
+  let_expr HAdd.hAdd _ _ _ _ lhs b ← e | return .continue
+  let some bv ← Nat.fromExpr? b | return .continue
+  let_expr HAdd.hAdd _ _ _ _ n a ← lhs | return .continue
+  let some av ← Nat.fromExpr? a | return .continue
+  let e' ← mkAppM ``HAdd.hAdd #[n, mkNatLit (av + bv)]
+  return .visit { expr := e', proof? := some (mkApp3 (mkConst ``Nat.add_assoc) n a b) }
+
 end MiniRust.Simprocs
 
 /-! ## Facts about oracle answers
@@ -618,6 +633,13 @@ def profileAppend (line : String) : IO Unit := do
       h.flush
     catch _ => pure ()
 
+/-- An `omega` question for the profile: printed if it is shallow, else only its depth. A deep
+question (e.g. about an oracle answer, whose predicate holds the whole memory) printed in full
+unfolds every shared subterm: exponential, and the printer never checks the heartbeat limit. -/
+def ppOmegaQuestion (p : Expr) (n : Nat) : MetaM String := do
+  if p.approxDepth > 16 then return s!"(depth {p.approxDepth})"
+  return ((← Meta.ppExpr p).pretty 100000 |>.take n).toString
+
 /-- Profile of the `omega` calls in one `minirust_exec` (`minirust.profileSteps`): calls that ran
 `omega`, how many succeeded, cache hits, nanoseconds in `omega`. Reset with `omegaFacts`. -/
 initialize omegaStats : ThreadRef (Nat × Nat × Nat × Nat) ← ThreadRef.new (0, 0, 0, 0)
@@ -668,7 +690,12 @@ def proveByOmegaShape (p : Expr) : MetaM (Option (Option Expr)) := do
   if let some r := (← omegaShapeMemo.get).get? closed then
     match r with
     | none => return some none
-    | some c => if (← getEnv).contains c then return some (some (apply c))
+    | some c =>
+      -- the constant must still be the theorem stored (see `memoProofUsable`)
+      if let some info := (← getEnv).find? c then
+        if info.type == closed then return some (some (apply c))
+  if minirust.traceOmega.get (← getOptions) then
+    profileAppend s!"MINIRUST_OMEGA_START (shape) {← ppOmegaQuestion closed 400}"
   -- proved in an empty local context: the closed statement alone, none of the proof's hypotheses
   let r ← withLCtx {} {} do
     let g ← mkFreshExprSyntheticOpaqueMVar closed
@@ -682,6 +709,18 @@ def proveByOmegaShape (p : Expr) : MetaM (Option (Option Expr)) := do
     catch _ => pure none
   omegaShapeMemo.modify (·.insert closed r)
   return some (r.map apply)
+
+/-- Whether a result of `omegaMemo` for the question `p` can be used: a failure always; a proof
+(an auxiliary theorem applied to the question's variables) if its constant exists and still states
+`p`. The memo outlives the elaboration of a declaration (it is global): in an editor, a theorem
+elaborated again creates its auxiliary theorems again, under the same names, for other questions;
+the name alone then gave a proof of another statement, which the kernel rejected. -/
+def memoProofUsable (p : Expr) : Option Expr → MetaM Bool
+  | none => pure true
+  | some pr => do
+    let some c := pr.getAppFn.constName? | return false
+    unless (← getEnv).contains c do return false
+    return (← instantiateMVars (← inferType pr)) == p
 
 /-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails. -/
 def proveByOmega (p : Expr) : MetaM (Option Expr) := do
@@ -700,18 +739,12 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
       let dt := (← IO.monoNanosNow) - t0
       if minirust.traceOmega.get (← getOptions) then
         IO.eprintln s!"OMEGA {dt / 1000000} ms (shape) n=0 ok={r.isSome} \
-          {(← Meta.ppExpr p).pretty 100000 |>.take 200}"
+          {← ppOmegaQuestion p 200}"
       omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
       return r
   let key := (p, ← factVars.mapM fun f => return (f.fvarId!, ← instantiateMVars (← inferType f)))
   if let some r := (← omegaMemo.get).get? key then
-    let env ← getEnv
-    let usable := match r with
-      | some pr => match pr.getAppFn.constName? with
-        | some c => env.contains c
-        | none => false
-      | none => true
-    if usable then
+    if ← memoProofUsable p r then
       omegaCache.modify (·.insert p r)
       omegaStats.modify fun (c, ok, h, t) => (c, ok, h + 1, t)
       return r
@@ -720,6 +753,10 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
     let ty ← instantiateMVars (← inferType f)
     let ty' := unfoldNumAbbrevs ty
     if ty' == ty then pure f else mkExpectedTypeHint f ty'
+  -- with `minirust.traceOmega`, the question before `omega` runs: a call that never ends is the
+  -- last `MINIRUST_OMEGA_START` line of the profile file
+  if minirust.traceOmega.get (← getOptions) then
+    profileAppend s!"MINIRUST_OMEGA_START n={factVars.size} {← ppOmegaQuestion p 400}"
   let g ← mkFreshExprSyntheticOpaqueMVar p
   let r ← try
     let some g' ← g.mvarId!.falseOrByContra | pure none
@@ -736,10 +773,10 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
   let dt := (← IO.monoNanosNow) - t0
   if dt ≥ 1000000000 then
     profileAppend s!"MINIRUST_OMEGA_SLOW {dt / 1000000} ms (facts {(tF - t0) / 1000000} ms) \
-      n={factVars.size} ok={r.isSome} {(← Meta.ppExpr p).pretty 100000 |>.take 300}"
+      n={factVars.size} ok={r.isSome} {← ppOmegaQuestion p 300}"
   if minirust.traceOmega.get (← getOptions) then
     IO.eprintln s!"OMEGA {dt / 1000000} ms (facts {(tF - t0) / 1000000} ms) n={factVars.size} \
-      ok={r.isSome} {(← Meta.ppExpr p).pretty 100000 |>.take 200}"
+      ok={r.isSome} {← ppOmegaQuestion p 200}"
   omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
   return r
 

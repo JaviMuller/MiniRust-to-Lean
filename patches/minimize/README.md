@@ -38,8 +38,9 @@ regression tests the fixes add (in `tooling/minimize/tests`) are part of the pat
 | `16-A5-2-slice-patterns` | (feature) slice patterns: `ConstantIndex` becomes an `Index` (from the end: the length minus the offset), `Subslice` a dereference of the first element's address at the subslice's type (with the remaining length for a slice) | not reported yet |
 | `17-M15-union-wide-ptr` | a wide pointer in a union (`MaybeUninit<&dyn Trait>`, `MaybeUninit<&[T]>`) loses its metadata when the union is copied: the union's chunks cover only the pointer's first 8 bytes | not reported yet |
 | `18-A5-3-custom-dst` | (feature) structs with an unsized last field become tuples with an unsized tail (field access, `size_of_val`, drops, `Rc<[T]>`, `Rc<str>`, `Cell<[T]>`, `array::IntoIter`); unsizing such a struct unsizes its tail (`struct_lockstep_tails_for_codegen`) | not reported yet (#258) |
+| `19-C4-deterministic-output` | (feature) the same program gives the same JSON: functions are translated in the order of their names and blocks in MIR order (fresh blocks, locals, vtables and globals get the same names every time), every map is written sorted by key; `MINIMIZE_FN_NAMES=<file>` writes each function's Rust name. A library function then has the same body in every program, up to the names of the functions and globals it refers to, which is what a summary proved once for every program needs (plan C4) | ours, not a bug |
 
-Patches 11-13, 15, 16 and 18 add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
+Patches 11-13, 15, 16, 18 and 19 add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
 `minimize` provides functions that have no MIR as MiniRust code built from existing operations
 and intrinsics, or translates MIR constructs it rejected, without spec changes. Their regression
 tests are in the patches too. Where the translation checks less than Miri:

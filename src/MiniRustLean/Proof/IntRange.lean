@@ -75,7 +75,7 @@ theorem IntType.can_represent_unsigned (n : Size) (i : Int) :
 /-- `can_represent` of a signed type of `n > 0` bytes: `-2^(8n)/2 ≤ i < 2^(8n)/2`. -/
 theorem IntType.can_represent_signed (n : Size) (hn : n ≠ 0) (i : Int) :
     IntType.can_represent ⟨.Signed, n⟩ i = true ↔ -(2 ^ (8 * n) / 2) ≤ i ∧ i < 2 ^ (8 * n) / 2 := by
-  simp only [IntType.can_represent, Int.inBounds_eq_fast, Int.inBoundsFast, hn, if_false,
+  simp only [IntType.can_represent, Int.inBounds_eq_fast, Int.inBoundsFast, hn, ite_false,
     Size.pow2Bits_eq, Size.bits, Bool.and_eq_true, decide_eq_true_eq, Nat.mul_comm n 8]
 
 theorem I8_iff_can_represent (i : Int) : I8 i ↔ IntType.can_represent ⟨.Signed, 1⟩ i = true := by
