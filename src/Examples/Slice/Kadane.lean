@@ -13,7 +13,7 @@ with the input slice rebuilt from any list `xs` (`Slice/KadaneMax.lean`).
 * Loop: `KadLoopInv … i` (generated from the machine at the loop header, fn 1, block 5) says
   that `cur` and `best` hold `kad xs[1..i)` and the iterator holds `i`; the variant is
   `xs.length - i` (`Ends.cycleEx`). `kad_loop_step` is one iteration: both calls of `max` are
-  applied through its summary `kadMax_summary` (`minirust_call`, expanded to name each call's dead
+  applied through its summary `kadMax_summary` (`minirust_call … as`, naming each call's dead
   allocations); `kad_loop_exit` is the exit, up to the print and the end of `main`. They are
   separate theorems so that each proof term stays small enough to check.
 * `kadane_run`: initialisation, the 79 steps to the loop header, then the loop rule; the program
@@ -908,9 +908,6 @@ theorem kad_loop_exit (xs : List ℤ)
   minirust_branches
   repeat (kad_still_running; minirust_step)
 
--- The unused-tactic linter misjudges the `<;> first | rfl | …` below, which runs on several goals:
--- it reports `try simp; done` as having no goals left, but the `RetSlot` goals need it.
-set_option linter.unusedTactic false in
 /-- One step of the loop rule from the header: an iteration (`i < xs.length`: both calls of `max`
 through `kadMax_summary`) reaches the header again with `KadLoopInv … (i + 1)`; at
 `i = xs.length` the run ends (`kad_loop_exit`). -/
@@ -1080,18 +1077,8 @@ theorem kad_loop_step (xs : List ℤ)
     minirust_step
     --PROBE
     repeat (kad_not_in_max; minirust_step)
-    minirust_split_allocs 3
-    apply Reaches.call
-    case summary =>
-      apply kadMax_summary o xs a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20 a_21 a_22 a_23 a_24 a_25 a_26 x (cur + x)
-        (by simp only [I64_iff]; omega) (by simp only [I64_iff]; omega) <;> first
-        | rfl
-        | (simp only [RetSlot, List.length_append, List.length_cons, List.length_nil]; try simp; done)
-        | assumption
-    intro _ hexit
-    unfold CallExit at hexit
-    obtain ⟨junk1, _, _, hjunk1, hm1⟩ := hexit
-    subst hm1
+    minirust_call (kadMax_summary o xs a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20 a_21 a_22 a_23 a_24 a_25 a_26 x (cur + x)
+        (by simp only [I64_iff]; omega) (by simp only [I64_iff]; omega)) entering 3 as junk1 hjunk1
     have hnoheap1 := CallExit.junk_noHeap hjunk1
     simp only [soloMachine, kadFnPtrs, kadGlobalPtrs, i64Arr, i64LE, List.map_cons, List.map_nil]
     -- bounds of the returned `max` (an atom for the `omega` simprocs): the load of the result
@@ -1101,18 +1088,8 @@ theorem kad_loop_step (xs : List ℤ)
     have hmx1 : max x (cur + x) < 9223372036854775808 := by
       omega
     repeat (kad_not_in_max; minirust_step)
-    minirust_split_allocs 3
-    apply Reaches.call
-    case summary =>
-      apply kadMax_summary o xs a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20 a_21 a_22 a_23 a_24 a_25 a_26 best (max x (cur + x))
-        (by simp only [I64_iff]; omega) (by simp only [I64_iff]; omega) <;> first
-        | rfl
-        | (simp only [RetSlot, List.length_append, List.length_cons, List.length_nil]; try simp; done)
-        | assumption
-    intro _ hexit
-    unfold CallExit at hexit
-    obtain ⟨junk2, _, _, hjunk2, hm2⟩ := hexit
-    subst hm2
+    minirust_call (kadMax_summary o xs a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20 a_21 a_22 a_23 a_24 a_25 a_26 best (max x (cur + x))
+        (by simp only [I64_iff]; omega) (by simp only [I64_iff]; omega)) entering 3 as junk2 hjunk2
     have hnoheap2 := CallExit.junk_noHeap hjunk2
     simp only [soloMachine, kadFnPtrs, kadGlobalPtrs, i64Arr, i64LE, List.map_cons, List.map_nil]
     have hmb0 : -9223372036854775808 ≤ max best (max x (cur + x)) := by

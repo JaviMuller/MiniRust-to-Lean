@@ -327,6 +327,14 @@ elab "minirust_exec" : tactic => withMainContext do
 def isStuck (tgt : Expr) : Bool :=
   (tgt.find? fun e => e.isConstOf ``MachineM.run' || e.isConstOf ``MachineM.bindK).isSome
 
+/-- Whether the machine of a `Leads`/`Reaches` goal runs a frame whose function is not known: the
+goal contains `cf.func` for a variable `cf`, which happens only when the top frame is
+`{ cf with … }` (a summary's caller `cf`, after the callee returned; a caller frame that is not
+running appears whole, `… :: cf :: callers`). No step of it can be executed symbolically, so
+`minirust_step` fails at once instead of simplifying the goal. -/
+def topFrameAbstract (tgt : Expr) : Bool :=
+  (tgt.find? fun e => e.isAppOfArity ``StackFrame.func 3 && (e.getArg! 2).isFVar).isSome
+
 /-- `minirust_exec` on `g`, and when that leaves the step stuck on control flow that depends on
 symbolic data: go back to the goal before the step, split cases on the condition of an `if` in
 the stuck goal (`dataIteCond?`, e.g. a stored comparison `Init (if b ≤ a then 1 else 0)` that a
@@ -392,6 +400,14 @@ def execSplit (depth : Nat) : TacticM Unit := do
   let gs ← execSplitCore g depth
   setGoals (gs ++ rest)
 
+/-- `minirust_exec`, except on a machine whose running frame is a variable (`topFrameAbstract`: a
+summary's caller after the callee returned), where it does nothing: there is no step to simplify,
+and simplifying the goal again only costs time (with thousands of hypotheses, a lot of it).
+`minirust_return` simplifies the exit itself. -/
+elab "minirust_exec_running" : tactic => withMainContext do
+  unless topFrameAbstract (← instantiateMVars (← getMainTarget)) do
+    evalTactic (← `(tactic| minirust_exec))
+
 /-- `minirust_exec` with case splits on symbolic data when a step is stuck (`execSplit`). -/
 elab "minirust_exec_split" : tactic => execSplit 8
 
@@ -437,7 +453,7 @@ macro "minirust_clean" : tactic => `(tactic| minirust_clear_loops)
 /-- `minirust_branches` without trying to close the goals (`minirust_close`). -/
 macro "minirust_branches_open" : tactic =>
   `(tactic| (all_goals (repeat (first | minirust_intro1 | refine ⟨?_, ?_⟩));
-             all_goals (minirust_gen_picks; minirust_clean; try minirust_exec)))
+             all_goals (minirust_gen_picks; minirust_clean; try minirust_exec_running)))
 
 /-- Close an impossible goal: by `omega` or `minirust_contra` from the hypotheses (also after
 introducing the target's binders, if it has any: without, `exfalso; omega` is what the first
@@ -604,6 +620,8 @@ frame is a variable at the end of a function summary (`Proof/Call.lean`), so tha
 `repeat' minirust_step` stops there. -/
 elab "minirust_step" : tactic => do
   let g :: rest ← getGoals | throwError "minirust_step: no goals"
+  if topFrameAbstract (← instantiateMVars (← g.getType)) then
+    throwError "minirust_step: the running frame is a variable (a summary's caller)"
   let before ← g.withContext do
     return (← getLCtx).foldl (init := ({} : Std.HashSet FVarId)) fun s d => s.insert d.fvarId
   setGoals [g]
@@ -688,9 +706,13 @@ After a segment, every goal left is proved as an auxiliary theorem whose stateme
 closed over its local context (a checkpoint), by the same procedure. A long execution then gives
 many small proof terms instead of one term nested under the binders of every step (the
 hypotheses and oracle answers each step introduces), which the kernel checks in time growing
-with the depth of that nesting. Goals on which a step fails are left open, as with `repeat'`; a
-goal whose statement cannot be closed (metavariables, `let` hypotheses) is continued in place. -/
-partial def runSegments (k : Nat) (g : MVarId) : TacticM (Array MVarId) := g.withContext do
+with the depth of that nesting. Goals on which a step fails get the tactic `fin`, if given, in
+their segment (e.g. `minirust_return` at the end of a function summary, so that the last segment
+closes too); otherwise, or where `fin` leaves goals, they are left open, as with `repeat'`, and
+the segments on their path are not checkpointed. A goal whose statement cannot be closed
+(metavariables, `let` hypotheses) is continued in place. -/
+partial def runSegments (k : Nat) (g : MVarId) (fin : Option Syntax := none) :
+    TacticM (Array MVarId) := g.withContext do
   let ty ← instantiateMVars (← g.getType)
   let lctx ← getLCtx
   let decls := lctx.foldl (init := #[]) fun acc d => if d.isImplementationDetail then acc else acc.push d
@@ -704,11 +726,23 @@ partial def runSegments (k : Nat) (g : MVarId) : TacticM (Array MVarId) := g.wit
       let (_, g') ← top.mvarId!.introNP fvars.size
       pure (g', some top)
     else pure (g, none)
-  let (goals, stuck) ← stepDepthFirst k g'
-  let mut stuck := stuck
+  let (goals, stuck0) ← stepDepthFirst k g'
+  let mut stuck := #[]
+  for gs in stuck0 do
+    match fin with
+    | none => stuck := stuck.push gs
+    | some tac =>
+      let s ← saveState
+      try
+        setGoals [gs]
+        evalTactic tac
+        stuck := stuck ++ (← getGoals).toArray
+      catch _ =>
+        s.restore
+        stuck := stuck.push gs
   -- the goals reached after `k` steps: each is a checkpoint
   for g'' in goals do
-    stuck := stuck ++ (← runSegments k g'')
+    stuck := stuck ++ (← runSegments k g'' fin)
   let some top := top? | return stuck
   if !stuck.isEmpty then
     -- unsolved goals: no theorem; the closed goal's proof stays in place
@@ -722,14 +756,19 @@ partial def runSegments (k : Nat) (g : MVarId) : TacticM (Array MVarId) := g.wit
   return stuck
 
 /-- `minirust_run k`: `repeat' minirust_step` with a checkpoint every `k` steps
-(`runSegments`); `minirust_run` uses `k = 24`. -/
-elab "minirust_run" k:(num)? : tactic => do
-  let k := k.map (·.getNat) |>.getD 24
+(`runSegments`); `minirust_run` uses `k = 24`. `minirust_run k then tac`: `tac` on every goal
+where the steps stop, inside its segment (`runSegments`' `fin`). -/
+def runSegmentsAll (k : Nat) (fin : Option Syntax) : TacticM Unit := do
   let gs ← getGoals
   let mut rest := #[]
   for g in gs do
-    rest := rest ++ (← runSegments k g)
+    rest := rest ++ (← runSegments k g fin)
   setGoals rest.toList
+
+elab "minirust_run" k:(num)? : tactic => runSegmentsAll (k.map (·.getNat) |>.getD 24) none
+
+@[inherit_doc runSegmentsAll]
+elab "minirust_run" k:num " then " fin:tacticSeq : tactic => runSegmentsAll k.getNat (some fin)
 
 -- Function summaries (`Proof/Call.lean`) --------------------------------------------------
 

@@ -820,3 +820,126 @@ prove the function only for the memories that driver produces. A whole-program t
 `drop_in_place`), i.e. plan C4's library summaries, and an init of about 90 functions; the
 summaries are what such a proof (or VerificationGym's entry function) composes with, by
 `minirust_call`. The drivers in `src/Examples/rust/` serve the run check (`interp` = `minirun`).
+
+## 2026-12-08: `minimize` output is deterministic (patch 19)
+
+Plan C4.0. **Choice:** `patches/minimize/19-C4-deterministic-output.patch` makes two exports of
+the same file byte-identical: functions are translated in the order of their `FnName`s, locals
+and blocks in index order, and the JSON dump sorts every map by key; `MINIMIZE_FN_NAMES=<file>`
+writes each function's Rust name. **Why:** upstream iterates over hash maps with a random seed, so
+the same library function (`Box::new`, `Range::next`) got different ids and block numbers from
+one export to the next, and from one program to the next. A summary proved about one export's
+body would not apply to the same function in another program. With patch 19 a library function
+has the same body in every program that uses it, up to the names it refers to, which C4.1
+abstracts. It is a feature of ours, not an upstream bug.
+
+## 2026-12-08: Library summaries hold in every program (plan C4.1)
+
+**Choice:** a library function is imported as a *bundle* (`minirust_library B from "lib.json"
+fn n [uses A, …]`, `Frontend/Function.lean`): the function and everything it calls, each body a
+template over a structure `B.Names` of the names it refers to (functions, globals, vtables). A
+summary is stated for any `prog : Program` and any `ns : B.Names`, under the hypothesis
+`B.Body prog ns` (one `FnIn prog ns.f (B.f ns)` per function: `prog` contains that body under
+that name) and `B.Ptrs fp ns` (each name has a function pointer, `FnAt`). A program instantiates
+it with `minirust_library_in`, which finds the names in the program and proves `B.Body` by `rfl`
+(checked by the kernel). **Why:** VerificationGym's translations are separate programs, each with
+its own copy of the library (Javier, PROVING-RUST.md point 2). A summary about one program's
+`prog.functions` would be proved again for every translation; a summary about a hypothesis per
+body is proved once. The hypotheses are what the proof uses anyway (the steps look up the callee
+by name, `List.lookup`, which the hypothesis rewrites), so the proofs are the same as for a fixed
+program. **General proof enabler** (not an optimisation): it changes which programs a theorem is
+about, not how fast it checks.
+
+## 2026-12-11: The allocation path as a chain of summaries (plan C4.2)
+
+**Choice:** `Box::<Node>::new` is proved by composing one summary per function on its allocation
+path, each applied by `minirust_call` (or `minirust_call_h` when the callee leaves a heap
+allocation live) in the proof of its caller: `alloc`, `NonNull::new`, `slice_from_raw_parts`,
+`Global::alloc_impl_runtime`, `Global::allocate`, `box_new_uninit`, `Box::<Node>::new`
+(`src/MiniRustLean/Library/`). A bundle that calls a summarised function names it with `uses`, so
+its proof sees that function's body only through the summary. **Why:** executing
+`box_new_uninit` whole (≈410 steps) grew the context to 2,500 hypotheses and took ≈30 minutes,
+and the end of such a run ran out of memory instantiating the proof term nested under every
+step's binders; the chain proves each link in 0.5-2.5 minutes. The summaries take the layouts of
+VerificationGym's nodes and `i64` buffers (alignment 8, any size in `(0, 2^62)`).
+
+A caller writes into the heap allocation a summarised call returned (the store of the boxed
+value) where the call's exit put it: at index `j` of the call's abstract `junk`, with the
+summary's postcondition as `junk[j]? = some …`. The steps reach it through
+`List.getElem_append_left`, `List.getElem?_append_left` and `List.set_append_left`, added as
+*local* `minirust_simps` in `Library/BoxNew.lean` (not to the global set, so no other proof
+changes), and `CallJunk.set_heap` carries the leak condition over the store. The index is written
+`pre.length + (j + n)` so that `Nat.add_sub_cancel_left` and `getElem_cons_succ` reach `junk`.
+**General proof enabler.** Alternative not taken: making the new allocation explicit in
+`CallExitH`'s list (`junk₁ ++ a :: junk₂`); the hypothesis form needs no change to `CallExitH`
+and composes the same way through every link.
+
+## 2026-12-11: Drop glue exits without a return slot (`CallExitZ`, plan C4.2)
+
+`minimize` lowers drop glue to calls of `drop_in_place::<T>` whose return place is a dangling
+zero-sized place (`⟨1, none⟩`, no allocation), and the shims call each other the same way. A
+summary of such a function cannot end in `CallExit`, which writes the result into a caller
+allocation `r` (`RetSlot`). `CallExitZ` (`Library/DropList.lean`) is the exit with no slot: the
+caller's allocations, then the call's dead junk. The list drop is proved by induction on the
+list with it; the freed nodes are `killAll pre ids`. General proof enabler; it moves to
+`Proof/CallHeap.lean` with `minirust_steps_to_top` and `minirust_call'` in the cleanup (A7).
+Alternative not taken: giving the drop summaries a fake slot (a zero-sized allocation), which
+would not match the machine.
+
+## 2026-12-11: Layout predicates are combinators over `Rep` (plan C5)
+
+A binding layout of VerificationGym (`docs/API.md` §8) is a tree of layouts; MiniRust-to-Lean
+cannot import VerificationGym's `Layout` (the dependency goes the other way). So
+`Proof/Layout.lean` gives one combinator per kind of layout over `Rep α := List Allocation → α →
+List Nat → Bytes → Prop` (bytes `bs` represent `v` in `allocs`, reading the allocations `ids`), and
+the adapter's entry lemma (C6) maps each `Layout` to its combinator. **Why:** one frame property
+(`Good`: a layout reads only its footprint) proved per combinator gives the frame lemmas for every
+layout; the footprint is also what the leak condition names. Integers use the spec's own
+`encodeInt`, so the predicate decodes as MiniRust does (the faithful-decoding obligation), with
+bridges (`encodeInt_i64`) to the byte forms symbolic execution produces. Field offsets are
+parameters (numbers from `minimize`'s layouts), because rustc reorders fields. Recursive
+structures are one combinator, `otree` over a generic `OTree` (payload, children), with a header
+predicate (nothing for `Box`, counts and borrow flag for `Rc`) and the parent's pointer passed to
+the payload (back links). Alternative not taken: one predicate per concrete type, as `ListAt`
+and `TreeAt` were; each would need its own frame lemmas.
+
+## 2026-12-12: `bindK_ok` and `bindK_error` are not `rfl` lemmas (kernel deep recursion)
+
+Summaries that read a `Layout` back from a callee's result (`layout_array`,
+`RawVecInner::deallocate`) elaborated, but the kernel rejected them ("deep recursion detected";
+with a higher `maxRecDepth` it ran out of memory). Bisecting the proof term with the kernel
+found the failing node: an `Eq.trans` of `simp` whose two halves meet only up to definitional
+unfolding, `bindK ((match … | some p => pure (p, ty) | _ => throwUB …).run' o m) k` against the
+body of `k`. `simp` had used `bindK_ok` as an `rfl` lemma (a definitional step, absent from the
+proof term), so the kernel had to check that equality alone. Its lazy unfolding unfolds the side
+of greater definitional height first, which is `MachineM.run'` in the continuation, not
+`bindK`. So it evaluated the rest of the step symbolically, through the place's discriminant and
+the decoding of the 64-variant `Alignment`, without reaching a syntactic match. Now both lemmas
+are proved by `bindK`'s equation lemmas (`Proof/Monad.lean`). `simp` uses them as rewrites:
+first the first computation rewrites to `(.ok a, m')`, a definitional step against a constructor
+that the kernel checks by evaluating one side, then the lemma applies with a proof. General proof
+enabler; its cost on the existing proofs is measured in the A/B run of step A6. Alternatives not
+taken: making `bindK` an `abbrev`, which the kernel would unfold eagerly, but which changes what
+`simp` and unification see everywhere; or making only the affected summaries use local non-`rfl`
+copies, which leaves the trap in every later proof.
+
+## 2026-12-12: One side-condition discharger for every call tactic; lookups by `omega`
+
+**Choice:** the side conditions of a summary applied at a call are discharged by one tactic,
+`minirust_call_side` (`Proof/Call.lean`), which `minirust_call`, `minirust_call … as junk hjunk`,
+`minirust_call_h` and the drop-glue `minirust_call'` all use. A module adds dischargers for its
+own predicates through the extension point `minirust_call_side_ext`, tried only after every base
+alternative fails (`Proof/Heap.lean`: `ListAt`, `BoxAddr`, `i64Bytes`; `Library/DropList.lean`:
+lookups through `killAll`). A lookup in an allocation list after calls, e.g. a callee's
+postcondition about the heap allocation it returned, is rewritten by `minirust_lookup`
+(`Proof/Lookup.lean`) through `++`, `::` and `set`, with `omega` deciding each step from the
+bounds in the context; `minirust_lookup_close h` closes such a goal from the callee's `h`.
+**Why:** each library module had grown its own copy of the call tactic with extra alternatives,
+and one copy's bug (`; try simp; done` parses as `; try (simp; done)`, so a failing alternative
+reported success and left its goal) had to be fixed in every copy. Proofs spelled out each lookup's
+index nested as the list is (`pre.length + ((junkL.length + (… + (j + 14)) …) + 13)`), which
+breaks whenever a caller's list changes shape. A summary's statement now asks only what its proof
+needs (`Global::allocate` and the `Box::new` chain no longer require the allocation `&Global`
+points to, which a zero-sized access never reads: `spec/mem/basic.md`, `check_ptr`). **General
+proof enabler.** Alternatives not taken: per-module macros (the former state), or one discharger
+that knows every library predicate (`Proof/Call.lean` would import the heap layer).

@@ -15,8 +15,8 @@ Trusted-base check (CLAUDE.md rule 3), run by `scripts/check_trusted.sh`:
 open Lean Meta Elab Command
 
 /-- The roots: the interpreter, the memory models it runs with (the `Memory` instances), and
-every theorem declared in a module under `Examples` or `MiniRustLean.Proof` (selected by module,
-since the proof layer's theorems live in the `MiniRust` namespace). -/
+every theorem declared in a module under `Examples`, `MiniRustLean.Proof` or `MiniRustLean.Library`
+(selected by module, since the proof layer's theorems live in the `MiniRust` namespace). -/
 def roots (env : Environment) : Array Name := Id.run do
   let mut rs : Array Name :=
     #[`MiniRust.interp, `MiniRust.basicMemory, `MiniRust.treeBorrowsMemory]
@@ -24,7 +24,8 @@ def roots (env : Environment) : Array Name := Id.run do
     if let .thmInfo _ := ci then
       let some idx := env.getModuleIdxFor? n | continue
       let mod := (env.header.moduleNames[idx.toNat]!).toString
-      if (mod.startsWith "Examples" || mod.startsWith "MiniRustLean.Proof") && !n.isInternal then
+      if (mod.startsWith "Examples" || mod.startsWith "MiniRustLean.Proof" ||
+          mod.startsWith "MiniRustLean.Library") && !n.isInternal then
         rs := rs.push n
   return rs.qsort (·.toString < ·.toString)
 

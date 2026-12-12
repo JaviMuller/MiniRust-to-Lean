@@ -134,9 +134,38 @@ def nameKind (e : Expr) : String :=
   let t := e.getAppFn.constName!.getPrefix
   if t == ``FnName then "f" else if t == ``GlobalName then "g" else "v"
 
+/-- Run a command given as source text. -/
+def runCommandSrc (src : String) : CommandElabM Unit := do
+  match Parser.runParserCategory (← getEnv) `command src with
+  | .ok stx => elabCommand stx
+  | .error e => throwError "minirust_library: generated command does not parse: {e}\n{src}"
+
+/-- The value of a definition that is a string or natural number literal. -/
+def litOf (n : Name) : CommandElabM Literal := do
+  let some v := (← getEnv).find? n >>= (·.value?) | throwError "missing {n}"
+  match v with
+  | .lit l => pure l
+  | e => match e.nat? <|> e.rawNatLit? with
+    | some k => pure (.natVal k)
+    | none => throwError "{n} is not a literal"
+
+/-- The value of a definition that is a list literal of strings. -/
+def stringsOf (n : Name) : CommandElabM (List String) := do
+  let some v := (← getEnv).find? n >>= (·.value?) | throwError "missing {n}"
+  let mut e := v
+  let mut out : Array String := #[]
+  while e.isAppOfArity ``List.cons 3 do
+    let .lit (.strVal s) := e.appFn!.appArg! | throwError "{n} is not a string list"
+    out := out.push s
+    e := e.appArg!
+  unless e.isAppOfArity ``List.nil 1 do throwError "{n} is not a list literal"
+  pure out.toList
+
 /-- The command behind `minirust_library`: the bundle `B` of function `root` of the program in
-`path` and of every function it calls (directly or not). -/
-def elabLibrary (id : Ident) (path : String) (root : Nat) : CommandElabM Unit := do
+`path` and of every function it calls (directly or not), except the closures of the bundles it
+`uses` (entered through their roots). -/
+def elabLibrary (id : Ident) (path : String) (root : Nat) (uses : Array Ident) :
+    CommandElabM Unit := do
   let prog ← readProgram path
   let file := (← getFileName)
   let dir := (System.FilePath.mk file).parent.getD "."
@@ -148,6 +177,17 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) : CommandElabM Unit :=
         | [n, s] => n.toNat?.map (·, s)
         | _ => none
     else pure []
+  -- the bundles used: their full names, short names and roots (in the same source program)
+  let mut subs : Array (Name × String × Nat) := #[]
+  for u in uses do
+    let X := (← liftCoreM <| realizeGlobalConstNoOverloadWithInfo
+      (mkIdent (u.getId ++ `Names))).getPrefix
+    let .strVal src ← litOf (X ++ `sourcePath) | throwError "{X}.sourcePath"
+    unless src == path do
+      throwError "minirust_library: {X} comes from {src}, not {path}: use bundles of one program"
+    let .natVal r ← litOf (X ++ `rootId) | throwError "{X}.rootId"
+    subs := subs.push (X, X.getString!, r)
+  let subOf (k : Nat) : Option (Name × String × Nat) := subs.find? (·.2.2 == k)
   -- the closure, in breadth-first order from the root; each function's names in order
   let mut order : Array Nat := #[root]
   let mut refsOf : Std.HashMap Nat (Array Expr) := {}
@@ -162,10 +202,11 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) : CommandElabM Unit :=
     refsOf := refsOf.insert k ns
     for e in ns do
       if nameKind e == "f" then
-        unless order.contains (nameId e) do order := order.push (nameId e)
+        unless order.contains (nameId e) || (subOf (nameId e)).isSome do
+          order := order.push (nameId e)
       else unless others.contains e do others := others.push e
   -- field names
-  let mut used : Std.HashSet String := {}
+  let mut used : Std.HashSet String := Std.HashSet.ofList (subs.toList.map (·.2.1))
   let mut fieldOf : Std.HashMap Nat String := {}
   for k in order do
     let base := rustIdent ((rustNames.lookup k).getD s!"fn_{k}")
@@ -173,32 +214,44 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) : CommandElabM Unit :=
     used := used.insert nm
     fieldOf := fieldOf.insert k nm
   let fieldOfName (e : Expr) : String :=
-    if nameKind e == "f" then fieldOf[nameId e]! else s!"{nameKind e}{nameId e}"
+    if nameKind e == "f" then
+      match subOf (nameId e) with
+      | some (_, short, _) => "@" ++ short
+      | none => fieldOf[nameId e]!
+    else s!"{nameKind e}{nameId e}"
   let B := (← getCurrNamespace) ++ id.getId
   let Bs := id.getId.toString
   -- `B.Names`
+  let subFields := subs.toList.map fun (X, short, r) =>
+    s!"  /-- the names of `{X}` (`{(rustNames.lookup r).getD s!"fn {r}"}` and what it calls) -/" ++
+      s!"\n  {short} : {X}.Names"
   let fnFields := order.toList.map fun k =>
     s!"  /-- `{(rustNames.lookup k).getD s!"fn {k}"}` -/\n  {fieldOf[k]!} : MiniRust.FnName"
   let otherFields := others.toList.map fun e =>
     let t := if nameKind e == "g" then "MiniRust.GlobalName" else "MiniRust.VTableName"
     s!"  {fieldOfName e} : {t}"
-  let namesSrc := s!"/-- The names, in one program, of `{Bs}`'s functions (and of the globals \
+  runCommandSrc (s!"/-- The names, in one program, of `{Bs}`'s functions (and of the globals \
     and vtables they refer to). -/\nstructure {Bs}.Names where\n" ++
-    "\n".intercalate (fnFields ++ otherFields)
-  let runCmd (src : String) : CommandElabM Unit := do
-    match Parser.runParserCategory (← getEnv) `command src with
-    | .ok stx => elabCommand stx
-    | .error e => throwError "minirust_library: generated command does not parse: {e}\n{src}"
-  runCmd namesSrc
+    "\n".intercalate (subFields ++ fnFields ++ otherFields))
   let namesTy := mkConst (B ++ `Names)
   let params : List (Name × Expr) := [(`ns, namesTy)]
+  -- the expression of a name in a template: `ns.field`, or `ns.A.root` for a used bundle `A`
+  let mut subRootField : Std.HashMap Nat String := {}
+  for (X, _, r) in subs do
+    let .strVal rf ← litOf (X ++ `rootField) | throwError "{X}.rootField"
+    subRootField := subRootField.insert r rf
+  let nameExpr (e : Expr) : Expr :=
+    match (if nameKind e == "f" then subOf (nameId e) else none) with
+    | some (X, short, r) =>
+      mkApp (mkConst (X ++ `Names ++ Name.mkSimple subRootField[r]!))
+        (mkApp (mkConst (B ++ `Names ++ Name.mkSimple short)) (mkBVar 0))
+    | none => mkApp (mkConst (B ++ `Names ++ Name.mkSimple (fieldOfName e))) (mkBVar 0)
   -- one template per function, its names replaced by `ns.field`
   for k in order do
     let some f := prog.functions.get? ⟨k⟩ | unreachable!
     let ns := refsOf[k]!
     let abst (e : Expr) : Expr := e.replace fun s =>
-      if ns.contains s then some (mkApp (mkConst (B ++ `Names ++ Name.mkSimple (fieldOfName s)))
-        (mkBVar 0)) else none
+      if ns.contains s then some (nameExpr s) else none
     let fb := B ++ Name.mkSimple fieldOf[k]!
     let mut bbEntries : List (Expr × Expr) := []
     for (bbName, b) in f.blocks do
@@ -231,53 +284,46 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) : CommandElabM Unit :=
     fld `start (mkConst ``BbName) (toExpr f.start)
     fld `implicit_writes (mkConst ``Bool) (toExpr f.implicit_writes)
     -- the fields this body refers to, in order (for `minirust_library_in`)
-    let refs := ns.toList.map fieldOfName
-    addDef (fb ++ `refs) (toTypeExpr (List String)) (toExpr refs)
+    addDef (fb ++ `refs) (toTypeExpr (List String)) (toExpr (ns.toList.map fieldOfName))
   addDef (B ++ `rootField) (mkConst ``String) (toExpr fieldOf[root]!)
+  addDef (B ++ `rootId) (mkConst ``Nat) (toExpr root)
+  addDef (B ++ `sourcePath) (mkConst ``String) (toExpr path)
   -- `B.Body prog ns`, `B.Ptrs fp ns`
+  let subBody := subs.toList.map fun (X, short, _) => s!"  {short} : {X}.Body prog ns.{short}"
   let bodyFields := order.toList.map fun k =>
     s!"  {fieldOf[k]!} : MiniRust.FnIn prog ns.{fieldOf[k]!} ({Bs}.{fieldOf[k]!} ns)"
-  runCmd (s!"/-- Program `prog` has `{Bs}`'s bodies under the names `ns`. -/\n\
+  runCommandSrc (s!"/-- Program `prog` has `{Bs}`'s bodies under the names `ns`. -/\n\
     structure {Bs}.Body (prog : MiniRust.Program) (ns : {Bs}.Names) : Prop where\n" ++
-    "\n".intercalate bodyFields)
+    "\n".intercalate (subBody ++ bodyFields))
+  let subPtrs := subs.toList.map fun (X, short, _) => s!"  {short} : {X}.Ptrs fp ns.{short}"
   let ptrFields := order.toList.map fun k =>
     s!"  {fieldOf[k]!} : ∃ p, MiniRust.FnAt fp ns.{fieldOf[k]!} p"
-  runCmd (s!"/-- Every function of `{Bs}` has a pointer in the function table `fp`. -/\n\
+  runCommandSrc (s!"/-- Every function of `{Bs}` has a pointer in the function table `fp`. -/\n\
     structure {Bs}.Ptrs (fp : MiniRust.Map MiniRust.FnName \
       (MiniRust.ThinPointer MiniRust.BasicProvenance)) (ns : {Bs}.Names) : Prop where\n" ++
-    "\n".intercalate ptrFields)
+    "\n".intercalate (subPtrs ++ ptrFields))
   logInfo m!"minirust_library {Bs}: function {root} of {path} and the {order.size - 1} \
-    functions it calls; fields: {", ".intercalate (order.toList.map (fieldOf[·]!))}"
+    functions it calls{if subs.isEmpty then "" else s!" besides {subs.toList.map (·.2.1)}"}; \
+    fields: {", ".intercalate (order.toList.map (fieldOf[·]!))}"
 
-/-- `minirust_library B from "file.json" fn N`: the bundle `B` of function `N` and the functions it
-calls (from the dump, with the Rust names from `file.names`, written by `minimize` with
-`MINIMIZE_FN_NAMES`): `B.Names`, one template `B.<name> : B.Names → Function` per function,
-`B.Body prog ns` (every body is in `prog` under its name) and `B.Ptrs fp ns` (every function has a
-pointer). Summaries of `B`'s functions take `ns`, `B.Body prog ns` and `B.Ptrs fp ns`. -/
-elab "minirust_library " id:ident " from " path:str " fn " k:num : command =>
-  elabLibrary id path.getString k.getNat
+/-- `minirust_library B from "file.json" fn N [uses A₁, …]`: the bundle `B` of function `N` and
+the functions it calls (from the dump, with the Rust names from `file.names`, written by
+`minimize` with `MINIMIZE_FN_NAMES`): `B.Names`, one template `B.<name> : B.Names → Function`
+per function, `B.Body prog ns` (every body is in `prog` under its name) and `B.Ptrs fp ns`
+(every function has a pointer). A bundle `Aᵢ` it uses (made from the same dump) is entered
+through its root only: its closure is not copied, `B.Names`, `B.Body`, `B.Ptrs` have a field
+`Aᵢ` holding `Aᵢ`'s, so that `B`'s summaries apply `Aᵢ`'s. -/
+syntax "minirust_library " ident " from " str " fn " num (" uses " ident,+)? : command
 
-/-- The command behind `minirust_library_in`. -/
-def elabLibraryIn (progId : Ident) (k : Nat) (bId : Ident) : CommandElabM Unit := do
-  let progName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo progId
-  let env ← getEnv
-  let B := (← getCurrNamespace) ++ bId.getId
-  let B ← if env.contains (B ++ `Names) then pure B else
-    pure ((← liftCoreM <| realizeGlobalConstNoOverloadWithInfo (mkIdent (bId.getId ++ `Names))).getPrefix)
-  let evalStr (n : Name) : CommandElabM String := liftTermElabM do
-    let some v := (← getEnv).find? n >>= (·.value?) | throwError "missing {n}"
-    let .lit (.strVal s) := v | throwError "{n} is not a string literal"
-    pure s
-  let evalStrs (n : Name) : CommandElabM (List String) := liftTermElabM do
-    let some v := (← getEnv).find? n >>= (·.value?) | throwError "missing {n}"
-    let mut e := v
-    let mut out : Array String := #[]
-    while e.isAppOfArity ``List.cons 3 do
-      let .lit (.strVal s) := e.appFn!.appArg! | throwError "{n} is not a string list"
-      out := out.push s
-      e := e.appArg!
-    unless e.isAppOfArity ``List.nil 1 do throwError "{n} is not a list literal"
-    pure out.toList
+elab_rules : command
+  | `(minirust_library $id from $path fn $k) => elabLibrary id path.getString k.getNat #[]
+  | `(minirust_library $id from $path fn $k uses $us,*) =>
+    elabLibrary id path.getString k.getNat us.getElems
+
+/-- The names and the `Body` proof of bundle `B` in program `prog`, with `B`'s root at
+function `k` of `prog`: follow the calls from `k`, matching each body's names (in the order of
+first occurrence) with the template's fields. -/
+partial def instBundle (progName B : Name) (k : Nat) : CommandElabM (Expr × Expr) := do
   let targetNames (id : Nat) : CommandElabM (Array Expr) := do
     let fnConst := progName ++ Name.mkSimple s!"fn_{id}"
     let some v := (← getEnv).find? fnConst >>= (·.value?)
@@ -288,17 +334,20 @@ def elabLibraryIn (progId : Ident) (k : Nat) (bId : Ident) : CommandElabM Unit :
           if let some w := (← getEnv).find? c >>= (·.value?) then return .visit w
       return .continue)
     pure (collectNames body)
-  let rootField ← evalStr (B ++ `rootField)
+  let .strVal rootField ← litOf (B ++ `rootField) | throwError "{B}.rootField"
+  let some info := getStructureInfo? (← getEnv) (B ++ `Names)
+    | throwError "{B}.Names is not a structure"
   let mut assign : Std.HashMap String Expr := {}
+  let mut subVals : Std.HashMap String (Expr × Expr) := {}
   assign := assign.insert rootField (toExpr (⟨k⟩ : FnName))
   let mut todo : Array (String × Nat) := #[(rootField, k)]
   let mut done : Std.HashSet String := {}
-  while h : todo.size > 0 do
-    let (fld, tid) := todo.back
+  while todo.size > 0 do
+    let (fld, tid) := todo.back!
     todo := todo.pop
     if done.contains fld then continue
     done := done.insert fld
-    let refs ← evalStrs (B ++ Name.mkSimple fld ++ `refs)
+    let refs ← stringsOf (B ++ Name.mkSimple fld ++ `refs)
     let tns ← targetNames tid
     unless refs.length == tns.size do
       throwError "minirust_library_in: function {tid} of {progName} refers to {tns.size} names, \
@@ -309,38 +358,53 @@ def elabLibraryIn (progId : Ident) (k : Nat) (bId : Ident) : CommandElabM Unit :
           throwError "minirust_library_in: {B}.{fld}'s name {r} is both {e'} and {e} in {progName}"
       | none =>
         assign := assign.insert r e
-        if nameKind e == "f" then todo := todo.push (r, nameId e)
-  let some info := getStructureInfo? (← getEnv) (B ++ `Names)
-    | throwError "{B}.Names is not a structure"
-  let fields := info.fieldNames
+        if r.startsWith "@" then
+          -- the root of a used bundle: its names and proof, recursively
+          let short := r.drop 1 |>.toString
+          let fty ← liftTermElabM <| Meta.inferType (mkConst (B ++ `Names ++ Name.mkSimple short))
+          let X := (fty.bindingBody!.getAppFn.constName!).getPrefix
+          subVals := subVals.insert short (← instBundle progName X (nameId e))
+        else if nameKind e == "f" then todo := todo.push (r, nameId e)
   let mut args : Array Expr := #[]
-  for f in fields do
-    match assign[f.toString]? with
-    | some e => args := args.push e
-    | none => throwError "minirust_library_in: no name found for {B}.Names.{f} in {progName}"
-  let nsName := progName ++ Name.mkSimple s!"{bId.getId.toString}_names"
-  addDef nsName (mkConst (B ++ `Names)) (mkAppN (mkConst (B ++ `Names ++ `mk)) args)
-  -- `B.Body prog ns` by `Eq.refl` per field: the kernel checks each lookup
+  for f in info.fieldNames do
+    match subVals[f.toString]?, assign[f.toString]? with
+    | some (v, _), _ => args := args.push v
+    | none, some e => args := args.push e
+    | none, none => throwError "minirust_library_in: no name for {B}.Names.{f} in {progName}"
+  let nsE := mkAppN (mkConst (B ++ `Names ++ `mk)) args
   let some binfo := getStructureInfo? (← getEnv) (B ++ `Body)
     | throwError "{B}.Body is not a structure"
-  let nsE := mkConst nsName
   let mut pfs : Array Expr := #[mkConst progName, nsE]
   for f in binfo.fieldNames do
-    let inst := mkApp (mkConst (B ++ f)) nsE
-    let someInst ← liftTermElabM <| Meta.mkAppM ``Option.some #[inst]
-    pfs := pfs.push (← liftTermElabM <| Meta.mkEqRefl someInst)
-  let bodyName := progName ++ Name.mkSimple s!"{bId.getId.toString}_body"
-  let type := mkApp2 (mkConst (B ++ `Body)) (mkConst progName) nsE
+    match subVals[f.toString]? with
+    | some (_, pf) => pfs := pfs.push pf
+    | none =>
+      let someInst ← liftTermElabM <| Meta.mkAppM ``Option.some #[mkApp (mkConst (B ++ f)) nsE]
+      pfs := pfs.push (← liftTermElabM <| Meta.mkEqRefl someInst)
+  return (nsE, mkAppN (mkConst (B ++ `Body ++ `mk)) pfs)
+
+/-- The command behind `minirust_library_in`. -/
+def elabLibraryIn (progId : Ident) (k : Nat) (bId : Ident) : CommandElabM Unit := do
+  let progName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo progId
+  let B := (← liftCoreM <| realizeGlobalConstNoOverloadWithInfo
+    (mkIdent (bId.getId ++ `Names))).getPrefix
+  let (nsE, pf) ← instBundle progName B k
+  let short := B.getString!
+  let nsName := progName ++ Name.mkSimple s!"{short}_names"
+  addDef nsName (mkConst (B ++ `Names)) nsE
+  let type := mkApp2 (mkConst (B ++ `Body)) (mkConst progName) (mkConst nsName)
   try
+    -- checked by the kernel: every lookup `prog.functions.get? n` reduces to the template
     liftCoreM <| addDecl <| .thmDecl
-      { name := bodyName, levelParams := [], type, value := mkAppN (mkConst (B ++ `Body ++ `mk)) pfs }
+      { name := progName ++ Name.mkSimple s!"{short}_body", levelParams := [], type, value := pf }
   catch e =>
     throwError "minirust_library_in: {progName} does not have {B}'s bodies under the names \
       found: {e.toMessageData}"
 
 /-- `minirust_library_in prog fn k is B`: `prog`'s function `k` is `B`'s root; define
 `prog.B_names : B.Names` (the names of `B`'s functions in `prog`, found by following the calls
-from `k`) and prove `prog.B_body : B.Body prog prog.B_names` (checked by the kernel). -/
+from `k`, into the bundles `B` uses) and prove `prog.B_body : B.Body prog prog.B_names`
+(checked by the kernel). -/
 elab "minirust_library_in " p:ident " fn " k:num " is " b:ident : command =>
   elabLibraryIn p k.getNat b
 

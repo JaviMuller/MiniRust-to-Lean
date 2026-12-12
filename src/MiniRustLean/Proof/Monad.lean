@@ -31,11 +31,20 @@ def bindK {σ β : Type} (r : Except Outcome α × σ) (k : α → σ → Except
   | (.ok a, m') => k a m'
   | (.error e, m') => (.error e, m')
 
+/-- `bindK` of a result. Proved by its equation lemma, not by `rfl`: `simp` uses an `rfl` lemma
+as a definitional step that leaves nothing in the proof term, and the kernel then has to check
+`bindK (r) k ≡ <k's body>` on its own, for an `r` that only reduces to `(.ok a, m')` (a `match`, a
+`pure`). The kernel unfolds the side of greater definitional height first (`MachineM.run'` in
+the continuation, not `bindK`), i.e. it evaluates the rest of the step symbolically, and runs
+out of stack ("deep recursion detected", seen after a `Layout` is read back from a summary's
+result). As a rewrite, `simp` first rewrites `r` to `(.ok a, m')` (the kernel checks that
+against a constructor, which is cheap) and then applies this lemma. -/
 @[simp] theorem bindK_ok {σ : Type} (a : α) (m' : σ) (k : α → σ → Except Outcome β × σ) :
-    bindK (.ok a, m') k = k a m' := rfl
+    bindK (.ok a, m') k = k a m' := (bindK.eq_1 (k := k) (a := a) (m' := m')).trans rfl
 
+/-- `bindK` of an error; not `rfl`, for the reason given at `bindK_ok`. -/
 @[simp] theorem bindK_error {σ : Type} (e : Outcome) (m' : σ) (k : α → σ → Except Outcome β × σ) :
-    bindK (.error e, m') k = (.error e, m') := rfl
+    bindK (.error e, m') k = (.error e, m') := (bindK.eq_2 (k := k) (e := e) (m' := m')).trans rfl
 
 @[simp] theorem bindK_ite {σ : Type} (c : Prop) [Decidable c] (r₁ r₂ : Except Outcome α × σ)
     (k : α → σ → Except Outcome β × σ) :

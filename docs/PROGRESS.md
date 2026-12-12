@@ -2,7 +2,34 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-08)
+## Current state (2026-12-11)
+
+On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
+- **Part C: C1-C3 done, C4 in progress** (`docs/PLAN-VG-SUPPORT.md` header table and C4.2).
+  Library summaries that hold in every program with the bodies (`src/MiniRustLean/Library/`,
+  bundles from `Library/rust/lib.rs` in `Library/Bundles.lean`):
+  - `Range<usize>::next` (`RangeNext.lean`);
+  - the allocation path as a chain of summaries: `alloc`, `NonNull::new`,
+    `slice_from_raw_parts`, `Global::alloc_impl_runtime`, `Global::allocate`, `box_new_uninit`,
+    then `Box::<Node>::new` (`boxNewNode_summary`, any value and any `next` that `Box` validity
+    accepts, `BoxTarget`); allocating calls end in `CallExitH` with the leak condition
+    (`Proof/CallHeap.lean`);
+  - `Option<Box<Node>>`'s `take`, `is_some`, `is_none`, `as_ref`, `as_mut` and the three `unwrap`s
+    (`Option.lean`), with the option at any offset of any allocation;
+  - `Global::deallocate` (`GlobalDealloc.lean`), `Box<Node>`'s `Drop::drop` (`BoxDrop.lean`) and
+    the drop of a whole list, by induction (`DropList.lean`);
+  - `Vec<i64>`'s `new`, `len`, `index`, `index_mut` (`Vec.lean`).
+  - `Option<Box<Tree>>::as_deref` and `Box::<Tree>::new` (`Tree.lean`).
+  Most proofs take 0.1-5 min; `Global::deallocate` 9 min, `Box::drop` 19 min (executed whole).
+- **No full rebuild and no A/B benchmark until A6** (Javier, 2026-12-11): only the library modules are built
+  after each change. The heavy examples have not been rebuilt since the `Proof/Tactic.lean`
+  changes (`minirust_step` stops at once on a summary's caller frame; `minirust_run k then tac`
+  closes goals inside their segment). An interleaved A/B run of every example proof
+  (`build/c4/ab/`) is a first measurement for then.
+- **Next:** C4: `vec![x; n]`, `Vec::push` (and its growth path), `Vec`'s drop, the tree drop (with C5's tree predicate); C5, C6; A5 items 4-7; A6 with the full rebuild, `check_trusted.sh`,
+  `check_constructs.sh` and the A/B comparison; A7.
+
+### Previous state (2026-12-08)
 
 On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
 - **Part C: C1-C3 done, C4 next** (`docs/PLAN-VG-SUPPORT.md` header table):

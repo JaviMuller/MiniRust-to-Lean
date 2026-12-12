@@ -178,4 +178,13 @@ def FnAt (fp : Map FnName (ThinPointer BasicProvenance)) (n : FnName)
       @decide (x.2 = p) (@instDecidableEqThinPointer (Prov (BasicMemory Unit Unit))
         Memory.decEqProvenance x.2 p)) fp = some (n, p)
 
+
+/-- `minirust_call`'s dischargers for heap data (`minirust_call_side_ext`): a list carried over to
+`allocs ++ …` (`ListAt.append`), a box's address range and the length of an `i64`'s bytes. -/
+macro_rules
+  | `(tactic| minirust_call_side_ext) => `(tactic| first
+      | (apply ListAt.append; assumption)
+      | (simp only [BoxAddr, i64Bytes_length, List.length_nil]; omega)
+      | (simp only [i64Bytes_length]; done))
+
 end MiniRust

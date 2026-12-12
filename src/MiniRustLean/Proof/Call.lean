@@ -125,6 +125,17 @@ theorem RetSlot.elim8 {pre : List Allocation} {r : Nat} {addr : Int} {align : Na
   match bs, hs, h1, h2 with
   | [b0, b1, b2, b3, b4, b5, b6, b7], _, h1, h2 => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, hr, h1, h2⟩
 
+/-- A 16-byte return place (`Option<usize>`, a pair of words), its bytes variables. -/
+theorem RetSlot.elim16 {pre : List Allocation} {r : Nat} {addr : Int} {align : Nat}
+    (h : RetSlot pre r addr 16 align) :
+    ∃ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15, r < pre.length ∧
+      pre[r]? = some ⟨#[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15], addr, align, .Stack, true, ()⟩ ∧
+      ∀ hr : r < pre.length, pre[r] = ⟨#[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15], addr, align, .Stack, true, ()⟩ := by
+  obtain ⟨bs, hs, hr, h1, h2⟩ := h.elim_bytes
+  match bs, hs, h1, h2 with
+  | [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15], _, h1, h2 =>
+    exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hr, h1, h2⟩
+
 /-- The machine after a callee returned to its caller `cf` (now in block `nb`): allocation `r` of
 the caller's allocations `pre` (the return place) holds `bytes`, every allocation the call made
 (`junk`) is dead, and the output is `stdout`. The memory accesses of the last step and the
@@ -164,6 +175,56 @@ theorem CallExit.junk_noHeap {junk : List Allocation}
   rw [(h a ha).1] at hl
   exact absurd hl Bool.false_ne_true
 
+/-- A lookup in a prefix: how a hypothesis about one of the caller's allocations (e.g. the global
+`&Global` points to) carries over to the callee's argument `pre ++ …`. -/
+theorem getElem?_append_of_some {α : Type _} {l₁ l₂ : List α} {i : Nat} {a : α}
+    (h : l₁[i]? = some a) : (l₁ ++ l₂)[i]? = some a := by
+  rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp h).1, h]
+
+/-- A lookup past a prefix whose length is a summand of the index: an allocation made after a
+callee's `junk` (the caller's allocations nest as `l₁ ++ (… :: junk ++ …)`). -/
+theorem getElem?_append_length_add {α : Type _} (l₁ l₂ : List α) (i : Nat) :
+    (l₁ ++ l₂)[l₁.length + i]? = l₂[i]? := by
+  rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
+
+/-- A lookup through a `set` of another index: an allocation that an earlier callee did not
+write. -/
+theorem getElem?_set_of_ne_some {α} {l : List α} {i j : Nat} {a b : α} (hij : j ≠ i)
+    (h : l[i]? = some a) : (l.set j b)[i]? = some a := by
+  rw [List.getElem?_set_ne hij]; exact h
+
+/-- Extension point of `minirust_call_side`: a module adds dischargers for its own side
+conditions with `macro_rules | `(tactic| minirust_call_side_ext) => …`. They run only after every
+alternative of `minirust_call_side` fails. -/
+syntax "minirust_call_side_ext" : tactic
+macro_rules
+  | `(tactic| minirust_call_side_ext) => `(tactic| fail "minirust_call: side condition left")
+
+/-- The side conditions of a summary applied at a call (`minirust_call`, `minirust_call_h`), in
+order: by unification; the caller's return slot (`RetSlot`) found among the appended allocations;
+a hypothesis; a hypothesis about one of `pre`'s allocations, carried over to `pre ++ …`; a linear
+fact; a `u64Bytes` argument against the literal bytes the machine holds; an allocation (or the
+return slot) made after a callee's `junk`; an allocation through earlier callees' `set`s of
+other slots; then the modules' extensions (`minirust_call_side_ext`). -/
+syntax "minirust_call_side" : tactic
+macro_rules
+  | `(tactic| minirust_call_side) => `(tactic| first
+      | rfl
+      | (simp only [RetSlot, List.getElem?_append_left, List.getElem?_append_right,
+          List.length_append, List.length_cons, List.length_nil]; (try simp); done)
+      | assumption
+      | (apply getElem?_append_of_some; assumption)
+      | omega
+      | (simp [u64Bytes]; done)
+      | (simp only [RetSlot, getElem?_append_length_add, List.getElem?_cons_succ,
+          List.getElem?_cons_zero]
+         first | rfl | (simp [u64Bytes]; done))
+      | (repeat (first
+          | apply getElem?_append_of_some
+          | (apply getElem?_set_of_ne_some (by omega)))
+         assumption)
+      | minirust_call_side_ext)
+
 /-- **Call rule.** `minirust_call h entering k`, on a `Leads` goal right after a `Call` step (the
 callee's frame is on top, its `k` entry allocations are the last ones): apply the summary `h`
 (applied to the arguments that the machine does not determine, e.g. the argument values and the
@@ -180,22 +241,30 @@ machine's definitions that `minirust_step` cannot see through (e.g. a named func
 table) must be unfolded after it (`simp only [soloMachine, …]`). -/
 syntax "minirust_call " term " entering " num : tactic
 
+/-- `minirust_call h entering k as junk hjunk`: `minirust_call`, naming the callee's junk and the
+fact that it is dead. -/
+syntax "minirust_call " term " entering " num " as " ident ident : tactic
+
 macro_rules
   | `(tactic| minirust_call $h entering $k) => `(tactic| (
       minirust_split_allocs $k
       first | apply Leads.call | apply Reaches.call
       case summary =>
-        apply $h <;> first
-          | rfl
-          | (simp only [RetSlot, List.getElem?_append_left, List.getElem?_append_right,
-              List.length_append, List.length_cons, List.length_nil]; try simp; done)
-          | assumption
-          | omega
+        apply $h <;> minirust_call_side
       intro _ hexit
       unfold CallExit at hexit
       obtain ⟨junk, _, _, hjunk, hm⟩ := hexit
       subst hm
       have hnoheap := CallExit.junk_noHeap hjunk))
+  | `(tactic| minirust_call $h entering $k as $jn $hjn) => `(tactic| (
+      minirust_split_allocs $k
+      first | apply Leads.call | apply Reaches.call
+      case summary =>
+        apply $h <;> minirust_call_side
+      intro _ hexit
+      unfold CallExit at hexit
+      obtain ⟨$jn, _, _, $hjn, hm⟩ := hexit
+      subst hm))
 
 /-- Close a summary's proof at the callee's return: the machine is the `CallExit` machine (the
 junk is the callee's allocations, all dead). The target is first simplified as the machine was
