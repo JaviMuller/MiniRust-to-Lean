@@ -511,31 +511,35 @@ again by every step. -/
 initialize omegaMemo : IO.Ref (Std.HashMap (Expr × Array (FVarId × Expr)) (Option Expr)) ←
   IO.mkRef {}
 
-/-- Whether `omega` may say something about `e`: it mentions a variable of type `Int` or `Nat`
-(an oracle answer, a loop counter) or the length of a list that mentions a variable (`xs`, or
-`xs.flatMap i64LE`: the bounds check of `a[0]` asks only `8 ≤ (xs.flatMap i64LE).length`). Other terms with free
-variables (e.g. lists of allocations that mention addresses) are skipped: `omega` would fail on
-them, twice per comparison. -/
+/-- `Int`, `Nat` or one of the spec's abbreviations of them (`Address`, `Size`, `Offset`, `Align`):
+a type `omega` reasons about once `unfoldNumAbbrevs` has restated it. -/
+def isNumType (t : Expr) : Bool :=
+  t.isConstOf ``Int || t.isConstOf ``Nat || t.isConstOf ``MiniRust.Address ||
+    t.isConstOf ``MiniRust.Size || t.isConstOf ``MiniRust.Offset || t.isConstOf ``MiniRust.Align
+
+/-- Whether `omega` may say something about `e`: it mentions a variable of a numeric type
+(`isNumType`: an oracle answer, a loop counter, an address) or the length of a list that mentions
+a variable (`xs`, or `xs.flatMap i64LE`: the bounds check of `a[0]` asks only
+`8 ≤ (xs.flatMap i64LE).length`). Other terms with free variables (e.g. lists of allocations that
+mention addresses) are skipped: `omega` would fail on them, twice per comparison. -/
 def omegaRelevant (e : Expr) : MetaM Bool := do
   let lctx ← getLCtx
   return (e.find? fun s =>
     match s with
     | .fvar id => match lctx.find? id with
-      | some d => d.type.isConstOf ``Int || d.type.isConstOf ``Nat
+      | some d => isNumType d.type
       | none => false
     | _ => s.isAppOfArity ``List.length 2 && s.appArg!.hasFVar).isSome
 
-/-- Is `ty` a fact `omega` can use: `=`, `≠`, `≤`, `<`, `≥`, `>` over `Int` or `Nat`, possibly
-negated. (Other hypotheses, e.g. `noOverlap … = true` about allocation arrays, only cost `omega`
-preprocessing time.) -/
+/-- Is `ty` a fact `omega` can use: `=`, `≠`, `≤`, `<`, `≥`, `>` over a numeric type
+(`isNumType`), possibly negated. (Other hypotheses, e.g. `noOverlap … = true` about allocation
+arrays, only cost `omega` preprocessing time.) -/
 def isArithFact (ty : Expr) : Bool :=
   let ty := ty.consumeMData
   let ty := if ty.isAppOfArity ``Not 1 then ty.appArg!.consumeMData else ty
-  let numTy (t : Expr) : Bool := t.isConstOf ``Int || t.isConstOf ``Nat ||
-    t.isConstOf ``MiniRust.Address || t.isConstOf ``MiniRust.Size || t.isConstOf ``MiniRust.Offset
-  if ty.isAppOfArity ``Eq 3 || ty.isAppOfArity ``Ne 3 then numTy ty.getAppArgs[0]!
+  if ty.isAppOfArity ``Eq 3 || ty.isAppOfArity ``Ne 3 then isNumType ty.getAppArgs[0]!
   else if ty.isAppOfArity ``LE.le 4 || ty.isAppOfArity ``LT.lt 4 || ty.isAppOfArity ``GE.ge 4 ||
-      ty.isAppOfArity ``GT.gt 4 then numTy ty.getAppArgs[0]!
+      ty.isAppOfArity ``GT.gt 4 then isNumType ty.getAppArgs[0]!
   else false
 
 /-- An arithmetic fact (`isArithFact`: `=`, `≠`, `≤`, `<`, `≥`, `>` over `Int`/`Nat`, possibly
@@ -722,8 +726,8 @@ def memoProofUsable (p : Expr) : Option Expr → MetaM Bool
     unless (← getEnv).contains c do return false
     return (← instantiateMVars (← inferType pr)) == p
 
-/-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails. -/
-def proveByOmega (p : Expr) : MetaM (Option Expr) := do
+/-- `proveByOmega` on a question already over `Int`/`Nat`. -/
+private def proveByOmegaCore (p : Expr) : MetaM (Option Expr) := do
   let lctx ← getLCtx
   if (← omegaFacts.get).isEmpty then return none
   unless ← omegaRelevant p do return none
@@ -779,6 +783,16 @@ def proveByOmega (p : Expr) : MetaM (Option Expr) := do
       ok={r.isSome} {← ppOmegaQuestion p 200}"
   omegaStats.modify fun (c, ok, h, t) => (c + 1, ok + (if r.isSome then 1 else 0), h, t + dt)
   return r
+
+/-- Prove the proposition `p` with `omega` from the facts in `omegaFacts`; `none` if it fails.
+The spec's abbreviations (`Address`, `Size`, …) are restated over `Int`/`Nat` first
+(`unfoldNumAbbrevs`): `omega` recognises `=` and `<` by their type, so `max a 0 = a` at type
+`Address` (a simproc's question about a decoded address) was not a problem it saw at all. -/
+def proveByOmega (p : Expr) : MetaM (Option Expr) := do
+  let p' := unfoldNumAbbrevs p
+  if p' == p then return ← proveByOmegaCore p
+  let some h ← proveByOmegaCore p' | return none
+  return some (← mkExpectedTypeHint h p)
 
 /-- `x % n = x` for an integer literal `n > 0` when `0 ≤ x < n` follows from the hypotheses by
 `omega` (pointer arithmetic modulo `2 ^ 64` on addresses that are known to be in range). -/

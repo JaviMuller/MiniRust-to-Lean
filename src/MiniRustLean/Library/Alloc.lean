@@ -48,7 +48,7 @@ theorem alloc_summary (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPo
       raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ kh ah, k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? =
               some ⟨Array.replicate sz.toNat .Uninit, ah, 8, .Heap, true, ()⟩)

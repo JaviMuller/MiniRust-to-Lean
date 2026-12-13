@@ -2,7 +2,6 @@ import MiniRustLean.Library.GrowImpl
 import MiniRustLean.Library.GrowHelpers
 import MiniRustLean.Library.VecDrop
 import MiniRustLean.Library.GlobalAlloc
-import MiniRustLean.Proof.Lookup
 
 /-!
 # `RawVecInner::finish_grow`, in every program
@@ -61,7 +60,7 @@ theorem finishGrow_summary (o : Oracle) (prog : Program)
       dl.length % 8 = 0 → BoxAddr ax (dl.length + 16 + dr.length) → kx ≠ r → kx ≠ kb →
       pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → (db.length : Int) = 8 * cap →
       BoxAddr ab db.length →
-      Reaches o (fun m => ∃ kn an, k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + 8 * n < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + 8 * n < 18446744073709551616) ∧
           CallExitH prog gp fp vp (pre.set kb ⟨db.toArray, ab, 8, .Heap, false, ()⟩) r raddr 8
             ((u64Bytes 0).toList ++ ptrBytes kn an ++ (u64Bytes (8 * n)).toList).toArray [kn]
             (fun allocs => allocs[kn]? = some
@@ -140,12 +139,7 @@ theorem finishGrow_summary (o : Oracle) (prog : Program)
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>
-    simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj
-    simp only [CallJunk.append_iff, CallJunk.cons_iff, CallJunk.nil, List.length_set]
-    simp only [true_and, and_true, reduceCtorEq, false_and, or_false]
-    and_intros <;> first
-      | exact CallJunk.of_dead ‹_›
-      | exact CallJunk.of_eq hcj (by omega)
+    minirust_call_junk hcj
   case post => minirust_lookup_close hpost
 
 end MiniRust.Library

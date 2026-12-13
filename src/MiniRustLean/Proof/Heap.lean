@@ -21,6 +21,9 @@ variable, and a predicate says that a list (or tree) of any length (or shape) is
   where a `Box<Node>` may point). The allocations are listed so that a frame condition can say
   which allocations a function must not change (`ListAt.set`: any other allocation may change).
   `ListAt.append`: the allocations a callee pushes do not disturb it.
+* `treeBytes v pl pr`, `TreeAt allocs p t ids`: the same for the binary tree `t : BinTree` of
+  `struct Tree { val: i64, left: Option<Box<Tree>>, right: Option<Box<Tree>> }` (24 bytes), its
+  nodes `ids` in preorder.
 * `FnAt fp n p`: function `n` is at pointer `p` in the function-pointer table `fp`, in the two
   forms in which a call step looks it up. A summary takes these facts instead of the program's
   whole table, so that it does not depend on the order or the number of functions.
@@ -166,6 +169,60 @@ theorem ListAt.heap {allocs : List Allocation} :
   | some _, [], _, h => h.elim
   | some _, _ :: _, [], h => h.elim
 
+/-! ## Binary trees -/
+
+/-- A binary tree of `i64` values. -/
+inductive BinTree where
+  | empty : BinTree
+  | node (v : Int) (l r : BinTree) : BinTree
+
+/-- The 24 bytes of `struct Tree { val: i64, left: Option<Box<Tree>>, right: Option<Box<Tree>> }`
+with value `v` and children `pl`, `pr` (rustc lays out `val` at offset 0, `left` at 8, `right` at
+16). -/
+def treeBytes (v : Int) (pl pr : Option (Nat × Int)) : List (AbstractByte BasicProvenance) :=
+  i64Bytes v ++ optPtrBytes pl ++ optPtrBytes pr
+
+theorem treeBytes_length (v : Int) (pl pr : Option (Nat × Int)) :
+    (treeBytes v pl pr).length = 24 := by
+  simp only [treeBytes, List.length_append, i64Bytes_length, optPtrBytes_length]
+
+/-- **The tree `t` is stored at `p`** in `allocs`, with its nodes `ids` in preorder (the node,
+then the left subtree's, then the right subtree's): `p` is null and `t` empty, or `p` points to
+the start of the live heap allocation `k`, a node (`treeBytes`) with value `v` (an `i64`) whose
+children hold the subtrees. -/
+def TreeAt (allocs : List Allocation) : Option (Nat × Int) → BinTree → List Nat → Prop
+  | none, .empty, ids => ids = []
+  | some (k, a), .node v l r, ids => ∃ pl pr il ir, ids = k :: (il ++ ir) ∧
+      allocs[k]? = some ⟨(treeBytes v pl pr).toArray, a, 8, .Heap, true, ()⟩ ∧ BoxAddr a 24 ∧
+      I64 v ∧ TreeAt allocs pl l il ∧ TreeAt allocs pr r ir
+  | _, _, _ => False
+
+/-- Allocations pushed after the tree's do not disturb it. -/
+theorem TreeAt.append {allocs : List Allocation} (L : List Allocation) :
+    ∀ {p : Option (Nat × Int)} {t : BinTree} {ids : List Nat},
+      TreeAt allocs p t ids → TreeAt (allocs ++ L) p t ids
+  | none, .empty, _, h => h
+  | some (k, a), .node v l r, _, ⟨pl, pr, il, ir, hids, hn, ha, hv, hl, hr⟩ => by
+    refine ⟨pl, pr, il, ir, hids, ?_, ha, hv, TreeAt.append L hl, TreeAt.append L hr⟩
+    rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp hn).1]; exact hn
+  | none, .node _ _ _, _, h => h.elim
+  | some _, .empty, _, h => h.elim
+
+/-- The nodes of a tree are allocations. -/
+theorem TreeAt.lt {allocs : List Allocation} :
+    ∀ {p : Option (Nat × Int)} {t : BinTree} {ids : List Nat},
+      TreeAt allocs p t ids → ∀ k ∈ ids, k < allocs.length
+  | none, .empty, _, h => by subst h; simp
+  | some (k, a), .node v l r, _, ⟨pl, pr, il, ir, hids, hn, _, _, hl, hr⟩ => by
+    subst hids; intro j hj
+    simp only [List.mem_cons, List.mem_append] at hj
+    rcases hj with rfl | hj | hj
+    · exact (List.getElem?_eq_some_iff.mp hn).1
+    · exact TreeAt.lt hl j hj
+    · exact TreeAt.lt hr j hj
+  | none, .node _ _ _, _, h => h.elim
+  | some _, .empty, _, h => h.elim
+
 /-! ## Function pointers -/
 
 /-- Function `n` is at pointer `p` in the function-pointer table `fp`: both lookups a call
@@ -179,11 +236,13 @@ def FnAt (fp : Map FnName (ThinPointer BasicProvenance)) (n : FnName)
         Memory.decEqProvenance x.2 p)) fp = some (n, p)
 
 
-/-- `minirust_call`'s dischargers for heap data (`minirust_call_side_ext`): a list carried over to
-`allocs ++ …` (`ListAt.append`), a box's address range and the length of an `i64`'s bytes. -/
+/-- `minirust_call`'s dischargers for heap data (`minirust_call_side_ext`): a list or a tree
+carried over to `allocs ++ …` (`ListAt.append`, `TreeAt.append`), a box's address range and the
+length of an `i64`'s bytes. -/
 macro_rules
   | `(tactic| minirust_call_side_ext) => `(tactic| first
       | (apply ListAt.append; assumption)
+      | (apply TreeAt.append; assumption)
       | (simp only [BoxAddr, i64Bytes_length, List.length_nil]; omega)
       | (simp only [i64Bytes_length]; done))
 

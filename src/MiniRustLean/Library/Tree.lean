@@ -5,12 +5,11 @@ import MiniRustLean.Library.BoxNew
 # Binary trees of `Box<Tree>`: `as_deref` and `Box::<Tree>::new`, in every program
 
 `struct Tree { val: i64, left: Option<Box<Tree>>, right: Option<Box<Tree>> }` (24 bytes,
-`treeBytes`), the second node layout of VerificationGym's translations.
+`treeBytes`, `Proof/Heap.lean`), the second node layout of VerificationGym's translations.
 `Option::<Box<Tree>>::as_deref` (through `as_ref`, `map` and `Box::deref`) returns the same
 pointer as an `Option<&Tree>`; `Box::<Tree>::new` is `Box::<Node>::new`'s proof for a 24-byte node
 with two children (`BoxTarget24`: what `Box` validity asks of each).
-The drop of a tree waits for a tree predicate in the proof layer (plan C5): `TreeAt` is still
-local to `Examples/Heap/BstSearch.lean`.
+The drop of a tree is in `Library/DropTree.lean`.
 -/
 
 namespace MiniRust.Library
@@ -19,8 +18,7 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-attribute [local minirust_simps] List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length
+open scoped MiniRust.Simps.Sublist
 
 /-- `p` is null or points to a live allocation of 24 bytes (a `Tree` node), aligned, that `Box`
 and `&Tree` validity accept. -/
@@ -93,13 +91,8 @@ theorem optionAsDerefTree_summary (o : Oracle) (prog : Program)
       List.replicate_succ, List.replicate_zero] at hX hX' ⊢
     minirust_run 24 then minirust_return
 
-/-- The 24 bytes of `struct Tree { val: i64, left: Option<Box<Tree>>, right: Option<Box<Tree>> }`. -/
-def treeBytes (v : Int) (pl pr : Option (Nat × Int)) : List (AbstractByte BasicProvenance) :=
-  i64Bytes v ++ optPtrBytes pl ++ optPtrBytes pr
-
 section
-attribute [local minirust_simps] List.getElem_append_left List.getElem?_append_left
-  List.set_append_left
+open scoped MiniRust.Simps.Prefix
 
 -- `Box::<Tree>::new(x)`: `box_new_uninit`, then the store of `x`.
 minirust_library BoxNewTree from "rust/lib.json" fn 15 uses BoxNewUninit
@@ -131,7 +124,7 @@ theorem boxNewTree_summary (o : Oracle) (prog : Program)
       raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 24 < 18446744073709551616 →
-      Reaches o (fun m => ∃ kh ah, k ≤ kh ∧ BoxAddr ah 24 ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ BoxAddr ah 24 ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? =
               some ⟨(treeBytes v pl pr).toArray, ah, 8, .Heap, true, ()⟩)
@@ -174,8 +167,8 @@ theorem boxNewTree_summary (o : Oracle) (prog : Program)
     obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     obtain ⟨j, rfl⟩ : ∃ j, kh = pre.length + (j + 6) :=
       ⟨kh - (pre.length + 6), by omega⟩
-    rw [getElem?_append_of_eq (j := j)
-      (by simp only [List.length_append, List.length_set, List.length_cons, List.length_nil]; omega)] at hpost
+    minirust_lookup at hpost
+    replace hpost : junk[j]? = some _ := getElem?_of_index_eq hpost (by omega)
     simp only [Int.reduceToNat, Array.replicate, List.replicate_succ, List.replicate_zero] at hpost
     have hjl : j < junk.length := (List.getElem?_eq_some_iff.mp hpost).1
     have hJ' := fun hh : j < junk.length => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hpost)
@@ -189,14 +182,10 @@ theorem boxNewTree_summary (o : Oracle) (prog : Program)
       simp only [CallJunk.cons_iff, CallJunk.append_iff, true_and, and_true, reduceCtorEq,
         false_and, or_false]
       refine ⟨CallJunk.set_heap ?_ rfl (by simp only [List.mem_singleton]; omega), ?_⟩
-      · convert hcj using 2
-        simp only [List.length_append, List.length_cons, List.length_nil]
+      · exact CallJunk.of_eq hcj (by minirust_lookup_disch)
       · apply CallJunk.of_dead; simp
-    · -- the new node
-      show (_ ++ _)[_]? = _
-      rw [getElem?_append_of_eq (j := j + 6) (by simp)]
-      simp only [List.getElem?_cons_succ]
-      rw [List.getElem?_append_left (by simp; omega), List.getElem?_set_self hjl]
+    · -- the new node: the bytes the store wrote into it
+      minirust_lookup
       simp only [signed64_emod_emod]
 end
 

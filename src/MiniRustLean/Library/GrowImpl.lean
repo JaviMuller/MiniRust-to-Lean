@@ -54,7 +54,7 @@ theorem reallocNonnull_summary (o : Oracle) (prog : Program)
       x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
       x2 % 8 = 0 → 0 < x2 → x2 + 16 < 18446744073709551616 →
       x3 % 8 = 0 → 0 < x3 → x3 + 8 < 18446744073709551616 →
-      Reaches o (fun m => ∃ kn an, k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes kn an).toArray [kn]
             (fun allocs => allocs[kn]? = some
@@ -94,15 +94,9 @@ theorem reallocNonnull_summary (o : Oracle) (prog : Program)
   unfold CallExitH
   refine ⟨_, _, _, ?_, ?_, rfl⟩
   · -- the leak condition: this frame's locals are dead, `__rust_realloc`'s junk as it left it
-    simp only [CallJunk.cons_iff, true_and, and_true, reduceCtorEq, false_and, or_false]
-    convert hcj using 2
-    simp only [List.length_set, List.length_append, List.length_cons, List.length_nil]
+    minirust_call_junk hcj
   · -- the new allocation
-    show (_ ++ _)[_]? = _
-    rw [getElem?_append_of_eq (j := 19) (by simp)]
-    simp only [List.getElem?_cons_succ]
-    rw [getElem?_append_of_eq (j := 5) (by simp)] at hpost
-    exact hpost
+    minirust_lookup_close hpost
 
 -- `Global::grow_impl_runtime(&self, ptr, old_layout, new_layout, zeroed)`.
 minirust_library GrowImplRuntime from "rust/lib.json" fn 227 uses ReallocNonnull, NonNullNew,
@@ -147,7 +141,7 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
       x3 % 8 = 0 → 0 < x3 → x3 + 16 < 18446744073709551616 →
       x4 % 8 = 0 → 0 < x4 → x4 + 16 < 18446744073709551616 →
       0 < x5 → x5 + 1 < 18446744073709551616 →
-      Reaches o (fun m => ∃ kn an, k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes kn an ++ (u64Bytes nsz).toList).toArray [kn]
             (fun allocs => allocs[kn]? = some
@@ -205,21 +199,8 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>
-    simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj
-    simp only [CallJunk.append_iff, CallJunk.cons_iff, List.length_set]
-    simp only [true_and, and_true, reduceCtorEq, false_and, or_false]
-    and_intros <;> first
-      | exact CallJunk.of_dead ‹_›
-      | convert hcj using 2
-  case post =>
-    obtain ⟨j, rfl⟩ : ∃ j, kn = pre.length + 76 + j := ⟨kn - (pre.length + 76), by omega⟩
-    rw [getElem?_append_of_eq (j := j)
-      (by simp only [List.length_append, List.length_set, List.length_cons, List.length_nil])] at hpost
-    have hj := (List.getElem?_eq_some_iff.1 hpost).1
-    show (_ ++ _)[_]? = _
-    rw [getElem?_append_of_eq (j := j + 76) (by simp only [List.length_set]; omega)]
-    simp only [List.getElem?_cons_succ]
-    rw [List.getElem?_append_left hj, hpost]
+    minirust_call_junk hcj
+  case post => minirust_lookup_close hpost
 
 -- `<Global as Allocator>::grow(&self, ptr, old_layout, new_layout)` (with `Global::grow_impl`,
 -- fn 217, inline).
@@ -261,7 +242,7 @@ theorem globalGrow_summary (o : Oracle) (prog : Program)
       x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
       x3 % 8 = 0 → 0 < x3 → x3 + 16 < 18446744073709551616 →
       x4 % 8 = 0 → 0 < x4 → x4 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ kn an, k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes kn an ++ (u64Bytes nsz).toList).toArray [kn]
             (fun allocs => allocs[kn]? = some
@@ -305,17 +286,7 @@ theorem globalGrow_summary (o : Oracle) (prog : Program)
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>
-    simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj
-    simp only [CallJunk.cons_iff, List.length_set]
-    simp only [true_and, and_true, reduceCtorEq, false_and, or_false]
-    convert hcj using 2
-  case post =>
-    obtain ⟨j, rfl⟩ : ∃ j, kn = pre.length + 21 + j := ⟨kn - (pre.length + 21), by omega⟩
-    rw [getElem?_append_of_eq (j := j)
-      (by simp only [List.length_append, List.length_set, List.length_cons, List.length_nil])] at hpost
-    show (_ ++ _)[_]? = _
-    rw [getElem?_append_of_eq (j := j + 21) (by simp only [List.length_set]; omega)]
-    simp only [List.getElem?_cons_succ]
-    rw [hpost]
+    minirust_call_junk hcj
+  case post => minirust_lookup_close hpost
 
 end MiniRust.Library

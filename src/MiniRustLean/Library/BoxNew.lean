@@ -19,14 +19,6 @@ index `j`; `hpost` says what it holds, and the steps reach it through
 
 namespace MiniRust
 
-/-- The sign wrap of a decoded `i64`, re-encoded (`decode_signed64_emod`, then `% 2^64`), is the
-encoding of the value: a stored `i64` written back unchanged. -/
-theorem signed64_emod_emod (z : Int) :
-    (if 9223372036854775808 ≤ z % 18446744073709551616 then
-      z % 18446744073709551616 - 18446744073709551616 else z % 18446744073709551616) %
-        18446744073709551616 = z % 18446744073709551616 := by
-  split <;> omega
-
 /-- What `Box` validity asks of a `next` field: null, or a pointer to the start of a live
 allocation of 16 bytes (a node) at an address where a `Box<Node>` may point. -/
 def BoxTarget (allocs : List Allocation) : Option (Nat × Int) → Prop
@@ -51,8 +43,7 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 -- The node is stored into the new allocation, in the `junk` of `box_new_uninit`'s call.
-attribute [local minirust_simps] List.getElem_append_left List.getElem?_append_left
-  List.set_append_left
+open scoped MiniRust.Simps.Prefix
 
 /-- `Box::<Node>::new`'s frame right after the `Call` (block 5 is its start block): the return
 place `x0` and the argument `x` at `x1`, allocations `k` and `k + 1`. -/
@@ -84,7 +75,7 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
       raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ kh ah, k ≤ kh ∧ BoxAddr ah 16 ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ BoxAddr ah 16 ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? =
               some ⟨(listNode v nx).toArray, ah, 8, .Heap, true, ()⟩)
@@ -122,8 +113,8 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
     obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     obtain ⟨j, rfl⟩ : ∃ j, kh = pre.length + (j + 6) :=
       ⟨kh - (pre.length + 6), by omega⟩
-    rw [getElem?_append_of_eq (j := j)
-      (by simp only [List.length_append, List.length_set, List.length_cons, List.length_nil]; omega)] at hpost
+    minirust_lookup at hpost
+    replace hpost : junk[j]? = some _ := getElem?_of_index_eq hpost (by omega)
     simp only [Int.reduceToNat, Array.replicate, List.replicate_succ, List.replicate_zero] at hpost
     have hjl : j < junk.length := (List.getElem?_eq_some_iff.mp hpost).1
     have hJ' := fun hh : j < junk.length => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hpost)
@@ -137,14 +128,10 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
       simp only [CallJunk.cons_iff, CallJunk.append_iff, true_and, and_true, reduceCtorEq,
         false_and, or_false]
       refine ⟨CallJunk.set_heap ?_ rfl (by simp only [List.mem_singleton]; omega), ?_⟩
-      · convert hcj using 2
-        simp only [List.length_append, List.length_cons, List.length_nil]
+      · exact CallJunk.of_eq hcj (by minirust_lookup_disch)
       · apply CallJunk.of_dead; simp
-    · -- the new node
-      show (_ ++ _)[_]? = _
-      rw [getElem?_append_of_eq (j := j + 6) (by simp)]
-      simp only [List.getElem?_cons_succ]
-      rw [List.getElem?_append_left (by simp; omega), List.getElem?_set_self hjl]
+    · -- the new node: the bytes the store wrote into it
+      minirust_lookup
       simp only [signed64_emod_emod]
 
 end MiniRust.Library

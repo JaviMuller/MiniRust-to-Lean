@@ -25,12 +25,12 @@ of its final arguments).
   discriminant at an offset);
 * `seq` (consecutive elements), `vec` (`Vec<T>`: capacity, pointer, length);
 * `otree`: values of a recursive type behind nullable pointers (`OTree`): `Option<Box<n>>`
-  chains and trees (`optBox`, `node`), and `Option<Rc<RefCell<n>>>` chains and trees
-  (`rcHdr` for the counts and the borrow flag; a node's payload sees its parent's pointer, for
-  back links).
+  chains and trees (`optBox`, `node`), and `Rc<RefCell<n>>` trees with parent links (`tree`;
+  `rcHdr` for the counts and the borrow flag; a node's payload sees its parent's pointer).
 
-Not covered yet: zero-sized element types, circular chains (`ring`, a circular `chain`) and
-chains that share nodes (`joins`, `nodeAt`): their nodes are not owned along one path.
+Chains of `Rc<RefCell<n>>` nodes (`chain` with `shared`, circular or not, `header`, `sentinel`,
+`ring`, `cursor`, `joins`, `nodeAt`) are in `Proof/LayoutRc.lean`. Not covered: zero-sized
+element types.
 -/
 
 namespace MiniRust
@@ -80,6 +80,12 @@ theorem encodeInt_i64_inv {x : Int} {bs : Bytes}
 
 theorem i64Data_cons (x : Int) (xs : List Int) : i64Data (x :: xs) = i64Bytes x ++ i64Data xs := by
   simp [i64Data, i64Bytes, List.flatMap_cons, List.map_append]
+
+/-- The 24 bytes of a `Vec<T>` (any `T`, `Global` allocator): capacity at offset 0, the buffer
+pointer `p` at 8, the length at 16 (rustc's layout of `Vec { buf: RawVec { inner:
+RawVecInner { ptr, cap, alloc } }, len }` at the pinned nightly). -/
+def vecHdr (cap : Int) (p : Bytes) (n : Int) : Bytes :=
+  (u64Bytes cap).toList ++ p ++ (u64Bytes n).toList
 
 namespace Rep
 
@@ -272,12 +278,6 @@ theorem seq_good {esize : Nat} {r : Rep α} (h : r.Good) : Good (seq esize r) wh
       rcases List.mem_append.mp hk with hk | hk
       · exact h.bound _ _ _ _ hr₁ k hk
       · exact ih _ _ hr₂ k hk
-
-/-- The 24 bytes of a `Vec<T>` (any `T`, `Global` allocator): capacity at offset 0, the buffer
-pointer `p` at 8, the length at 16 (rustc's layout of `Vec { buf: RawVec { inner:
-RawVecInner { ptr, cap, alloc } }, len }` at the pinned nightly). -/
-def vecHdr (cap : Int) (p : Bytes) (n : Int) : Bytes :=
-  (u64Bytes cap).toList ++ p ++ (u64Bytes n).toList
 
 /-- **`Vec<T>`** with elements of `esize > 0` bytes aligned to `align`: either never allocated
 (capacity 0, the dangling pointer `align`, no elements), or a live heap buffer of its own of
@@ -572,5 +572,38 @@ theorem ListAt.otree {allocs : List Allocation} :
         simp only [List.drop_zero, listNode, List.drop_left' (i64Bytes_length x),
           List.take_of_length_le (le_of_eq (optPtrBytes_length nx))]
         exact ih hT _
+
+/-- A binary tree as an `OTree` (each node two children, the left one first). -/
+def BinTree.toOTree : BinTree → OTree Int
+  | .empty => .leaf
+  | .node v l r => .node v [l.toOTree, r.toOTree]
+
+/-- A `Box<Tree>` tree (`TreeAt`) is an `otree` of `i64` payloads with children at offsets 8 and
+16 (`struct Tree { val: i64, left: Option<Box<Tree>>, right: Option<Box<Tree>> }`), with the
+same footprint. -/
+theorem TreeAt.otree {allocs : List Allocation} :
+    ∀ {p : Option (Nat × Int)} {t : BinTree} {ids : List Nat}, TreeAt allocs p t ids →
+      ∀ par, Rep.otree (fun _ => Rep.field 0 8 (Rep.int ⟨.Signed, 8⟩)) (fun _ _ => True) [8, 16]
+        0 24 allocs par t.toOTree ids (optPtrBytes p)
+  | none, .empty, _, h, _ => ⟨h, rfl⟩
+  | some (k, a), .node v l r, _, ⟨pl, pr, il, ir, hids, hN, hb, hI, hl, hr⟩, par => by
+    have e1 : (((treeBytes v pl pr).drop 0).drop 8).take 8 = optPtrBytes pl := by
+      simp only [List.drop_zero, treeBytes, List.append_assoc]
+      rw [List.drop_left' (i64Bytes_length v), List.take_left' (optPtrBytes_length pl)]
+    have e2 : (((treeBytes v pl pr).drop 0).drop 16).take 8 = optPtrBytes pr := by
+      simp only [List.drop_zero, treeBytes]
+      rw [List.drop_left' (by simp only [List.length_append, i64Bytes_length, optPtrBytes_length]),
+        List.take_of_length_le (le_of_eq (optPtrBytes_length pr))]
+    refine ⟨k, a, treeBytes v pl pr, [], il ++ ir, by simp [hids], rfl, hN, hb,
+      treeBytes_length _ _ _, trivial, ?_, ?_⟩
+    · refine ⟨by simp [treeBytes_length], ?_⟩
+      simp only [List.drop_zero, treeBytes, List.append_assoc, List.take_left' (i64Bytes_length v)]
+      exact Rep.int_i64 hI
+    · refine ⟨il, ir, rfl, by simp [treeBytes_length], ?_, ir, [], by simp,
+        by simp [treeBytes_length], ?_, rfl⟩
+      · rw [e1]; exact TreeAt.otree hl _
+      · rw [e2]; exact TreeAt.otree hr _
+  | none, .node _ _ _, _, h, _ => h.elim
+  | some _, .empty, _, h, _ => h.elim
 
 end MiniRust

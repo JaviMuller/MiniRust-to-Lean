@@ -25,8 +25,7 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 -- loads and stores of the option at offset `dl.length` of `dl ++ … ++ dr`
-attribute [local minirust_simps] List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length
+open scoped MiniRust.Simps.Sublist
 
 /-- `Option::<Box<Node>>::take`'s frame right after the `Call` (block 3 is its start block): the
 return place `x0` and the argument `self` at `x1`, allocations `k` and `k + 1`. -/

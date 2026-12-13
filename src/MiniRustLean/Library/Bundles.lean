@@ -1,5 +1,7 @@
 import MiniRustLean.Frontend.Function
 import MiniRustLean.Proof.Heap
+import MiniRustLean.Proof.Field
+import MiniRustLean.Proof.Lookup
 
 /-!
 # The library bundles (plan C4)
@@ -9,7 +11,9 @@ calls (`minirust_library`, `Frontend/Function.lean`), taken from `rust/lib.rs`
 (`rust/lib.json`, `rust/lib.names`: `scripts/minimize.sh --minimize-dump=json` with
 `MINIMIZE_FN_NAMES`). A library function has the same body in every program, so these bundles,
 and the summaries proved about them (`Library/*.lean`), hold in every program that contains
-them (`minirust_library_in` proves it for a given program).
+them (`minirust_library_in` proves it for a given program). Every summary module imports this
+file, and through it the proof layer the summaries share: `Proof/Field.lean` (a field of a stored
+value, its simp sets) and `Proof/Lookup.lean` (`minirust_lookup`).
 
 `Node` is `struct Node { val: i64, next: Option<Box<Node>> }` and `Tree` is
 `struct Tree { val: i64, left: Option<Box<Tree>>, right: Option<Box<Tree>> }`, the two most
@@ -21,15 +25,22 @@ namespace MiniRust.Library
 
 -- `std::alloc::alloc(layout)`: the heap allocation (`__rust_alloc`).
 minirust_library AllocAlloc from "rust/lib.json" fn 139
+-- `__rust_alloc_zeroed(size, align)`: the heap allocation, then a loop zeroing every byte.
+minirust_library RustAllocZeroed from "rust/lib.json" fn 182
+-- `std::alloc::alloc_zeroed(layout)`: `__rust_alloc_zeroed(layout.size(), layout.align())`.
+minirust_library AllocZeroed from "rust/lib.json" fn 138 uses RustAllocZeroed
 -- `NonNull::<u8>::new(ptr)`.
 minirust_library NonNullNew from "rust/lib.json" fn 140
 -- `NonNull::<[u8]>::slice_from_raw_parts(data, len)`.
 minirust_library SliceFromRaw from "rust/lib.json" fn 137
 -- `Global::alloc_impl_runtime(layout, zeroed)`: `alloc` (or `alloc_zeroed`), then the result as
 -- `Result<NonNull<[u8]>, AllocError>`.
-minirust_library AllocImplRuntime from "rust/lib.json" fn 111 uses AllocAlloc, NonNullNew, SliceFromRaw
+minirust_library AllocImplRuntime from "rust/lib.json" fn 111 uses AllocAlloc, AllocZeroed,
+  NonNullNew, SliceFromRaw
 -- `<Global as Allocator>::allocate(layout)`: the heap allocation of `Box` and `Vec`.
 minirust_library GlobalAllocate from "rust/lib.json" fn 49 uses AllocImplRuntime
+-- `<Global as Allocator>::allocate_zeroed(layout)`: `vec![0; n]`'s allocation.
+minirust_library GlobalAllocateZ from "rust/lib.json" fn 170 uses AllocImplRuntime
 -- `std::boxed::box_new_uninit(layout) -> *mut u8`: allocates through `Global::allocate`.
 minirust_library BoxNewUninit from "rust/lib.json" fn 29 uses GlobalAllocate
 -- `Box::<Node>::new(x)`: `box_new_uninit`, then the store of `x`.

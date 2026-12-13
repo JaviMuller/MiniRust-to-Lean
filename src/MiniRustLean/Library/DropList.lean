@@ -99,9 +99,33 @@ theorem killAll_getElem?_some {allocs : List Allocation} {ids : List Nat} {k : N
     {a : Allocation} (hk : k ∉ ids) (h : allocs[k]? = some a) : (killAll allocs ids)[k]? = some a := by
   rw [killAll_getElem?_of_not_mem hk]; exact h
 
-attribute [local minirust_simps] List.getElem_append_left List.getElem?_append_left
-  List.set_append_left List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length length_killAll listNode_length
+/-- `killAll` pointwise: an allocation in `ids` is dead, the others unchanged. -/
+theorem killAll_getElem? (allocs : List Allocation) (ids : List Nat) (i : Nat) :
+    (killAll allocs ids)[i]? =
+      allocs[i]?.map (fun a => if i ∈ ids then { a with live := false } else a) := by
+  induction ids with
+  | nil => simp
+  | cons j js ih =>
+    rw [killAll, List.getElem?_modify, ih]
+    cases allocs[i]? with
+    | none => rfl
+    | some a =>
+      by_cases hij : j = i
+      · subst hij; by_cases hm : j ∈ js <;> simp [hm]
+      · simp [hij, Ne.symm hij]
+
+/-- Killing `l₁ ++ l₂` is killing `l₁`, then `l₂` (marking dead commutes). -/
+theorem killAll_append_ids (allocs : List Allocation) (l₁ l₂ : List Nat) :
+    killAll allocs (l₁ ++ l₂) = killAll (killAll allocs l₁) l₂ := by
+  apply List.ext_getElem?; intro i
+  simp only [killAll_getElem?, Option.map_map, List.mem_append]
+  cases allocs[i]? with
+  | none => rfl
+  | some a =>
+    simp only [Option.map_some, Function.comp_apply, Option.some.injEq]
+    by_cases h1 : i ∈ l₁ <;> by_cases h2 : i ∈ l₂ <;> simp [h1, h2]
+open scoped MiniRust.Simps.Prefix MiniRust.Simps.Sublist
+attribute [local minirust_simps] length_killAll listNode_length
 
 -- `drop_in_place::<Option<Box<Node>>>` and the shims it recurses through (fns 14, 13, 30).
 minirust_library DropOptNode from "rust/lib.json" fn 14 uses BoxDropNode
@@ -284,7 +308,7 @@ theorem dropOptNode_summary (o : Oracle) (prog : Program)
     -- into `drop_in_place::<Box<Node>>` and `drop_in_place::<Node>`, up to the recursive call
     minirust_steps_to [DropOptNode.ptr_drop_in_place_30]
     minirust_steps_to_top [DropOptNode.ptr_drop_in_place]
-    rw [show (an + 8) % 18446744073709551616 = an + ↑(i64Bytes x).length by
+    rw [show an + 8 = an + ↑(i64Bytes x).length by
       simp only [i64Bytes_length]; omega]
     have hbx : BoxAddr an ((i64Bytes x).length + 8 + ([] : List (AbstractByte BasicProvenance)).length) := by
       simp only [i64Bytes_length, List.length_nil]; exact ⟨hn0, hn1, by omega⟩

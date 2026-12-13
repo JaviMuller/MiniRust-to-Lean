@@ -16,32 +16,7 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-/-- Eight consecutive `set`s from `i` write the list `[b0, …, b7]` over `l` at `i`. -/
-theorem List.set8 {α} (l : List α) (i : Nat) (b0 b1 b2 b3 b4 b5 b6 b7 : α) (h : i + 8 ≤ l.length) :
-    ((((((((l.set i b0).set (i + 1) b1).set (i + 2) b2).set (i + 3) b3).set (i + 4) b4).set
-      (i + 5) b5).set (i + 6) b6).set (i + 7) b7) =
-      l.take i ++ [b0, b1, b2, b3, b4, b5, b6, b7] ++ l.drop (i + 8) := by
-  apply List.ext_getElem?
-  intro j
-  rcases Nat.lt_or_ge j i with hj | hj
-  · rw [List.append_assoc, List.getElem?_append_left (by rw [List.length_take]; omega)]
-    simp (disch := omega) only [List.getElem?_set_ne, List.getElem?_take_of_lt]
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
-    have hl : (l.take i).length = i := by rw [List.length_take]; omega
-    rw [List.append_assoc, List.getElem?_append_right (by omega), hl, Nat.add_sub_cancel_left]
-    rcases (by omega : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7 ∨ 8 ≤ d)
-      with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | hd
-    all_goals try (simp (disch := first | omega | (simp only [List.length_set]; omega)) only [List.getElem?_set_ne,
-      List.getElem?_set_self, Nat.add_zero, List.cons_append, List.getElem?_cons_zero,
-      List.getElem?_cons_succ]; done)
-    rw [List.getElem?_append_right (by simp only [List.length_cons, List.length_nil]; omega)]
-    simp (disch := omega) only [List.getElem?_set_ne, List.getElem?_drop, List.length_cons,
-      List.length_nil]
-    congr 1; omega
-
-attribute [local minirust_simps] Int.toNat_add_add_sub Nat.add_sub_add_left List.drop_length_add
-  List.drop_add_length List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length
+open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist
 
 -- `Vec::<i64>::push(&mut self, v)`.
 minirust_library VecPush from "rust/lib.json" fn 21

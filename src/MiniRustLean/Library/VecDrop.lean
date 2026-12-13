@@ -22,9 +22,7 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-attribute [local minirust_simps] Int.toNat_add_add_sub Nat.add_sub_add_left List.drop_length_add
-  List.drop_add_length List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length
+open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist
 
 -- `RawVecInner::current_memory(&self, elem_layout)`.
 minirust_library RawVecCurrentMemory from "rust/lib.json" fn 135

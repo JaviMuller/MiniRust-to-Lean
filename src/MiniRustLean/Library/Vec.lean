@@ -7,8 +7,8 @@ Summaries of `Vec::<i64>::new`, `len`, and `Index::index`/`IndexMut::index_mut` 
 file, fns 18, 23, 22 and 24 of `rust/lib.json`). A `Vec<i64>` is 24 bytes (`vecHdr`): the
 capacity at offset 0, the buffer pointer at 8 and the length at 16. Like the `Option` helpers,
 the methods that take `&self`/`&mut self` reach the `Vec` at any offset `dl.length` of any
-allocation `kx`; the load of a field at offset `c` inside it needs the local simp lemmas below
-(`Int.toNat_add_add_sub`, `List.drop_length_add`, `Nat.add_sub_add_left`).
+allocation `kx`; the load of a field at offset `c` inside it needs the simp set
+`MiniRust.Simps.Field` (`Proof/Field.lean`). `vecHdr` (the 24 bytes) is in `Proof/Layout.lean`.
 
 `len` assumes (`Assume` intrinsic, UB otherwise) that the length is at most `isize::MAX / 8`;
 `index`/`index_mut` need `i < len` (otherwise they panic) and a buffer that is a live heap
@@ -23,26 +23,7 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-/-- `drop` past a prefix (a field after the prefix `dl`). -/
-theorem List.drop_length_add {α} (l₁ l₂ : List α) (i : Nat) :
-    (l₁ ++ l₂).drop (l₁.length + i) = l₂.drop i := by
-  simp [List.drop_append]
-
-theorem List.drop_add_length {α} (l₁ l₂ : List α) (i : Nat) :
-    (l₁ ++ l₂).drop (i + l₁.length) = l₂.drop i := by
-  rw [Nat.add_comm]; exact List.drop_length_add l₁ l₂ i
-
-/-- The offset of a field at `c` inside a value at offset `n` of an allocation at `a`. -/
-theorem Int.toNat_add_add_sub (a : Int) (n : Nat) (c : Int) (hc : 0 ≤ c) :
-    (a + ↑n + c - a).toNat = n + c.toNat := by omega
-
-attribute [local minirust_simps] Int.toNat_add_add_sub Nat.add_sub_add_left List.drop_length_add List.drop_add_length List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length
-
-/-- The 24 bytes of a `Vec<i64>`: capacity `cap`, buffer pointer bytes `p`, length `n`. -/
-def vecHdr (cap : Int) (p : List (AbstractByte BasicProvenance)) (n : Int) :
-    List (AbstractByte BasicProvenance) :=
-  (u64Bytes cap).toList ++ p ++ (u64Bytes n).toList
+open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist
 
 -- `Vec::<i64>::len(&self)`.
 minirust_library VecLen from "rust/lib.json" fn 23
@@ -177,7 +158,7 @@ theorem vecIndex_summary (o : Oracle) (prog : Program)
   simp only [vecIndexFrame, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ,
     List.replicate_zero] at ⊢
   minirust_run 24
-  rw [show (ab + i * 8) % 18446744073709551616 = ab + 8 * i by omega]
+  rw [show ab + i * 8 = ab + 8 * i by omega]
   minirust_return
 
 /-- **`<Vec<i64> as IndexMut<usize>>::index_mut(&mut self, i)`**: as `vecIndex_summary`. -/
@@ -229,7 +210,7 @@ theorem vecIndexMut_summary (o : Oracle) (prog : Program)
   simp only [vecIndexMutFrame, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ,
     List.replicate_zero] at ⊢
   minirust_run 24
-  rw [show (ab + i * 8) % 18446744073709551616 = ab + 8 * i by omega]
+  rw [show ab + i * 8 = ab + 8 * i by omega]
   minirust_return
 
 /-- A 24-byte return place (`Vec<i64>`), its bytes variables. -/

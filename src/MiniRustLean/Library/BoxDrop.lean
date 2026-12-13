@@ -16,9 +16,7 @@ fields): the layout of `Node` (`Layout::for_value_raw`; the precondition checks 
 box at offset `dl.length` of any allocation `kx`.
 -/
 
-attribute [local minirust_simps] List.getElem_append_left List.getElem?_append_left
-  List.set_append_left List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length
+open scoped MiniRust.Simps.Prefix MiniRust.Simps.Sublist
 
 -- `<Box<Node> as Drop>::drop(&mut self)`: the layout, then `Global::deallocate` (fns 33, 57).
 minirust_library BoxDropNode from "rust/lib.json" fn 33 uses GlobalDeallocate

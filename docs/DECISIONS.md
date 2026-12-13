@@ -933,7 +933,11 @@ alternative fails (`Proof/Heap.lean`: `ListAt`, `BoxAddr`, `i64Bytes`; `Library/
 lookups through `killAll`). A lookup in an allocation list after calls, e.g. a callee's
 postcondition about the heap allocation it returned, is rewritten by `minirust_lookup`
 (`Proof/Lookup.lean`) through `++`, `::` and `set`, with `omega` deciding each step from the
-bounds in the context; `minirust_lookup_close h` closes such a goal from the callee's `h`.
+bounds in the context; `minirust_lookup_close h` closes such a goal from the callee's `h`. Its
+side goals are discharged by `(try simp only [lengths]); first | done | omega`: `simp` may close
+the goal alone, and `t <;> omega` is no fix, because `<;>` recovers from a failing `omega` by
+logging the error and admitting the goal, so the discharger would never fail and `simp` would use
+the wrong lemma.
 **Why:** each library module had grown its own copy of the call tactic with extra alternatives,
 and one copy's bug (`; try simp; done` parses as `; try (simp; done)`, so a failing alternative
 reported success and left its goal) had to be fixed in every copy. Proofs spelled out each lookup's
@@ -943,3 +947,103 @@ needs (`Global::allocate` and the `Box::new` chain no longer require the allocat
 points to, which a zero-sized access never reads: `spec/mem/basic.md`, `check_ptr`). **General
 proof enabler.** Alternatives not taken: per-module macros (the former state), or one discharger
 that knows every library predicate (`Proof/Call.lean` would import the heap layer).
+
+## 2026-12-12: The field lemmas of the library summaries in one module, as scoped simp sets
+
+**Choice:** the lemmas the library summaries (`Library/`) use to read and write a field of a value
+stored in an allocation are in `Proof/Field.lean`. They are the offset of a field
+(`Int.toNat_add_add_sub`), `drop` past a prefix, the chains of eight `set`s a store makes
+(`List.set8`, `set8_sub`, `set8_of_length`, `set8_zero`), and the `i64` a store writes back
+(`signed64_emod_emod`). The lemmas each summary added to the step `simp` with
+`attribute [local minirust_simps] …` are three scoped simp sets, `MiniRust.Simps.Field`,
+`Simps.Sublist` and `Simps.Prefix`. A file opens the ones it uses (`open scoped …`), with the same
+lemmas it listed before. `vecHdr` is defined once (`Proof/Layout.lean`), and `Library/Bundles.lean`
+imports `Proof/Field.lean` and `Proof/Lookup.lean` for every summary module. **Why:** the same
+lemma lists were copied into twelve files, and lemmas every summary needs were defined in
+whichever summary used them first (`List.set8` in `VecPush`, `signed64_emod_emod` in `BoxNew`).
+**General proof enabler.** Alternatives not taken: adding the lemmas to `minirust_simps` itself.
+That would change the step `simp` of every proof, the examples included, and the A/B
+measurement of such a change waits for plan step A6.
+
+## 2026-12-13: VerificationGym's Rust adapter places the arguments itself and calls the entry function
+
+**Choice (Javier, 2026-12-13):** the adapter's `call` runs no code before the entry function. It
+is `Entry.call` (`src/MiniRustLean/Entry.lean`): `Machine.init`, then the arguments placed with
+the spec's own `memAllocate` and `typed_store` (heap nodes in `Heap` allocations, the targets of
+`&`/`&mut` and the return place in `Stack` allocations), then the spec's `eval_call` of the entry
+function from the start function's frame, as that frame calls `main`, then `Machine.step` until the
+function returns. What it places is an `Entry.Image`: MiniRust values at MiniRust types, given
+once every allocation has its address. The VerificationGym side (`adapters/rust/` there) turns an
+abstract value and its binding layout into an image, and reads the results back with
+`Entry.read`. It finds the MiniRust types by name in the table that `minimize` writes for the entry
+function (patch 20, `Frontend/Types.lean`): field and variant names, discriminants, pointees and
+generic arguments, which a MiniRust `Ty` leaves out.
+
+**Why:** the machine right after `eval_call` has the shape every summary starts from
+(`soloMachine … (entry frame :: start frame :: [])`), so the adapter's one lemma (`Impl.Correct`
+from the entry function's summary) needs no symbolic execution, only facts about `Machine.init`
+(`Proof/Init.lean`), about the placement and about the decoding. A panic unwinds into the start
+function's abort block, as in a whole program. Alternatives not taken: running generated Rust code
+that builds the arguments (a proof would have to execute that code for every input), and computing
+rustc's layouts in Lean (field order, niches and padding are rustc's choices).
+
+## 2026-12-13: One tactic closes a summary's junk condition; `TreeAt` in the proof layer
+
+**Choice:** a summary that ends after a call proves the leak condition of its exit (`CallJunk`:
+its own locals are dead, the callee's junk is as the callee left it) with
+`minirust_call_junk hcj` (`Proof/Lookup.lean`), where `hcj` is the callee's junk fact. It splits
+the condition over the junk list and closes each part as a dead local (`CallJunk.of_dead`) or as
+the callee's junk (`CallJunk.of_eq hcj` with the lookup discharger). `minirust_lookup` also
+rewrites a lookup at an index equal to 0 (`getElem?_cons_of_eq_zero`); before, it handled only
+positive indices, and a lookup such as `(a :: l)[k + 3 - k - 3]?` stayed stuck. The binary-tree
+layout (`BinTree`, `treeBytes`, `TreeAt` with its footprint `ids` in preorder) is in
+`Proof/Heap.lean` next to `ListAt`, and `TreeAt.otree` (`Proof/Layout.lean`) states it as the
+C5 `otree` layout, as `ListAt.otree` does for lists. **Why:** eleven summaries had their own copy
+of the same five lines, and the copies had drifted (`omega` or the lookup discharger, with or
+without `CallJunk.nil`). The tree drop needs `TreeAt` with a footprint, as the list drop needs
+`ListAt`'s. **General proof enabler** and a bug fix (the zero-index lookup). Alternatives not
+taken: keeping `TreeAt` in the tree's library module (the layout predicates are in the proof
+layer, and `otree` needs it). `Examples/Heap/BstSearch.lean` keeps its own predicate over the
+problem's tree type, without footprint.
+
+## 2026-12-13: The allocations and addresses a summary's exit introduces are typed `Nat` and `Int`
+
+**Choice:** a summary's postcondition names its new allocation and address with typed binders,
+`∃ (kh : Nat) (ah : Int), …` (every summary in `src/MiniRustLean/Library/`). **Why:** an untyped
+`∃ kn an` takes its type from the first use that fixes it. In `growOne0_summary` that was an
+`Allocation` field, so `an : Address`, while in `growOne_summary` it was `ptrBytes`, so
+`an : Int`. `omega` ignores facts over `Address` (`0 < an`), so in a caller the decoded
+pointer `max an 0` (from `Int.ofNat_toNat`) did not reduce to `an`, its byte recomposition did
+not collapse, and the push into an empty `Vec` built `omega` questions 80 levels deep (two
+minutes each, then out of memory). **General proof enabler** (a bug fix in the statements).
+
+The proof layer no longer depends on the binders' types: `proveByOmega` restates the question it
+is asked over `Int`/`Nat` (`unfoldNumAbbrevs`, as it already did for the facts), and
+`omegaRelevant` counts variables of type `Address`, `Size`, `Offset` and `Align` as numeric
+(`isNumType`). Outside symbolic execution, `minirust_omega` (`Proof/Omega.lean`) does the same
+restating before a plain `omega`. **General proof enabler.** The rewrites that removed a
+`% 2 ^ 64` by hand in `Vec`, `DropList` and `DropTree` are gone: the wrap now reduces by itself.
+
+## 2026-12-13: Shared chains are placed directly, as `std` lays them out, with their nodes explicit
+
+**Choice:** (Javier, 2026-12-13.) VerificationGym's adapter places an input of `Rc<RefCell<_>>`
+nodes directly in memory, as `std` lays it out (`RcInner { strong, weak, value: RefCell { borrow,
+value } }`, rustc's offsets), with the counts Rust keeps: a node's strong count is the number of
+`Rc`s to it (its predecessor's `next`, a header's `head`/`tail`, a cursor's `current`, a
+`nodeAt` argument), its weak count one more than the number of `Weak`s to it, its borrow flag
+`0`. The layout predicates of shared chains (`Proof/LayoutRc.lean`) take the chain's nodes as an
+explicit list (`Seg`, `RcChainAt`, one predicate per layout with the nodes as a parameter), not as
+an `otree`, which stays for `Box` chains and trees and for `Rc` trees. **Why:** the alternative,
+running the harness's Rust builder in `interp`, would need summaries of the ~370 `std` functions
+that build and link the nodes, for no gain in what the proofs show. The chains are symbolic (a
+list of unknown length): a list of nodes gives proofs by induction and splitting at any node
+(`Seg.append`, `Seg.get`), and lets two parameters or a cursor name the same nodes (`nodeAt`,
+`joins`, `cursor`), which a tree of owned children cannot. **General proof enabler.**
+
+Summaries of the `Rc`/`RefCell` methods come from a second library program
+(`Library/rust/rc.rs`, bundles in `Library/BundlesRc.lean`), so that `lib.json`'s function
+numbers, and every bundle and summary over them, stay unchanged. `minirust_library … uses A`
+accepts a bundle `A` of another dump: its root is the function with the same Rust name, and its
+closure is compared body by body (names numbered by first occurrence) with the other dump's, so
+a mismatch fails at the declaration. **General proof enabler:** the `Rc` paths reuse the proved
+allocation and deallocation summaries of `lib.json`.

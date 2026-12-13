@@ -18,9 +18,9 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
+open scoped MiniRust.Simps.Prefix
 attribute [local minirust_simps] List.length_replicate List.length_take List.length_append
-  List.getElem_append_left List.getElem?_append_left List.set_append_left List.drop_left
-  List.take_left' List.drop_append_of_le_length List.take_append_of_le_length
+  List.drop_left List.take_left' List.drop_append_of_le_length List.take_append_of_le_length
 
 -- `__rust_realloc(ptr, old_size, align, new_size)` (patch 11).
 minirust_library RustRealloc from "rust/lib.json" fn 238
@@ -192,7 +192,7 @@ theorem realloc_summary (o : Oracle) (prog : Program)
       x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
       x3 % 8 = 0 → 0 < x3 → x3 + 8 < 18446744073709551616 →
       x4 % 8 = 0 → 0 < x4 → x4 + 8 < 18446744073709551616 →
-      Reaches o (fun m => ∃ an, (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (an : Int), (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes (k + 5) an).toArray [k + 5]
             (fun allocs => allocs[k + 5]? = some

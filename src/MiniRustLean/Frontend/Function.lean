@@ -161,6 +161,51 @@ def stringsOf (n : Name) : CommandElabM (List String) := do
   unless e.isAppOfArity ``List.nil 1 do throwError "{n} is not a list literal"
   pure out.toList
 
+/-- A body with its names numbered in the order of their first occurrence (`FnName.mk i`, …),
+and the ids of the functions it calls in that order: two bodies are the same up to names when
+their numbered forms are equal. -/
+def numberedBody (f : Function) : Expr × Array Nat :=
+  let ns := collectNames (toExpr f)
+  let e := (toExpr f).replace fun s => (ns.idxOf? s).map fun i =>
+    if nameKind s == "f" then toExpr (FnName.mk i)
+    else if nameKind s == "g" then toExpr (GlobalName.mk i) else toExpr (VTableName.mk i)
+  (e, (ns.filter (nameKind · == "f")).map nameId)
+
+/-- The root, in program `prog` (Rust names `rustNames`), of bundle `X` taken from another dump
+`src` (root `r₀` there): the function with the same Rust name. Its closure is checked against
+the one in `src`, body by body up to names, so that a mismatch fails here rather than when a
+program is matched (`minirust_library_in`, where the kernel checks every body). -/
+def foreignRoot (X : Name) (src : String) (r₀ : Nat) (prog : Program)
+    (rustNames : List (Nat × String)) (dir : System.FilePath) : CommandElabM Nat := do
+  let srcProg ← readProgram src
+  let srcNamesPath := dir / ((System.FilePath.mk src).withExtension "names")
+  let txt ← IO.FS.readFile srcNamesPath
+  let srcNames := (txt.splitOn "\n").filterMap fun l => match l.splitOn "\t" with
+    | [n, s] => n.toNat?.map (·, s)
+    | _ => none
+  let some rn := srcNames.lookup r₀ | throwError "minirust_library: no Rust name of {X}'s root"
+  let r ← match rustNames.filter (·.2 == rn) with
+    | [(r, _)] => pure r
+    | [] => throwError "minirust_library: {X}'s root `{rn}` is not in this program"
+    | _ => throwError "minirust_library: {X}'s root `{rn}` is ambiguous in this program"
+  -- both closures, in parallel
+  let mut todo : Array (Nat × Nat) := #[(r₀, r)]
+  let mut seen : Std.HashSet Nat := {}
+  while todo.size > 0 do
+    let (a, b) := todo[todo.size - 1]!
+    todo := todo.pop
+    if seen.contains a then continue
+    seen := seen.insert a
+    let some fa := srcProg.functions.get? ⟨a⟩ | throwError "minirust_library: no fn {a} in {src}"
+    let some fb := prog.functions.get? ⟨b⟩ | throwError "minirust_library: no fn {b}"
+    let (ea, ca) := numberedBody fa
+    let (eb, cb) := numberedBody fb
+    unless ea == eb && ca.size == cb.size do
+      throwError "minirust_library: {X}: fn {a} of {src} (`{(srcNames.lookup a).getD "?"}`) and \
+        fn {b} here differ"
+    todo := todo ++ ca.zip cb
+  pure r
+
 /-- The command behind `minirust_library`: the bundle `B` of function `root` of the program in
 `path` and of every function it calls (directly or not), except the closures of the bundles it
 `uses` (entered through their roots). -/
@@ -177,15 +222,14 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) (uses : Array Ident) :
         | [n, s] => n.toNat?.map (·, s)
         | _ => none
     else pure []
-  -- the bundles used: their full names, short names and roots (in the same source program)
+  -- the bundles used: their full names, short names and roots (in this program)
   let mut subs : Array (Name × String × Nat) := #[]
   for u in uses do
     let X := (← liftCoreM <| realizeGlobalConstNoOverloadWithInfo
       (mkIdent (u.getId ++ `Names))).getPrefix
     let .strVal src ← litOf (X ++ `sourcePath) | throwError "{X}.sourcePath"
-    unless src == path do
-      throwError "minirust_library: {X} comes from {src}, not {path}: use bundles of one program"
-    let .natVal r ← litOf (X ++ `rootId) | throwError "{X}.rootId"
+    let .natVal r₀ ← litOf (X ++ `rootId) | throwError "{X}.rootId"
+    let r ← if src == path then pure r₀ else foreignRoot X src r₀ prog rustNames dir
     subs := subs.push (X, X.getString!, r)
   let subOf (k : Nat) : Option (Name × String × Nat) := subs.find? (·.2.2 == k)
   -- the closure, in breadth-first order from the root; each function's names in order
@@ -310,8 +354,9 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) (uses : Array Ident) :
 the functions it calls (from the dump, with the Rust names from `file.names`, written by
 `minimize` with `MINIMIZE_FN_NAMES`): `B.Names`, one template `B.<name> : B.Names → Function`
 per function, `B.Body prog ns` (every body is in `prog` under its name) and `B.Ptrs fp ns`
-(every function has a pointer). A bundle `Aᵢ` it uses (made from the same dump) is entered
-through its root only: its closure is not copied, `B.Names`, `B.Body`, `B.Ptrs` have a field
+(every function has a pointer). A bundle `Aᵢ` it uses is entered through its root only (in
+this dump, or, for a bundle of another dump, the function with the same Rust name, its closure
+checked body by body against that dump's): its closure is not copied, `B.Names`, `B.Body`, `B.Ptrs` have a field
 `Aᵢ` holding `Aᵢ`'s, so that `B`'s summaries apply `Aᵢ`'s. -/
 syntax "minirust_library " ident " from " str " fn " num (" uses " ident,+)? : command
 

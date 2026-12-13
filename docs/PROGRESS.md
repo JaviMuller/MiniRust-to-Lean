@@ -2,10 +2,10 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-11)
+## Current state (2026-12-13)
 
 On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
-- **Part C: C1-C3 done, C4 in progress** (`docs/PLAN-VG-SUPPORT.md` header table and C4.2).
+- **Part C: C1-C5 done, C4.3 (`Rc<RefCell<_>>`) in progress, C6: `Machine.init` and `call_spec` done** (`docs/PLAN-VG-SUPPORT.md`).
   Library summaries that hold in every program with the bodies (`src/MiniRustLean/Library/`,
   bundles from `Library/rust/lib.rs` in `Library/Bundles.lean`):
   - `Range<usize>::next` (`RangeNext.lean`);
@@ -19,14 +19,72 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   - `Global::deallocate` (`GlobalDealloc.lean`), `Box<Node>`'s `Drop::drop` (`BoxDrop.lean`) and
     the drop of a whole list, by induction (`DropList.lean`);
   - `Vec<i64>`'s `new`, `len`, `index`, `index_mut` (`Vec.lean`).
-  - `Option<Box<Tree>>::as_deref` and `Box::<Tree>::new` (`Tree.lean`).
-  Most proofs take 0.1-5 min; `Global::deallocate` 9 min, `Box::drop` 19 min (executed whole).
-- **No full rebuild and no A/B benchmark until A6** (Javier, 2026-12-11): only the library modules are built
-  after each change. The heavy examples have not been rebuilt since the `Proof/Tactic.lean`
-  changes (`minirust_step` stops at once on a summary's caller frame; `minirust_run k then tac`
-  closes goals inside their segment). An interleaved A/B run of every example proof
-  (`build/c4/ab/`) is a first measurement for then.
-- **Next:** C4: `vec![x; n]`, `Vec::push` (and its growth path), `Vec`'s drop, the tree drop (with C5's tree predicate); C5, C6; A5 items 4-7; A6 with the full rebuild, `check_trusted.sh`,
+  - `Option<Box<Tree>>::as_deref` and `Box::<Tree>::new` (`Tree.lean`);
+  - `__rust_realloc` (`Realloc.lean`), `Vec::push` into spare capacity (`VecPush.lean`), the drop
+    of a `Vec<i64>` (`VecDrop.lean`), and the push into a full `Vec` (`VecGrow.lean`) through
+    `grow_one`, `grow_amortized`, `finish_grow` and `Global::grow` (`GrowAmortized.lean`,
+    `FinishGrow.lean`, `GrowImpl.lean`, `LayoutArray.lean`, `GrowHelpers.lean`); the growth of an
+    empty `Vec` (`GrowEmpty.lean`) and the push into an empty `Vec` (`vecPushGrow0_summary`,
+    `VecGrow.lean`); `Vec::reserve` when the capacity suffices (`VecReserve.lean`);
+  - zeroed allocation (`alloc_zeroed` with its zeroing loop, `AllocZeroed.lean`;
+    `Global::allocate_zeroed`), `RawVec::with_capacity_in` and `with_capacity_zeroed_in`
+    (`WithCapacity.lean`), and `vec![0; n]` for `i64` (`specFromElemZero_summary`,
+    `FromElem.lean`);
+  - the drop of a whole binary tree, by induction (`DropTree.lean`, with `TreeAt` in
+    `Proof/Heap.lean`);
+  - `Option<Rc<RefCell<Node>>>`'s `take`, `is_some`, `is_none`, `as_ref` and `unwrap`s
+    (`RcOption.lean`; bundles of `Library/rust/rc.rs` in `Library/BundlesRc.lean`).
+  The summaries share the proof layer's call tactics (`minirust_call_side`), lookups
+  (`minirust_lookup`, `Proof/Lookup.lean`) and field lemmas with their scoped simp sets
+  (`Proof/Field.lean`). Most proofs take 0.1-5 min; the longest (`VecPush`, `GrowImpl`,
+  `FinishGrow`) 35-45 min.
+- **C5, layouts over shared chains** (`Proof/LayoutRc.lean`): `Rc<RefCell<_>>` chains, circular
+  or not, `header`, `sentinel`, `ring`, `cursor`, `joins`, `nodeAt`, placed as `std` lays them
+  out with the counts Rust keeps, the nodes an explicit list (`Seg`, `RcChainAt`) for proofs by
+  induction; split, access, frame and counting lemmas.
+- **C6.1, `Machine.init` of any program** (`Proof/Init.lean`): `init_spec_wf`, for every
+  well-formed program whose globals have distinct names and valid sizes and whose start function
+  returns a type ABI-compatible with `()`, `init` stops only without behaviour (an invalid oracle
+  answer) or leaves `InitPost`: a `soloMachine` with one thread running the start function and
+  every function at its pointer (`FnAt`), every global's bytes (relocations written in) in its
+  allocation. Proved about `init` itself, not by symbolic execution.
+- **C6.2, the call of the entry function** (`Proof/Entry.lean`): `call_spec`, for any program,
+  derives `Entry.call` from a summary of the entry function. `run'_begin` proves that the machine
+  right after the call is a `soloMachine` with the image's cells holding their values' encodings
+  (`filledAlloc`), the return value's allocation, the entry function's locals with its arguments
+  stored in them, and its frame (`entryFrame`) on top of the start function's: the form the
+  summaries start from. Its parts (`run'_place`, `run'_create_frame`, `run'_startCall`) are
+  proved about the interpreter's own functions; `reaches_runToReturn` turns the summary into a
+  run of `runToReturn`. Left to the layouts (C6.3): that the adapter's values are well-formed
+  and as long as their cells (`ValuesOk`), and the decoding of the results.
+- **Open question (C6, for Javier): summaries must not leave the callee before their target.**
+  `Entry.call` stops at the first machine where only the start frame is left; the adapter decodes
+  there. A summary `Reaches o I Q m₀` only says that the run reaches `I` or stops with an outcome
+  `OutcomeOkT Q` accepts, and that includes `noBehavior` at any later step (an invalid oracle
+  answer for the scheduler's `pick`). So `Reaches` alone does not say that the first one-frame
+  machine is in `I`: the run may pass a one-frame machine outside `I` and then reach `I` or stop
+  without behaviour. `call_spec`/`entry_spec` therefore keep `hstop` as a hypothesis, and it
+  cannot be discharged in general. Two sound fixes: (a) `Reaches` with a floor, `next`/`stop` only
+  from machines with at least `d` frames, `d` the depth of the machine the statement starts from
+  (statements keep their text; the step tactic discharges `d ≤ depth m`; a full rebuild and fixes
+  in the few hand-written uses), or (b) generic theorems about `Machine.step` (only the top frame
+  changes, a pop jumps the caller to `next`/`unwind`, the oracle is read only at the counter),
+  which still leave a gap with spawned threads. Recommended: (a).
+- **Not done in C4:** `vec![x; n]` for `x ≠ 0` (its `Vec::extend_with` loop). VerificationGym
+  uses a non-zero element only with `usize`, `bool` and `Option` elements, other instantiations
+  than `lib.rs`'s `i64`; the loop is proved when a program needs it.
+- **No A/B benchmark until A6** (Javier, 2026-12-11). Full rebuilds only for fixes in the lower
+  layers (Javier, 2026-12-12), otherwise only the library modules are built after each change.
+  The last full rebuild (every library module and example, no warnings, `check_trusted.sh` ok)
+  is that of the reallocating push and the capacity-0 growth (2026-12-13). An interleaved A/B run of every example proof (`build/c4/ab/`) is a first
+  measurement for A6.
+- **Next:** C6: `Entry.call` (`src/MiniRustLean/Entry.lean`) and `minimize`'s type table (patch 20)
+  are done, and VerificationGym's Rust adapter over them (its branch `rust-adapter`,
+  `adapters/rust/minirust/`) places every layout and share and agrees with the native runs of
+  the translations; the adapter lemma's generic half (`call_spec`) is done, `ValuesOk` and the
+  decoding per layout (C6.3) are next. C4.3, the `Rc<RefCell<Node>>` methods (`clone`,
+  `borrow(_mut)` and the guards' drops, `Rc::new`, `ptr_eq`, the drop of an `Rc`; then the
+  `Weak` node and the `i32` node of `rc.rs`); A5 items 4-7 (to discuss with Javier first); A6 with the full rebuild, `check_trusted.sh`,
   `check_constructs.sh` and the A/B comparison; A7.
 
 ### Previous state (2026-12-08)

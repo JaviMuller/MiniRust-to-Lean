@@ -1,0 +1,202 @@
+diff --git a/tooling/minimize/src/program.rs b/tooling/minimize/src/program.rs
+--- a/tooling/minimize/src/program.rs
++++ b/tooling/minimize/src/program.rs
+@@ -1,5 +1,7 @@
+ use std::panic;
+ 
++use rustc_middle::ty::Unnormalized;
++
+ use crate::*;
+ 
+ pub struct Ctxt<'tcx> {
+@@ -172,13 +174,163 @@
+             std::fs::write(&path, text).expect("cannot write MINIMIZE_FN_NAMES");
+         }
+ 
+-        Program {
++        let prog = Program {
+             start,
+             functions: self.functions,
+             globals: self.globals,
+             vtables: self.vtables,
+             traits: self.traits,
++        };
++
++        // With `MINIMIZE_TYPES=<file>` and `MINIMIZE_ENTRY=<function>`, write the types of that
++        // function's signature and every type they reach (after the program is built, so that
++        // translating them cannot change it).
++        if let (Some(path), Some(entry)) =
++            (std::env::var_os("MINIMIZE_TYPES"), std::env::var("MINIMIZE_ENTRY").ok())
++        {
++            let text = self.dump_types(&entry);
++            std::fs::write(&path, text).expect("cannot write MINIMIZE_TYPES");
++        }
++
++        prog
++    }
++
++    /// The types of the function `entry` (as `MINIMIZE_FN_NAMES` prints its instance) and every
++    /// type they reach, as JSON: for an embedder that lays out the function's arguments in
++    /// MiniRust memory and reads its results back (VerificationGym's Rust adapter), which needs
++    /// what a MiniRust `Type` leaves out: the names of fields and variants, the type a pointer
++    /// points to, and a type's generic arguments (a `Vec`'s element type).
++    ///
++    /// `{"entry": <FnName number>, "args": [<ty>, ...], "ret": <ty>, "types": {<ty>: <info>}}`,
++    /// where `<ty>` is the type as rustc prints it with full paths, and `<info>` has `ty` (the
++    /// MiniRust type), and, by kind: `variants` (an ADT: `[{"name", "fields": [{"name", "ty"}], "discr"}]`,
++    /// in variant-index and declaration order, the order of the MiniRust type's fields; `discr`,
++    /// an enum variant's discriminant, the key of its MiniRust variant) and
++    /// `args` (its generic type arguments); `pointee` (a reference, a raw pointer, a `Box`);
++    /// `elem` (an array, a slice); `fields` (a tuple); `base` (a pattern type, `NonNull`'s
++    /// `(*const T) is !null`).
++    fn dump_types(&mut self, entry: &str) -> String {
++        let tcx = self.tcx;
++        let typing_env = self.typing_env();
++        let name_of = |ty: rs::Ty<'tcx>| -> String {
++            rustc_middle::ty::print::with_no_trimmed_paths!(format!("{ty}"))
++        };
++        // The function's path without generic arguments (`translation::Node::<T>::f` is
++        // `translation::Node::f`): a generic entry has one instance, the one `main` names
++        // (`translation::f as fn(Vec<i64>) -> _`).
++        let strip = |s: &str| -> String {
++            let mut out = String::new();
++            let mut depth = 0usize;
++            for c in s.chars() {
++                match c {
++                    '<' => depth += 1,
++                    '>' => depth -= 1,
++                    _ if depth == 0 => out.push(c),
++                    _ => {}
++                }
++            }
++            out.replace("::::", "::")
++        };
++        // A method of a trait impl also answers to `Trait::method`.
++        let names = |i: &rs::Instance<'tcx>| -> Vec<String> {
++            let id = i.def_id();
++            let mut v =
++                vec![strip(&rustc_middle::ty::print::with_no_trimmed_paths!(tcx.def_path_str(id)))];
++            if let Some(imp) = tcx.trait_impl_of_assoc(id) {
++                let tr = tcx.impl_trait_id(imp);
++                let t = rustc_middle::ty::print::with_no_trimmed_paths!(tcx.def_path_str(tr));
++                v.push(format!("{}::{}", strip(&t), tcx.item_name(id)));
++            }
++            v
++        };
++        let mut found = self.fn_name_map.keys().filter(|i| names(i).iter().any(|n| n == entry));
++        let instance = *found
++            .next()
++            .unwrap_or_else(|| panic!("MINIMIZE_ENTRY: no function `{entry}` in the program"));
++        assert!(found.next().is_none(), "MINIMIZE_ENTRY: several instances of `{entry}`");
++        let fn_name = self.fn_name_map[&instance];
++        let sig =
++            tcx.instantiate_bound_regions_with_erased(instance.ty(tcx, typing_env).fn_sig(tcx));
++        let norm =
++            |ty: rs::Ty<'tcx>| tcx.normalize_erasing_regions(typing_env, Unnormalized::new_wip(ty));
++        let args: Vec<rs::Ty<'tcx>> = sig.inputs().iter().map(|t| norm(*t)).collect();
++        let ret = norm(sig.output());
++
++        let mut todo: Vec<rs::Ty<'tcx>> = args.iter().copied().chain([ret]).collect();
++        let mut seen: HashMap<String, String> = HashMap::new();
++        let q = |s: &str| miniutil::json::string_to_json(s);
++        while let Some(ty) = todo.pop() {
++            let name = name_of(ty);
++            if seen.contains_key(&name) {
++                continue;
++            }
++            let mini = self.translate_ty(ty, rs::DUMMY_SP);
++            let mut info = format!("{{\"ty\":{}", miniutil::json::type_to_json(&mini));
++            let push = |t: rs::Ty<'tcx>, todo: &mut Vec<rs::Ty<'tcx>>| -> String {
++                let t = norm(t);
++                todo.push(t);
++                q(&name_of(t))
++            };
++            match ty.kind() {
++                rs::TyKind::Adt(adt_def, sref) => {
++                    if adt_def.is_box() {
++                        info += &format!(",\"pointee\":{}", push(ty.expect_boxed_ty(), &mut todo));
++                    }
++                    let mut vs = Vec::new();
++                    for (idx, v) in adt_def.variants().iter_enumerated() {
++                        let fs: Vec<String> = v
++                            .fields
++                            .iter()
++                            .map(|f| {
++                                let t = push(f.ty(tcx, sref), &mut todo);
++                                format!("{{\"name\":{},\"ty\":{}}}", q(f.name.as_str()), t)
++                            })
++                            .collect();
++                        let discr = if adt_def.is_enum() {
++                            let d = self.discriminant_for_variant(ty, idx, rs::DUMMY_SP);
++                            format!(",\"discr\":{d}")
++                        } else {
++                            String::new()
++                        };
++                        vs.push(format!(
++                            "{{\"name\":{},\"fields\":[{}]{discr}}}",
++                            q(v.name.as_str()),
++                            fs.join(",")
++                        ));
++                    }
++                    info += &format!(",\"variants\":[{}]", vs.join(","));
++                    let targs: Vec<String> = sref.types().map(|t| push(t, &mut todo)).collect();
++                    info += &format!(",\"args\":[{}]", targs.join(","));
++                }
++                rs::TyKind::Ref(_, t, _) | rs::TyKind::RawPtr(t, _) => {
++                    info += &format!(",\"pointee\":{}", push(*t, &mut todo));
++                }
++                rs::TyKind::Array(t, _) | rs::TyKind::Slice(t) => {
++                    info += &format!(",\"elem\":{}", push(*t, &mut todo));
++                }
++                rs::TyKind::Pat(t, _) => {
++                    info += &format!(",\"base\":{}", push(*t, &mut todo));
++                }
++                rs::TyKind::Tuple(ts) => {
++                    let fs: Vec<String> = ts.iter().map(|t| push(t, &mut todo)).collect();
++                    info += &format!(",\"fields\":[{}]", fs.join(","));
++                }
++                _ => {}
++            }
++            info += "}";
++            seen.insert(name, info);
+         }
++        let mut types: Vec<(String, String)> = seen.into_iter().collect();
++        types.sort();
++        let types: Vec<String> = types.iter().map(|(n, i)| format!("{}:{}", q(n), i)).collect();
++        let args: Vec<String> = args.iter().map(|t| q(&name_of(*t))).collect();
++        format!(
++            "{{\"entry\":{},\"args\":[{}],\"ret\":{},\"types\":{{{}}}}}\n",
++            fn_name.0.get_internal(),
++            args.join(","),
++            q(&name_of(ret)),
++            types.join(",")
++        )
+     }
+ 
+     // Returns FnName associated with some key. If it does not exist it creates a new one.
+diff --git a/tooling/miniutil/src/json.rs b/tooling/miniutil/src/json.rs
+--- a/tooling/miniutil/src/json.rs
++++ b/tooling/miniutil/src/json.rs
+@@ -3,7 +3,7 @@
+     ops::Deref,
+ };
+ 
+-use minirust_rs::lang::Program;
++use minirust_rs::lang::{Program, Type};
+ 
+ /// Print the program as JSON, every map with its entries sorted by key (and every set sorted), so
+ /// that the output does not depend on the hash seed of `libspecr`'s maps.
+@@ -106,3 +106,13 @@
+ pub fn load_program(r: impl Read) -> Program {
+     serde_json::from_reader(BufReader::new(r)).expect("Failed to parse JSON into program!")
+ }
++
++/// A MiniRust type as JSON, in the format of `dump_program` (for `minimize`'s `MINIMIZE_TYPES`).
++pub fn type_to_json(ty: &Type) -> String {
++    serde_json::to_string(ty).expect("Failed to format type as JSON!")
++}
++
++/// A string as a JSON string literal.
++pub fn string_to_json(s: &str) -> String {
++    serde_json::to_string(s).expect("Failed to format string as JSON!")
++}

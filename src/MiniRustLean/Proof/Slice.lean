@@ -129,6 +129,17 @@ def i64Data (ys : List Int) : List (AbstractByte (BasicProvenance Unit)) :=
 theorem i64Data_length (ys : List Int) : (i64Data ys).length = 8 * ys.length := by
   rw [i64Data, List.length_map, flatMap_i64LE_length]
 
+/-- `n` zeros as `i64`s are `8 * n` zero bytes: the data of a zeroed allocation. -/
+theorem i64Data_replicate_zero (m : Nat) :
+    i64Data (List.replicate m 0) = List.replicate (8 * m) (AbstractByte.Init 0 none) := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [List.replicate_succ, show 8 * (m + 1) = 8 + 8 * m by omega,
+      ← List.replicate_append_replicate, ← ih]
+    simp only [i64Data, List.flatMap_cons, List.map_append]
+    rfl
+
 /-- The data of a global holding `ys`, as `Machine.init` builds it (`f` is its `match`). -/
 theorem map_some_flatMap_i64LE (ys : List Int) (f : Option UInt8 → AbstractByte (BasicProvenance Unit))
     (hf : ∀ b, f (some b) = .Init b none) :

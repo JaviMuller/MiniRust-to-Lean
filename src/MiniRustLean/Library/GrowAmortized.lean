@@ -18,9 +18,7 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-attribute [local minirust_simps] Int.toNat_add_add_sub Nat.add_sub_add_left List.drop_length_add
-  List.drop_add_length List.drop_left List.take_left' List.drop_append_of_le_length
-  List.take_append_of_le_length List.drop_length List.take_length
+open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist
 
 -- `RawVecInner::set_ptr_and_cap(&mut self, ptr, cap)`.
 minirust_library SetPtrAndCap from "rust/lib.json" fn 162
@@ -38,19 +36,21 @@ def setPtrAndCapFrame (ns : SetPtrAndCap.Names) (k : Nat) (x0 x1 x2 x3 : Int) (n
     extra := () }
 
 /-- **`self.set_ptr_and_cap(ptr, n)`** of a `RawVecInner` (at `ax + dl.length` in allocation
-`kx`) with `ptr` a `NonNull<[u8]>` to `(kn, an)`: the capacity becomes `n` and the buffer pointer
+`kx`; its capacity and pointer fields hold any bytes `cb`, `pb`: the call does not read them)
+with `ptr` a `NonNull<[u8]>` to `(kn, an)`: the capacity becomes `n` and the buffer pointer
 `(kn, an)`. -/
 theorem setPtrAndCap_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : SetPtrAndCap.Names) (hb : SetPtrAndCap.Body prog ns) (hp : SetPtrAndCap.Ptrs fp ns)
-    (cap n l : Int) (hn : 0 ≤ n) (hn' : n < 9223372036854775808) :
+    (n l : Int) (hn : 0 ≤ n) (hn' : n < 9223372036854775808)
+    (cb pb : List (AbstractByte BasicProvenance)) (hcb : cb.length = 8) (hpb : pb.length = 8) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
       (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
-      (kb : Nat) (ab : Int) (kn : Nat) (an : Int),
+      (kn : Nat) (an : Int),
       pre.length = k → RetSlot pre r raddr 0 1 →
       0 < raddr → raddr < 18446744073709551616 →
       0 < x0 → x0 < 18446744073709551616 →
@@ -58,7 +58,7 @@ theorem setPtrAndCap_summary (o : Oracle) (prog : Program)
       x2 % 8 = 0 → 0 < x2 → x2 + 16 < 18446744073709551616 →
       x3 % 8 = 0 → 0 < x3 → x3 + 8 < 18446744073709551616 →
       pre[kx]? = some
-        ⟨(dl ++ (u64Bytes cap).toList ++ ptrBytes kb ab ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+        ⟨(dl ++ cb ++ pb ++ dr).toArray, ax, 8, kd, true, ()⟩ →
       dl.length % 8 = 0 → BoxAddr ax (dl.length + 16 + dr.length) → kx ≠ r →
       0 < an → an < 18446744073709551616 →
       Reaches o (CallExit prog gp fp vp
@@ -72,7 +72,7 @@ theorem setPtrAndCap_summary (o : Oracle) (prog : Program)
                    ⟨(ptrBytes kn an ++ (u64Bytes l).toList).toArray, x2, 8, .Stack, true, ()⟩,
                    ⟨u64Bytes n, x3, 8, .Stack, true, ()⟩])
           acc (setPtrAndCapFrame ns k x0 x1 x2 x3 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr kb ab kn an hk hslot
+  intro pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr kn an hk hslot
     hr' hr'' h0' h0'' h1 h1' h1'' h2 h2' h2'' h3 h3' h3'' hX hdl hax hrk han han'
   subst hk
   cases hb; cases hp
@@ -83,8 +83,7 @@ theorem setPtrAndCap_summary (o : Oracle) (prog : Program)
   have hR' : ∀ hh : r < pre.length, pre[r] = ⟨#[], raddr, 1, .Stack, true, ()⟩ :=
     fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hR)
   have hkx : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-  simp only [u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append,
-    List.append_assoc] at hX
+  simp only [List.append_assoc] at hX
   have hX' : ∀ hh : kx < pre.length, pre[kx] = _ :=
     fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hX)
   obtain ⟨hx0, hx1, hx2⟩ := id hax
@@ -93,6 +92,9 @@ theorem setPtrAndCap_summary (o : Oracle) (prog : Program)
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
+  simp only [hcb, Nat.reduceSub]
+  rw [List.set8_of_length cb hcb, List.set8_of_length pb hpb]
+  simp only [List.cons_append, List.nil_append]
   rw [List.set_set_of_getElem? _ _ _ _ _ hrk.symm hR]
   refine ⟨_, _, _, ?_, rfl⟩
   simp
@@ -142,7 +144,7 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
       dl.length % 8 = 0 → BoxAddr ax (dl.length + 16 + dr.length) → kx ≠ r → kx ≠ kb →
       pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → (db.length : Int) = 8 * cap →
       BoxAddr ab db.length →
-      Reaches o (fun m => ∃ kn an, k ≤ kn ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616) ∧
           CallExitH prog gp fp vp
             ((pre.set kb ⟨db.toArray, ab, 8, .Heap, false, ()⟩).set kx
@@ -226,8 +228,9 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2⟩, junkF, accs, chs, hcj, hpost, rfl⟩ := hexit
   simp only [soloMachine, ptrBytes, u64Bytes, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SetPtrAndCap.RawVecInner_set_ptr_and_cap]
-  minirust_call (setPtrAndCap_summary o prog gp fp vp ns.SetPtrAndCap hS pS cap (max 4 (2 * cap))
-    (8 * max 4 (2 * cap)) (by omega) (by omega)) entering 4 as junkS hjunkS
+  minirust_call (setPtrAndCap_summary o prog gp fp vp ns.SetPtrAndCap hS pS (max 4 (2 * cap))
+    (8 * max 4 (2 * cap)) (by omega) (by omega) (u64Bytes cap).toList (ptrBytes kb ab)
+    (by simp [u64Bytes]) (by simp [ptrBytes])) entering 4 as junkS hjunkS
   simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
@@ -240,12 +243,7 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>
-    simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj
-    simp only [CallJunk.append_iff, CallJunk.cons_iff, CallJunk.nil, List.length_set]
-    simp only [true_and, and_true, reduceCtorEq, false_and, or_false]
-    and_intros <;> first
-      | exact CallJunk.of_dead ‹_›
-      | exact CallJunk.of_eq hcj (by omega)
+    minirust_call_junk hcj
   case post => minirust_lookup_close hpost
 
 -- `RawVec::<i64>::grow_one(&mut self)`, with `RawVecInner::grow_one` and `as_inner` inline.
@@ -286,7 +284,7 @@ theorem growOne_summary (o : Oracle) (prog : Program)
       dl.length % 8 = 0 → BoxAddr ax (dl.length + 16 + dr.length) → kx ≠ r → kx ≠ kb →
       pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → (db.length : Int) = 8 * cap →
       BoxAddr ab db.length →
-      Reaches o (fun m => ∃ kn an, k ≤ kn ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616) ∧
           CallExitH prog gp fp vp
             ((pre.set kb ⟨db.toArray, ab, 8, .Heap, false, ()⟩).set kx
@@ -347,10 +345,7 @@ theorem growOne_summary (o : Oracle) (prog : Program)
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>
-    simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj
-    simp only [CallJunk.cons_iff, List.length_set]
-    simp only [true_and, and_true, reduceCtorEq, false_and, or_false]
-    exact CallJunk.of_eq hcj (by omega)
+    minirust_call_junk hcj
   case post => minirust_lookup_close hpost
 
 end MiniRust.Library

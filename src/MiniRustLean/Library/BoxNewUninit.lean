@@ -49,7 +49,7 @@ theorem boxNewUninit_summary (o : Oracle) (prog : Program)
       raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ kh ah, k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? =
               some ⟨Array.replicate sz.toNat .Uninit, ah, 8, .Heap, true, ()⟩)
@@ -86,19 +86,7 @@ theorem boxNewUninit_summary (o : Oracle) (prog : Program)
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>
-    simp only [List.length_append, List.length_cons, List.length_nil] at hcj
-    simp only [CallJunk.append_iff, CallJunk.cons_iff, CallJunk.nil]
-    simp only [true_and, and_true, reduceCtorEq, false_and, or_false]
-    convert hcj using 2
-  case post =>
-    obtain ⟨j, rfl⟩ : ∃ j, kh = pre.length + 8 + j := ⟨kh - (pre.length + 8), by omega⟩
-    rw [getElem?_append_of_eq (j := j)
-      (by simp only [List.length_append, List.length_set, List.length_cons, List.length_nil])] at hpost
-    have hj := (List.getElem?_eq_some_iff.1 hpost).1
-    show (_ ++ _)[_]? = _
-    rw [getElem?_append_of_eq (j := j + 8) (by simp only [List.length_set]; omega)]
-    simp only [List.getElem?_cons_succ]
-    rw [List.getElem?_append_left hj, hpost]
-    rfl
+    minirust_call_junk hcj
+  case post => minirust_lookup_close hpost
 
 end MiniRust.Library
