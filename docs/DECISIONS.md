@@ -1047,3 +1047,44 @@ accepts a bundle `A` of another dump: its root is the function with the same Rus
 closure is compared body by body (names numbered by first occurrence) with the other dump's, so
 a mismatch fails at the declaration. **General proof enabler:** the `Rc` paths reuse the proved
 allocation and deallocation summaries of `lib.json`.
+
+## 2026-12-13: `Reaches` has a floor: no step below the depth a summary starts from
+
+**Choice:** (Javier, 2026-12-13.) `ReachesF o d I Q m` is `Reaches` with a floor: its `next` and
+`stop` rules apply only to a machine whose start thread has at least `d` frames
+(`Entry.depth`). `Reaches o I Q m` abbreviates the floor `Entry.depth m`, so every statement keeps
+its text. **Why:** `Entry.call` returns at the first machine with one frame and the adapter reads
+the result there. Without the floor a summary could pass such a machine outside its target and
+reach the target later, or stop with `noBehavior` (an oracle answer at any later step), so the
+call's result was not the summary's. The alternative, theorems that a step only changes the top
+frame, would still leave a gap with spawned threads. The tactic discharges the floor (one
+`omega` on two stack lengths per step); calls lower the callee's summary to the caller's floor
+(`ReachesF.floor`); a loop inside a function asks that the invariant's machine is above the
+floor (`minirust_inv_depth`), a whole program's loop keeps the program's floor in its rounds. **General proof enabler** for every summary used through `Entry.call`.
+
+
+## 2026-12-14: Proof-layer fixes go in one batch, added beside what proved modules use
+
+**Choice:** (Javier, 2026-12-14.) Fixes to the proof layer that need a full rebuild (about six
+hours) are collected and applied together. They are additions: new tactics and lemmas
+(`Proof/Drop.lean`: `minirust_exit`, `minirust_junk_dead`, `minirust_alloc_facts`, more rules
+for `minirust_call_side_ext`; the byte lengths in `minirust_simps`), next to the tactics the
+proved library modules use, which keep their behaviour (`minirust_return` still runs the
+executor on the exit goal). **Why:** a change to what a proved module relies on can break it
+only at the rebuild, which is when nobody can fix it; an addition cannot. `signed64_emod_emod`
+stays out of the executor's simp set for that reason: five library proofs rewrite the sign wrap
+by hand and would stop making progress. **General proof enabler:** `minirust_exit` closes a
+summary composed of many calls without the executor's `simp` over the whole exit machine with
+every hypothesis, which took more than 45 minutes on the `Weak` drop (870 hypotheses), and
+`minirust_alloc_facts` replaces the hand-written lookup facts every summary repeated.
+
+## 2026-12-16: The proof-layer batch and its full rebuild come before the new drop shapes
+
+**Choice:** (Javier, 2026-12-16.) The proof-layer batch (`docs/PROGRESS.md`, "Next proof-layer
+batch") is implemented now, with the full rebuild through `scripts/parallel_build.py`, before the
+drop chains of the doubly linked list and the tree (C4.3) and not at A6. **Why:** those two drop
+chains are the largest proofs still to write; done before the batch they would use the
+workarounds and need rework after it. The batch costs about 2-3 days either way (implementation,
+rebuild, repairs). The rebuild runs in its own worktree, so the generic `Rc` summaries and C6.3
+continue meanwhile. The 2026-12-14 rule still holds: each fix is an addition beside what the
+proved modules use, unless the module is changed with it.

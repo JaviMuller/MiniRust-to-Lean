@@ -1,4 +1,5 @@
 import MiniRustLean.Lang.Representation
+import MiniRustLean.Mem.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -14,6 +15,9 @@ and the bytes read back decode to `v` (the `reduceIntByteRecompose` simproc).
 * `u64Bytes_small`: for `v < 256`, the form `simp` produces when it knows the bound (the upper
   bytes are `0`), as for a small constant or a counter.
 -/
+
+-- `BasicProvenance` must be the memory model's, never an auto-bound implicit.
+set_option autoImplicit false
 
 namespace MiniRust
 
@@ -47,5 +51,14 @@ theorem u64Bytes_small {v : Int} (h0 : 0 ≤ v) (h : v < 256) :
     Nat.div_eq_of_lt (by omega : v.toNat < 281474976710656),
     Nat.div_eq_of_lt (by omega : v.toNat < 72057594037927936), Nat.zero_mod]
   rfl
+
+/-- The length of `u64Bytes n` as a list: what a node's offsets need when its count field is
+folded (`(u64Bytes s).toList ++ …`). -/
+theorem u64Bytes_toList_length (n : Int) : (u64Bytes n).toList.length = 8 := by
+  simp [u64Bytes]
+
+/-- The size of `u64Bytes n`. -/
+theorem u64Bytes_size (n : Int) : (u64Bytes n).size = 8 := by
+  simp [u64Bytes]
 
 end MiniRust

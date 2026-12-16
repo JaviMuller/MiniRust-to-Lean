@@ -1,4 +1,6 @@
 import MiniRustLean.Library.GrowAmortized
+import MiniRustLean.Library.LayoutArray
+import MiniRustLean.Library.GlobalAlloc
 
 /-!
 # The growth of an empty `Vec<i64>`, in every program

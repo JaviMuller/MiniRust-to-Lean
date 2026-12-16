@@ -104,14 +104,14 @@ theorem fact_loop_total (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
     (hQ : PrintsFactorial n Q) (j : Nat)
     (m : Machine BasicMemory)
     (hm : FactInvP n a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32 j m) :
-    Reaches o (fun m' => ∃ j', FactInvP n a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32 j' m' ∧ n.toNat - j' < n.toNat - j) Q m := by
+    ReachesF o 1 (fun m' => ∃ j', FactInvP n a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32 j' m' ∧ n.toNat - j' < n.toNat - j) Q m := by
   obtain ⟨nb, rb, ib, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15,
     q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, tail, c,
     hj, rfl, rfl, rfl, htail, rfl⟩ := hm
   have hf : ((Nat.factorial j : Nat) : Int) < 18446744073709551616 := by
     have := factorial_le_u64 (show j ≤ 20 by omega)
     omega
-  refine Reaches.step ?_
+  refine Reaches.step (by minirust_depth_le) ?_
   by_cases hjn : (j : Int) < n
   · clear hQ
     have hf1 : ((Nat.factorial j : Nat) : Int) * ((j : Int) + 1) < 18446744073709551616 := by

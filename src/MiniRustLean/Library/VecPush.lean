@@ -1,6 +1,7 @@
-import MiniRustLean.Library.Vec
-import MiniRustLean.Library.GlobalDealloc
-import MiniRustLean.Library.BoxNew
+import MiniRustLean.Library.Bundles
+import MiniRustLean.Proof.Bytes
+import MiniRustLean.Proof.Call
+import MiniRustLean.Proof.CallHeap
 
 /-!
 # `Vec::<i64>::push`, in every program
@@ -102,7 +103,7 @@ theorem vecPushFast_summary (o : Oracle) (prog : Program)
     List.append_assoc] at hR2
   rw [List.set_set_of_getElem? _ _ _ _ _ hrk.symm hR2]
   rw [show n * 8 = 8 * n by omega, List.set8 db _ _ _ _ _ _ _ _ _ (by omega)]
-  simp only [signed64_emod_emod, List.cons_append, List.nil_append, List.append_assoc]
+  simp only [List.cons_append, List.nil_append, List.append_assoc]
   refine ⟨_, _, _, ?_, rfl⟩
   simp
 

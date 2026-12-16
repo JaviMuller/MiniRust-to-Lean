@@ -21,7 +21,6 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 open scoped MiniRust.Simps.Prefix
-attribute [local minirust_simps] List.length_replicate List.length_append
 
 /-- `__rust_alloc_zeroed`'s frame right after the `Call` (block 0 is its start block): the return
 place and the arguments `size`, `align` at `x0`, `x1`, `x2`. -/
@@ -178,7 +177,8 @@ theorem allocZeroed_summary (o : Oracle) (prog : Program)
   iterate 4 minirust_step
   -- the loop (`AllocZeroedInv`, variant: the bytes left), then the exit
   refine Reaches.cycleEx (AllocZeroedInv prog gp fp vp ns pre sz x0 x1 x2 a_c_1 a_c_3
-    cf callers nb ub r raddr out) (fun j => sz.toNat - j) ?_ 0 _ ?_
+    cf callers nb ub r raddr out) (fun j => sz.toNat - j) ?_ (by minirust_inv_depth AllocZeroedInv)
+    0 _ ?_
   · intro j m hm
     by_cases hj : j < sz.toNat
     · exact (allocZeroed_loop_step o prog gp fp vp ns hb' hp' sz hsz hsz' pre x0 x1 x2 a_c_1 a_c_3

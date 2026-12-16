@@ -1,4 +1,7 @@
-import MiniRustLean.Library.Vec
+import MiniRustLean.Library.Bundles
+import MiniRustLean.Proof.Bytes
+import MiniRustLean.Proof.Call
+import MiniRustLean.Proof.CallHeap
 
 /-!
 # `__rust_realloc`, in every program
@@ -19,8 +22,6 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 open scoped MiniRust.Simps.Prefix
-attribute [local minirust_simps] List.length_replicate List.length_take List.length_append
-  List.drop_left List.take_left' List.drop_append_of_le_length List.take_append_of_le_length
 
 -- `__rust_realloc(ptr, old_size, align, new_size)` (patch 11).
 minirust_library RustRealloc from "rust/lib.json" fn 238
@@ -224,7 +225,8 @@ theorem realloc_summary (o : Oracle) (prog : Program)
   iterate 8 minirust_step
   -- the copy loop (`ReallocInv`, variant: the bytes left), then the exit
   refine Reaches.cycleEx (ReallocInv prog gp fp vp ns pre kh ah d nsz x0 x1 x2 x3 x4 a_c_1 a_c_3 a_c_8
-    cf callers nb ub r raddr out) (fun j => d.length - j) ?_ 0 _ ?_
+    cf callers nb ub r raddr out) (fun j => d.length - j) ?_ (by minirust_inv_depth ReallocInv)
+    0 _ ?_
   · intro j m hm
     by_cases hj : j < d.length
     · exact (realloc_loop_step o prog gp fp vp ns hb' hp' kh ah d nsz hd0 hdn hn pre x0 x1 x2 x3 x4

@@ -15,10 +15,9 @@ machine, with `I` the machine right after the return (`Proof/Call.lean`, `CallEx
 turns such a summary into a run of `runToReturn` that stops in `I`.
 
 `runToReturn` stops at the first machine whose start thread has one frame left. The summary's
-`I` is such a machine (`hI`), but a path of `Reaches` might, in principle, pass a machine with
-one frame and go on to `I` later. `hstop` rules that out: a machine with one frame from which `I`
-is still reached is already in `I`. For a program of `minimize`, the start function's next block
-after the call is `Exit`, which stops the machine, so nothing is reached after the return.
+`I` is such a machine (`hI`), and the summary takes no step from a machine with fewer frames
+than the machine it starts from (its floor, `ReachesF`), at least two: so the first machine with
+one frame that the run meets is in `I`.
 -/
 
 namespace MiniRust
@@ -41,33 +40,28 @@ theorem runToReturn_succ (fuel : Nat) (o : Oracle) (m : Machine M) :
       simp only [MachineM.bindK_ok, MachineM.bindK_error]
 
 /-- **A summary gives a run of `runToReturn`.** If every run from `m` reaches `I` (or ends with
-an outcome `Q` accepts), `I` has one frame left (`hI`), and a one-frame machine from which `I`
-is reached is in `I` (`hstop`), then some fuel makes `runToReturn` stop in `I`, or end with an
-outcome accepted by `OutcomeOkT Q`. -/
-theorem reaches_runToReturn {o : Oracle} {I : Machine M → Prop} {Q : Outcome → Machine M → Prop}
-    (hI : ∀ m, I m → depth m ≤ 1)
-    (hstop : ∀ m, depth m ≤ 1 → Reaches o I Q m → I m)
-    {m : Machine M} (h : Reaches o I Q m) :
+an outcome `Q` accepts), stepping only from machines with at least `d ≥ 2` frames, and `I` has
+one frame left (`hI`), then some fuel makes `runToReturn` stop in `I`, or end with an outcome
+accepted by `OutcomeOkT Q`. -/
+theorem reaches_runToReturn {o : Oracle} {d : Nat} {I : Machine M → Prop}
+    {Q : Outcome → Machine M → Prop} (hI : ∀ m, I m → depth m ≤ 1) (h2 : 2 ≤ d)
+    {m : Machine M} (h : ReachesF o d I Q m) :
     ∃ fuel m', ((runToReturn fuel).run' o m = (.ok (), m') ∧ I m') ∨
       (∃ e, (runToReturn fuel).run' o m = (.error e, m') ∧ OutcomeOkT Q e m') := by
   induction h with
   | @here m hm =>
     refine ⟨1, m, Or.inl ⟨?_, hm⟩⟩
     simp only [runToReturn_succ, hI m hm, ite_true]
-  | @next m m' hs hr ih =>
-    by_cases hd : depth m ≤ 1
-    · exact ⟨1, m, Or.inl ⟨by simp only [runToReturn_succ, hd, ite_true],
-        hstop m hd (Reaches.next hs hr)⟩⟩
-    · obtain ⟨fuel, m'', hr'⟩ := ih
-      refine ⟨fuel + 1, m'', ?_⟩
-      simp only [runToReturn_succ, hd, ite_false, hs]
-      exact hr'
-  | @stop m m' e hs he =>
-    by_cases hd : depth m ≤ 1
-    · exact ⟨1, m, Or.inl ⟨by simp only [runToReturn_succ, hd, ite_true],
-        hstop m hd (Reaches.stop hs he)⟩⟩
-    · refine ⟨1, m', Or.inr ⟨e, ?_, he⟩⟩
-      simp only [runToReturn_succ, hd, ite_false, hs]
+  | @next m m' hfl hs _ ih =>
+    have hd : ¬ depth m ≤ 1 := by omega
+    obtain ⟨fuel, m'', hr'⟩ := ih
+    refine ⟨fuel + 1, m'', ?_⟩
+    simp only [runToReturn_succ, hd, ite_false, hs]
+    exact hr'
+  | @stop m m' e hfl hs he =>
+    have hd : ¬ depth m ≤ 1 := by omega
+    refine ⟨1, m', Or.inr ⟨e, ?_, he⟩⟩
+    simp only [runToReturn_succ, hd, ite_false, hs]
 
 /-! ## Placing the image: the allocations -/
 
@@ -1054,7 +1048,7 @@ def beginResult (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenan
 open Init (AddrFit startFrame) in
 /-- **The call of the entry function** (`Entry.call`), from a summary of the entry function: under
 `run'_begin`'s hypotheses, if from every machine `begin` may end in the run reaches `I r` (a
-machine where the entry function has returned: `hI`, `hstop`) or stops with an outcome `Q r`
+machine where the entry function has returned: `hI`) or stops with an outcome `Q r`
 accepts, then for some fuel `call` either stops because an oracle answer is not a valid address,
 returns `r` in a machine satisfying `I r`, or stops with an outcome `Q r` accepts. -/
 theorem call_spec (o : Oracle) (prog : Program) (params : Memory.Params BasicMemory)
@@ -1090,7 +1084,6 @@ theorem call_spec (o : Oracle) (prog : Program) (params : Memory.Params BasicMem
     (Q : List (ThinPointer BasicProvenance) × ThinPointer BasicProvenance → Outcome →
       Machine BasicMemory → Prop)
     (hI : ∀ r m, I r m → depth m ≤ 1)
-    (hstop : ∀ r m, depth m ≤ 1 → Reaches o (I r) (Q r) m → I r m)
     (hsum : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int),
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
@@ -1112,7 +1105,8 @@ theorem call_spec (o : Oracle) (prog : Program) (params : Memory.Params BasicMem
   · exact ⟨0, Or.inl ⟨msg, m', by rw [hcall, h, MachineM.bindK_error]⟩⟩
   have hR := hsum addrs ra addrs' hF hra hF'
   simp only [beginResult] at hR
-  obtain ⟨fuel, m'', hok | ⟨e, herr, hQ⟩⟩ := reaches_runToReturn (hI _) (hstop _) hR
+  obtain ⟨fuel, m'', hok | ⟨e, herr, hQ⟩⟩ :=
+    reaches_runToReturn (hI _) (by rw [depth_soloMachine]; simp) hR
   · exact ⟨fuel, Or.inr (Or.inl ⟨_, m'', by rw [hcall, h, MachineM.bindK_ok, hok.1, MachineM.bindK_ok],
       hok.2⟩)⟩
   · exact ⟨fuel, Or.inr (Or.inr ⟨_, e, m'', by rw [hcall, h, MachineM.bindK_ok, herr,
@@ -1301,6 +1295,28 @@ theorem read_int (m : Machine BasicMemory) (o : Oracle) (k : Nat) (alloc : Alloc
   rfl
 
 
+/-- `read` of a `bool` from a live one-byte allocation holding its encoding. -/
+theorem read_bool (m : Machine BasicMemory) (o : Oracle) (k : Nat) (alloc : Allocation) (b : Bool)
+    (hk : m.mem.memory.allocations.arr[k]? = some alloc) (hlive : alloc.live = true)
+    (hdata : alloc.data = #[.Init (if b then 1 else 0) none]) :
+    Entry.read m o ⟨alloc.addr, some (⟨k⟩, ())⟩ .Bool = .ok (.Bool b) := by
+  have hsa : sizeAlign .Bool = .ok (1, 1) := rfl
+  simp only [Entry.read, hsa, bind, Except.bind]
+  show ((Machine.typed_load _ _ _ _).run' o m).1 = _
+  have hes : Ty.Bool.expectSize "the callers ensure `ty` is sized" = .ok 1 := rfl
+  have hal : Align.isAligned 1 alloc.addr = true := by simp [Align.isAligned]
+  have hsize : ((alloc.size : Nat) : Int) = 1 := by simp [Allocation.size, hdata]
+  have hpure : ∀ {α : Type} (x : α), (pure x : Result α) = .ok x := fun _ => rfl
+  simp only [Machine.typed_load, MachineM.run'_bind, MachineM.run'_liftResult, hes,
+    MachineM.bindK_ok, Machine.run'_memLoad, basicMemory_load, BasicMemory.load, hal,
+    Bool.not_true, Bool.false_eq_true, ite_false, MemM.run'_bind, BasicMemory.check_ptr]
+  simp only [MemM.run'_get, MachineM.bindK_ok, Nat.one_ne_zero, ite_false, hk, hlive, Bool.not_true,
+    Bool.false_eq_true, sub_self, hsize, lt_self_iff_false, decide_false, zero_add, gt_iff_lt,
+    MemM.run'_ofResult, Int.toNat_zero, MachineM.mapK]
+  simp only [hpure]
+  cases b <;> simp [hk, hdata, MemM.run'_bind, MemM.run'_ofResult, MemM.run'_modify,
+    MachineM.bindK_ok, Ty.decode, decodeBool, hpure, Machine.check_value]
+
 open Init (globalAlloc globalBytes) in
 /-- What `InitPost` says of its `soloMachine` besides its shape: the start function is `f`, every
 function of the program is at its pointer, every global's bytes are in its allocation. -/
@@ -1352,7 +1368,6 @@ theorem entry_spec (prog : Program) (params : Memory.Params BasicMemory)
     (Q : List (ThinPointer BasicProvenance) × ThinPointer BasicProvenance → Outcome →
       Machine BasicMemory → Prop)
     (hI : ∀ r m, I r m → depth m ≤ 1)
-    (hstop : ∀ o r m, depth m ≤ 1 → Reaches o (I r) (Q r) m → I r m)
     (hsum : ∀ o gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ (addrs : List Int) (ra : Int) (addrs' : List Int),
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
@@ -1378,7 +1393,7 @@ theorem entry_spec (prog : Program) (params : Memory.Params BasicMemory)
   have hat : InitAt prog gp fp allocs f := ⟨hf, hfn, hgl⟩
   exact call_spec o prog params gp fp vp allocs acc f p c hm blk hb callee _ cargs cret next unwind ht
     entry fe hfe rfl rty hret lts hargs hlts hnd hloc habi img hv hal (hc₁ gp fp vp allocs acc p c hat)
-    (hc₂ gp fp vp allocs acc p c hat) I Q hI (hstop o) (hsum o gp fp vp allocs acc p c hat)
+    (hc₂ gp fp vp allocs acc p c hat) I Q hI (hsum o gp fp vp allocs acc p c hat)
 
 end Entry
 end MiniRust

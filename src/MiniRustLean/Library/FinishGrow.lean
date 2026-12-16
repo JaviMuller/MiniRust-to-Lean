@@ -1,7 +1,7 @@
-import MiniRustLean.Library.GrowImpl
 import MiniRustLean.Library.GrowHelpers
-import MiniRustLean.Library.VecDrop
-import MiniRustLean.Library.GlobalAlloc
+import MiniRustLean.Library.GrowImpl
+import MiniRustLean.Library.RawVecMemory
+import MiniRustLean.Library.LayoutArray
 
 /-!
 # `RawVecInner::finish_grow`, in every program

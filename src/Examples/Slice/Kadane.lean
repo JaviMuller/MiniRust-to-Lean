@@ -860,7 +860,7 @@ theorem kad_loop_exit (xs : List ℤ)
       a_67 a_69 a_71 a_75 a_77 a_80 a_81 a_85 a_88 a_89 a_92 a_102 a_104 a_112 a_114 a_122 a_124 a_126 a_128 a_133 a_134
       a_143 i m)
     (hil : ¬ i < List.length xs) :
-  Reaches o
+  ReachesF o 1
     (fun (m' : Machine BasicMemory) =>
       ∃ (y : ℕ),
         KadLoopInv xs a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20
@@ -888,7 +888,7 @@ theorem kad_loop_exit (xs : List ℤ)
   obtain ⟨cb, bb, ib, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31, q32, q33, q34, q35, q36, q37, q38, q39, q40, q41, tail, c, hi1, hin, rfl, rfl, rfl, htail, rfl⟩ := hm
   have hx0' : xs[0]?.getD 0 = x0 := by rw [List.getElem?_eq_getElem hlen0, Option.getD_some, hx0v]
   rw [hx0']
-  refine Reaches.step ?_
+  refine Reaches.step (by minirust_depth_le) ?_
   -- loop exit: `i = xs.length`, `Range::next` returns `None`
   obtain rfl : i = xs.length := by omega
   have hK : KadInv xs xs.length (kad ((xs.take xs.length).drop 1) x0) := by
@@ -1012,7 +1012,7 @@ theorem kad_loop_step (xs : List ℤ)
       a_22 a_23 a_24 a_25 a_26 a_27 a_29 a_31 a_34 a_36 a_38 a_40 a_46 a_47 a_49 a_51 a_53 a_55 a_57 a_59 a_61 a_63 a_65
       a_67 a_69 a_71 a_75 a_77 a_80 a_81 a_85 a_88 a_89 a_92 a_102 a_104 a_112 a_114 a_122 a_124 a_126 a_128 a_133 a_134
       a_143 i m) :
-  Reaches o
+  ReachesF o 1
     (fun (m' : Machine BasicMemory) =>
       ∃ (y : ℕ),
         KadLoopInv xs a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20
@@ -1043,7 +1043,7 @@ theorem kad_loop_step (xs : List ℤ)
   obtain ⟨cb, bb, ib, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31, q32, q33, q34, q35, q36, q37, q38, q39, q40, q41, tail, c, hi1, hin, rfl, rfl, rfl, htail, rfl⟩ := hm
   have hx0' : xs[0]?.getD 0 = x0 := by rw [List.getElem?_eq_getElem hlen0, Option.getD_some, hx0v]
   rw [hx0']
-  refine Reaches.step ?_
+  refine Reaches.step (by minirust_depth_le) ?_
   by_cases hil : i < xs.length
   · -- one iteration: `i` is the index `Range::next` returns
     have hK : KadInv xs i (kad ((xs.take i).drop 1) x0) := by

@@ -173,6 +173,13 @@ register_option minirust.fullSimp : Bool := {
   descr := "use the whole default simp set in minirust_exec (slow; fallback)"
 }
 
+/-- Report the error of `minirust_run k then tac`'s `tac` on every goal where it fails (the goal
+is then left as the steps left it, and the error is otherwise lost). -/
+register_option minirust.showFinErrors : Bool := {
+  defValue := false
+  descr := "report the error of minirust_run's closing tactic where it fails"
+}
+
 /-- The number of distinct subterms of an expression (a measure of goal size). -/
 def dagSize (e : Expr) : Nat :=
   let rec go (e : Expr) (seen : Std.HashSet Expr) (fuel : Nat) : Std.HashSet Expr :=
@@ -489,6 +496,30 @@ goal: leaves `Ends o Q m` (`Reaches` without a target) for the initial machine, 
 macro "minirust_init_total" : tactic =>
   `(tactic| (minirust_exec; minirust_branches))
 
+/-- Fix the floor of a `Reaches` (or `Ends`) goal to its machine's depth, computed by
+`minirust_depth` (`Reaches.of_depth`): the goal becomes `ReachesF o d I Q m` with `d` a small
+term such as `callers.length + 1 + 1`, not the whole machine. -/
+macro "minirust_floor" : tactic => `(tactic| (
+    refine Reaches.of_depth (d := ?d) ?hd ?_
+    case hd => first | ((simp only [minirust_depth]) <;> exact rfl) | exact rfl))
+
+/-- The floor side goal `d ≤ Entry.depth m` of a step (`Reaches.step`) or a call
+(`Reaches.call`): the machine's depth from its thread list, then `omega`. -/
+macro "minirust_depth_le" : tactic => `(tactic| (
+    first | exact Nat.le_refl _ | (simp only [minirust_depth]; omega)))
+
+/-- `minirust_inv_depth Inv`: the floor hypothesis `∀ x m, Inv … x m → d ≤ Entry.depth m` of a
+loop rule (`Reaches.cycleEx`), for an invariant `Inv` that fixes the machine
+(`… ∧ m = soloMachine … stack …`, under existentials): unfold it, take it apart, substitute the
+machine and compute its depth. -/
+macro "minirust_inv_depth " inv:ident : tactic => `(tactic| (
+    intro _ _ hm
+    unfold $inv:ident at hm
+    repeat (obtain ⟨_, hm⟩ := hm)
+    subst_vars
+    simp only [minirust_depth]
+    omega))
+
 /-- One `Machine.step` of an `Exec o (· = m) Q` goal (`Exec.step`). -/
 macro "minirust_xstep" : tactic =>
   `(tactic| (refine Exec.step ?_; minirust_exec_split; minirust_branches))
@@ -629,7 +660,12 @@ elab "minirust_step" : tactic => do
   -- `Leads` (partial correctness) or `Reaches` (total, `Proof/Total.lean`): the same step.
   let tgt0 := (← instantiateMVars (← g.getType)).consumeMData
   if tgt0.isAppOf ``Reaches || tgt0.isAppOf ``Ends then
-    evalTactic (← `(tactic| (refine Reaches.step ?_; minirust_exec_split; minirust_branches_open)))
+    evalTactic (← `(tactic| minirust_floor))
+  if tgt0.isAppOf ``Reaches || tgt0.isAppOf ``Ends || tgt0.isAppOf ``ReachesF
+      || tgt0.isAppOf ``EndsF then
+    evalTactic (← `(tactic| refine Reaches.step ?_ ?_))
+    evalTactic (← `(tactic| minirust_depth_le))
+    evalTactic (← `(tactic| (minirust_exec_split; minirust_branches_open)))
   else
     evalTactic (← `(tactic| (refine Leads.step ?_; minirust_exec_split; minirust_branches_open)))
   -- A step stuck on a prediction of `int2ptr`: one case per candidate (and one out of range).
@@ -653,7 +689,8 @@ elab "minirust_step" : tactic => do
     if ← g'.isAssigned then continue
     let tgt ← instantiateMVars (← g'.getType)
     if tgt.consumeMData.isAppOf ``Leads || tgt.consumeMData.isAppOf ``Reaches
-        || tgt.consumeMData.isAppOf ``Ends then
+        || tgt.consumeMData.isAppOf ``Ends || tgt.consumeMData.isAppOf ``ReachesF
+        || tgt.consumeMData.isAppOf ``EndsF then
       let new ← g'.withContext do
         (← getLCtx).foldlM (init := #[]) fun acc d => do
           if d.isImplementationDetail || before.contains d.fvarId then return acc
@@ -662,6 +699,12 @@ elab "minirust_step" : tactic => do
     else
       setGoals [g']
       evalTactic (← `(tactic| minirust_close))
+      -- What is left is a branch where the step ends in UB (or another error) that the
+      -- hypotheses could not exclude, typically `¬ a_c_n = 0` for the scheduler's pick when the
+      -- step is UB for the only thread: a fact the step needs (e.g. an allocation's bytes) is
+      -- missing. The tag names it in an "unsolved goals" message.
+      for g'' in ← getGoals do
+        g''.setTag `step_ub
       out := out ++ (← getGoals).toArray
   setGoals (out.toList ++ rest)
 
@@ -737,8 +780,11 @@ partial def runSegments (k : Nat) (g : MVarId) (fin : Option Syntax := none) :
         setGoals [gs]
         evalTactic tac
         stuck := stuck ++ (← getGoals).toArray
-      catch _ =>
+      catch e =>
         s.restore
+        if minirust.showFinErrors.get (← getOptions)
+            || (← getOptions).getBool `weak.minirust.showFinErrors then
+          logInfo m!"minirust_run: the closing tactic failed here: {e.toMessageData}"
         stuck := stuck.push gs
   -- the goals reached after `k` steps: each is a checkpoint
   for g'' in goals do

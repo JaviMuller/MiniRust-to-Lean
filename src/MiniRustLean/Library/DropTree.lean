@@ -1,6 +1,5 @@
-import MiniRustLean.Library.DropList
-import MiniRustLean.Library.Tree
 import MiniRustLean.Library.GlobalDealloc
+import MiniRustLean.Proof.Call
 
 /-!
 # The drop of a `Box<Tree>` tree, in every program
@@ -113,7 +112,6 @@ theorem TreeAt.killAll {allocs : List Allocation} {ks : List Nat} :
   | none, .node _ _ _, _, h, _ => h.elim
   | some _, .empty, _, h, _ => h.elim
 
-attribute [local minirust_simps] length_killAll treeBytes_length i64Bytes_length
 
 /-! ## The drop -/
 

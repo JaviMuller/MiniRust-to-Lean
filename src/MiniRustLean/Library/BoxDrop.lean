@@ -1,5 +1,5 @@
 import MiniRustLean.Library.GlobalDealloc
-import MiniRustLean.Library.BoxNew
+import MiniRustLean.Proof.Call
 
 namespace MiniRust.Library
 open MiniRust

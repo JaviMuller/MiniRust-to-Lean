@@ -1,4 +1,7 @@
-import MiniRustLean.Library.Vec
+import MiniRustLean.Library.Bundles
+import MiniRustLean.Proof.Bytes
+import MiniRustLean.Proof.Call
+import MiniRustLean.Proof.CallHeap
 
 /-!
 # `Layout` arithmetic of `Vec<i64>`'s growth, in every program

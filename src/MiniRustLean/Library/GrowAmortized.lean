@@ -1,6 +1,4 @@
 import MiniRustLean.Library.FinishGrow
-import MiniRustLean.Library.DropList
-import MiniRustLean.Library.GlobalDealloc
 
 /-!
 # `RawVec::<i64>::grow_one`, in every program

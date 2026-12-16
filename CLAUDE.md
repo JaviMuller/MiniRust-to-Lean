@@ -113,6 +113,10 @@ MINIRUST_PROFILE_FILE=$PWD/build/prof.txt scripts/capped.sh lake env lean -Dweak
 lake update                       # first time only, after you write the lakefile (pins Mathlib v4.36.0)
 lake exe cache get                # fetch Mathlib build cache
 lake build
+python3 -I scripts/parallel_build.py [--dry-run]   # full rebuild: stale modules in parallel within the
+                                  # machine's memory (budget = RAM - 4 GB, or MINIRUST_BUILD_BUDGET_GB),
+                                  # longest chain first; time + peak memory per module recorded in
+                                  # docs/perf/build-costs.json; echo N > build/rebuild/budget-gb lowers it live
 lake exe minirust-lean test tests/minirust/manifest.json [--jobs N --timeout S]  # run a suite, compare with minirun
 python3 -I scripts/feature_filter.py [--suite S] [--build]     # census every test (tools/mir-census), write docs/FEATURES.md
 python3 -I scripts/coverage_report.py                         # run every exported suite, write docs/COVERAGE.md

@@ -165,7 +165,7 @@ syntax "minirust_call_h " term " entering " num : tactic
 macro_rules
   | `(tactic| minirust_call_h $h entering $k) => `(tactic| (
       minirust_split_allocs $k
-      first | apply Leads.call | apply Reaches.call
+      first | apply Leads.call | (apply Reaches.call; case hd => minirust_depth_le)
       case summary =>
         apply $h <;> minirust_call_side
       intro _ $(Lean.mkIdent `hexit):ident))

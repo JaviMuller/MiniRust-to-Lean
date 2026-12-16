@@ -72,7 +72,10 @@ def optPtrBytes : Option (Nat × Int) → List (AbstractByte BasicProvenance)
 def i64Bytes (v : Int) : List (AbstractByte BasicProvenance) :=
   (i64LE v).map fun b => .Init b none
 
-theorem ptrBytes_length (k : Nat) (a : Int) : (ptrBytes k a).length = 8 := rfl
+attribute [minirust_length] u64Bytes_toList_length List.length_set List.length_append
+  List.length_cons List.length_nil
+
+@[minirust_length] theorem ptrBytes_length (k : Nat) (a : Int) : (ptrBytes k a).length = 8 := rfl
 
 /-- `optPtrBytes` of a known pointer: rewriting with these (not unfolding `optPtrBytes`) keeps
 the fields that are not known yet folded. -/
@@ -80,16 +83,16 @@ theorem optPtrBytes_none :
     optPtrBytes none = List.replicate 8 (AbstractByte.Init 0 none) := rfl
 theorem optPtrBytes_some (k : Nat) (a : Int) : optPtrBytes (some (k, a)) = ptrBytes k a := rfl
 
-theorem optPtrBytes_length (p : Option (Nat × Int)) : (optPtrBytes p).length = 8 := by
+@[minirust_length] theorem optPtrBytes_length (p : Option (Nat × Int)) : (optPtrBytes p).length = 8 := by
   cases p with
   | none => rfl
   | some p => rfl
 
-theorem i64Bytes_length (v : Int) : (i64Bytes v).length = 8 := rfl
+@[minirust_length] theorem i64Bytes_length (v : Int) : (i64Bytes v).length = 8 := rfl
 
 -- The size of a node whose pointer fields are not known yet (a case split comes when a field is
 -- read).
-attribute [minirust_simps] optPtrBytes_length
+attribute [minirust_simps] optPtrBytes_length ptrBytes_length i64Bytes_length
 
 /-- An address where a `Box` (or reference) to a value of `size` bytes and alignment 8 may
 point: aligned, not null, and the value fits below `2^64`. -/
@@ -185,6 +188,12 @@ def treeBytes (v : Int) (pl pr : Option (Nat × Int)) : List (AbstractByte Basic
 theorem treeBytes_length (v : Int) (pl pr : Option (Nat × Int)) :
     (treeBytes v pl pr).length = 24 := by
   simp only [treeBytes, List.length_append, i64Bytes_length, optPtrBytes_length]
+
+/- The lengths of the node and byte encodings, in the executor's simp set (a store or a read at
+an offset past them computes) and in `minirust_length` (the side-condition rules). -/
+attribute [minirust_simps] ptrBytes_length optPtrBytes_length i64Bytes_length listNode_length
+  treeBytes_length List.length_replicate List.length_set
+attribute [minirust_length] listNode_length treeBytes_length List.length_replicate List.length_take
 
 /-- **The tree `t` is stored at `p`** in `allocs`, with its nodes `ids` in preorder (the node,
 then the left subtree's, then the right subtree's): `p` is null and `t` empty, or `p` points to

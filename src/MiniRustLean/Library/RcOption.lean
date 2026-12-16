@@ -28,9 +28,9 @@ def RcPtr (nx : Option (Nat × Int)) : Prop :=
 
 /-- `Option::<Rc<RefCell<Node>>>::take`'s frame right after the `Call` (block 3 is its start block): the
 return place `x0` and the argument `self` at `x1`, allocations `k` and `k + 1`. -/
-def rcTakeFrame (ns : OptRcTakeNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
+def rcTakeFrame (ns : OptRcTake.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := OptRcTakeNode.Option_take ns
+  { func := OptRcTake.Option_take ns
     locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨3⟩
@@ -44,8 +44,8 @@ theorem optRcTake_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : OptRcTakeNode.Names) (hb : OptRcTakeNode.Body prog ns)
-    (hp : OptRcTakeNode.Ptrs fp ns) (nx : Option (Nat × Int)) :
+    (ns : OptRcTake.Names) (hb : OptRcTake.Body prog ns)
+    (hp : OptRcTake.Ptrs fp ns) (nx : Option (Nat × Int)) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -89,9 +89,9 @@ theorem optRcTake_summary (o : Oracle) (prog : Program)
     minirust_run 80 then minirust_return
 
 /-- `Option::<Rc<RefCell<Node>>>::is_some`'s frame right after the `Call` (block 4 is its start block). -/
-def rcIsSomeFrame (ns : OptRcIsSomeNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
+def rcIsSomeFrame (ns : OptRcIsSome.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := OptRcIsSomeNode.Option_is_some ns
+  { func := OptRcIsSome.Option_is_some ns
     locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨4⟩
@@ -99,9 +99,9 @@ def rcIsSomeFrame (ns : OptRcIsSomeNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbN
     extra := () }
 
 /-- `Option::<Rc<RefCell<Node>>>::is_none`'s frame right after the `Call` (block 2 is its start block). -/
-def rcIsNoneFrame (ns : OptRcIsNoneNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
+def rcIsNoneFrame (ns : OptRcIsNone.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := OptRcIsNoneNode.Option_is_none ns
+  { func := OptRcIsNone.Option_is_none ns
     locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨2⟩
@@ -109,9 +109,9 @@ def rcIsNoneFrame (ns : OptRcIsNoneNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbN
     extra := () }
 
 /-- `Option::<Rc<RefCell<Node>>>::as_ref`'s frame right after the `Call` (block 5 is its start block). -/
-def rcAsRefFrame (ns : OptRcAsRefNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
+def rcAsRefFrame (ns : OptRcAsRef.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := OptRcAsRefNode.Option_as_ref ns
+  { func := OptRcAsRef.Option_as_ref ns
     locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨5⟩
@@ -119,9 +119,9 @@ def rcAsRefFrame (ns : OptRcAsRefNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbNam
     extra := () }
 
 /-- `Option::<&Rc<RefCell<Node>>>::unwrap`'s frame right after the `Call` (block 5 is its start block). -/
-def rcUnwrapRefFrame (ns : OptRcUnwrapRefNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
+def rcUnwrapRefFrame (ns : OptRcUnwrapRef.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := OptRcUnwrapRefNode.Option_unwrap ns
+  { func := OptRcUnwrapRef.Option_unwrap ns
     locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨5⟩
@@ -129,9 +129,9 @@ def rcUnwrapRefFrame (ns : OptRcUnwrapRefNode.Names) (k : Nat) (x0 x1 : Int) (nb
     extra := () }
 
 /-- `Option::<Rc<RefCell<Node>>>::unwrap`'s frame right after the `Call` (block 5 is its start block). -/
-def rcUnwrapFrame (ns : OptRcUnwrapNode.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
+def rcUnwrapFrame (ns : OptRcUnwrap.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := OptRcUnwrapNode.Option_unwrap ns
+  { func := OptRcUnwrap.Option_unwrap ns
     locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨5⟩
@@ -144,7 +144,7 @@ theorem optRcIsSome_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : OptRcIsSomeNode.Names) (hb : OptRcIsSomeNode.Body prog ns) (hp : OptRcIsSomeNode.Ptrs fp ns) (nx : Option (Nat × Int)) :
+    (ns : OptRcIsSome.Names) (hb : OptRcIsSome.Body prog ns) (hp : OptRcIsSome.Ptrs fp ns) (nx : Option (Nat × Int)) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -189,7 +189,7 @@ theorem optRcIsNone_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : OptRcIsNoneNode.Names) (hb : OptRcIsNoneNode.Body prog ns) (hp : OptRcIsNoneNode.Ptrs fp ns) (nx : Option (Nat × Int)) :
+    (ns : OptRcIsNone.Names) (hb : OptRcIsNone.Body prog ns) (hp : OptRcIsNone.Ptrs fp ns) (nx : Option (Nat × Int)) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -234,7 +234,7 @@ theorem optRcAsRef_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : OptRcAsRefNode.Names) (hb : OptRcAsRefNode.Body prog ns) (hp : OptRcAsRefNode.Ptrs fp ns) (nx : Option (Nat × Int)) :
+    (ns : OptRcAsRef.Names) (hb : OptRcAsRef.Body prog ns) (hp : OptRcAsRef.Ptrs fp ns) (nx : Option (Nat × Int)) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -280,7 +280,7 @@ theorem optRcUnwrapRef_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : OptRcUnwrapRefNode.Names) (hb : OptRcUnwrapRefNode.Body prog ns) (hp : OptRcUnwrapRefNode.Ptrs fp ns) (kp : Nat) (ap : Int) :
+    (ns : OptRcUnwrapRef.Names) (hb : OptRcUnwrapRef.Body prog ns) (hp : OptRcUnwrapRef.Ptrs fp ns) (kp : Nat) (ap : Int) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -316,7 +316,7 @@ theorem optRcUnwrap_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : OptRcUnwrapNode.Names) (hb : OptRcUnwrapNode.Body prog ns) (hp : OptRcUnwrapNode.Ptrs fp ns) (kn : Nat) (an : Int) :
+    (ns : OptRcUnwrap.Names) (hb : OptRcUnwrap.Body prog ns) (hp : OptRcUnwrap.Ptrs fp ns) (kn : Nat) (an : Int) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),

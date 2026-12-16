@@ -86,8 +86,9 @@ theorem List.set8_zero {α} (l : List α) (h : 8 ≤ l.length) (b0 b1 b2 b3 b4 b
   | [_, _, _, _, _, _], h | [_, _, _, _, _, _, _], h => simp at h
 
 /-- The sign wrap of a decoded `i64`, re-encoded (`decode_signed64_emod`, then `% 2^64`), is the
-encoding of the value: a stored `i64` written back unchanged. -/
-theorem signed64_emod_emod (z : Int) :
+encoding of the value: a stored `i64` written back unchanged. In the executor's simp set, so that
+a machine that stored a decoded `i64` matches a summary's entry machine with `i64Bytes v`. -/
+@[minirust_simps] theorem signed64_emod_emod (z : Int) :
     (if 9223372036854775808 ≤ z % 18446744073709551616 then
       z % 18446744073709551616 - 18446744073709551616 else z % 18446744073709551616) %
         18446744073709551616 = z % 18446744073709551616 := by

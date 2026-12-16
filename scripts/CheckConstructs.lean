@@ -99,21 +99,21 @@ partial def stillDispatches (f : Name) (c : Expr) (e : Expr) : MetaM Bool := do
     | .letE _ t v b _ => return (← go t) || (← go v) || (← go b)
     | .mdata _ b | .proj _ _ b => go b
     | .app .. =>
-      let fn := s.getAppFn
+      let hd := s.getAppFn
       let args := s.getAppArgs
-      if let some n := fn.constName? then
+      if let some n := hd.constName? then
         if n == f && args.any (· == c) then return true
         if let some info ← getMatcherInfo? n then
           let discrs := args.extract info.getFirstDiscrPos (info.getFirstDiscrPos + info.numDiscrs)
           if discrs.any (· == c) then return true
-      -- the binder infos of `fn` (only when it has no loose bound variables)
-      let instArg : Array Bool ← if fn.hasLooseBVars then pure (args.map fun _ => false) else
+      -- the binder infos of `hd` (only when it has no loose bound variables)
+      let instArg : Array Bool ← if hd.hasLooseBVars then pure (args.map fun _ => false) else
         try
-          let finfo ← getFunInfoNArgs fn args.size
+          let finfo ← getFunInfoNArgs hd args.size
           pure <| (List.range args.size).toArray.map fun i =>
             (finfo.paramInfo[i]?.map (·.isInstImplicit)).getD false
         catch _ => pure (args.map fun _ => false)
-      if ← go fn then return true
+      if ← go hd then return true
       for i in [0:args.size] do
         if !instArg[i]! then
           if ← go args[i]! then return true

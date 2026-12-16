@@ -1,0 +1,447 @@
+{
+ "Examples": {
+  "peak_mb": 410,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "Examples.Heap.BstSearch": {
+  "peak_mb": 6143,
+  "secs": 1345,
+  "source": "2026-12-16"
+ },
+ "Examples.Heap.GetNext": {
+  "peak_mb": 1203,
+  "secs": 150,
+  "source": "2026-12-16"
+ },
+ "Examples.Heap.Programs": {
+  "peak_mb": 1433,
+  "secs": 30,
+  "source": "2026-12-16"
+ },
+ "Examples.Programs": {
+  "peak_mb": 480,
+  "secs": 10,
+  "source": "2026-12-16"
+ },
+ "Examples.Slice.Kadane": {
+  "peak_mb": 13406,
+  "secs": 1035,
+  "source": "2026-12-16"
+ },
+ "Examples.Slice.KadaneMax": {
+  "peak_mb": 993,
+  "secs": 85,
+  "source": "2026-12-16"
+ },
+ "Examples.Slice.SumSlice": {
+  "peak_mb": 4185,
+  "secs": 505,
+  "source": "2026-12-16"
+ },
+ "Examples.Slice.SwapSlice": {
+  "peak_mb": 2562,
+  "secs": 315,
+  "source": "2026-12-16"
+ },
+ "Examples.Total": {
+  "peak_mb": 332,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "Examples.Total.Factorial": {
+  "peak_mb": 1065,
+  "secs": 55,
+  "source": "2026-12-16"
+ },
+ "Examples.Total.Heap": {
+  "peak_mb": 609,
+  "secs": 35,
+  "source": "2026-12-16"
+ },
+ "Examples.Total.Max3": {
+  "peak_mb": 911,
+  "secs": 70,
+  "source": "2026-12-16"
+ },
+ "Examples.Total.SumTo": {
+  "peak_mb": 716,
+  "secs": 40,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples": {
+  "peak_mb": 335,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.CheckedAdd": {
+  "peak_mb": 473,
+  "secs": 15,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Count": {
+  "peak_mb": 667,
+  "secs": 25,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Factorial": {
+  "peak_mb": 1144,
+  "secs": 55,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Fibonacci": {
+  "peak_mb": 1552,
+  "secs": 85,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.FrozenWrite": {
+  "peak_mb": 526,
+  "secs": 20,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Heap": {
+  "peak_mb": 595,
+  "secs": 30,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Int2Ptr": {
+  "peak_mb": 1228,
+  "secs": 115,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Max": {
+  "peak_mb": 497,
+  "secs": 15,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Max3": {
+  "peak_mb": 886,
+  "secs": 75,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.MaxTwice": {
+  "peak_mb": 604,
+  "secs": 20,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Option": {
+  "peak_mb": 667,
+  "secs": 35,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Point": {
+  "peak_mb": 539,
+  "secs": 25,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Print42": {
+  "peak_mb": 379,
+  "secs": 10,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.SumTo": {
+  "peak_mb": 714,
+  "secs": 40,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.Swap": {
+  "peak_mb": 775,
+  "secs": 60,
+  "source": "2026-12-16"
+ },
+ "Examples.Triples.UncheckedAdd": {
+  "peak_mb": 425,
+  "secs": 10,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean": {
+  "secs": 4,
+  "source": "progress-main-floor.txt"
+ },
+ "MiniRustLean.Frontend.Elab": {
+  "secs": 3,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Frontend.Function": {
+  "secs": 2,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Library.Alloc": {
+  "peak_mb": 1032,
+  "secs": 150,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.AllocImpl": {
+  "peak_mb": 4227,
+  "secs": 840,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.AllocZeroed": {
+  "peak_mb": 1229,
+  "secs": 110,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.BoxDrop": {
+  "peak_mb": 5309,
+  "secs": 1155,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.BoxNew": {
+  "peak_mb": 1207,
+  "secs": 110,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.BoxNewUninit": {
+  "peak_mb": 1715,
+  "secs": 210,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.Bundles": {
+  "peak_mb": 1059,
+  "secs": 25,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.BundlesRc": {
+  "peak_mb": 6659,
+  "secs": 65,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.DropList": {
+  "peak_mb": 912,
+  "secs": 80,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.DropTree": {
+  "peak_mb": 5454,
+  "secs": 1170,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.FinishGrow": {
+  "peak_mb": 5223,
+  "secs": 1120,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.FromElem": {
+  "peak_mb": 2418,
+  "secs": 230,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.GlobalAlloc": {
+  "peak_mb": 1691,
+  "secs": 250,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.GlobalDealloc": {
+  "peak_mb": 2016,
+  "secs": 570,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.GrowAmortized": {
+  "peak_mb": 9215,
+  "secs": 1970,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.GrowEmpty": {
+  "peak_mb": 9152,
+  "secs": 1760,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.GrowHelpers": {
+  "peak_mb": 2039,
+  "secs": 420,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.GrowImpl": {
+  "peak_mb": 9215,
+  "secs": 3155,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.LayoutArray": {
+  "peak_mb": 3050,
+  "secs": 870,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.NonNull": {
+  "peak_mb": 2039,
+  "secs": 230,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.Option": {
+  "peak_mb": 2330,
+  "secs": 235,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RangeNext": {
+  "peak_mb": 1710,
+  "secs": 255,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RawVecMemory": {
+  "peak_mb": 4677,
+  "secs": 1390,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RcClone": {
+  "peak_mb": 13124,
+  "secs": 2180,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RcDrop": {
+  "peak_mb": 3960,
+  "secs": 950,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RcNew": {
+  "peak_mb": 8935,
+  "secs": 1230,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RcOption": {
+  "peak_mb": 1887,
+  "secs": 175,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RcParts": {
+  "peak_mb": 9686,
+  "secs": 990,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RcRef": {
+  "peak_mb": 18074,
+  "secs": 2150,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.RcWeakDrop": {
+  "peak_mb": 3173,
+  "secs": 545,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.Realloc": {
+  "peak_mb": 778,
+  "secs": 40,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.Tree": {
+  "peak_mb": 2870,
+  "secs": 455,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.Vec": {
+  "peak_mb": 9075,
+  "secs": 1390,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.VecDrop": {
+  "peak_mb": 2976,
+  "secs": 585,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.VecGrow": {
+  "peak_mb": 6142,
+  "secs": 1350,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.VecPush": {
+  "peak_mb": 6144,
+  "secs": 1115,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.VecReserve": {
+  "peak_mb": 2807,
+  "secs": 385,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Library.WithCapacity": {
+  "peak_mb": 8865,
+  "secs": 2145,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.Angelic": {
+  "peak_mb": 273,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.Bytes": {
+  "secs": 2,
+  "source": "progress-main-batch1.txt"
+ },
+ "MiniRustLean.Proof.Call": {
+  "secs": 3,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Proof.CallHeap": {
+  "secs": 3,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Proof.Drop": {
+  "secs": 4,
+  "source": "progress-main-batch1.txt"
+ },
+ "MiniRustLean.Proof.Entry": {
+  "peak_mb": 564,
+  "secs": 10,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.Field": {
+  "secs": 3,
+  "source": "progress-main-1.txt"
+ },
+ "MiniRustLean.Proof.Heap": {
+  "secs": 3,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Proof.Init": {
+  "peak_mb": 451,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.Layout": {
+  "secs": 4,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Proof.LayoutRc": {
+  "peak_mb": 372,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.Lookup": {
+  "peak_mb": 362,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.Omega": {
+  "peak_mb": 276,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.SignedDecode": {
+  "secs": 4,
+  "source": "progress-main-batch1.txt"
+ },
+ "MiniRustLean.Proof.SimpSet": {
+  "secs": 3,
+  "source": "progress-main-batch1.txt"
+ },
+ "MiniRustLean.Proof.Slice": {
+  "secs": 3,
+  "source": "progress-main-batch1.txt"
+ },
+ "MiniRustLean.Proof.Tactic": {
+  "secs": 6,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Proof.Total": {
+  "secs": 2,
+  "source": "progress-main-3.txt"
+ },
+ "MiniRustLean.Proof.TreeBorrows": {
+  "peak_mb": 375,
+  "secs": 5,
+  "source": "2026-12-16"
+ },
+ "MiniRustLean.Proof.WP": {
+  "peak_mb": 277,
+  "secs": 5,
+  "source": "2026-12-16"
+ }
+}

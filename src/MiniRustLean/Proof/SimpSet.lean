@@ -17,6 +17,8 @@ missing lemma belongs here (`minirust.collectSimp` on that proof shows it).
 
 namespace MiniRust
 
+attribute [minirust_simps] u64Bytes_toList_length u64Bytes_size
+
 attribute [minirust_simps]
   -- order/arithmetic normalisers used by factorial_spec (harvest of 2026-12-01)
   zero_lt_one sub_neg Nat.cast_one  Nat.cast_ite Nat.cast_mul

@@ -1,4 +1,7 @@
-import MiniRustLean.Library.LayoutArray
+import MiniRustLean.Library.Bundles
+import MiniRustLean.Proof.Bytes
+import MiniRustLean.Proof.Call
+import MiniRustLean.Proof.CallHeap
 
 /-!
 # Small helpers of `RawVec`'s growth, in every program

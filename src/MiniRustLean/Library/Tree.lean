@@ -1,5 +1,4 @@
-import MiniRustLean.Library.Option
-import MiniRustLean.Library.BoxNew
+import MiniRustLean.Library.BoxNewUninit
 
 /-!
 # Binary trees of `Box<Tree>`: `as_deref` and `Box::<Tree>::new`, in every program
@@ -186,7 +185,7 @@ theorem boxNewTree_summary (o : Oracle) (prog : Program)
       · apply CallJunk.of_dead; simp
     · -- the new node: the bytes the store wrote into it
       minirust_lookup
-      simp only [signed64_emod_emod]
+      try simp only [signed64_emod_emod]
 end
 
 end MiniRust.Library

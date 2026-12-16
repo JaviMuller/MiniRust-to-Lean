@@ -15,6 +15,8 @@ import MiniRustLean.Proof.Slice
 import MiniRustLean.Proof.IntRange
 import MiniRustLean.Proof.Heap
 import MiniRustLean.Proof.Lookup
+import MiniRustLean.Proof.Drop
+import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Layout
 import MiniRustLean.Proof.LayoutRc
 import MiniRustLean.Proof.Field
@@ -26,6 +28,12 @@ import MiniRustLean.Library.BoxNew
 import MiniRustLean.Library.Option
 import MiniRustLean.Library.BundlesRc
 import MiniRustLean.Library.RcOption
+import MiniRustLean.Library.RcParts
+import MiniRustLean.Library.RcWeakDrop
+import MiniRustLean.Library.RcDrop
+import MiniRustLean.Library.RcRef
+import MiniRustLean.Library.RcClone
+import MiniRustLean.Library.RcNew
 import MiniRustLean.Library.GlobalDealloc
 import MiniRustLean.Library.BoxDrop
 import MiniRustLean.Library.DropList
@@ -33,6 +41,7 @@ import MiniRustLean.Library.Vec
 import MiniRustLean.Library.Tree
 import MiniRustLean.Library.Realloc
 import MiniRustLean.Library.VecPush
+import MiniRustLean.Library.RawVecMemory
 import MiniRustLean.Library.VecDrop
 import MiniRustLean.Library.LayoutArray
 import MiniRustLean.Library.GrowImpl
@@ -41,6 +50,7 @@ import MiniRustLean.Library.FinishGrow
 import MiniRustLean.Library.GrowAmortized
 import MiniRustLean.Library.GrowEmpty
 import MiniRustLean.Library.VecGrow
+import MiniRustLean.Library.VecGrowEmpty
 import MiniRustLean.Library.AllocZeroed
 import MiniRustLean.Library.WithCapacity
 import MiniRustLean.Library.DropTree

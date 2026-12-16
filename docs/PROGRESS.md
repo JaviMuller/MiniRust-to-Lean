@@ -55,36 +55,92 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   stored in them, and its frame (`entryFrame`) on top of the start function's: the form the
   summaries start from. Its parts (`run'_place`, `run'_create_frame`, `run'_startCall`) are
   proved about the interpreter's own functions; `reaches_runToReturn` turns the summary into a
-  run of `runToReturn`. Left to the layouts (C6.3): that the adapter's values are well-formed
-  and as long as their cells (`ValuesOk`), and the decoding of the results.
-- **Open question (C6, for Javier): summaries must not leave the callee before their target.**
-  `Entry.call` stops at the first machine where only the start frame is left; the adapter decodes
-  there. A summary `Reaches o I Q m₀` only says that the run reaches `I` or stops with an outcome
-  `OutcomeOkT Q` accepts, and that includes `noBehavior` at any later step (an invalid oracle
-  answer for the scheduler's `pick`). So `Reaches` alone does not say that the first one-frame
-  machine is in `I`: the run may pass a one-frame machine outside `I` and then reach `I` or stop
-  without behaviour. `call_spec`/`entry_spec` therefore keep `hstop` as a hypothesis, and it
-  cannot be discharged in general. Two sound fixes: (a) `Reaches` with a floor, `next`/`stop` only
-  from machines with at least `d` frames, `d` the depth of the machine the statement starts from
-  (statements keep their text; the step tactic discharges `d ≤ depth m`; a full rebuild and fixes
-  in the few hand-written uses), or (b) generic theorems about `Machine.step` (only the top frame
-  changes, a pop jumps the caller to `next`/`unwind`, the oracle is read only at the counter),
-  which still leave a gap with spawned threads. Recommended: (a).
+  run of `runToReturn`. `entry_spec` adds `Machine.init` (`init_spec_wf`): `Entry.call` for
+  every oracle, from the summary hypotheses for every machine `init` may leave (`InitAt`).
+- **C6.3, values and results per layout** (in progress): scalars are well-formed and as long as
+  their cells (`valueOk_int`, `valueOk_bool`); decoding an encoded integer gives it back for every
+  size (`decode_encode`), and `read_int` reads an integer result from the return place.
+  VerificationGym's half (its branch `rust-adapter`, `adapters/rust/minirust/VGRustAdapterEntry.lean`):
+  `total_of_call` (`Impl.Total` from `Entry.call`'s outcome, `Decodes`), `decodeResults_int`
+  (an integer result, parameters by value), `leakedAllocs_dead` (no leak after `CallExit`);
+  `place` of scalar arguments reduces by `simp`.
+- **Summaries do not leave the callee before their target** (Javier, 2026-12-13). `Reaches` has
+  a floor (`ReachesF o d`, `Proof/Total.lean`): it takes no step from a machine with fewer than
+  `d` frames, and a statement `Reaches o I Q m` has the floor of `m`'s depth. So `Entry.call`,
+  which stops at the first machine with one frame, stops in the summary's `I`
+  (`reaches_runToReturn`, `call_spec`, `entry_spec` need no further hypothesis). The step tactic
+  fixes the floor once (`minirust_floor`) and closes each step's `d ≤ depth` by `minirust_depth`;
+  `Reaches.call` lowers a callee's summary to the caller's floor; a loop inside a function
+  (`Reaches.cycleEx`) takes its rounds at the loop frame's depth and `minirust_inv_depth Inv`
+  (the invariant's machine is above the floor), a whole program's loop (`Ends.cycleEx`) its
+  rounds at the program's floor `1`, since they may return below the loop's frame.
 - **Not done in C4:** `vec![x; n]` for `x ≠ 0` (its `Vec::extend_with` loop). VerificationGym
   uses a non-zero element only with `usize`, `bool` and `Option` elements, other instantiations
   than `lib.rs`'s `i64`; the loop is proved when a program needs it.
 - **No A/B benchmark until A6** (Javier, 2026-12-11). Full rebuilds only for fixes in the lower
   layers (Javier, 2026-12-12), otherwise only the library modules are built after each change.
-  The last full rebuild (every library module and example, no warnings, `check_trusted.sh` ok)
-  is that of the reallocating push and the capacity-0 growth (2026-12-13). An interleaved A/B run of every example proof (`build/c4/ab/`) is a first
+  The last full rebuild (every library module and example, `check_trusted.sh` ok; 23 linter
+  warnings, unused simp arguments in proved library modules) is that of the proof-layer batch
+  (2026-12-14): `Proof/Drop.lean` (the drop helpers of `Library/DropList.lean`, `minirust_exit`,
+  `minirust_junk_dead`, `minirust_alloc_facts`, side conditions read past a callee's junk and past
+  `l.set`), the byte lengths in the executor's simp set, `Proof/Bytes.lean` without auto-bound
+  implicits, the leftover UB branches of a step tagged `step_ub`, `minirust.showFinErrors`.
+  Full rebuilds run with `scripts/parallel_build.py` (memory budget of the machine, measured
+  costs in `docs/perf/build-costs.json`). An interleaved A/B run of every example proof (`build/c4/ab/`) is a first
   measurement for A6.
+- **Composition helpers** (`Proof/Compose.lean`, imported by the modules written after it):
+  `minirust_call_at`, `minirust_facts`, `LocalAddr`, `RetSlot.elim0`. The proved modules keep
+  their hand-written forms until the cleanup (A7).
+- **Proof-layer batch and full rebuild (done 2026-12-16; Javier: now, before the doubly linked
+  and tree drop chains).** Every module rebuilt with `scripts/parallel_build.py` (wall time 5.5 h
+  with restarts; the measured times and peaks are in `docs/perf/build-costs.json`, so the next
+  rebuild schedules from them):
+  - *Proof layer:* `minirust_length` simp set (`Proof/Attr.lean`; byte encodings, `List` lengths
+    and the library's length lemmas tagged); the side-condition rules `RcDrop` had locally now in
+    `Proof/Drop.lean` (`inst_mem` for `∉`/`∀ x ∈ S`, reading past a prefix, byte lengths,
+    `BoxAddr`); `minirust_open hb hp` (`Proof/Compose.lean`, the preamble of a composed summary);
+    `minirust_call_at` through `minirust_call'` (`CallExit` or `CallExitZ`); `minirust_exit` with
+    the junk closer `minirust_junk_parts`; `signed64_emod_emod` in `minirust_simps`;
+    `RetSlot.elim24` in `Proof/Call.lean`; `Frontend/Generic.lean` merged into
+    `Frontend/Function.lean`.
+  - *Library:* local copies of the rules and local `minirust_simps` attributes removed; imports
+    reduced to what each module uses; `RawVecMemory` split out of `VecDrop`, `VecGrowEmpty` out
+    of `VecGrow` (critical path of a full rebuild 3.6 h → 2.3 h).
+  - *Generic `Rc<RefCell<T>>`:* the pointer-only methods (`Rc::inner`, `strong`, `dec_strong`,
+    `deref`, `clone`, `Option<Rc>::clone`, `RefCell::borrow(_mut)`, the `Ref`/`RefMut` deref and
+    drop, `Weak::inner`, `Layout::for_value_raw`, the last `Weak`'s drop) are proved once for
+    every payload (`minirust_generic_library` bundles in `Library/BundlesRc.lean`, parameters:
+    the payload's fields and the sizes of `T`, `RefCell<T>`, `RcInner<RefCell<T>>`, with size
+    hypotheses that `decide` closes for a concrete layout); the `Weak` counters and the
+    `Option<Rc>` helpers are payload-independent bundles; `Rc::new` and the chain's drop stay per
+    payload (`Node`), the drop calling the generic parts.
+  - *Build runner:* a memory kill by systemd (SIGTERM without a peak) is recognised and retried
+    with 1.5× the cap; `--exclude`; while a higher-priority module waits for memory only modules
+    of at most 10 min fill the gap.
+  - *Left as warnings* (cleaned at the next rebuild of those modules): `simp` arguments the
+    batch made unused in `GrowAmortized`, `GrowEmpty`, `VecGrow`; unneeded `try`s in `RcParts`
+    (the linter wrongly calls `(simp only [hround]; skip)` in `layoutForValueRc_summary` a no-op).
+  - *Not in the batch* (reasons): unfolding `u64Bytes` after every call (`RcDrop` compares the
+    node's bytes folded in the next call's side conditions); the 101 hand-written bundle
+    preambles and ~100 allocation facts of older modules as `minirust_open` / `minirust_facts`
+    (readability only, A7); `LocalAddr` for the three address facts of every statement (A7);
+    folders in `Library/` (the bundle commands compare dump paths as written, A7).
+  - *Later, an option for the end of the plan* (Javier, 2026-12-16: VerificationGym support
+    first): `Box::<T>::new`, `Option<Box<T>>` and `Vec<T>` summaries generic in the element type.
+  - *Checks after the rebuild:* `check_trusted.sh` ok (51,927 roots), `check_constructs.sh` ok
+    (149/149; `scripts/CheckConstructs.lean` no longer names a variable `fn`, a keyword of the
+    bundle commands), `tests/minirust` 141/141 agree with `minirun` (no regression from
+    `docs/perf/baseline-minirust.json`).
+- **Work during rebuilds** (Javier, 2026-12-16): part of the memory budget goes to
+  implementation in a worktree (`../MiniRust-to-Lean-gen`); that work is adapted to the rebuilt
+  proof layer afterwards.
 - **Next:** C6: `Entry.call` (`src/MiniRustLean/Entry.lean`) and `minimize`'s type table (patch 20)
   are done, and VerificationGym's Rust adapter over them (its branch `rust-adapter`,
   `adapters/rust/minirust/`) places every layout and share and agrees with the native runs of
   the translations; the adapter lemma's generic half (`call_spec`) is done, `ValuesOk` and the
-  decoding per layout (C6.3) are next. C4.3, the `Rc<RefCell<Node>>` methods (`clone`,
-  `borrow(_mut)` and the guards' drops, `Rc::new`, `ptr_eq`, the drop of an `Rc`; then the
-  `Weak` node and the `i32` node of `rc.rs`); A5 items 4-7 (to discuss with Javier first); A6 with the full rebuild, `check_trusted.sh`,
+  decoding per layout (C6.3) are next. C4.3: `ptr_eq`, then `Rc::new` and the drop chain per
+  payload for the other layouts VerificationGym uses (the `DNode` doubly linked list with `Weak`
+  back links, trees, the `i32` node), then HS0070 end to end; A5 items 4-7 (to discuss with Javier first); A6 with the full rebuild, `check_trusted.sh`,
   `check_constructs.sh` and the A/B comparison; A7.
 
 ### Previous state (2026-12-08)

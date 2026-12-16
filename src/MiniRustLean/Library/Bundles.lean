@@ -2,6 +2,7 @@ import MiniRustLean.Frontend.Function
 import MiniRustLean.Proof.Heap
 import MiniRustLean.Proof.Field
 import MiniRustLean.Proof.Lookup
+import MiniRustLean.Proof.Drop
 
 /-!
 # The library bundles (plan C4)

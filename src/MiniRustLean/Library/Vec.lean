@@ -1,4 +1,7 @@
-import MiniRustLean.Library.Option
+import MiniRustLean.Library.Bundles
+import MiniRustLean.Proof.Bytes
+import MiniRustLean.Proof.Call
+import MiniRustLean.Proof.CallHeap
 
 /-!
 # `Vec<i64>`'s basic methods, in every program
@@ -212,22 +215,6 @@ theorem vecIndexMut_summary (o : Oracle) (prog : Program)
   minirust_run 24
   rw [show ab + i * 8 = ab + 8 * i by omega]
   minirust_return
-
-/-- A 24-byte return place (`Vec<i64>`), its bytes variables. -/
-theorem RetSlot.elim24 {pre : List Allocation} {r : Nat} {addr : Int} {align : Nat}
-    (h : RetSlot pre r addr 24 align) :
-    ∃ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b17 b18 b19 b20 b21 b22 b23,
-      r < pre.length ∧
-      pre[r]? = some ⟨#[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16,
-        b17, b18, b19, b20, b21, b22, b23], addr, align, .Stack, true, ()⟩ ∧
-      ∀ hr : r < pre.length, pre[r] = ⟨#[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12,
-        b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23], addr, align, .Stack, true, ()⟩ := by
-  obtain ⟨bs, hs, hr, h1, h2⟩ := h.elim_bytes
-  match bs, hs, h1, h2 with
-  | [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19,
-     b20, b21, b22, b23], _, h1, h2 =>
-    exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
-      b19, b20, b21, b22, b23, hr, h1, h2⟩
 
 -- `Vec::<i64>::new()`.
 minirust_library VecNew from "rust/lib.json" fn 18

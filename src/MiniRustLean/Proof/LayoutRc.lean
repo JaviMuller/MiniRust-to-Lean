@@ -50,6 +50,23 @@ structure RcCfg where
   nextOff : Nat
   prevOff : Option Nat
 
+/-- The 40 bytes of an `RcInner<RefCell<Node>>` node of `rc.rs` (`Node { val: i64, next:
+Option<Rc<RefCell<Node>>> }`), as `Rc::new` writes them: the strong and weak counts, the borrow
+flag, the value, the `next` link. -/
+def rcNodeBytes (s : RcState) (v : Int) (nx : Option (Nat × Int)) :
+    List (AbstractByte BasicProvenance) :=
+  (u64Bytes s.strong).toList ++ (u64Bytes s.weak).toList ++ i64Bytes s.flag ++ i64Bytes v ++
+    optPtrBytes nx
+
+theorem rcNodeBytes_length (s : RcState) (v : Int) (nx : Option (Nat × Int)) :
+    (rcNodeBytes s v nx).length = 40 := by
+  simp [rcNodeBytes, u64Bytes_size, i64Bytes_length, optPtrBytes_length]
+
+/-- A non-negative `i64` below `2^63` (a borrow flag, a count) has the bytes of the same `u64`. -/
+theorem i64Bytes_of_nonneg {v : Int} (h0 : 0 ≤ v) (h1 : v < 18446744073709551616) :
+    i64Bytes v = (u64Bytes v).toList := by
+  simp only [i64Bytes, i64LE, u64Bytes, Int.emod_eq_of_lt h0 h1, List.map_cons, List.map_nil]
+
 /-- The 8 bytes at offset `o` of `d`. -/
 def at8 (d : Bytes) (o : Nat) : Bytes := (d.drop o).take 8
 

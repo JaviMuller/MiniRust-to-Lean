@@ -136,6 +136,22 @@ theorem RetSlot.elim16 {pre : List Allocation} {r : Nat} {addr : Int} {align : N
   | [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15], _, h1, h2 =>
     exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hr, h1, h2⟩
 
+/-- A 24-byte return place (`Vec<i64>`: capacity, pointer, length), its bytes variables. -/
+theorem RetSlot.elim24 {pre : List Allocation} {r : Nat} {addr : Int} {align : Nat}
+    (h : RetSlot pre r addr 24 align) :
+    ∃ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b17 b18 b19 b20 b21 b22 b23,
+      r < pre.length ∧
+      pre[r]? = some ⟨#[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16,
+        b17, b18, b19, b20, b21, b22, b23], addr, align, .Stack, true, ()⟩ ∧
+      ∀ hr : r < pre.length, pre[r] = ⟨#[b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12,
+        b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23], addr, align, .Stack, true, ()⟩ := by
+  obtain ⟨bs, hs, hr, h1, h2⟩ := h.elim_bytes
+  match bs, hs, h1, h2 with
+  | [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19,
+     b20, b21, b22, b23], _, h1, h2 =>
+    exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
+      b19, b20, b21, b22, b23, hr, h1, h2⟩
+
 /-- The machine after a callee returned to its caller `cf` (now in block `nb`): allocation `r` of
 the caller's allocations `pre` (the return place) holds `bytes`, every allocation the call made
 (`junk`) is dead, and the output is `stdout`. The memory accesses of the last step and the
@@ -160,12 +176,20 @@ theorem Leads.call {o : Oracle} {I R : Machine BasicMemory → Prop}
     Leads o I Q m :=
   Leads.bind (summary.mono (fun _ h => h) (fun _ _ h => h.elim)) after
 
-/-- The total call rule: a total summary up to `R`, then the caller's continuation. -/
-theorem Reaches.call {o : Oracle} {I R : Machine BasicMemory → Prop}
+/-- The total call rule: a total summary up to `R` (its floor the callee's depth, at least the
+caller's floor `d`: `hd`), then the caller's continuation above `d`. -/
+theorem Reaches.call {o : Oracle} {d : Nat} {I R : Machine BasicMemory → Prop}
     {Q : Outcome → Machine BasicMemory → Prop} {m : Machine BasicMemory}
-    (summary : Reaches o R (fun _ _ => False) m) (after : ∀ m', R m' → Reaches o I Q m') :
-    Reaches o I Q m :=
-  Reaches.bind (summary.mono (fun _ h => h) (fun _ _ h => h.elim)) after
+    (summary : Reaches o R (fun _ _ => False) m) (hd : d ≤ Entry.depth m)
+    (after : ∀ m', R m' → ReachesF o d I Q m') : ReachesF o d I Q m :=
+  ReachesF.bind (ReachesF.floor (Reaches.mono summary (fun _ h => h) (fun _ _ h => h.elim)) hd) after
+
+/-- The depth of a `soloMachine` is the length of its stack. -/
+@[minirust_depth high] theorem depth_soloMachine (prog : Program)
+    (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
+    (vp : Map VTableName (ThinPointer BasicProvenance)) (allocs : List Allocation)
+    (acc : List Access) (stack : List (StackFrame BasicMemory)) (out : String) (c : Nat) :
+    Entry.depth (soloMachine prog gp fp vp allocs acc stack out c) = stack.length := rfl
 
 /-- Dead allocations hold no heap memory (the leak check at the end of the program). -/
 theorem CallExit.junk_noHeap {junk : List Allocation}
@@ -248,7 +272,7 @@ syntax "minirust_call " term " entering " num " as " ident ident : tactic
 macro_rules
   | `(tactic| minirust_call $h entering $k) => `(tactic| (
       minirust_split_allocs $k
-      first | apply Leads.call | apply Reaches.call
+      first | apply Leads.call | (apply Reaches.call; case hd => minirust_depth_le)
       case summary =>
         apply $h <;> minirust_call_side
       intro _ hexit
@@ -258,7 +282,7 @@ macro_rules
       have hnoheap := CallExit.junk_noHeap hjunk))
   | `(tactic| minirust_call $h entering $k as $jn $hjn) => `(tactic| (
       minirust_split_allocs $k
-      first | apply Leads.call | apply Reaches.call
+      first | apply Leads.call | (apply Reaches.call; case hd => minirust_depth_le)
       case summary =>
         apply $h <;> minirust_call_side
       intro _ hexit

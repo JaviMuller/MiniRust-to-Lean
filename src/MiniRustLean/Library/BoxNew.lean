@@ -132,6 +132,6 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
       · apply CallJunk.of_dead; simp
     · -- the new node: the bytes the store wrote into it
       minirust_lookup
-      simp only [signed64_emod_emod]
+      try simp only [signed64_emod_emod]
 
 end MiniRust.Library

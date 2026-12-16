@@ -1,4 +1,5 @@
 import MiniRustLean.Library.LayoutArray
+import MiniRustLean.Library.AllocImpl
 import MiniRustLean.Library.GlobalAlloc
 
 /-!
