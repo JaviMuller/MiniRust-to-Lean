@@ -1,0 +1,12 @@
+0	main
+1	entry
+2	std::hint::black_box::<fn(i64, i64)>
+3	translation::multiply
+4	core::num::<impl i64>::rem_euclid
+5	core::num::<impl i64>::abs
+6	core::num::<impl i64>::wrapping_abs
+7	core::num::<impl i64>::wrapping_add
+8	core::num::<impl i64>::is_negative
+9	core::num::<impl i64>::wrapping_neg
+10	core::num::<impl i64>::wrapping_sub
+11	start

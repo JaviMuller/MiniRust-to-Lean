@@ -3,6 +3,7 @@ import MiniRustLean.Entry
 import MiniRustLean.Mem.TreeBorrows.Memory
 import MiniRustLean.Frontend.Json
 import MiniRustLean.Frontend.Elab
+import MiniRustLean.Frontend.TypesElab
 import MiniRustLean.Frontend.Function
 import MiniRustLean.Frontend.Types
 import MiniRustLean.Proof.WP
@@ -23,6 +24,11 @@ import MiniRustLean.Proof.Field
 import MiniRustLean.Proof.Omega
 import MiniRustLean.Proof.Init
 import MiniRustLean.Proof.Entry
+import MiniRustLean.Proof.EntrySummary
+import MiniRustLean.Proof.EntryVec
+import MiniRustLean.Proof.EntryLayout
+import MiniRustLean.Proof.EntryBox
+import MiniRustLean.Proof.EntryCells
 import MiniRustLean.Library.RangeNext
 import MiniRustLean.Library.BoxNew
 import MiniRustLean.Library.Option
@@ -56,3 +62,4 @@ import MiniRustLean.Library.WithCapacity
 import MiniRustLean.Library.DropTree
 import MiniRustLean.Library.VecReserve
 import MiniRustLean.Library.FromElem
+import MiniRustLean.Library.IntOps

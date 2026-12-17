@@ -57,13 +57,38 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   proved about the interpreter's own functions; `reaches_runToReturn` turns the summary into a
   run of `runToReturn`. `entry_spec` adds `Machine.init` (`init_spec_wf`): `Entry.call` for
   every oracle, from the summary hypotheses for every machine `init` may leave (`InitAt`).
-- **C6.3, values and results per layout** (in progress): scalars are well-formed and as long as
-  their cells (`valueOk_int`, `valueOk_bool`); decoding an encoded integer gives it back for every
-  size (`decode_encode`), and `read_int` reads an integer result from the return place.
-  VerificationGym's half (its branch `rust-adapter`, `adapters/rust/minirust/VGRustAdapterEntry.lean`):
-  `total_of_call` (`Impl.Total` from `Entry.call`'s outcome, `Decodes`), `decodeResults_int`
-  (an integer result, parameters by value), `leakedAllocs_dead` (no leak after `CallExit`);
-  `place` of scalar arguments reduces by `simp`.
+- **C6.3, the entry lemma from a summary** (`Proof/EntrySummary.lean`): a translation's proof is
+  `EntrySummaryG B.Body fe rty lts img post`: for every program with the bodies of the entry
+  function's bundle (`B.Body prog ns`), `EntrySummary prog (fe ns) …`, a summary of the entry
+  function from the machine right after the call (`entryMachine`: any caller's allocations with
+  the program's functions and globals at their pointers, its frame; the image's cells, the return
+  place, the callee's locals) to its return (`entryReturned`: the caller's allocations unchanged,
+  the cells, the return place holding the encoding of a value `v` with `post ps v cells`, every
+  allocation the call made dead). It names no program, so the stub `main` and the function order
+  play no role. `entry_spec_summary` (and `EntryFacts.call`, the program's facts in
+  `EntryFacts`, a computation: under a second for a small translation, the image's in `ImageOk`) turns it into
+  `Entry.call` returning in an `EntryExit` machine; `EntryExit.read_int`/`read_bool` read the
+  result back. `ImageOk` is proved for arguments without cells (`ImageOk.args_only`,
+  `valuesOk_scalar`) and for shared slices of integers with integer and `bool` arguments
+  (`ImageOk.slices`: `valueOk_intArray`, `valueOk_slicePtr`).
+  VerificationGym's half (branch `rust-adapter`, `adapters/rust/minirust/VGRustAdapterEntry.lean`):
+  `place_scalar`, `total_of_call`, `decodeResults_int`/`_bool` (no parameter observable),
+  `leakedAllocs_dead`, and **`total_of_summary_int`/`_bool`: `Impl.Total` of a translation whose
+  parameters are integers or `bool`s passed by value and whose result is an integer or a `bool`,
+  from its entry function's summary** (86 of the 307 translations), and
+  **`total_of_summary_int_slices`/`_bool_slices`** for shared slices of integers among the
+  parameters (`place_slices`, `sliceImage`, `imageOk_slices`; the slices' bytes bounded by the
+  adapter's `size` restriction, Javier 2026-12-16). The problems' MiniRust
+  programs and type tables are committed (`Problems/<ID>/rust/program.json`, `types.json`, by
+  `check_rust.py --write`, checked against the binding's types; CL-0159 so far; the type tables
+  agree with the bindings for all 305 translations `minimize` accepts). `Impl.Admits` gives each
+  integer argument its range (`fits_of_admits`; `Layout.restricts` is total for it). A summary in
+  the standard call form (`ArgsSummaryG`, as the library's) gives `EntrySummaryG` by
+  `ArgsSummary.entry`; `minirust_types` makes the type table a Lean term; `Library/IntOps.lean`:
+  `i64::rem_euclid` and `i64::abs`. Tested end to end on CL-0159 (`vg-tests/CL0159/Proof.lean`,
+  outside VerificationGym: `Impl.Correct`, 8 min, 7.6 GB). Not done: the other layouts (`&mut`
+  slices and references with their final values, structs, tuples, `Box`, `Option`, `Vec`, `Rc`
+  chains).
 - **Summaries do not leave the callee before their target** (Javier, 2026-12-13). `Reaches` has
   a floor (`ReachesF o d`, `Proof/Total.lean`): it takes no step from a machine with fewer than
   `d` frames, and a statement `Reaches o I Q m` has the floor of `m`'s depth. So `Entry.call`,
@@ -131,6 +156,19 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     (149/149; `scripts/CheckConstructs.lean` no longer names a variable `fn`, a keyword of the
     bundle commands), `tests/minirust` 141/141 agree with `minirun` (no regression from
     `docs/perf/baseline-minirust.json`).
+- **Next proof-layer batch (candidates from C6):**
+  - `minirust_library … uses X` with X from another dump reads X's JSON at `X.sourcePath`,
+    relative to the file that declared X (`rust/int.json` in `Library/`), so a file elsewhere
+    cannot use it (`vg-tests/CL0159/rust` is a symlink meanwhile). Store the dump's absolute
+    path, or resolve it from X's declaring module (`Frontend/Function.lean`).
+  - `reduceIntLandLit` (`Int.land'` of literals) from `Proof/EntrySummary.lean` into
+    `Proof/Unfold.lean`; `CallExit.of_bytes` into `Proof/Call.lean`.
+  - A closer for a return whose stored integer is another expression of the same value (today:
+    `apply CallExit.of_bytes`, `congrArg List.toArray`, byte by byte `congr 1; omega`).
+  - `minirust_library` could generate `B.ptrs_of_fns : Body prog ns → (∀ x ∈ prog.functions,
+    ∃ q, FnAt fp x.1 q) → Ptrs fp ns` (today `FnIn.ptr`, field by field).
+  - `omega` does not see through `Address`/`Size` in lemma statements (e.g. `a + n - a = n` with
+    `a : Address`, `it.size ≠ 0`): state them over `Int`/`Nat` or add a preprocessing simp (today: `rw`).
 - **Work during rebuilds** (Javier, 2026-12-16): part of the memory budget goes to
   implementation in a worktree (`../MiniRust-to-Lean-gen`); that work is adapted to the rebuilt
   proof layer afterwards.

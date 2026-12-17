@@ -911,7 +911,10 @@ theorem run'_begin (o : Oracle) (prog : Program) (params : Memory.Params BasicMe
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame f p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
-    (hc₂ : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int),
+    (hc₂ : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
+      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      AddrFit (cellSize rty) (cellAlign rty) ra →
+      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
       let allocs₁ := allocs ++ P.map filledAlloc ++ cellAllocs [(rty, .Stack)] [ra]
       ValuesOk (soloMachine prog gp fp vp (allocs₁ ++ cellAllocs (localCells rty lts) addrs')
@@ -1000,7 +1003,7 @@ theorem run'_begin (o : Oracle) (prog : Program) (params : Memory.Params BasicMe
       (img.args (cellPtrs allocs.length addrs)) hargs hret hnd hloc hlts habi (hal _)
       (fun addrs' hl' hF' => by
         rw [allocatedM_solo, show (localCells rty lts).length = lts.length + 1 by simp [localCells]]
-        exact hc₂ addrs ra addrs')
+        exact hc₂ addrs ra addrs' hl hF (List.forall₂_cons.mp hrF).1 hF')
     with ⟨msg, m', h''⟩ | ⟨addrs', hl', hF', h''⟩
   · left; refine ⟨msg, m', ?_⟩
     rw [h'', MachineM.bindK_error, MachineM.bindK_error]
@@ -1074,7 +1077,10 @@ theorem call_spec (o : Oracle) (prog : Program) (params : Memory.Params BasicMem
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame f p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
-    (hc₂ : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int),
+    (hc₂ : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
+      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      AddrFit (cellSize rty) (cellAlign rty) ra →
+      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
       let allocs₁ := allocs ++ P.map filledAlloc ++ cellAllocs [(rty, .Stack)] [ra]
       ValuesOk (soloMachine prog gp fp vp (allocs₁ ++ cellAllocs (localCells rty lts) addrs')
@@ -1358,7 +1364,10 @@ theorem entry_spec (prog : Program) (params : Memory.Params BasicMemory)
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame fs p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
     (hc₂ : ∀ gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
-      ∀ (addrs : List Int) (ra : Int) (addrs' : List Int),
+      ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
+      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      AddrFit (cellSize rty) (cellAlign rty) ra →
+      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
       let allocs₁ := allocs ++ P.map filledAlloc ++ cellAllocs [(rty, .Stack)] [ra]
       ValuesOk (soloMachine prog gp fp vp (allocs₁ ++ cellAllocs (localCells rty lts) addrs')

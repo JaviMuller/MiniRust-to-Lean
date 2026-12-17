@@ -1,0 +1,10 @@
+0	main
+1	std::hint::black_box::<i64>
+2	core::num::<impl i64>::rem_euclid
+3	core::num::<impl i64>::abs
+4	core::num::<impl i64>::wrapping_abs
+5	core::num::<impl i64>::wrapping_add
+6	core::num::<impl i64>::is_negative
+7	core::num::<impl i64>::wrapping_neg
+8	core::num::<impl i64>::wrapping_sub
+9	start
