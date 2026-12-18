@@ -86,9 +86,11 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   the standard call form (`ArgsSummaryG`, as the library's) gives `EntrySummaryG` by
   `ArgsSummary.entry`; `minirust_types` makes the type table a Lean term; `Library/IntOps.lean`:
   `i64::rem_euclid` and `i64::abs`. Tested end to end on CL-0159 (`vg-tests/CL0159/Proof.lean`,
-  outside VerificationGym: `Impl.Correct`, 8 min, 7.6 GB). Not done: the other layouts (`&mut`
-  slices and references with their final values, structs, tuples, `Box`, `Option`, `Vec`, `Rc`
-  chains).
+  outside VerificationGym: `Impl.Correct`, 8 min, 7.6 GB). Every layout without shared
+  nodes has its lemmas (`Proof/EntryOwned.lean`, VerificationGym's `Owned*.lean`; one example per
+  kind in `vg-tests/Owned`): 279 of the 307 translations (`coverage.py`). Not done: the `Rc`
+  layouts (25 problems), LS-0015's chain of boxes; CL-0123 and CL-0160 have no program
+  (`simd_splat`).
 - **Summaries do not leave the callee before their target** (Javier, 2026-12-13). `Reaches` has
   a floor (`ReachesF o d`, `Proof/Total.lean`): it takes no step from a machine with fewer than
   `d` frames, and a statement `Reaches o I Q m` has the floor of `m`'s depth. So `Entry.call`,

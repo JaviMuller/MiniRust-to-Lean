@@ -29,6 +29,8 @@ import MiniRustLean.Proof.EntryVec
 import MiniRustLean.Proof.EntryLayout
 import MiniRustLean.Proof.EntryBox
 import MiniRustLean.Proof.EntryCells
+import MiniRustLean.Proof.EntryOwned
+import MiniRustLean.Proof.EntryRc
 import MiniRustLean.Library.RangeNext
 import MiniRustLean.Library.BoxNew
 import MiniRustLean.Library.Option

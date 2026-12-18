@@ -1,0 +1,1 @@
+{"entry":3,"args":["i64"],"ret":"char","types":{"char":{"ty":{"Int":{"signed":"Unsigned","size":4}}},"i64":{"ty":{"Int":{"signed":"Signed","size":8}}}}}

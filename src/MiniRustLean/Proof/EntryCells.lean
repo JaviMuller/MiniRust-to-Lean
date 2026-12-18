@@ -17,23 +17,27 @@ namespace Entry
 open Init (AddrFit startFrame)
 
 /-- A cell the adapter places for an argument: the integers of a slice (on the heap), an integer
-or `bool` behind a reference (on the stack), a node of an `Option<Box<N>>` tree (on the heap:
-payload integers `xs`, children `cs` as cell indices, `none` null), or an `Option<Box<N>>` behind
+or `bool` behind a reference (on the stack), a node of an `Option<Box<N>>` tree (on the heap, or on
+the stack when behind a reference: payload integers `xs`, children `cs` as cell indices, `none` null), or an `Option<Box<N>>` behind
 a reference (on the stack, the root's cell). -/
 inductive CellSpec where
   | ints (it : IntType) (xs : List Int)
   | int (it : IntType) (x : Int)
   | bool (b : Bool)
-  | node (spec : NodeSpec) (sz : Nat) (xs : List Int) (cs : List (Option Nat))
+  | node (kind : AllocationKind) (spec : NodeSpec) (sz : Nat) (xs : List Int) (cs : List (Option Nat))
   | box (sz : Nat) (root : Option Nat)
+  /-- A cell of any type `ty`, holding the value `f ps` when the cells are at `ps` (`EntryOwned`:
+  structs, enums, buffers of `Vec`s, …). -/
+  | any (kind : AllocationKind) (ty : Ty) (f : List (ThinPointer BasicProvenance) → Val BasicMemory)
 
 /-- The cell's type and kind. -/
 def CellSpec.cell : CellSpec → Ty × AllocationKind
   | .ints it xs => (.Array (.Int it) xs.length, .Heap)
   | .int it _ => (.Int it, .Stack)
   | .bool _ => (.Bool, .Stack)
-  | .node spec sz _ _ => (nodeTy spec sz, .Heap)
+  | .node kind spec sz _ _ => (nodeTy spec sz, kind)
   | .box sz _ => (optBoxTy sz 8, .Stack)
+  | .any kind ty _ => (ty, kind)
 
 /-- The pointer to child cell `c` (`none`: null), the cells being at `ps`. -/
 def cellChild (ps : List (ThinPointer BasicProvenance)) (c : Option Nat) : Option (ThinPointer BasicProvenance) :=
@@ -50,8 +54,19 @@ def CellSpec.val (ps : List (ThinPointer BasicProvenance)) : CellSpec → Val Ba
   | .ints _ xs => .Tuple (xs.map .Int)
   | .int _ x => .Int x
   | .bool b => .Bool b
-  | .node spec _ xs cs => .Tuple ((slots spec).map (nodeSlot ps xs cs))
+  | .node _ spec _ xs cs => .Tuple ((slots spec).map (nodeSlot ps xs cs))
   | .box _ r => optBoxVal (cellChild ps r)
+  | .any _ _ f => f ps
+
+/-- The cells' addresses fit the cells. -/
+def AddrsOk (ss : List CellSpec) (addrs : List Int) : Prop :=
+  addrs.length = ss.length ∧ ∀ (c : Nat) (s : CellSpec) (a : Int), ss[c]? = some s → addrs[c]? = some a →
+    AddrFit (cellSize s.cell.1) (cellAlign s.cell.1) a
+
+/-- In `M`, allocation `n + c` is live at cell `c`'s address, with at least its size. -/
+def CellsIn (M : Machine BasicMemory) (n : Nat) (ss : List CellSpec) (addrs : List Int) : Prop :=
+  ∀ (c : Nat) (s : CellSpec) (a : Int), ss[c]? = some s → addrs[c]? = some a → ∃ al, M.mem.memory.allocations.arr[n + c]? = some al ∧
+    al.live = true ∧ al.addr = a ∧ cellSize s.cell.1 ≤ al.size
 
 /-- A node's payload integers `xs` fit their fields of `spec`, and `cs` has one child per child
 field. -/
@@ -73,18 +88,27 @@ def CellSpec.Ok : CellSpec → Prop
       T.valid_size (it.size * xs.length) = true
   | .int it x => it.can_represent x = true ∧ T.valid_size it.size = true
   | .bool _ => True
-  | .node spec sz xs cs => NodeLayoutOk spec sz ∧ NodeFits spec xs cs
+  | .node _ spec sz xs cs => NodeLayoutOk spec sz ∧ NodeFits spec xs cs
   | .box sz _ => sz % 8 = 0 ∧ sz < 9223372036854775808
+  | .any _ ty _ => ∃ sz a, sizeAlign ty = .ok (sz, a) ∧ T.valid_size sz = true
 
 /-- `c` is null or the index of a node cell of `sz` bytes. -/
 def KidRef (ss : List CellSpec) (sz : Nat) : Option Nat → Prop
   | none => True
-  | some c => ∃ spec xs cs, ss[c]? = some (.node spec sz xs cs)
+  | some c => ∃ kind spec xs cs, ss[c]? = some (.node kind spec sz xs cs)
+
+/-- The value `f` (of the cells' pointers) of type `ty` is placeable among the cells `ss`, wherever
+they are: it encodes to its size, and is well-formed in a machine holding the cells. -/
+def ValOk (ss : List CellSpec) (ty : Ty) (f : List (ThinPointer BasicProvenance) → Val BasicMemory) : Prop :=
+  ∀ (n : Nat) (addrs : List Int), AddrsOk ss addrs →
+    (∃ bs, ty.encode (P := BasicProvenance) (f (cellPtrs n addrs)) = .ok bs ∧ bs.length = cellSize ty) ∧
+    ∀ M : Machine BasicMemory, CellsIn M n ss addrs → M.check_value (f (cellPtrs n addrs)) ty = .ok ()
 
 /-- The cells a cell points to are nodes of the size its type says. -/
 def CellSpec.KidsIn (ss : List CellSpec) : CellSpec → Prop
-  | .node _ sz _ cs => ∀ k ∈ cs, KidRef ss sz k
+  | .node _ _ sz _ cs => ∀ k ∈ cs, KidRef ss sz k
   | .box sz r => KidRef ss sz r
+  | .any _ ty f => ValOk ss ty f
   | _ => True
 
 theorem valid_size_of_lt {n : Nat} (h : n < 9223372036854775808) : T.valid_size n = true := by
@@ -109,20 +133,11 @@ theorem CellSpec.sized (s : CellSpec) (h : s.Ok) :
     simp [CellSpec.cell, sizeAlign, Ty.expectSize, Ty.expectAlign, Ty.layout, LayoutStrategy.size?,
       LayoutStrategy.align?, unwrapOr]; rfl
   | bool b => exact ⟨1, 1, rfl, by decide⟩
-  | node spec sz xs cs => exact ⟨sz, 8, sizeAlign_nodeTy spec h.1.1, valid_size_of_lt h.1.2.1⟩
-  | box sz r => exact ⟨8, _, sizeAlign_optBoxTy sz 8, by decide⟩
+  | node kind spec sz xs cs => exact ⟨sz, 8, sizeAlign_nodeTy spec h.1.1, valid_size_of_lt h.1.2.1⟩
+  | box sz r => exact ⟨8, _, sizeAlign_optPtrTy _, by decide⟩
+  | any kind ty f => exact h
 
 /-! ## Children: where a node's pointers lead -/
-
-/-- The cells' addresses fit the cells. -/
-def AddrsOk (ss : List CellSpec) (addrs : List Int) : Prop :=
-  addrs.length = ss.length ∧ ∀ (c : Nat) (s : CellSpec) (a : Int), ss[c]? = some s → addrs[c]? = some a →
-    AddrFit (cellSize s.cell.1) (cellAlign s.cell.1) a
-
-/-- In `M`, allocation `n + c` is live at cell `c`'s address, with at least its size. -/
-def CellsIn (M : Machine BasicMemory) (n : Nat) (ss : List CellSpec) (addrs : List Int) : Prop :=
-  ∀ (c : Nat) (s : CellSpec) (a : Int), ss[c]? = some s → addrs[c]? = some a → ∃ al, M.mem.memory.allocations.arr[n + c]? = some al ∧
-    al.live = true ∧ al.addr = a ∧ cellSize s.cell.1 ≤ al.size
 
 /-- A child cell as `Rep.otree`'s nullable pointer: allocation `n + c` at its address. -/
 def kidOf (n : Nat) (addrs : List Int) (k : Option Nat) : Option (Nat × Int) :=
@@ -131,7 +146,7 @@ def kidOf (n : Nat) (addrs : List Int) (k : Option Nat) : Option (Nat × Int) :=
 theorem kidRef_lt {ss : List CellSpec} {addrs : List Int} (ha : AddrsOk ss addrs) {sz : Nat} {k : Option Nat}
     (h : KidRef ss sz k) : ∀ c, k = some c → c < addrs.length := by
   rintro c rfl
-  obtain ⟨_, _, _, hc⟩ := h
+  obtain ⟨_, _, _, _, hc⟩ := h
   rw [ha.1]; exact (List.getElem?_eq_some_iff.mp hc).1
 
 theorem cellChild_cellPtrs (n : Nat) (addrs : List Int) (k : Option Nat)
@@ -192,9 +207,9 @@ theorem nodeFits_map {β γ : Type} (f : β → γ) :
   | (_, none) :: fs, xs, _ :: cs, hr => nodeFits_map f fs xs cs hr
 
 /-- **A placed node's contents** at the cells' pointers: `nodeVals` of its children's allocations. -/
-theorem node_val_cellPtrs (n : Nat) (addrs : List Int) (spec : NodeSpec) (sz : Nat) (xs : List Int)
+theorem node_val_cellPtrs (n : Nat) (addrs : List Int) (kind : AllocationKind) (spec : NodeSpec) (sz : Nat) (xs : List Int)
     (cs : List (Option Nat)) (hf : NodeFits spec xs cs) (h : ∀ k ∈ cs, ∀ c, k = some c → c < addrs.length) :
-    (CellSpec.node spec sz xs cs).val (cellPtrs n addrs) = .Tuple (nodeVals spec xs (cs.map (kidOf n addrs))) := by
+    (CellSpec.node kind spec sz xs cs).val (cellPtrs n addrs) = .Tuple (nodeVals spec xs (cs.map (kidOf n addrs))) := by
   simp only [CellSpec.val, List.map_congr_left (fun s _ => nodeSlot_cellPtrs n addrs xs cs h s)]
   rw [nodeVals_slotsFrom_fits spec xs _ [] [] (nodeFits_map _ spec xs cs hf)]
   rfl
@@ -213,7 +228,7 @@ theorem kidOf_crange {ss : List CellSpec} {addrs : List Int} (n : Nat) (ha : Add
     {k : Option Nat} (h : KidRef ss sz k) : CRange (kidOf n addrs k) := by
   match k, h with
   | none, _ => trivial
-  | some c, ⟨spec, xs, cs, hc⟩ =>
+  | some c, ⟨_, spec, xs, cs, hc⟩ =>
     have hl : c < addrs.length := by rw [ha.1]; exact (List.getElem?_eq_some_iff.mp hc).1
     have hfit := ha.2 c _ addrs[c] hc (List.getElem?_eq_getElem hl)
     have := addrFit_lt hfit
@@ -225,7 +240,7 @@ theorem kidOf_childOk {M : Machine BasicMemory} {n : Nat} {ss : List CellSpec} {
     (h : KidRef ss sz k) : ChildOk M sz (kidOf n addrs k) := by
   match k, h with
   | none, _ => trivial
-  | some c, ⟨spec, xs, cs, hc⟩ =>
+  | some c, ⟨_, spec, xs, cs, hc⟩ =>
     have hl : c < addrs.length := by rw [ha.1]; exact (List.getElem?_eq_some_iff.mp hc).1
     have hga := List.getElem?_eq_getElem hl
     have hfit := ha.2 c _ addrs[c] hc hga
@@ -238,20 +253,20 @@ theorem kidOf_childOk {M : Machine BasicMemory} {n : Nat} {ss : List CellSpec} {
 
 /-! ## Encoding and well-formedness of the cells' contents -/
 
-theorem encode_child (sz : Nat) (c : Option (Nat × Int)) (hc : CRange c) :
-    (optBoxTy sz 8).encode (optBoxVal (childPtr c)) = .ok (optPtrBytes c) := by
+theorem encode_child {p : PtrType} (hp : p.meta_kind = .None) (c : Option (Nat × Int)) (hc : CRange c) :
+    (optPtrTy p).encode (optBoxVal (childPtr c)) = .ok (optPtrBytes c) := by
   match c, hc with
-  | none, _ => exact optBox_encode_none sz 8
-  | some (k, a), ⟨h0, h1⟩ => exact optBox_encode_some sz 8 h0 h1
+  | none, _ => exact optPtr_encode_none p
+  | some (k, a), ⟨h0, h1⟩ => exact optPtr_encode_some hp h0 h1
 
-theorem check_child (M : Machine BasicMemory) (sz : Nat) (c : Option (Nat × Int)) (hc : ChildOk M sz c)
-    (hsz : sz < 9223372036854775808) :
-    M.check_value (optBoxVal (childPtr c)) (optBoxTy sz 8) = .ok () := by
+theorem check_child (M : Machine BasicMemory) {p : PtrType} {sz : Nat} (hp : SafePtr p sz 8) (c : Option (Nat × Int))
+    (hc : ChildOk M sz c) (hsz : sz < 9223372036854775808) :
+    M.check_value (optBoxVal (childPtr c)) (optPtrTy p) = .ok () := by
   match c, hc with
-  | none, _ => exact check_optBox_none M sz 8
+  | none, _ => exact check_optPtr_none M p
   | some (k, a), ⟨al, hk, hlive, haddr, hle, ha⟩ =>
     simp only [BoxAddr] at ha
-    exact check_optBox_some M sz 8 k a al hk hlive haddr hle (by simp [Align.isAligned]; omega) (by omega)
+    exact check_optPtr_some M hp k a al hk hlive haddr hle (by simp [Align.isAligned]; omega) (by omega)
       (by omega) hsz
 
 /-- A node's fields: sized, each encodes to its size. -/
@@ -272,7 +287,7 @@ theorem nodeVals_enc (sz : Nat) :
     obtain ⟨hl, hall⟩ := nodeVals_enc sz fs xs cs hf (fun c' h' => hc c' (List.mem_cons_of_mem _ h'))
     refine ⟨by simp [nodeVals, hl], ?_⟩
     simp only [List.map_cons, nodeVals, List.zip_cons_cons, List.mem_cons, forall_eq_or_imp]
-    refine ⟨⟨rfl, _, encode_child sz c (hc c List.mem_cons_self), ?_⟩, hall⟩
+    refine ⟨⟨rfl, _, encode_child (p := boxPtrTy sz 8) rfl c (hc c List.mem_cons_self), ?_⟩, hall⟩
     match c with
     | none => rfl
     | some (k, a) => rfl
@@ -289,7 +304,7 @@ theorem nodeVals_check (M : Machine BasicMemory) (sz : Nat) (hsz : sz < 92233720
     exact ⟨(valueOk_int M it x hr).1, nodeVals_check M sz hsz fs xs cs hf hc⟩
   | (o, none) :: fs, xs, c :: cs, hf, hc => by
     simp only [List.map_cons, nodeVals, List.zip_cons_cons, List.mem_cons, forall_eq_or_imp]
-    exact ⟨check_child M sz c (hc c List.mem_cons_self) hsz,
+    exact ⟨check_child M (safePtr_box sz 8) c (hc c List.mem_cons_self) hsz,
       nodeVals_check M sz hsz fs xs cs hf (fun c' h' => hc c' (List.mem_cons_of_mem _ h'))⟩
 
 /-- **Encoding a tuple field by field**: when every field encodes to its size within the head and
@@ -313,8 +328,8 @@ theorem encode_tuple_ok (fields : List (Offset × Ty)) (head : TupleHeadLayout) 
     pure (writeSubsliceAtIndex bytes z.1.1 (← z.1.2.encode z.2))) (fun _ _ _ => rfl)]
   exact ho
 
-theorem cellSize_optBoxTy (sz al : Nat) : cellSize (optBoxTy sz al) = 8 := by
-  simp [cellSize, sizeAlign_optBoxTy]
+theorem cellSize_optPtrTy (p : PtrType) : cellSize (optPtrTy p) = 8 := by
+  simp [cellSize, sizeAlign_optPtrTy]
 
 theorem nodeFields_fit {spec : NodeSpec} {sz : Nat} (hl : NodeLayoutOk spec sz) (values : List (Val BasicMemory)) :
     ∀ p ∈ (spec.map fun f => (f.1, nodeFieldTy sz f.2)).zip values, p.1.1 + p.1.2.sizeN ≤ sz := by
@@ -330,7 +345,7 @@ theorem CellSpec.encodeOk (n : Nat) {ss : List CellSpec} {addrs : List Int} (ha 
   | ints it xs => exact (valueOk_intArray default it xs h.1).2
   | int it x => exact (valueOk_int default it x h.1).2
   | bool b => exact (valueOk_bool default b).2
-  | node spec sz xs cs =>
+  | node kind spec sz xs cs =>
     obtain ⟨hlay, hfits⟩ := h
     have hlt : ∀ k ∈ cs, ∀ c, k = some c → c < addrs.length := fun k hk' => kidRef_lt ha (hk k hk')
     have hcr : ∀ c ∈ cs.map (kidOf n addrs), CRange c := by
@@ -339,15 +354,16 @@ theorem CellSpec.encodeOk (n : Nat) {ss : List CellSpec} {addrs : List Int} (ha 
       exact kidOf_crange n ha (hk k hk')
     obtain ⟨hlen, hall⟩ := nodeVals_enc sz spec xs _ (nodeFits_map _ spec xs cs hfits) hcr
     simp only [CellSpec.cell]
-    rw [node_val_cellPtrs n addrs spec sz xs cs hfits hlt]
+    rw [node_val_cellPtrs n addrs _ spec sz xs cs hfits hlt]
     obtain ⟨bs, he, hbl, -⟩ := encode_tuple_ok _ (headL sz 8) _ (by simp [hlen])
       (fun p hp => ⟨by rw [headL_sz8 hlay.1]; exact nodeFields_fit hlay _ p hp, (hall p hp).2⟩) hlay.2.2.1
     exact ⟨bs, he, by rw [hbl, headL_sz8 hlay.1, cellSize_nodeTy spec hlay.1]⟩
   | box sz r =>
     simp only [CellSpec.cell, CellSpec.val]
-    rw [cellChild_cellPtrs n addrs r (kidRef_lt ha hk), encode_child sz _ (kidOf_crange n ha hk),
-      cellSize_optBoxTy]
+    rw [cellChild_cellPtrs n addrs r (kidRef_lt ha hk), encode_child (p := boxPtrTy sz 8) rfl _ (kidOf_crange n ha hk),
+      cellSize_optPtrTy]
     exact ⟨_, rfl, optPtrBytes_length _⟩
+  | any kind ty f => exact (hk n addrs ha).1
 
 /-- **A cell's contents are well-formed** in a machine holding the cells. -/
 theorem CellSpec.checkOk (M : Machine BasicMemory) (n : Nat) {ss : List CellSpec} {addrs : List Int}
@@ -357,7 +373,7 @@ theorem CellSpec.checkOk (M : Machine BasicMemory) (n : Nat) {ss : List CellSpec
   | ints it xs => exact (valueOk_intArray M it xs h.1).1
   | int it x => exact (valueOk_int M it x h.1).1
   | bool b => exact (valueOk_bool M b).1
-  | node spec sz xs cs =>
+  | node kind spec sz xs cs =>
     obtain ⟨hlay, hfits⟩ := h
     have hlt : ∀ k ∈ cs, ∀ c, k = some c → c < addrs.length := fun k hk' => kidRef_lt ha (hk k hk')
     have hcr : ∀ c ∈ cs.map (kidOf n addrs), CRange c := by
@@ -366,7 +382,7 @@ theorem CellSpec.checkOk (M : Machine BasicMemory) (n : Nat) {ss : List CellSpec
       exact kidOf_crange n ha (hk k hk')
     obtain ⟨hlen, -⟩ := nodeVals_enc sz spec xs _ (nodeFits_map _ spec xs cs hfits) hcr
     simp only [CellSpec.cell]
-    rw [node_val_cellPtrs n addrs spec sz xs cs hfits hlt]
+    rw [node_val_cellPtrs n addrs _ spec sz xs cs hfits hlt]
     exact check_tuple_of M _ _ _ (by simp [hlen])
       (nodeVals_check M sz hlay.2.1 spec xs _ (nodeFits_map _ spec xs cs hfits) (fun c hc => by
         obtain ⟨k, hk', rfl⟩ := List.mem_map.mp hc
@@ -374,7 +390,8 @@ theorem CellSpec.checkOk (M : Machine BasicMemory) (n : Nat) {ss : List CellSpec
   | box sz r =>
     simp only [CellSpec.cell, CellSpec.val]
     rw [cellChild_cellPtrs n addrs r (kidRef_lt ha hk)]
-    exact check_child M sz _ (kidOf_childOk ha hin h.1 hk) h.2
+    exact check_child M (safePtr_box sz 8) _ (kidOf_childOk ha hin h.1 hk) h.2
+  | any kind ty f => exact (hk n addrs ha).2 M hin
 
 /-- The image's cells for the cells `ss`. -/
 def sliceCells (ss : List CellSpec) : List (Ty × AllocationKind) := ss.map CellSpec.cell
@@ -384,8 +401,9 @@ def sliceContents (ss : List CellSpec) (ps : List (ThinPointer BasicProvenance))
   ss.map (CellSpec.val ps)
 
 /-- An argument of type `ty` that an image of cells `ss` (at the pointers `ps`) can pass: an
-integer or `bool`, a reference to the whole slice in cell `c`, a reference to cell `c`, or an
-`Option<Box<N>>` tree (by value) whose root is a node cell (or null). -/
+integer or `bool`, a reference to the whole slice in cell `c`, a reference to cell `c`, an
+`Option<Box<N>>` or `Option<&N>` (by value) whose node is a cell (or null), or any value placeable
+among the cells (`ValOk`). -/
 def SliceArg (ss : List CellSpec) (ps : List (ThinPointer BasicProvenance)) (ty : Ty)
     (v : Val BasicMemory) : Prop :=
   ScalarArg ty v ∨
@@ -395,8 +413,9 @@ def SliceArg (ss : List CellSpec) (ps : List (ThinPointer BasicProvenance)) (ty 
   (∃ (c : Nat) (s : CellSpec) (mu : Mutability) (pt : PointeeInfo),
     ss[c]? = some s ∧ ty = .Ptr (.Ref mu pt) ∧ pt.layout = .Sized (cellSize s.cell.1) (cellAlign s.cell.1) ∧
     pt.inhabited = true ∧ v = .Ptr ⟨ps.getD c default, none⟩) ∨
-  (∃ (sz : Nat) (root : Option Nat), ty = optBoxTy sz 8 ∧ sz % 8 = 0 ∧ sz < 9223372036854775808 ∧
-    KidRef ss sz root ∧ v = optBoxVal (cellChild ps root))
+  (∃ (p : PtrType) (sz : Nat) (root : Option Nat), ty = optPtrTy p ∧ SafePtr p sz 8 ∧ sz % 8 = 0 ∧ sz < 9223372036854775808 ∧
+    KidRef ss sz root ∧ v = optBoxVal (cellChild ps root)) ∨
+  (∃ f, ValOk ss ty f ∧ v = f ps)
 
 theorem cellAllocs_getElem? : ∀ (cells : List (Ty × AllocationKind)) (addrs : List Int) (c : Nat) (ty : Ty)
     (kind : AllocationKind) (a : Int), cells[c]? = some (ty, kind) → addrs[c]? = some a →
@@ -513,7 +532,7 @@ theorem ImageOk.slices {prog : Program} {rty : Ty} {lts : List (LocalName × Ty)
       refine ⟨_, hk, rfl, hae, ?_⟩
       simp [filledAlloc, Allocation.size, encBytes, he, hbl]
     rcases h with (⟨it, i, hty, rfl, hr⟩ | ⟨hty, b, rfl⟩) | ⟨cc, it, xs, mu, pt, hcc, hty, hlay, hinh, rfl⟩ |
-      ⟨cc, s, mu, pt, hcc, hty, hlay, hinh, rfl⟩ | ⟨sz, root, hty, hsz8, hsz, hkr, rfl⟩
+      ⟨cc, s, mu, pt, hcc, hty, hlay, hinh, rfl⟩ | ⟨p, sz, root, hty, hp, hsz8, hsz, hkr, rfl⟩ | ⟨f, hf, rfl⟩
     · simp only [hty]; exact valueOk_int _ it i hr
     · simp only [hty]; exact valueOk_bool _ b
     · simp only [hty]
@@ -552,8 +571,9 @@ theorem ImageOk.slices {prog : Program} {rty : Ty} {lts : List (LocalName × Ty)
         (by simpa [filledAlloc] using hfit) (by rw [hcs]; simpa [Target.valid_size] using hvs)
     · simp only [hty]
       rw [cellChild_cellPtrs _ addrs root (kidRef_lt ha hkr)]
-      refine ⟨check_child _ sz _ (kidOf_childOk ha hin hsz8 hkr) hsz, _, encode_child sz _ (kidOf_crange _ ha hkr),
-        by rw [cellSize_optBoxTy]; exact optPtrBytes_length _⟩
+      refine ⟨check_child _ hp _ (kidOf_childOk ha hin hsz8 hkr) hsz, _, encode_child hp.meta_kind _ (kidOf_crange _ ha hkr),
+        by rw [cellSize_optPtrTy]; exact optPtrBytes_length _⟩
+    · exact ⟨(hf _ addrs ha).2 _ hin, (hf _ addrs ha).1⟩
 
 /-- Bytes encoding a node's fields (each at its offset) are its `NodeBytes`. -/
 theorem nodeBytes_of_enc (d : List (AbstractByte BasicProvenance)) (sz : Nat) :
@@ -573,11 +593,11 @@ theorem nodeBytes_of_enc (d : List (AbstractByte BasicProvenance)) (sz : Nat) :
   | (o, none) :: fs, xs, c :: cs, hf, hl, he, hc => by
     simp only [List.map_cons, nodeVals, List.zip_cons_cons, List.mem_cons, forall_eq_or_imp] at he
     obtain ⟨⟨e, he1, he2⟩, hr⟩ := he
-    refine ⟨by simpa [nodeFieldTy, sizeN_optBoxTy] using hl _ List.mem_cons_self, ?_,
+    refine ⟨by simpa [nodeFieldTy, sizeN_optPtrTy] using hl _ List.mem_cons_self, ?_,
       nodeBytes_of_enc d sz fs xs cs hf (fun f h => hl f (List.mem_cons_of_mem _ h)) hr
         (fun c' h' => hc c' (List.mem_cons_of_mem _ h'))⟩
-    simp only [nodeFieldTy, sizeN_optBoxTy, subsliceWithLength] at he1 he2
-    rw [encode_child sz c (hc c List.mem_cons_self)] at he1
+    simp only [nodeFieldTy, sizeN_optPtrTy, subsliceWithLength] at he1 he2
+    rw [encode_child (p := boxPtrTy sz 8) rfl c (hc c List.mem_cons_self)] at he1
     cases he1; exact he2
 
 /-- A node's bytes: its payload integers at the payload offsets, its children at the child
@@ -599,12 +619,12 @@ theorem nodeBytes_split (d : List (AbstractByte BasicProvenance)) :
 /-- **A placed node's bytes** (`nodeBytes_val`): the encoding of a node cell's contents holds its
 payload integers and its children's pointers (`Rep.otree`'s node). -/
 theorem nodeBytes_val (n : Nat) {ss : List CellSpec} {addrs : List Int} (ha : AddrsOk ss addrs)
-    (spec : NodeSpec) (sz : Nat) (xs : List Int) (cs : List (Option Nat))
-    (h : (CellSpec.node spec sz xs cs).Ok) (hk : (CellSpec.node spec sz xs cs).KidsIn ss) :
-    (encBytes (nodeTy spec sz) ((CellSpec.node spec sz xs cs).val (cellPtrs n addrs))).length = sz ∧
-    IntsAtOffs (encBytes (nodeTy spec sz) ((CellSpec.node spec sz xs cs).val (cellPtrs n addrs)))
+    {kind : AllocationKind} (spec : NodeSpec) (sz : Nat) (xs : List Int) (cs : List (Option Nat))
+    (h : (CellSpec.node kind spec sz xs cs).Ok) (hk : (CellSpec.node kind spec sz xs cs).KidsIn ss) :
+    (encBytes (nodeTy spec sz) ((CellSpec.node kind spec sz xs cs).val (cellPtrs n addrs))).length = sz ∧
+    IntsAtOffs (encBytes (nodeTy spec sz) ((CellSpec.node kind spec sz xs cs).val (cellPtrs n addrs)))
       (intFields spec) xs ∧
-    ChildrenAt (encBytes (nodeTy spec sz) ((CellSpec.node spec sz xs cs).val (cellPtrs n addrs)))
+    ChildrenAt (encBytes (nodeTy spec sz) ((CellSpec.node kind spec sz xs cs).val (cellPtrs n addrs)))
       (childOffs spec) (cs.map (kidOf n addrs)) := by
   obtain ⟨hlay, hfits⟩ := h
   have hlt : ∀ k ∈ cs, ∀ c, k = some c → c < addrs.length := fun k hk' => kidRef_lt ha (hk k hk')
@@ -613,7 +633,7 @@ theorem nodeBytes_val (n : Nat) {ss : List CellSpec} {addrs : List Int} (ha : Ad
     obtain ⟨k, hk', rfl⟩ := List.mem_map.mp hc
     exact kidOf_crange n ha (hk k hk')
   obtain ⟨hlen, hall⟩ := nodeVals_enc sz spec xs _ (nodeFits_map _ spec xs cs hfits) hcr
-  rw [node_val_cellPtrs n addrs spec sz xs cs hfits hlt]
+  rw [node_val_cellPtrs n addrs _ spec sz xs cs hfits hlt]
   obtain ⟨bs, he, hbl, hfs⟩ := encode_tuple_ok _ (headL sz 8) _ (by simp [hlen])
     (fun p hp => ⟨by rw [headL_sz8 hlay.1]; exact nodeFields_fit hlay _ p hp, (hall p hp).2⟩) hlay.2.2.1
   have hd : encBytes (nodeTy spec sz) (.Tuple (nodeVals spec xs (cs.map (kidOf n addrs)))) = bs := by

@@ -1165,6 +1165,25 @@ theorem read_valAt {m : Machine BasicMemory} {ps : List (ThinPointer BasicProven
     cases he
     exact read_bool m o k al b hk hlive hdata
 
+/-- **A cell holding a value of any type**: `read` at the cell's pointer gives it back when its
+encoding decodes back and it is well-formed in `m` (a safe pointer's well-formedness depends on
+the machine). -/
+theorem read_valAt_of_encode {m : Machine BasicMemory} {ps : List (ThinPointer BasicProvenance)}
+    {cells : List Allocation} (hC : CellsAt m ps cells) {c : Nat} {al : Allocation}
+    (hc : cells[c]? = some al) {ty : Ty} {v : Val BasicMemory} (hI : ValAt ty v (ps.getD c default) al)
+    {s : Nat} (hsa : sizeAlign ty = .ok (s, cellAlign ty))
+    (hrt : ∀ bs, ty.encode v = .ok bs →
+      bs.length = s ∧ ty.decode bs = .ok (some v) ∧ m.check_value v ty = .ok ()) (o : Oracle) :
+    ∃ p, ps[c]? = some p ∧ read m o p ty = .ok v := by
+  obtain ⟨a, k, hp, hk⟩ := hC c al hc
+  refine ⟨_, hp, ?_⟩
+  obtain ⟨hlive, ha, hal, bs, he, hdata⟩ := hI
+  rw [List.getD_eq_getElem?_getD, hp] at ha
+  simp only [Option.getD_some] at ha
+  subst ha
+  obtain ⟨hl, hdec, hcv⟩ := hrt bs he
+  exact read_of_decode m o k al _ _ _ _ bs hsa hk hlive hal hdata hl hdec hcv
+
 /-! ### Results of any type -/
 
 /-- **A result of any type that decodes back from its encoding**: after an `EntryExit` call,

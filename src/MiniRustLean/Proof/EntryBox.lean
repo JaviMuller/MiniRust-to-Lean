@@ -3,10 +3,10 @@ import MiniRustLean.Proof.EntryLayout
 /-!
 # Entry summaries with `Option<Box<T>>` values
 
-`optBoxTy` (`Option<Box<T>>`'s MiniRust type, as `minimize` writes it: `None` is the null
-pointer) and `optBoxVal`; its encodings in the Library's byte forms (`optPtrBytes none`,
-`ptrBytes k a`) both ways (`optBox_encode_none/_some`, `optBox_decode_none/_some`); well-formedness
-(`check_optBox_none/_some`: a `Some` is a live allocation of at least the pointee's size, aligned,
+`optPtrTy p` (the MiniRust type of an `Option` of a thin safe pointer, as `minimize` writes it: `None`
+is the null pointer; `optBoxTy` is `Option<Box<T>>`'s) and `optBoxVal`; its encodings in the Library's
+byte forms (`optPtrBytes none`, `ptrBytes k a`) both ways (`optPtr_encode_none/_some`,
+`optPtr_decode_none/_some`); well-formedness (`check_optPtr_none/_some`: a `Some` is a live allocation of at least the pointee's size, aligned,
 not null); `EntryExitH.read_of_encode`, the result of an `EntryExitH` without `check_value` (which a
 safe pointer owes to the final machine).
 
@@ -24,14 +24,28 @@ writes it). -/
 abbrev boxPtrTy (sz al : Nat) : PtrType :=
   .Box { layout := .Sized sz al, inhabited := true, unsafe_cells := .Sized [], freeze := true, unpin := true }
 
-/-- **`Option<Box<T>>`'s MiniRust type**: the null pointer is `None` (variant 0, tag `0u64` at
-offset 0), any other value `Some` (variant 1, the `Box` at offset 0). -/
-def optBoxTy (sz al : Nat) : Ty :=
-  .Enum [(1, .mk (.Tuple [(0, .Ptr (boxPtrTy sz al))] (headL 8 8) none) []),
-         (0, .mk (.Tuple [] (headL 8 8) none) [(0, (⟨.Unsigned, 8⟩, 0))])]
+/-- `p` is a safe pointer (`Box<T>`, `&T` or `&mut T`) to an inhabited `T` of `sz` bytes aligned to `al`. -/
+def SafePtr (p : PtrType) (sz al : Nat) : Prop :=
+  ∃ pt : PointeeInfo, (p = .Box pt ∨ ∃ mu, p = .Ref mu pt) ∧ pt.layout = .Sized sz al ∧ pt.inhabited = true
+
+theorem safePtr_box (sz al : Nat) : SafePtr (boxPtrTy sz al) sz al := ⟨_, .inl rfl, rfl, rfl⟩
+
+theorem safePtr_ref {mu : Mutability} {pt : PointeeInfo} {sz al : Nat} (hl : pt.layout = .Sized sz al)
+    (hinh : pt.inhabited = true) : SafePtr (.Ref mu pt) sz al := ⟨_, .inr ⟨_, rfl⟩, hl, hinh⟩
+
+/-- **The MiniRust type of `Option<P>`, `P` a thin safe pointer type `p`** (`Option<Box<T>>`,
+`Option<&T>`, `Option<&mut T>`), with its variants in the order of `minimize`'s output: the null
+pointer is `None` (variant 0, tag `0u64` at offset 0), any other value `Some` (variant 1, the
+pointer at offset 0). -/
+def optPtrTy (p : PtrType) : Ty :=
+  .Enum [(0, .mk (.Tuple [] (headL 8 8) none) [(0, (⟨.Unsigned, 8⟩, 0))]),
+         (1, .mk (.Tuple [(0, .Ptr p)] (headL 8 8) none) [])]
     ⟨.Signed, 8⟩ (.Branch 0 ⟨.Unsigned, 8⟩ (.Known 1) [((0, 1), .Known 0)]) 8 8
 
-/-- The value of an `Option<Box<T>>`: `None`, or `Some` of a box at the pointer. -/
+/-- **`Option<Box<T>>`'s MiniRust type.** -/
+abbrev optBoxTy (sz al : Nat) : Ty := optPtrTy (boxPtrTy sz al)
+
+/-- The value of an `Option<Box<T>>` (or `Option<&T>`): `None`, or `Some` of the pointer. -/
 def optBoxVal : Option (ThinPointer BasicProvenance) → Val BasicMemory
   | none => .Variant 0 (.Tuple [])
   | some p => .Variant 1 (.Tuple [.Ptr ⟨p, none⟩])
@@ -59,52 +73,57 @@ theorem decodeInt_u64_zero :
 
 theorem length_optPtrBytes_none : (optPtrBytes none).length = 8 := rfl
 theorem length_ptrBytes (k : Nat) (a : Int) : (ptrBytes k a).length = 8 := rfl
-theorem expectSize_box (sz al : Nat) (msg : String) : (Ty.Ptr (boxPtrTy sz al)).expectSize msg = .ok 8 := rfl
+theorem SafePtr.meta_kind {p : PtrType} {sz al : Nat} (h : SafePtr p sz al) : p.meta_kind = .None := by
+  obtain ⟨pt, rfl | ⟨_, rfl⟩, hl, _⟩ := h <;> simp [PtrType.meta_kind, hl, LayoutStrategy.meta_kind]
+
+theorem expectSize_thin {p : PtrType} (h : p.meta_kind = .None) (msg : String) :
+    (Ty.Ptr p).expectSize msg = .ok 8 := by
+  simp [Ty.expectSize, Ty.layout, h, LayoutStrategy.size?, unwrapOr]; rfl
 
 theorem headL88 : (headL 8 8).head_size_and_align = (8, 8) := rfl
 
-theorem optBox_encode_none (sz al : Nat) :
-    (optBoxTy sz al).encode (optBoxVal none) = .ok (optPtrBytes none) := by
-  simp [optBoxTy, optBoxVal, Ty.encode, findVariant, encode_discriminant, headL88, liftResult,
+theorem optPtr_encode_none (p : PtrType) :
+    (optPtrTy p).encode (optBoxVal none) = .ok (optPtrBytes none) := by
+  simp [optPtrTy, optBoxVal, Ty.encode, findVariant, encode_discriminant, headL88, liftResult,
     writeSubsliceAtIndex]
   rw [encodeInt_u64_zero]; exact ⟨_, _, rfl, rfl⟩
 
-theorem optBox_decode_none (sz al : Nat) :
-    (optBoxTy sz al).decode (optPtrBytes none) = .ok (some (optBoxVal none)) := by
+theorem optPtr_decode_none (p : PtrType) :
+    (optPtrTy p).decode (optPtrBytes none) = .ok (some (optBoxVal none)) := by
   have hs : subsliceWithLength (optPtrBytes none) 0 8 = optPtrBytes none := rfl
-  simp [optBoxTy, optBoxVal, Ty.decode, findVariant, decode_discriminant, findChild, headL88, liftResult,
+  simp [optPtrTy, optBoxVal, Ty.decode, findVariant, decode_discriminant, findChild, headL88, liftResult,
     hs, decodeInt_u64_zero, length_optPtrBytes_none]
   rfl
 
-theorem optBox_encode_some (sz al : Nat) {k : Nat} {a : Int} (h0 : 0 ≤ a) (h1 : a < 18446744073709551616) :
-    (optBoxTy sz al).encode (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩)) = .ok (ptrBytes k a) := by
-  simp [optBoxTy, optBoxVal, Ty.encode, findVariant, encodePtr, PtrType.as_wide_pair, PtrType.meta_kind,
-    LayoutStrategy.meta_kind, encode_ptr_bytes h0 h1, encode_discriminant, Nat.le_of_eq (length_ptrBytes k a).symm, headL88, writeSubsliceAtIndex, length_ptrBytes]
+theorem optPtr_encode_some {p : PtrType} (hp : p.meta_kind = .None) {k : Nat} {a : Int} (h0 : 0 ≤ a)
+    (h1 : a < 18446744073709551616) :
+    (optPtrTy p).encode (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩)) = .ok (ptrBytes k a) := by
+  simp [optPtrTy, optBoxVal, Ty.encode, findVariant, encodePtr, PtrType.as_wide_pair, hp,
+    encode_ptr_bytes h0 h1, encode_discriminant, Nat.le_of_eq (length_ptrBytes k a).symm, headL88, writeSubsliceAtIndex, length_ptrBytes]
 
-theorem optBox_decode_some (sz al : Nat) {k : Nat} {a : Int} (h0 : 0 < a) (h1 : a < 18446744073709551616) :
-    (optBoxTy sz al).decode (ptrBytes k a) = .ok (some (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩))) := by
+theorem optPtr_decode_some {p : PtrType} (hp : p.meta_kind = .None) {k : Nat} {a : Int} (h0 : 0 < a)
+    (h1 : a < 18446744073709551616) :
+    (optPtrTy p).decode (ptrBytes k a) = .ok (some (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩))) := by
   have hd := (decode_ptr_of_encode (encode_ptr_bytes (k := k) (by omega) h1)).1
   have hs : subsliceWithLength (ptrBytes k a) 0 8 = ptrBytes k a := rfl
   have hn : ¬ (0 ≤ a ∧ a < 1) := by omega
-  simp [optBoxTy, optBoxVal, Ty.decode, findVariant, decode_discriminant, decodePtr,
-    PtrType.as_wide_pair, PtrType.meta_kind, LayoutStrategy.meta_kind, decodeInt_ptrBytes (k := k) (by omega) h1,
-    findChild, hd, hs, headL88, liftResult, hn, length_ptrBytes, expectSize_box, ThinPointer.widen]
+  simp [optPtrTy, optBoxVal, Ty.decode, findVariant, decode_discriminant, decodePtr,
+    PtrType.as_wide_pair, hp, decodeInt_ptrBytes (k := k) (by omega) h1,
+    findChild, hd, hs, headL88, liftResult, hn, length_ptrBytes, expectSize_thin hp, ThinPointer.widen]
   simp only [bind, Except.bind, hs, hd]; rfl
 
-theorem check_optBox_none (M : Machine BasicMemory) (sz al : Nat) :
-    M.check_value (optBoxVal none) (optBoxTy sz al) = .ok () := by
-  simp [Machine.check_value, optBoxVal, optBoxTy, findVariant, ensureElseUB]
+theorem check_optPtr_none (M : Machine BasicMemory) (p : PtrType) :
+    M.check_value (optBoxVal none) (optPtrTy p) = .ok () := by
+  simp [Machine.check_value, optBoxVal, optPtrTy, findVariant, ensureElseUB]
   rfl
 
-theorem check_optBox_some (M : Machine BasicMemory) (sz al k : Nat) (a : Int) (alloc : Allocation)
+theorem check_optPtr_some (M : Machine BasicMemory) {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) (k : Nat)
+    (a : Int) (alloc : Allocation)
     (hk : M.mem.memory.allocations.arr[k]? = some alloc) (hlive : alloc.live = true) (haddr : alloc.addr = a)
     (hsz : sz ≤ alloc.size) (hal : Align.isAligned al a = true) (h0 : 0 < a) (h1 : a < 18446744073709551616)
     (hsz2 : sz < 9223372036854775808) :
-    M.check_value (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩)) (optBoxTy sz al) = .ok () := by
-  simp [Machine.check_value, optBoxVal, optBoxTy, findVariant, ensureElseUB, Machine.check_ptr,
-    Machine.check_ptr_metadata, PtrType.meta_kind, LayoutStrategy.meta_kind, Machine.compute_size,
-    Machine.compute_align, Machine.compute_size_and_align, basicMemory_dereferenceable, BasicMemory.check_ptr,
-    hk, hlive, haddr, hal, ConcurrentMemory.dereferenceable]
+    M.check_value (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩)) (optPtrTy p) = .ok () := by
+  obtain ⟨pt, hp, hl, hinh⟩ := hp
   have hb1 : Int.inBounds a Signedness.Unsigned T.PTR_SIZE = true := by
     rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq, T, x86_64]
     simp only [Size.bits, Nat.reduceMul, Int.reducePow, Bool.and_eq_true]
@@ -115,11 +134,15 @@ theorem check_optBox_some (M : Machine BasicMemory) (sz al k : Nat) (a : Int) (a
     simp; exact hsz2
   have ha0 : a ≠ 0 := by omega
   have hlt : ¬ alloc.size < sz := Nat.not_lt.mpr hsz
-  simp [hb1, hb2, ha0, basicMemory_dereferenceable, BasicMemory.check_ptr, hk, hlive, haddr, hlt]
-  by_cases h : sz = 0 <;> simp [h] <;> rfl
+  rcases hp with rfl | ⟨_, rfl⟩ <;>
+  · simp [Machine.check_value, optBoxVal, optPtrTy, findVariant, ensureElseUB, Machine.check_ptr,
+      Machine.check_ptr_metadata, PtrType.meta_kind, hl, hinh, LayoutStrategy.meta_kind, Machine.compute_size,
+      Machine.compute_align, Machine.compute_size_and_align, basicMemory_dereferenceable, BasicMemory.check_ptr,
+      hk, hlive, haddr, hal, ConcurrentMemory.dereferenceable, hb1, hb2, ha0, hlt]
+    by_cases h : sz = 0 <;> simp [h] <;> rfl
 
 /-- **`EntryExitH.read_of_roundtrip` without `check_value`**: the machine's shape, the cells, the
-returned value `v` and its encoding `bs`; `read` gives `v` back once `bs` decodes to it and `v` is
+returned value `v` and its encoding `bs`; `read` gives the value `w` once `bs` decodes to it and `w` is
 well-formed in the final machine (a safe pointer's well-formedness depends on that machine: the
 postcondition's allocations give it). -/
 theorem EntryExitH.read_of_encode {prog : Program} {rty : Ty}
@@ -131,18 +154,18 @@ theorem EntryExitH.read_of_encode {prog : Program} {rty : Ty}
       (vp : Map VTableName (ThinPointer BasicProvenance)) (acc : List Access)
       (cf : StackFrame BasicMemory) (nb : BbName) (out : String) (c : Nat) (raddr : Int),
       post r.1 v cells (pre.length + cells.length + 1) junk ∧ CellsAt m r.1 cells ∧ rty.encode v = .ok bs ∧
-      (bs.length = s → rty.decode bs = .ok (some v) → m.check_value v rty = .ok () → read m o r.2 rty = .ok v) ∧
+      (∀ w, bs.length = s → rty.decode bs = .ok (some w) → m.check_value w rty = .ok () → read m o r.2 rty = .ok w) ∧
       r.2 = ⟨raddr, some (⟨(pre ++ cells).length⟩, ())⟩ ∧
       m = entryReturned prog gp fp vp pre cells rty bs raddr junk acc cf [] nb out c := by
   obtain ⟨v, bs, pre, cells, junk, gp, fp, vp, acc, cf, nb, out, ch, raddr, addrs, hp, he, hfit, hr, hal,
     hps, rfl⟩ := h
   refine ⟨v, bs, pre, cells, junk, gp, fp, vp, acc, cf, nb, out, ch, raddr, hp,
-    by rw [hps]; exact cellsAt_entryReturned _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hal, he, fun hl hdec hcv => ?_, hr, rfl⟩
+    by rw [hps]; exact cellsAt_entryReturned _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hal, he, fun w hl hdec hcv => ?_, hr, rfl⟩
   rw [hr]
   exact read_of_decode _ o (pre ++ cells).length ⟨bs.toArray, raddr, cellAlign rty, .Stack, true, ()⟩ rty s
-    (cellAlign rty) v bs hsa (by simp [entryReturned, soloMachine, AllocList.ofArray]) rfl hfit.2.1 rfl hl hdec hcv
+    (cellAlign rty) w bs hsa (by simp [entryReturned, soloMachine, AllocList.ofArray]) rfl hfit.2.1 rfl hl hdec hcv
 
-theorem sizeAlign_optBoxTy (sz al : Nat) : sizeAlign (optBoxTy sz al) = .ok (8, cellAlign (optBoxTy sz al)) := rfl
+theorem sizeAlign_optPtrTy (p : PtrType) : sizeAlign (optPtrTy p) = .ok (8, cellAlign (optPtrTy p)) := rfl
 
 /-- **Decoding a tuple field by field**: each field's bytes decode to its value. -/
 theorem decode_tuple_of (fields : List (Offset × Ty)) (head : TupleHeadLayout)
@@ -226,16 +249,17 @@ def NodeBytes (d : List (AbstractByte BasicProvenance)) :
       NodeBytes d fs xs cs
   | _, _, _ => False
 
-theorem layout_size_optBoxTy (sz al : Nat) : ((optBoxTy sz al).layout T).size? = some (optBoxTy sz al).sizeN := rfl
-theorem sizeN_optBoxTy (sz al : Nat) : (optBoxTy sz al).sizeN = 8 := rfl
+theorem layout_size_optPtrTy (p : PtrType) : ((optPtrTy p).layout T).size? = some (optPtrTy p).sizeN := rfl
+theorem sizeN_optPtrTy (p : PtrType) : (optPtrTy p).sizeN = 8 := rfl
 
-theorem decode_child (sz : Nat) (c : Option (Nat × Int)) (h : ∀ k a, c = some (k, a) → 0 < a ∧ a < 18446744073709551616) :
-    (optBoxTy sz 8).decode (optPtrBytes c) = .ok (some (optBoxVal (childPtr c))) := by
+theorem decode_child {p : PtrType} (hp : p.meta_kind = .None) (c : Option (Nat × Int))
+    (h : ∀ k a, c = some (k, a) → 0 < a ∧ a < 18446744073709551616) :
+    (optPtrTy p).decode (optPtrBytes c) = .ok (some (optBoxVal (childPtr c))) := by
   match c with
-  | none => exact optBox_decode_none sz 8
+  | none => exact optPtr_decode_none p
   | some (k, a) =>
     obtain ⟨h0, h1⟩ := h k a rfl
-    exact optBox_decode_some sz 8 h0 h1
+    exact optPtr_decode_some hp h0 h1
 
 /-- The fields of a node decode to `nodeVals`, and are well-formed. -/
 theorem nodeBytes_fields (M : Machine BasicMemory) (sz : Nat) (d : List (AbstractByte BasicProvenance))
@@ -263,16 +287,16 @@ theorem nodeBytes_fields (M : Machine BasicMemory) (sz : Nat) (d : List (Abstrac
     simp only [List.map_cons, nodeVals, List.zip_cons_cons, List.mem_cons, forall_eq_or_imp]
     have hck := hc c List.mem_cons_self
     refine ⟨⟨rfl, ?_, ?_⟩, hall⟩
-    · simp only [nodeFieldTy, sizeN_optBoxTy, subsliceWithLength, hb]
-      apply decode_child
+    · simp only [nodeFieldTy, sizeN_optPtrTy, subsliceWithLength, hb]
+      apply decode_child rfl
       rintro k a rfl
       obtain ⟨al, -, -, -, -, ha⟩ := hck
       simp only [BoxAddr] at ha; omega
     · match c, hck with
-      | none, _ => exact check_optBox_none M sz 8
+      | none, _ => exact check_optPtr_none M _
       | some (k, a), ⟨al, hk, hlive, haddr, hle, ha⟩ =>
         simp only [BoxAddr] at ha
-        exact check_optBox_some M sz 8 k a al hk hlive haddr hle
+        exact check_optPtr_some M (safePtr_box sz 8) k a al hk hlive haddr hle
           (by simp [Align.isAligned]; omega) (by omega) (by omega) hsz
 
 theorem headL_sz8 {sz : Nat} (h : sz % 8 = 0) : (headL sz 8).head_size_and_align = (sz, 8) := by
@@ -437,6 +461,31 @@ theorem otrees_children {α : Type} {p : Option (Nat × Int) → Rep α} {hdr : 
     simp only [List.mem_cons, forall_eq_or_imp]
     exact ⟨⟨by rw [← hb]; exact hc, hr, hok⟩, h4⟩
 
+/-- **A node's bytes `d`, its children `Rep.otrees` of `Box`es**: the children (tree, pointer,
+footprint), and the node as `read` gives it at any live allocation that holds `d` (a heap node, a
+node in a local variable): the payload integers `xs` and the children's pointers. -/
+theorem otrees_node {α : Type} {p : Option (Nat × Int) → Rep α} {hdr : List (OTree α) → Bytes → Prop}
+    {spec : NodeSpec} {sz : Nat} (M : Machine BasicMemory) {A : List Allocation}
+    (hA : ∀ k : Nat, A[k]? = M.mem.memory.allocations.arr[k]?)
+    (hsz : sz < 9223372036854775808) (hsz8 : sz % 8 = 0) {par : Option (Nat × Int)} {xs : List Int}
+    {cs : List (OTree α)} {ids : List Nat} {d : Bytes} (hl : d.length = sz)
+    (hints : IntsAtOffs d (intFields spec) xs)
+    (hcs : Rep.otrees p hdr (childOffs spec) 0 sz A par cs (childOffs spec) ids d) :
+    ∃ ch : List (OTree α × Option (Nat × Int) × List Nat),
+      ids = (ch.map (·.2.2)).flatten ∧ ch.map (·.1) = cs ∧
+      (∀ e ∈ ch, Rep.otree p hdr (childOffs spec) 0 sz A par e.1 e.2.2 (optPtrBytes e.2.1) ∧ CRange e.2.1) ∧
+      ∀ (o : Oracle) (k : Nat) (alloc : Allocation), M.mem.memory.allocations.arr[k]? = some alloc →
+        alloc.live = true → alloc.addr % 8 = 0 → alloc.data = d.toArray →
+        read M o ⟨alloc.addr, some (⟨k⟩, ())⟩ (nodeTy spec sz) =
+          .ok (.Tuple ((slots spec).map (slotVal xs (ch.map (·.2.1))))) := by
+  obtain ⟨ch, h1, h2, h3, h4⟩ := otrees_children M hA d cs _ ids hcs
+  refine ⟨ch, h2, h1, fun e he => ⟨(h4 e he).1, (h4 e he).2.1⟩, fun o k alloc hk hlive hal hdata => ?_⟩
+  have hnb := nodeBytes_of d spec _ _ hints h3
+  rw [← nodeVals_slots hnb]
+  exact read_node M o k alloc spec sz _ _ d hk hlive hal hdata hl hsz hsz8 hnb (fun c hc => by
+      obtain ⟨e, he, rfl⟩ := List.mem_map.mp hc
+      exact (h4 e he).2.2)
+
 /-- **A node of an `otree` of `Box`es** (Next (e)): its allocation `k` at `addr`, its children
 (tree, pointer, footprint), and the node as `read` gives it: the payload integers `pv a` (the
 payload is integers at `intFields spec`, with no footprint) and the children's pointers. -/
@@ -457,17 +506,10 @@ theorem otree_node {α : Type} {p : Option (Nat × Int) → Rep α} {hdr : List 
   obtain ⟨k, addr, d, i₀, ics, hids, hbs, hk, hba, hl, -, hpl, hcs⟩ := h
   simp only [List.drop_zero] at hpl hcs
   obtain ⟨rfl, hints⟩ := hp _ _ _ _ hpl
-  obtain ⟨ch, h1, h2, h3, h4⟩ := otrees_children M hA d cs _ ics hcs
-  refine ⟨k, addr, ch, hbs, hba, by rw [hids, h2, List.nil_append], h1, fun e he => ⟨(h4 e he).1, (h4 e he).2.1⟩, fun o => ?_⟩
-  have hnb := nodeBytes_of d spec _ _ hints h3
-  rw [← nodeVals_slots hnb]
+  obtain ⟨ch, h2, h1, h4, hrd⟩ := otrees_node M hA hsz hsz8 hl hints hcs
   simp only [BoxAddr] at hba
-  have hk' : M.mem.memory.allocations.arr[k]? = some ⟨d.toArray, addr, 8, .Heap, true, ()⟩ := by
-    rw [← hA]; exact hk
-  exact read_node M o k ⟨d.toArray, addr, 8, .Heap, true, ()⟩ spec sz _ _ d hk' rfl hba.1
-    rfl hl hsz hsz8 hnb (fun c hc => by
-      obtain ⟨e, he, rfl⟩ := List.mem_map.mp hc
-      exact (h4 e he).2.2)
+  exact ⟨k, addr, ch, hbs, hba, by rw [hids, h2, List.nil_append], h1, h4, fun o =>
+    hrd o k ⟨d.toArray, addr, 8, .Heap, true, ()⟩ (by rw [← hA]; exact hk) rfl hba.1 rfl⟩
 
 end Entry
 end MiniRust

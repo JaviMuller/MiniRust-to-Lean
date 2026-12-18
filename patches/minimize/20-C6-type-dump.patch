@@ -186,14 +186,17 @@ diff --git a/tooling/miniutil/src/json.rs b/tooling/miniutil/src/json.rs
  
  /// Print the program as JSON, every map with its entries sorted by key (and every set sorted), so
  /// that the output does not depend on the hash seed of `libspecr`'s maps.
-@@ -106,3 +106,13 @@
+@@ -106,3 +106,16 @@
  pub fn load_program(r: impl Read) -> Program {
      serde_json::from_reader(BufReader::new(r)).expect("Failed to parse JSON into program!")
  }
 +
-+/// A MiniRust type as JSON, in the format of `dump_program` (for `minimize`'s `MINIMIZE_TYPES`).
++/// A MiniRust type as JSON, in the format of `dump_program`, its maps sorted as well: the types
++/// are then those of the program, and the output deterministic (for `minimize`'s `MINIMIZE_TYPES`).
 +pub fn type_to_json(ty: &Type) -> String {
-+    serde_json::to_string(ty).expect("Failed to format type as JSON!")
++    let mut json = serde_json::to_value(ty).expect("Failed to format type as JSON!");
++    sort_maps(&mut json);
++    json.to_string()
 +}
 +
 +/// A string as a JSON string literal.
