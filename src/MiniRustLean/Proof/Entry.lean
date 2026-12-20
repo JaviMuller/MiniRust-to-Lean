@@ -82,18 +82,38 @@ def allocCellsM : List (Ty × AllocationKind) → List Int → Machine BasicMemo
     (r.1, (allocStep kind (cellSize ty) (cellAlign ty) a m).2 :: r.2)
   | _, _, m => (m, [])
 
+open Init (AddrFit) in
+/-- **The addresses `addrs` fit the cells `cells`**: each its cell's size and
+alignment, and no two cells overlap. -/
+structure CellsFit (cells : List (Ty × AllocationKind)) (addrs : List Int) : Prop where
+  fit : List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) cells addrs
+  apart : (cells.zip addrs).Pairwise fun (p q : (Ty × AllocationKind) × Int) =>
+    (p.2 + (cellSize p.1.1 : Int) ≤ q.2 ∨ q.2 + (cellSize q.1.1 : Int) ≤ p.2) ∧ p.2 ≠ q.2
+
+theorem CellsFit.length_eq {cells : List (Ty × AllocationKind)} {addrs : List Int}
+    (h : CellsFit cells addrs) : cells.length = addrs.length := h.fit.length_eq
+
+theorem overlaps_false {al : Allocation} {a : Int} {s : Nat} (h : al.overlaps a s = false) :
+    (al.addr + al.size ≤ a ∨ a + s ≤ al.addr) ∧ al.addr ≠ a := by
+  unfold Allocation.overlaps at h
+  simp only [Bool.or_eq_true, decide_eq_true_eq] at h
+  split at h
+  · exact ⟨by assumption, by simpa using h⟩
+  · cases h
+
 open Init (allocStep AddrFit) in
 /-- **`allocCells`**: every cell has a size and alignment (`hv`), so either an oracle answer is
 not a valid address (`noBehavior`), or every cell is allocated at an address satisfying
-`AddrFit`, in order, and the run ends in `allocCellsM`. -/
+`AddrFit`, in order, away from the live allocations and from each other, and the run ends in `allocCellsM`. -/
 theorem run'_allocCells (o : Oracle) : ∀ (cs : List (Ty × AllocationKind)),
     (∀ c ∈ cs, ∃ s a, sizeAlign c.1 = .ok (s, a) ∧ T.valid_size s = true) →
     ∀ m : Machine BasicMemory,
     (∃ msg m', (allocCells cs).run' o m = (.error (.noBehavior msg), m')) ∨
     ∃ addrs : List Int, addrs.length = cs.length ∧
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) cs addrs ∧
+      (CellsFit cs addrs ∧ ∀ al ∈ m.mem.memory.allocations.arr, al.live = true →
+        List.Forall₂ (fun c a => al.overlaps a (cellSize c.1) = false) cs addrs) ∧
       (allocCells cs).run' o m = (.ok (allocCellsM cs addrs m).2, (allocCellsM cs addrs m).1)
-  | [], _, m => Or.inr ⟨[], rfl, List.Forall₂.nil, rfl⟩
+  | [], _, m => Or.inr ⟨[], rfl, ⟨⟨.nil, .nil⟩, fun _ _ _ => .nil⟩, rfl⟩
   | (ty, kind) :: cs, hv, m => by
     obtain ⟨s, a, hsa, hvs⟩ := hv (ty, kind) (List.mem_cons_self ..)
     have hs : cellSize ty = s := by simp only [cellSize, hsa]
@@ -108,11 +128,25 @@ theorem run'_allocCells (o : Oracle) : ∀ (cs : List (Ty × AllocationKind)),
       simp only [Bool.and_eq_true, MiniRust.allocPred_eq_true] at hp
       have hfit : AddrFit s a x := ⟨hp.2.1, hp.2.2.1, hp.2.2.2.1⟩
       simp only [MachineM.bindK_ok]
-      rcases ih (allocStep kind s a x m).1 with ⟨msg, m', h⟩ | ⟨addrs, hl, hF, h⟩
+      rcases ih (allocStep kind s a x m).1 with ⟨msg, m', h⟩ | ⟨addrs, hl, ⟨hF, hO⟩, h⟩
       · refine Or.inl ⟨msg, m', ?_⟩
         simp only [allocStep] at h
         rw [h]; rfl
-      · refine Or.inr ⟨x :: addrs, by simp [hl], List.Forall₂.cons (by rw [hs, ha]; exact hfit) hF, ?_⟩
+      · have hnew := hO ⟨Array.replicate s .Uninit, x, a, kind, true, ()⟩
+          (by simp [allocStep, AllocList.push]) rfl
+        refine Or.inr ⟨x :: addrs, by simp [hl],
+          ⟨⟨List.Forall₂.cons (by rw [hs, ha]; exact hfit) hF.fit, ?_⟩,
+            fun al hal hlive => .cons ?_ ?_⟩, ?_⟩
+        · rw [List.zip_cons_cons, List.pairwise_cons]
+          refine ⟨fun q hq => ?_, hF.apart⟩
+          have := overlaps_false ((List.forall₂_iff_zip.mp hnew).2 hq)
+          simpa only [Allocation.size, Array.size_replicate, hs] using this
+        · have hno := hp.2.2.2.2
+          simp only [noOverlap, Bool.not_eq_true', Array.any_eq_false, Bool.and_eq_true, not_and,
+            Bool.not_eq_true] at hno
+          obtain ⟨i, hi, rfl⟩ := Array.getElem_of_mem hal
+          rw [hs]; exact hno i hi hlive
+        · exact hO al (by simp [allocStep, AllocList.push, hal]) hlive
         simp only [allocStep] at h
         simp only [allocCellsM, hs, ha, allocStep, h, MachineM.bindK_ok, MachineM.run'_pure]
     · simp only [MachineM.bindK_error]
@@ -441,18 +475,18 @@ every choice of addresses), `place` allocates them (`allocatedM`), stores the va
 theorem run'_place (o : Oracle) (img : Image BasicMemory) (m : Machine BasicMemory)
     (hv : ∀ c ∈ img.cells, ∃ s a, sizeAlign c.1 = .ok (s, a) ∧ T.valid_size s = true)
     (hc : ∀ addrs : List Int, addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       ValuesOk (allocatedM m img.cells addrs) img.cells
         (img.contents (cellPtrs m.mem.memory.allocations.arr.size addrs))) :
     (∃ msg m', (place img).run' o m = (.error (.noBehavior msg), m')) ∨
     ∃ addrs : List Int, addrs.length = img.cells.length ∧
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs ∧
+      CellsFit img.cells addrs ∧
       let n := m.mem.memory.allocations.arr.size
       (place img).run' o m = (.ok (cellPtrs n addrs),
         storeCellsM (placedCells n img.cells addrs (img.contents (cellPtrs n addrs)))
           (allocatedM m img.cells addrs)) := by
   simp only [place, MachineM.run'_bind]
-  rcases run'_allocCells o img.cells hv m with ⟨msg, m', h⟩ | ⟨addrs, hl, hF, h⟩
+  rcases run'_allocCells o img.cells hv m with ⟨msg, m', h⟩ | ⟨addrs, hl, ⟨hF, -⟩, h⟩
   · exact Or.inl ⟨msg, m', by rw [h]; rfl⟩
   refine Or.inr ⟨addrs, hl, hF, ?_⟩
   rw [h, MachineM.bindK_ok, allocCellsM_eq _ _ _ hl]
@@ -468,7 +502,7 @@ theorem run'_place (o : Oracle) (img : Image BasicMemory) (m : Machine BasicMemo
     (placedCells_ok _ img.cells addrs _ n (fun i => by
       simp only [allocatedM, AllocList.ofArray_arr, ← hn]
       rw [Array.getElem?_append_right (by omega), Nat.add_sub_cancel_left, List.getElem?_toArray])
-      hv hF hV)
+      hv hF.fit hV)
   rw [h1, h2, h3] at hst
   rw [hst, MachineM.bindK_ok]
   rfl
@@ -688,7 +722,7 @@ theorem run'_create_frame (o : Oracle) (m : Machine BasicMemory) (func : Functio
       cases hloop
   simp only [hsl, MachineM.bindK_ok] at hloop ⊢
   rw [hloop]
-  rcases run'_allocCells o (localCells rty lts) hv' m with ⟨msg, m', h⟩ | ⟨addrs, hl, hF, h⟩
+  rcases run'_allocCells o (localCells rty lts) hv' m with ⟨msg, m', h⟩ | ⟨addrs, hl, ⟨⟨hF, -⟩, -⟩, h⟩
   · simp only [localCells] at h
     rw [h, MachineM.bindK_error]
     exact Or.inl ⟨msg, m', rfl⟩
@@ -908,11 +942,11 @@ theorem run'_begin (o : Oracle) (prog : Program) (params : Memory.Params BasicMe
     (hv : ∀ c ∈ img.cells, ∃ s a, sizeAlign c.1 = .ok (s, a) ∧ T.valid_size s = true)
     (hal : ∀ ps, (img.args ps).length = lts.length)
     (hc₁ : ∀ addrs : List Int, addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame f p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
     (hc₂ : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
@@ -922,7 +956,7 @@ theorem run'_begin (o : Oracle) (prog : Program) (params : Memory.Params BasicMe
         (lts.map fun q => (q.2, .Stack)) (img.args (cellPtrs allocs.length addrs))) :
     (∃ msg m', (begin entry img).run' o (Machine.empty prog params) = (.error (.noBehavior msg), m')) ∨
     ∃ (addrs : List Int) (ra : Int) (addrs' : List Int),
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs ∧
+      CellsFit img.cells addrs ∧
       AddrFit (cellSize rty) (cellAlign rty) ra ∧
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' ∧
       let ps := cellPtrs allocs.length addrs
@@ -969,7 +1003,7 @@ theorem run'_begin (o : Oracle) (prog : Program) (params : Memory.Params BasicMe
   rw [run'_memAllocate_cell o M₁ rty .Stack hsar]
   rcases run'_allocCells o [(rty, .Stack)] (fun c hc => by
       simp only [List.mem_singleton] at hc; subst hc; exact ⟨sr, ar, hsar, hvr⟩) M₁
-    with ⟨msg, m', h'⟩ | ⟨ras, hrl, hrF, h'⟩
+    with ⟨msg, m', h'⟩ | ⟨ras, hrl, ⟨⟨hrF, -⟩, -⟩, h'⟩
   · left; refine ⟨msg, m', ?_⟩; rw [h', MachineM.bindK_error, MachineM.bindK_error]
   obtain ⟨ra, rfl⟩ : ∃ ra, ras = [ra] := by
     cases ras with
@@ -1074,11 +1108,11 @@ theorem call_spec (o : Oracle) (prog : Program) (params : Memory.Params BasicMem
     (hv : ∀ c ∈ img.cells, ∃ s a, sizeAlign c.1 = .ok (s, a) ∧ T.valid_size s = true)
     (hal : ∀ ps, (img.args ps).length = lts.length)
     (hc₁ : ∀ addrs : List Int, addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame f p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
     (hc₂ : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
@@ -1091,7 +1125,7 @@ theorem call_spec (o : Oracle) (prog : Program) (params : Memory.Params BasicMem
       Machine BasicMemory → Prop)
     (hI : ∀ r m, I r m → depth m ≤ 1)
     (hsum : ∀ (addrs : List Int) (ra : Int) (addrs' : List Int),
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let r := beginResult prog gp fp vp allocs acc f p c next unwind fe rty lts img addrs ra addrs'
@@ -1360,12 +1394,12 @@ theorem entry_spec (prog : Program) (params : Memory.Params BasicMemory)
     (hal : ∀ ps, (img.args ps).length = lts.length)
     (hc₁ : ∀ gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ addrs : List Int, addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame fs p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
     (hc₂ : ∀ gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
@@ -1379,7 +1413,7 @@ theorem entry_spec (prog : Program) (params : Memory.Params BasicMemory)
     (hI : ∀ r m, I r m → depth m ≤ 1)
     (hsum : ∀ o gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ (addrs : List Int) (ra : Int) (addrs' : List Int),
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let r := beginResult prog gp fp vp allocs acc fs p c next unwind fe rty lts img addrs ra addrs'

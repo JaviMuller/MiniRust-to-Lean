@@ -269,6 +269,8 @@ theorem weakWeak_summary (o : Oracle) (prog : Program)
     List.replicate_zero] at ⊢
   minirust_run 400 then minirust_return
 
+-- The linter takes the `simp only [hround]` after the run for a no-op (it checks one goal).
+set_option linter.unusedTactic false in
 /-- **`Layout::for_value_raw::<RcInner<RefCell<T>>>(ptr)`**: `(size 40, align 8)` (the
 `Layout` is `{ align: 8 at 0, size: 40 at 8 }`); nothing changes. -/
 theorem layoutForValueRc_summary (o : Oracle) (prog : Program)
@@ -304,7 +306,6 @@ theorem layoutForValueRc_summary (o : Oracle) (prog : Program)
   have hround : ((↑sI + 7 : Int) / 8 * 8).toNat = sI := by omega
   minirust_run 400 then (simp only [hround]; skip)
   refine Reaches.here (M := BasicMemory) ?_
-  try minirust_exec
   unfold CallExit
   refine ⟨?_, ?_, ?_, ?hj, ?heq⟩
   case heq => rfl
@@ -375,13 +376,12 @@ theorem weakDecWeak_summary (o : Oracle) (prog : Program)
   simp only [soloMachine, u64Bytes] at ⊢
   minirust_run 400
   refine Reaches.here (M := BasicMemory) ?_
-  try minirust_exec
   unfold CallExit
-  try rw [List.set_set_of_getElem? _ _ _ _ _ (Ne.symm hnr) hR]
+  rw [List.set_set_of_getElem? _ _ _ _ _ (Ne.symm hnr) hR]
   refine ⟨_, _, _, ?_, rfl⟩
   simp
-  try simp only [or_imp, forall_and, forall_eq]
-  try simp only [and_true]
+  simp only [or_imp, forall_and, forall_eq]
+  simp only [and_true]
   repeat' constructor
   all_goals intro x hx
   all_goals solve_by_elim [And.left, And.right]

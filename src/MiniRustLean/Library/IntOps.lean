@@ -114,21 +114,8 @@ theorem i64RemEuclid_summary (o : Oracle) (prog : Program)
   all_goals
     rw [emod_of_tmod _ m hm]
     split_ifs
-    all_goals (try (exfalso; omega))
-    all_goals
-      rw [Int.emod_eq_of_lt (by omega) (by omega)]
-      refine Reaches.here (M := BasicMemory) ?_
-      apply CallExit.of_bytes
-      · unfold CallExit
-        refine ⟨_, _, _, ?_, rfl⟩
-        simpa using ‹∀ a ∈ _, Allocation.live a = false ∧ Allocation.kind a = AllocationKind.Stack›
-      all_goals first
-        | rfl
-        | ((try simp only [i64Bytes, i64LE, List.map_cons, List.map_nil])
-           first | apply congrArg List.toArray | apply congrArg Array.mk
-           simp only [List.cons.injEq, AbstractByte.Init.injEq, and_true]
-           refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (congr 1; omega))
-
+    rw [Int.emod_eq_of_lt (by omega) (by omega)]
+    minirust_return_eq
 
 /-- The frame `abs` starts in (spec `StackFrame`): return place and its argument. -/
 def i64AbsFrame (ns : I64Abs.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
@@ -174,10 +161,7 @@ theorem i64Abs_summary (o : Oracle) (prog : Program)
   · rw [abs_of_neg hs]
     simp only [show -a % 18446744073709551616 = -a by omega]
     minirust_run 24
-    all_goals
-      rw [show -((a % 18446744073709551616 - 18446744073709551616) % 18446744073709551616 -
-        18446744073709551616) = -a by omega]
-      minirust_return
+    minirust_return_eq
   · rw [abs_of_nonneg (by omega)]
     simp only [show a % 18446744073709551616 = a by omega]
     minirust_run 24 then minirust_return

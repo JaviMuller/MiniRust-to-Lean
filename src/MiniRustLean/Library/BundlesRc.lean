@@ -18,9 +18,9 @@ Three kinds of bundles:
   `rust/rc.rs`): code whose types mention `T`, a parameter of the bundle with its sizes (`pt`, the
   fields of `T`; `sT`, `sR`, `sI`: the sizes of `T`, `RefCell<T>`, `RcInner<RefCell<T>>`).
   Their summaries hold for every payload (`Library/RcParts.lean`, `RcRef.lean`, `RcClone.lean`,
-  `RcWeakDrop.lean`).
-- **Per payload:** `Rc::new` and the drop of a whole chain, whose specification depends on the
-  payload's shape. `Node` is `struct Node { val: i64, next: Option<Rc<RefCell<Node>>> }`
+  `RcWeakDrop.lean`, `RefCellNew.lean`, `RcNew.lean`).
+- **The drop of a whole chain**, whose specification depends on the payload's shape
+  (`Library/RcDrop.lean`). `Node` is `struct Node { val: i64, next: Option<Rc<RefCell<Node>>> }`
   (`RcInner<RefCell<Node>>`: 40 bytes, the strong count at 0, the weak count at 8, the borrow
   flag at 16, `val` at 24, `next` at 32).
 
@@ -93,17 +93,32 @@ minirust_generic_library LayoutForValueRc from "rust/rc.json" fn 300 also 203
 -- and `Global::deallocate` through their summaries (`Library/RcWeakDrop.lean`).
 minirust_generic_library WeakDrop from "rust/rc.json" fn 240 also 252 uses WeakInner, WeakDecWeak, WeakWeak, LayoutForValueRc, GlobalDeallocate
 
-/-! ## Per payload: `Node` -/
+-- The constructors, for every payload layout of `rust/rc.rs` and `rust/rc2.rs` (and the first two of
+-- `rust/rc3.rs`): they move the payload as a typed value, which their summaries take as a parameter
+-- (`TypedBytes`, `Proof/TypedCopy.lean`). Each leaves the payload's drop glue, which only an
+-- unwinding call would reach, outside the bundle.
+-- `RefCell::<T>::new(value)`.
+minirust_generic_library RefCellNew from "rust/rc.json" fn 1 also 4, 7,
+  1 in "rust/rc2.json", 4 in "rust/rc2.json", 7 in "rust/rc2.json", 10 in "rust/rc2.json",
+  1 in "rust/rc3.json", 4 in "rust/rc3.json" leaving 15
+-- `Box::<RcInner<RefCell<T>>>::new(x)`.
+minirust_generic_library BoxNewRcInner from "rust/rc.json" fn 17 also 41, 70,
+  21 in "rust/rc2.json", 42 in "rust/rc2.json", 63 in "rust/rc2.json", 84 in "rust/rc2.json",
+  21 in "rust/rc3.json", 50 in "rust/rc3.json" uses BoxNewUninit leaving 94
+-- `Box::<RcInner<RefCell<T>>>::leak(b)`.
+minirust_generic_library BoxLeakRcInner from "rust/rc.json" fn 18 also 42, 71,
+  22 in "rust/rc2.json", 43 in "rust/rc2.json", 64 in "rust/rc2.json", 85 in "rust/rc2.json",
+  22 in "rust/rc3.json", 51 in "rust/rc3.json"
+-- `Rc::<RefCell<T>>::new(value)`, entering `Box::new` and `Box::leak` through their summaries.
+minirust_generic_library RcNew from "rust/rc.json" fn 2 also 5, 8,
+  2 in "rust/rc2.json", 5 in "rust/rc2.json", 8 in "rust/rc2.json", 11 in "rust/rc2.json",
+  2 in "rust/rc3.json", 5 in "rust/rc3.json" uses BoxNewRcInner, BoxLeakRcInner leaving 21
 
--- `Box::<RcInner<RefCell<Node>>>::new(x)`.
-minirust_library BoxNewRcInner from "rust/rc.json" fn 17 uses BoxNewUninit
--- `Box::<RcInner<RefCell<Node>>>::leak(b)`.
-minirust_library BoxLeakRcInner from "rust/rc.json" fn 18
--- `Rc::<RefCell<Node>>::new(value)`, entering `Box::new` and `Box::leak` through their summaries.
-minirust_library RcNewNode from "rust/rc.json" fn 2 uses BoxNewRcInner, BoxLeakRcInner
+/-! ## The whole chain -/
+
 -- `drop_in_place::<Option<Rc<RefCell<Node>>>>` with the whole recursion in one bundle: `Rc`'s
 -- drop (fn 38 → `Rc::drop` → `drop_slow` → the value's drop → fn 12 again on `next`), the parts
--- it calls through their summaries (`Library/RcDrop.lean`), at `Node`'s sizes.
+-- it calls through their summaries (`Library/RcDrop.lean`), for every singly linked payload layout.
 minirust_generic_library OptRcDropNode from "rust/rc.json" fn 12 uses RcInner, RcStrong, RcDecStrong, WeakDrop
 
 end MiniRust.Library

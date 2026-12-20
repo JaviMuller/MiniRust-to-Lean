@@ -25,7 +25,8 @@ allows, then `lake build` (every default target), the warning list and `check_tr
   `MINIRUST_BUILD_BUDGET_GB` sets it explicitly; `--max-jobs` or `MINIRUST_BUILD_JOBS` the jobs.
   The measured peaks in `build-costs.json` are properties of the modules, not of the machine, so
   the same file serves every machine.
-* **Budget at runtime:** the file `build/rebuild/budget-gb` (if present) overrides the budget
+* **Budget at runtime:** the file `build/rebuild/budget-gb`, if written while the run is going (a
+  file left by an earlier run is ignored), overrides the budget
   and is read again before each start, e.g. lowered while a probe runs next to the build.
 * **Failures:** a build killed by its memory cap is retried with a 1.5× larger cap (alone if
   need be, up to the budget); another failure marks the module failed, its dependents are skipped
@@ -155,8 +156,15 @@ def default_jobs() -> int:
     return max((os.cpu_count() or 2) // 2, 1)
 
 
+RUN_START = time.time()
+
+
 def budget_gb(default: float) -> float:
+    """The live budget: `build/rebuild/budget-gb` if it was written during this run (a file left by
+    an earlier run would silently override `--budget-gb`), otherwise `default`."""
     try:
+        if BUDGET_FILE.stat().st_mtime < RUN_START:
+            return default
         return float(BUDGET_FILE.read_text().strip())
     except (OSError, ValueError):
         return default

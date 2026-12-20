@@ -163,6 +163,19 @@ theorem ptrTy_safe {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) (hsz : sz 
 
 /-! ## The counts and the borrow flag -/
 
+/-- A `u64` (`usize`) encodes only in range. -/
+theorem encodeInt_u64_inv {x : Int} {bs : Bytes} (h : encodeInt (P := BasicProvenance) ⟨.Unsigned, 8⟩ x = .ok bs) :
+    0 ≤ x ∧ x < 18446744073709551616 := by
+  have key : Int.inBounds x Signedness.Unsigned 8 = true → 0 ≤ x ∧ x < 18446744073709551616 := by
+    rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq]
+    simp only [Size.bits, Nat.reduceMul, Int.reducePow, Bool.and_eq_true]
+    intro ⟨h1, h2⟩
+    have := of_decide_eq_true h1; have := of_decide_eq_true h2
+    omega
+  cases hb : Int.inBounds x Signedness.Unsigned 8
+  · simp [encodeInt, Endianness.encode, hb, unwrapOr, specPanic] at h
+  · exact key hb
+
 /-- Any count's bytes read as an integer. -/
 theorem reads_u64Bytes (M : Machine BasicMemory) (v : Nat) : ∃ x, Reads M (.Int ⟨.Unsigned, 8⟩) (u64Bytes v).toList (.Int x) := by
   have e : u64Bytes (v : Int) = u64Bytes ((v % 18446744073709551616 : Nat) : Int) := by
@@ -221,6 +234,34 @@ def cellNode (n : Nat) (addrs : List Int) (c : Nat) : Nat × Int := (n + c, addr
 
 /-- Cell `c` holds a value of type `ty`. -/
 def HasCell (ss : List CellSpec) (kind : AllocationKind) (ty : Ty) (c : Nat) : Prop := ∃ f, ss[c]? = some (.any kind ty f)
+
+/-- **Cells have distinct addresses, so fewer than `2^64` are placed.** -/
+theorem cells_lt {m N : Nat} (ha : AddrsOk ss addrs) (hc : ∀ i < m, ∃ s, ss[N + i]? = some s) : m < 18446744073709551616 := by
+  have hlt : ∀ i < m, N + i < addrs.length := fun i hi => by
+    obtain ⟨s, h⟩ := hc i hi; rw [ha.len]; exact (List.getElem?_eq_some_iff.mp h).1
+  have hb : ∀ i : Fin m, 0 < addrs.getD (N + i) 0 ∧ addrs.getD (N + i) 0 < 18446744073709551616 := fun i => by
+    obtain ⟨s, h⟩ := hc i i.2
+    have hg := List.getElem?_eq_getElem (hlt i i.2)
+    have := addrFit_lt (ha.fit _ _ _ h hg)
+    simp only [List.getD, hg, Option.getD_some]; omega
+  have hne : ∀ i j : Fin m, (i : Nat) < j → addrs.getD (N + i) 0 ≠ addrs.getD (N + j) 0 := fun i j hij => by
+    obtain ⟨s, h⟩ := hc i i.2
+    obtain ⟨t, h'⟩ := hc j j.2
+    have hg := List.getElem?_eq_getElem (hlt i i.2)
+    have hg' := List.getElem?_eq_getElem (hlt j j.2)
+    simpa only [List.getD, hg, hg', Option.getD_some] using (ha.apart _ _ _ _ _ _ (by omega) h h' hg hg').2
+  let f : Fin m → Fin 18446744073709551615 := fun i => ⟨(addrs.getD (N + i) 0 - 1).toNat, by have := hb i; omega⟩
+  have hf : Function.Injective f := fun i j h => by
+    have h := congrArg Fin.val h
+    simp only [f] at h
+    have h1 := hb i; have h2 := hb j
+    rcases Nat.lt_trichotomy i j with hl | hl | hl
+    · exact absurd (by omega) (hne i j hl)
+    · exact Fin.ext hl
+    · exact absurd (by omega) (hne j i hl)
+  have := Fintype.card_le_of_injective f hf
+  simp only [Fintype.card_fin] at this
+  omega
 
 /-- A cell's pointer. -/
 theorem cell_addr {kind : AllocationKind} {ty : Ty} {al c : Nat} (ha : AddrsOk ss addrs) (hc : HasCell ss kind ty c)

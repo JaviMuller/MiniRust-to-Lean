@@ -1,5 +1,6 @@
 import MiniRustLean.Proof.Heap
 import MiniRustLean.Proof.CallHeap
+import MiniRustLean.Proof.Omega
 
 /-!
 # Drop glue, `()` returns and summaries composed of many calls
@@ -169,6 +170,11 @@ def CallExitZ (prog : Program) (global_ptrs : Map GlobalName (ThinPointer BasicP
     m = soloMachine prog global_ptrs fn_ptrs vtable_ptrs (pre ++ junk) accesses
       ({ cf with next_block := nb, next_stmt := 0 } :: callers) stdout choices
 
+/-- `minirust_call`'s discharger for a linear fact that mentions `Address`, `Size`, `Offset` or
+`Align` (`omega` alone does not see through them). Declared first, so tried after the others. -/
+macro_rules
+  | `(tactic| minirust_call_side_ext) => `(tactic| minirust_omega)
+
 /-- `minirust_call`'s discharger for a lookup through `killAll` of other ids
 (`minirust_call_side_ext`), with `set`s of other slots and appended locals around it. -/
 macro_rules
@@ -263,12 +269,17 @@ macro "minirust_junk_dead" : tactic => `(tactic| (
     all_goals intro x hx
     all_goals solve_by_elim [And.left, And.right]))
 
+/-- A condition on the elements of the empty list. (`List.forall_mem_nil` is a proof of the left
+side, which `simp` uses as a conditional rewrite of `p x`; it never closes `∀ x ∈ [], p x`.) -/
+theorem forall_mem_nil_iff {α : Type _} {p : α → Prop} : (∀ x ∈ ([] : List α), p x) ↔ True :=
+  iff_true_intro fun _ h => nomatch h
+
 /-- The junk condition of an exit, `∀ a ∈ junk₁ ++ … ++ [X, …], a.live = false ∧ a.kind = .Stack`,
 taken apart over the appends and the literal allocations (no `simp` over their bytes, which can
 be large): each callee's `hjunk` fact by assumption, each literal's fields by `rfl`. -/
 macro "minirust_junk_parts" : tactic => `(tactic| (
     set_option linter.unusedSimpArgs false in
-    simp only [List.forall_mem_cons, List.forall_mem_append, List.forall_mem_nil, true_and,
+    simp only [List.forall_mem_cons, List.forall_mem_append, forall_mem_nil_iff, true_and,
       and_true, and_self]
     repeat' constructor
     all_goals assumption))

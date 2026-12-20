@@ -26,9 +26,11 @@ open MiniRust MiniRust.Machine
 compiler's split): they are checked in their own context below, with that field a constructor.
 `ValueExpr.Union` is checked for every constructor of its type (concrete in proofs: program
 data), `IntrinsicOp.Lock` for every `IntrinsicLockOp`, the layout of a tuple for both cases of its
-unsized field. -/
+unsized field, its decoding (and ABI comparison) for both constructors of its field list: with the
+list a variable they stay folded on purpose (`Ty.decode_tuple_cons`). -/
 def nested : List (String × Name) :=
-  [("ValueExpr", ``ValueExpr.Union), ("IntrinsicOp", ``IntrinsicOp.Lock), ("Ty.layout", ``Ty.Tuple)]
+  [("ValueExpr", ``ValueExpr.Union), ("IntrinsicOp", ``IntrinsicOp.Lock), ("Ty.layout", ``Ty.Tuple),
+   ("Ty.decode", ``Ty.Tuple)]
 
 /-- The constructs: a label and the context the constructor is placed in. -/
 def contexts : List (String × MacroM Term) := [
@@ -59,6 +61,12 @@ def contexts : List (String × MacroM Term) := [
   -- dispatches on the pair of a type and a value, each pair is covered by its equation)
   ("Ty.decode", `(fun (P : Type) [DecidableEq P] (bytes : List (AbstractByte P)) (x : Ty) =>
       Ty.decode (P := P) x bytes)),
+  ("Ty.decode of Ty.Tuple", `(fun (P : Type) [DecidableEq P] (bytes : List (AbstractByte P))
+      (h : TupleHeadLayout) (u : Option Ty) (x : List (Offset × Ty)) =>
+      Ty.decode (P := P) (.Tuple x h u) bytes)),
+  ("check_abi_compatibility of Ty.Tuple", `(fun (fs : List (Offset × Ty)) (h h' : TupleHeadLayout)
+      (u u' : Option Ty) (x : List (Offset × Ty)) =>
+      check_abi_compatibility (.Tuple x h u) (.Tuple fs h' u'))),
   ("Ty.layout", `(fun (x : Ty) => Ty.layout T x)),
   ("Ty.layout of Ty.Tuple", `(fun (fs : List (Offset × Ty)) (h : TupleHeadLayout) (x : Option Ty) =>
       Ty.layout T (.Tuple fs h x))),
@@ -124,10 +132,11 @@ partial def stillDispatches (f : Name) (c : Expr) (e : Expr) : MetaM Bool := do
 /-- Check one constructor in one context. Returns an error message or `none`. -/
 def checkCtor (verbose : Bool) (ctx : Simp.Context) (procs : Simp.SimprocsArray) (body : Expr) (x : Expr)
     (ctor : Name) : MetaM (Option MessageData) := do
-  let cinfo ← getConstInfoCtor ctor
-  forallTelescopeReducing cinfo.type fun fields _ => do
-    let c := mkAppN (mkConst ctor (← mkFreshLevelMVarsFor (.ctorInfo cinfo))) fields
-    let c ← instantiateMVars c
+  -- the constructor at the parameters of `x`'s type, its fields as variables
+  let ind ← whnf (← inferType x)
+  let ctorFn := mkAppN (mkConst ctor ind.getAppFn.constLevels!) ind.getAppArgs
+  forallTelescopeReducing (← inferType ctorFn) fun fields _ => do
+    let c := mkAppN ctorFn fields
     let e := body.replaceFVar x c
     let f := e.getAppFn.constName?.getD .anonymous
     let (r, _) ← try Meta.simp e ctx (simprocs := procs)

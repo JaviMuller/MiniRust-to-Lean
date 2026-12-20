@@ -1,18 +1,18 @@
 {
  "Examples": {
-  "peak_mb": 410,
+  "peak_mb": 628,
   "secs": 5,
-  "source": "2026-12-16"
+  "source": "2026-12-19"
  },
  "Examples.Heap.BstSearch": {
-  "peak_mb": 6143,
-  "secs": 1345,
-  "source": "2026-12-16"
+  "peak_mb": 6912,
+  "secs": 1030,
+  "source": "2026-12-19"
  },
  "Examples.Heap.GetNext": {
-  "peak_mb": 1203,
-  "secs": 150,
-  "source": "2026-12-16"
+  "peak_mb": 1206,
+  "secs": 145,
+  "source": "2026-12-18"
  },
  "Examples.Heap.Programs": {
   "peak_mb": 1433,
@@ -25,138 +25,139 @@
   "source": "2026-12-16"
  },
  "Examples.Slice.Kadane": {
-  "peak_mb": 13406,
-  "secs": 1035,
-  "source": "2026-12-16"
+  "peak_mb": 13355,
+  "secs": 1030,
+  "source": "2026-12-19"
  },
  "Examples.Slice.KadaneMax": {
-  "peak_mb": 993,
-  "secs": 85,
-  "source": "2026-12-16"
+  "peak_mb": 994,
+  "secs": 95,
+  "source": "2026-12-19"
  },
  "Examples.Slice.SumSlice": {
-  "peak_mb": 4185,
-  "secs": 505,
-  "source": "2026-12-16"
+  "peak_mb": 4145,
+  "secs": 395,
+  "source": "2026-12-19"
  },
  "Examples.Slice.SwapSlice": {
-  "peak_mb": 2562,
-  "secs": 315,
-  "source": "2026-12-16"
+  "peak_mb": 2536,
+  "secs": 280,
+  "source": "2026-12-19"
  },
  "Examples.Total": {
-  "peak_mb": 332,
+  "peak_mb": 327,
   "secs": 5,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Total.Factorial": {
-  "peak_mb": 1065,
+  "peak_mb": 1039,
   "secs": 55,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Total.Heap": {
-  "peak_mb": 609,
+  "peak_mb": 666,
   "secs": 35,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Total.Max3": {
-  "peak_mb": 911,
-  "secs": 70,
-  "source": "2026-12-16"
+  "peak_mb": 899,
+  "secs": 65,
+  "source": "2026-12-18"
  },
  "Examples.Total.SumTo": {
-  "peak_mb": 716,
-  "secs": 40,
-  "source": "2026-12-16"
+  "peak_mb": 700,
+  "secs": 45,
+  "source": "2026-12-18"
  },
  "Examples.Triples": {
-  "peak_mb": 335,
+  "peak_mb": 334,
   "secs": 5,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.CheckedAdd": {
-  "peak_mb": 473,
+  "peak_mb": 465,
   "secs": 15,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.Count": {
-  "peak_mb": 667,
-  "secs": 25,
-  "source": "2026-12-16"
+  "peak_mb": 633,
+  "secs": 30,
+  "source": "2026-12-18"
  },
  "Examples.Triples.Factorial": {
-  "peak_mb": 1144,
-  "secs": 55,
-  "source": "2026-12-16"
+  "peak_mb": 1031,
+  "secs": 50,
+  "source": "2026-12-18"
  },
  "Examples.Triples.Fibonacci": {
-  "peak_mb": 1552,
-  "secs": 85,
-  "source": "2026-12-16"
+  "peak_mb": 1499,
+  "secs": 80,
+  "source": "2026-12-18"
  },
  "Examples.Triples.FrozenWrite": {
-  "peak_mb": 526,
+  "peak_mb": 528,
   "secs": 20,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.Heap": {
-  "peak_mb": 595,
+  "peak_mb": 589,
   "secs": 30,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.Int2Ptr": {
-  "peak_mb": 1228,
-  "secs": 115,
-  "source": "2026-12-16"
+  "peak_mb": 1194,
+  "secs": 105,
+  "source": "2026-12-18"
  },
  "Examples.Triples.Max": {
-  "peak_mb": 497,
-  "secs": 15,
-  "source": "2026-12-16"
+  "peak_mb": 501,
+  "secs": 20,
+  "source": "2026-12-18"
  },
  "Examples.Triples.Max3": {
-  "peak_mb": 886,
-  "secs": 75,
-  "source": "2026-12-16"
+  "peak_mb": 864,
+  "secs": 60,
+  "source": "2026-12-18"
  },
  "Examples.Triples.MaxTwice": {
-  "peak_mb": 604,
+  "peak_mb": 576,
   "secs": 20,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.Option": {
-  "peak_mb": 667,
-  "secs": 35,
-  "source": "2026-12-16"
+  "peak_mb": 689,
+  "secs": 40,
+  "source": "2026-12-18"
  },
  "Examples.Triples.Point": {
-  "peak_mb": 539,
+  "peak_mb": 584,
   "secs": 25,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.Print42": {
   "peak_mb": 379,
   "secs": 10,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.SumTo": {
-  "peak_mb": 714,
+  "peak_mb": 700,
   "secs": 40,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "Examples.Triples.Swap": {
-  "peak_mb": 775,
-  "secs": 60,
-  "source": "2026-12-16"
+  "peak_mb": 767,
+  "secs": 55,
+  "source": "2026-12-18"
  },
  "Examples.Triples.UncheckedAdd": {
-  "peak_mb": 425,
+  "peak_mb": 444,
   "secs": 10,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "MiniRustLean": {
-  "secs": 4,
-  "source": "progress-main-floor.txt"
+  "peak_mb": 357,
+  "secs": 5,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Frontend.Elab": {
   "secs": 3,
@@ -172,9 +173,9 @@
   "source": "2026-12-16"
  },
  "MiniRustLean.Library.AllocImpl": {
-  "peak_mb": 4227,
-  "secs": 840,
-  "source": "2026-12-16"
+  "peak_mb": 4273,
+  "secs": 770,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.AllocZeroed": {
   "peak_mb": 1229,
@@ -182,19 +183,19 @@
   "source": "2026-12-16"
  },
  "MiniRustLean.Library.BoxDrop": {
-  "peak_mb": 5309,
-  "secs": 1155,
-  "source": "2026-12-16"
+  "peak_mb": 5291,
+  "secs": 995,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.BoxNew": {
-  "peak_mb": 1207,
-  "secs": 110,
-  "source": "2026-12-16"
+  "peak_mb": 1195,
+  "secs": 120,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.BoxNewUninit": {
-  "peak_mb": 1715,
-  "secs": 210,
-  "source": "2026-12-16"
+  "peak_mb": 1675,
+  "secs": 205,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.Bundles": {
   "peak_mb": 1059,
@@ -206,160 +207,215 @@
   "secs": 65,
   "source": "2026-12-16"
  },
+ "MiniRustLean.Library.BundlesVec": {
+  "secs": 30,
+  "peak_mb": 2514,
+  "source": "2026-12-19"
+ },
  "MiniRustLean.Library.DropList": {
-  "peak_mb": 912,
-  "secs": 80,
-  "source": "2026-12-16"
+  "peak_mb": 856,
+  "secs": 75,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.DropTree": {
-  "peak_mb": 5454,
-  "secs": 1170,
-  "source": "2026-12-16"
+  "peak_mb": 5472,
+  "secs": 1060,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.FinishGrow": {
-  "peak_mb": 5223,
-  "secs": 1120,
-  "source": "2026-12-16"
+  "peak_mb": 5240,
+  "secs": 1065,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.FromElem": {
-  "peak_mb": 2418,
-  "secs": 230,
-  "source": "2026-12-16"
+  "peak_mb": 2491,
+  "secs": 220,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.GlobalAlloc": {
-  "peak_mb": 1691,
-  "secs": 250,
-  "source": "2026-12-16"
+  "peak_mb": 1687,
+  "secs": 275,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.GlobalDealloc": {
-  "peak_mb": 2016,
-  "secs": 570,
-  "source": "2026-12-16"
+  "peak_mb": 2013,
+  "secs": 455,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.GrowAmortized": {
-  "peak_mb": 9215,
-  "secs": 1970,
-  "source": "2026-12-16"
+  "peak_mb": 8805,
+  "secs": 2275,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.GrowEmpty": {
-  "peak_mb": 9152,
-  "secs": 1760,
-  "source": "2026-12-16"
+  "peak_mb": 9433,
+  "secs": 1870,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.GrowHelpers": {
-  "peak_mb": 2039,
-  "secs": 420,
-  "source": "2026-12-16"
+  "peak_mb": 2026,
+  "secs": 315,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.GrowImpl": {
-  "peak_mb": 9215,
-  "secs": 3155,
-  "source": "2026-12-16"
+  "peak_mb": 11159,
+  "secs": 3015,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.IntOps": {
+  "peak_mb": 3732,
+  "secs": 230,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.LayoutArray": {
-  "peak_mb": 3050,
-  "secs": 870,
-  "source": "2026-12-16"
+  "peak_mb": 3216,
+  "secs": 810,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.NonNull": {
-  "peak_mb": 2039,
-  "secs": 230,
-  "source": "2026-12-16"
+  "peak_mb": 2027,
+  "secs": 190,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.Option": {
-  "peak_mb": 2330,
-  "secs": 235,
-  "source": "2026-12-16"
+  "peak_mb": 2312,
+  "secs": 210,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.RangeNext": {
-  "peak_mb": 1710,
-  "secs": 255,
-  "source": "2026-12-16"
+  "peak_mb": 1723,
+  "secs": 235,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.RawVecMemory": {
-  "peak_mb": 4677,
-  "secs": 1390,
-  "source": "2026-12-16"
+  "peak_mb": 4673,
+  "secs": 920,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.RcClone": {
-  "peak_mb": 13124,
-  "secs": 2180,
-  "source": "2026-12-16"
+  "peak_mb": 14181,
+  "secs": 2170,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.RcDDropBase": {
+  "secs": 10,
+  "peak_mb": 639,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.RcDrop": {
-  "peak_mb": 3960,
-  "secs": 950,
-  "source": "2026-12-16"
+  "peak_mb": 3695,
+  "secs": 1225,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.RcMemDrop": {
+  "secs": 480,
+  "peak_mb": 5617,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.RcNew": {
-  "peak_mb": 8935,
-  "secs": 1230,
-  "source": "2026-12-16"
+  "peak_mb": 6029,
+  "secs": 700,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.RcOption": {
-  "peak_mb": 1887,
-  "secs": 175,
-  "source": "2026-12-16"
+  "peak_mb": 1872,
+  "secs": 155,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.RcParts": {
-  "peak_mb": 9686,
-  "secs": 990,
-  "source": "2026-12-16"
+  "peak_mb": 8905,
+  "secs": 1065,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.RcRef": {
-  "peak_mb": 18074,
-  "secs": 2150,
-  "source": "2026-12-16"
+  "peak_mb": 21533,
+  "secs": 2055,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.RcWeakDrop": {
-  "peak_mb": 3173,
-  "secs": 545,
-  "source": "2026-12-16"
+  "peak_mb": 3130,
+  "secs": 735,
+  "source": "2026-12-18"
+ },
+ "MiniRustLean.Library.RcWeakDropOwned": {
+  "peak_mb": 5120,
+  "secs": 307,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.Realloc": {
-  "peak_mb": 778,
-  "secs": 40,
-  "source": "2026-12-16"
+  "peak_mb": 823,
+  "secs": 50,
+  "source": "2026-12-18"
+ },
+ "MiniRustLean.Library.RefCellNew": {
+  "peak_mb": 8192,
+  "secs": 58,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.Tree": {
-  "peak_mb": 2870,
-  "secs": 455,
-  "source": "2026-12-16"
+  "peak_mb": 2928,
+  "secs": 435,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.Vec": {
-  "peak_mb": 9075,
-  "secs": 1390,
-  "source": "2026-12-16"
+  "peak_mb": 9026,
+  "secs": 1400,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.VecCopy": {
+  "secs": 45,
+  "peak_mb": 725,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.VecCopyTo": {
+  "secs": 70,
+  "peak_mb": 1270,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.VecDrop": {
-  "peak_mb": 2976,
-  "secs": 585,
-  "source": "2026-12-16"
+  "peak_mb": 3064,
+  "secs": 450,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.VecExtendWith": {
+  "secs": 250,
+  "peak_mb": 1813,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.VecGrow": {
-  "peak_mb": 6142,
-  "secs": 1350,
-  "source": "2026-12-16"
+  "peak_mb": 6786,
+  "secs": 1335,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.VecGrowEmpty": {
+  "secs": 895,
+  "peak_mb": 5874,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.VecPush": {
-  "peak_mb": 6144,
-  "secs": 1115,
-  "source": "2026-12-16"
+  "peak_mb": 7537,
+  "secs": 980,
+  "source": "2026-12-19"
  },
  "MiniRustLean.Library.VecReserve": {
-  "peak_mb": 2807,
-  "secs": 385,
-  "source": "2026-12-16"
+  "peak_mb": 2812,
+  "secs": 325,
+  "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.VecWithCapacityI64": {
+  "peak_mb": 1111,
+  "secs": 105,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Library.WithCapacity": {
-  "peak_mb": 8865,
-  "secs": 2145,
-  "source": "2026-12-16"
+  "peak_mb": 8746,
+  "secs": 2235,
+  "source": "2026-12-18"
  },
  "MiniRustLean.Proof.Angelic": {
-  "peak_mb": 273,
+  "peak_mb": 279,
   "secs": 5,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "MiniRustLean.Proof.Bytes": {
   "secs": 2,
@@ -435,13 +491,13 @@
   "source": "progress-main-3.txt"
  },
  "MiniRustLean.Proof.TreeBorrows": {
-  "peak_mb": 375,
+  "peak_mb": 354,
   "secs": 5,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  },
  "MiniRustLean.Proof.WP": {
-  "peak_mb": 277,
+  "peak_mb": 278,
   "secs": 5,
-  "source": "2026-12-16"
+  "source": "2026-12-18"
  }
 }

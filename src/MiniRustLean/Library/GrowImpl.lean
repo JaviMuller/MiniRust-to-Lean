@@ -54,7 +54,8 @@ theorem reallocNonnull_summary (o : Oracle) (prog : Program)
       x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
       x2 % 8 = 0 → 0 < x2 → x2 + 16 < 18446744073709551616 →
       x3 % 8 = 0 → 0 < x3 → x3 + 8 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616 ∧
+            Fresh pre an nsz) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes kn an).toArray [kn]
             (fun allocs => allocs[kn]? = some
@@ -86,11 +87,12 @@ theorem reallocNonnull_summary (o : Oracle) (prog : Program)
   minirust_steps_to [RustRealloc.alloc___rust_realloc]
   minirust_call_h (realloc_summary o prog gp fp vp ns.RustRealloc hA pA kh ah d nsz hd0 hdn hn)
     entering 5
-  obtain ⟨an, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨an, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [soloMachine, ptrBytes] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨pre.length + 19, an, by omega, ⟨ha0, ha1, ha2⟩, ?_⟩
+  refine ⟨pre.length + 19, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
   unfold CallExitH
   refine ⟨_, _, _, ?_, ?_, rfl⟩
   · -- the leak condition: this frame's locals are dead, `__rust_realloc`'s junk as it left it
@@ -141,7 +143,8 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
       x3 % 8 = 0 → 0 < x3 → x3 + 16 < 18446744073709551616 →
       x4 % 8 = 0 → 0 < x4 → x4 + 16 < 18446744073709551616 →
       0 < x5 → x5 + 1 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616 ∧
+            Fresh pre an nsz) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes kn an ++ (u64Bytes nsz).toList).toArray [kn]
             (fun allocs => allocs[kn]? = some
@@ -180,7 +183,8 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
   minirust_steps_to [ReallocNonnull.alloc_realloc_nonnull]
   minirust_call_h (reallocNonnull_summary o prog gp fp vp ns.ReallocNonnull hA pA kh ah d nsz hd0
     hdn hn) entering 4
-  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [NonNullNew.NonNull_new]
   minirust_call (nonNullNew_summary o prog gp fp vp ns.NonNullNew hN pN kn an ha1 (by omega))
@@ -193,7 +197,7 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
     List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
@@ -242,7 +246,8 @@ theorem globalGrow_summary (o : Oracle) (prog : Program)
       x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
       x3 % 8 = 0 → 0 < x3 → x3 + 16 < 18446744073709551616 →
       x4 % 8 = 0 → 0 < x4 → x4 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧ (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616 ∧
+            Fresh pre an nsz) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes kn an ++ (u64Bytes nsz).toList).toArray [kn]
             (fun allocs => allocs[kn]? = some
@@ -276,11 +281,12 @@ theorem globalGrow_summary (o : Oracle) (prog : Program)
   minirust_steps_to [GrowImplRuntime.Global_grow_impl_runtime]
   minirust_call_h (growImplRuntime_summary o prog gp fp vp ns.GrowImplRuntime hI pI kh ah d nsz
     hd0 hdn hn) entering 6
-  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [soloMachine, ptrBytes, u64Bytes, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩

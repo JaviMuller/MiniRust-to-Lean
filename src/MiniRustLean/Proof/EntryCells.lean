@@ -58,10 +58,15 @@ def CellSpec.val (ps : List (ThinPointer BasicProvenance)) : CellSpec → Val Ba
   | .box _ r => optBoxVal (cellChild ps r)
   | .any _ _ f => f ps
 
-/-- The cells' addresses fit the cells. -/
-def AddrsOk (ss : List CellSpec) (addrs : List Int) : Prop :=
-  addrs.length = ss.length ∧ ∀ (c : Nat) (s : CellSpec) (a : Int), ss[c]? = some s → addrs[c]? = some a →
+/-- The cells' addresses fit the cells, which do not overlap. -/
+structure AddrsOk (ss : List CellSpec) (addrs : List Int) : Prop where
+  len : addrs.length = ss.length
+  fit : ∀ (c : Nat) (s : CellSpec) (a : Int), ss[c]? = some s → addrs[c]? = some a →
     AddrFit (cellSize s.cell.1) (cellAlign s.cell.1) a
+  /-- No two cells overlap. -/
+  apart : ∀ (c d : Nat) (s t : CellSpec) (a b : Int), c < d → ss[c]? = some s → ss[d]? = some t →
+    addrs[c]? = some a → addrs[d]? = some b →
+    (a + (cellSize s.cell.1 : Int) ≤ b ∨ b + (cellSize t.cell.1 : Int) ≤ a) ∧ a ≠ b
 
 /-- In `M`, allocation `n + c` is live at cell `c`'s address, with at least its size. -/
 def CellsIn (M : Machine BasicMemory) (n : Nat) (ss : List CellSpec) (addrs : List Int) : Prop :=
@@ -437,10 +442,20 @@ theorem soloMachine_arr (prog : Program) (gp : Map GlobalName (ThinPointer Basic
   simp [soloMachine, AllocList.ofArray]
 
 theorem addrsOk_of (ss : List CellSpec) (addrs : List Int)
-    (hF : List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (sliceCells ss) addrs) :
+    (hC : CellsFit (sliceCells ss) addrs) :
     AddrsOk ss addrs := by
+  obtain ⟨hF, hA⟩ := hC
   rw [sliceCells, List.forall₂_map_left_iff] at hF
-  refine ⟨hF.length_eq.symm, ?_⟩
+  have hl := hF.length_eq
+  refine ⟨hl.symm, ?_, fun c d s t a b hcd hs ht ha hb => ?_⟩
+  rotate_left
+  · obtain ⟨hc, rfl⟩ := List.getElem?_eq_some_iff.mp hs
+    obtain ⟨hd, rfl⟩ := List.getElem?_eq_some_iff.mp ht
+    obtain ⟨hc', rfl⟩ := List.getElem?_eq_some_iff.mp ha
+    obtain ⟨hd', rfl⟩ := List.getElem?_eq_some_iff.mp hb
+    simpa [sliceCells] using List.pairwise_iff_getElem.mp hA c d (by simp [sliceCells]; omega)
+      (by simp [sliceCells]; omega) hcd
+  clear hA hl
   intro c s a hs ha
   induction hF generalizing c with
   | nil => simp at hs
@@ -507,7 +522,7 @@ theorem ImageOk.slices {prog : Program} {rty : Ty} {lts : List (LocalName × Ty)
         rw [List.getElem?_eq_getElem h] at hcc; exact Option.some.inj hcc
       refine ⟨by omega, ?_, ?_, cellPtrs_getD _ _ _ _ ha⟩
       · rw [hcells] at hF
-        have := hF.get (i := cc) (by simp [sliceCells]; omega) (by omega)
+        have := hF.fit.get (i := cc) (by simp [sliceCells]; omega) (by omega)
         simpa only [List.get_eq_getElem, sliceCells, List.getElem_map, hsc] using this
       · have hP := placedCells_getElem? allocs.length img.cells addrs
           (img.contents (cellPtrs allocs.length addrs)) cc s.cell.1 s.cell.2 addrs[cc]
@@ -554,7 +569,6 @@ theorem ImageOk.slices {prog : Program} {rty : Ty} {lts : List (LocalName × Ty)
           Size.pow2Bits_eq, T, x86_64, Size.bits] at hvs' ⊢
         simp only [Nat.reduceMul, Int.reducePow, Int.reduceDiv, Nat.succ_ne_zero, ite_false,
           Bool.and_eq_true, decide_eq_true_eq] at hvs' ⊢
-        (try simp only at hle)
         omega
       exact valueOk_slicePtr _ mu pt it.size (it.align T) hlay hinh _ _ hk rfl xs.length
         (by simp [filledAlloc, hdata, hbl]) (by simpa [filledAlloc] using hfit)

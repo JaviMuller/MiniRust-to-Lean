@@ -472,6 +472,39 @@ functions. Measured on synthetic programs of N empty functions
   twice): every file's steps 2-10% faster; `MaxTwice` alone 26.5/26.3 → 25.4/25.8 s CPU, `Max`
   13.8/13.7 → 13.7/12.6 s.
 
+### The proof-layer batch of 2026-12-18: what is an optimisation and what an enabler
+
+| Change | Class |
+| --- | --- |
+| `TypedBytes`, tuple equations per constructor of the field list, `Simps.Payload` | general proof enabler: the executor runs a typed copy of a value whose type is a parameter |
+| `storeBytes` (`BasicMemory.store_eq`, `reduceStoreBytes`), `reduceNatRoundUp` | general proof enabler: a store of a byte list of variable length, the size of a struct whose end is a variable |
+| `Fresh` in the allocation summaries | general proof enabler: a copy into a new buffer does not overlap its source |
+| `reduceIntTdivNonneg`/`TmodNonneg`, `reduceInt{Land,Lor,Xor}Lit`, `int_compare_ne_gt`/`_lt`, `signed32_emod_emod` | general proof enabler: conditions of the shims' `Assume`s and `i32` fields, rewritten by hand before |
+| `minirust_open`, `minirust_steps_to_block`, `minirust_return_eq`, `B.ptrs_of_fns` | shorter proofs, neither |
+
+No entry is an optimisation of the executor: for a byte list of literal length `storeBytes` runs the same
+loop as before. One proof per method instead of one per payload type makes the library cheaper:
+`Rc::new` with `Box::new` and `Box::leak` takes 773 s for every payload (four modules of 1375-1450 s, one
+per node type, before), `RefCell::new` 58 s (1110 s before).
+
+**No general slowdown** (module build times in seconds, 2026-12-16 → 2026-12-18, both from
+`scripts/parallel_build.py` with other builds running, `docs/perf/build-costs.json`):
+
+| Module | before | after | Module | before | after |
+| --- | --- | --- | --- | --- | --- |
+| `RcDrop` | 1270 | 1255 | `GlobalAlloc` | 250 | 275 |
+| `RcParts` | 1185 | 1065 | `Option` | 235 | 210 |
+| `LayoutArray` | 870 | 810 | `RcOption` | 215 | 155 |
+| `AllocImpl` | 840 | 770 | `Int2Ptr` | 115 | 105 |
+| `RcWeakDrop` | 745 | 735 | `Fibonacci` | 85 | 80 |
+| `GlobalDealloc` | 570 | 455 | `Total.Max3` | 70 | 65 |
+| `GrowHelpers` | 420 | 315 | `Swap` | 60 | 55 |
+
+The 27 modules of at least 40 s measured in both runs: 8680 → 8020 s. `GlobalAlloc`, `BoxNew`
+and `Realloc` take 10-25 s more; they now also prove `Fresh`. The long modules
+(`GrowImpl`, `FinishGrow`, `GrowAmortized`, `VecGrow`, `VecPush`, `Kadane`, `BstSearch`) are measured by the
+full rebuild.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a

@@ -1088,3 +1088,30 @@ workarounds and need rework after it. The batch costs about 2-3 days either way 
 rebuild, repairs). The rebuild runs in its own worktree, so the generic `Rc` summaries and C6.3
 continue meanwhile. The 2026-12-14 rule still holds: each fix is an addition beside what the
 proved modules use, unless the module is changed with it.
+
+## 2026-12-18: A summary that moves a value of a variable type assumes the type's equations
+
+**Choice:** `RefCell::new`, `Box::<RcInner<_>>::new` and `Rc::new` move their payload as a typed
+value, so the executor decodes, encodes and compares a tuple type whose field list is a parameter
+of the summary. The equations of `Ty.decode` and `check_abi_compatibility` for a tuple in
+`minirust_unfold` are stated per constructor of the field list, so both stay folded for a variable
+list, and the summary takes one hypothesis, `TypedBytes ty v bytes` (`Proof/TypedCopy.lean`): `bytes`
+decode to `v`, `v` encodes to `bytes` and is valid, the type is ABI-compatible with itself, and a
+retag changes nothing. A caller proves it for
+its layout by `minirust_typed_bytes`. The store of a byte list of variable length is one append
+(`storeBytes`, an equation of `BasicMemory.store` proved by `rfl`; the spec port is unchanged).
+**Why:** one proof per method instead of one per method and node type. **Alternative not taken:** a
+general theorem that decoding and encoding are inverse for every type; it is a much larger proof
+(enums, unions, padding), and the summaries need the fact only at one value. **Freshness** travels
+the same way: the allocation summaries export that the new block overlaps no live allocation of the
+caller (`Fresh`), a stronger conclusion under the same hypotheses. **General proof enablers**, both:
+without them the generic summaries and a copy into a fresh buffer (`to_vec`) cannot be stated or
+proved.
+## 2026-12-19: `Box` and `Vec` summaries generic in the payload, before the remaining `Rc` drops
+- Context: they were an option for the end of the plan (2026-12-16). Counting the functions the 305
+  translated VerificationGym problems call: 56 box a node, with 15 node layouts, of which `lib.rs`'s
+  `Node` and `Tree` fit 27; `Vec` is used at `i64` (20), `usize` (11), `u64` (6), `char` (6) and others.
+- Decision: do them next, `Box` then `Vec` (Javier left the moment to Claude, 2026-12-19), with
+  `to_vec`, `extend_with`, `resize` and `clone` proved directly in the generic form; then the rest of C4.3.
+- Why: they unblock the most problems, and proving more `i64`-only `Vec` functions first would be redone.
+- Consequences: the long `Vec` growth proofs are redone once; the `Rc` drops come later.

@@ -26,8 +26,7 @@ open MiniRust MiniRust.Entry MiniRust.Library Problems.CL0159 Problems.CL0159.ru
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
--- `multiply` and what it calls: `rem_euclid` and `abs` are the library's bundles (their
--- `rust/int.json` is found through the symlink `rust`, see C6-STATUS).
+-- `multiply` and what it calls: `rem_euclid` and `abs` are the library's bundles.
 minirust_library Multiply from "program.json" fn 3 uses I64RemEuclid, I64Abs
 -- The translation as `minimize` produced it (`rust/program.json`).
 minirust_program program from "program.json"
@@ -62,10 +61,8 @@ theorem multiply_summary (a b : Int) (ha : I64 a) (hb : I64 b) :
   obtain ⟨h2a, h2, h2b⟩ := AddrFit.bounds f2
   have hR := hB.I64RemEuclid
   have hA := hB.I64Abs
-  have pR : I64RemEuclid.Ptrs fp ns.I64RemEuclid := ⟨FnIn.ptr hR.num_rem_euclid hfn, FnIn.ptr hR.num_wrapping_abs hfn,
-    FnIn.ptr hR.num_wrapping_add hfn, FnIn.ptr hR.num_is_negative hfn, FnIn.ptr hR.num_wrapping_neg hfn,
-    FnIn.ptr hR.num_wrapping_sub hfn⟩
-  have pA : I64Abs.Ptrs fp ns.I64Abs := ⟨FnIn.ptr hA.num_abs hfn, FnIn.ptr hA.num_is_negative hfn⟩
+  have pR := I64RemEuclid.ptrs_of_fns hR hfn
+  have pA := I64Abs.ptrs_of_fns hA hfn
   have p1 := FnIn.ptr hB.translation_multiply hfn
   have := hR.num_rem_euclid; have := hA.num_abs
   have := pR.num_rem_euclid; have := pA.num_abs

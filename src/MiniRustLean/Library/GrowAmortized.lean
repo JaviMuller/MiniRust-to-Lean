@@ -143,7 +143,8 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
       pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → (db.length : Int) = 8 * cap →
       BoxAddr ab db.length →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
-          (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616) ∧
+          (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616 ∧
+            Fresh pre an (8 * max 4 (2 * cap))) ∧
           CallExitH prog gp fp vp
             ((pre.set kb ⟨db.toArray, ab, 8, .Heap, false, ()⟩).set kx
               ⟨(dl ++ (u64Bytes (max 4 (2 * cap))).toList ++ ptrBytes kn an ++ dr).toArray, ax, 8,
@@ -223,7 +224,8 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
   have hF2 :=
     finishGrow_summary o prog gp fp vp ns.FinishGrow hF pF cap (max 4 (2 * cap)) hc hn1 hn2
   minirust_call_h hF2 entering 4
-  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2⟩, junkF, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junkF, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [soloMachine, ptrBytes, u64Bytes, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SetPtrAndCap.RawVecInner_set_ptr_and_cap]
   minirust_call (setPtrAndCap_summary o prog gp fp vp ns.SetPtrAndCap hS pS (max 4 (2 * cap))
@@ -232,12 +234,10 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
   simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hk => omega
   unfold CallExitH
-  -- `kx`'s new bytes as the machine wrote them: one right-nested list after `dl`
-  simp only [List.append_assoc, List.cons_append,
-    List.nil_append]
+  dsimp only
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>
@@ -283,7 +283,8 @@ theorem growOne_summary (o : Oracle) (prog : Program)
       pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → (db.length : Int) = 8 * cap →
       BoxAddr ab db.length →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
-          (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616) ∧
+          (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616 ∧
+            Fresh pre an (8 * max 4 (2 * cap))) ∧
           CallExitH prog gp fp vp
             ((pre.set kb ⟨db.toArray, ab, 8, .Heap, false, ()⟩).set kx
               ⟨(dl ++ (u64Bytes (max 4 (2 * cap))).toList ++ ptrBytes kn an ++ dr).toArray, ax, 8,
@@ -327,19 +328,19 @@ theorem growOne_summary (o : Oracle) (prog : Program)
   minirust_steps_to [GrowAmortized.RawVecInner_grow_amortized]
   have hGA := growAmortized_summary o prog gp fp vp ns.GrowAmortized hG pG cap hc hc'
   minirust_call_h hGA entering 5
-  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2⟩, junkG, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junkG, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [soloMachine, ptrBytes, u64Bytes, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hk => omega
   unfold CallExitH
   -- the `()` result writes nothing: `r` keeps its allocation
   rw [List.set_eq_self_of_getElem? (l := (_ : List Allocation)) (i := r)
     (a := (⟨#[], raddr, 1, .Stack, true, ()⟩ : Allocation)) ?hr]
   case hr => rw [List.getElem?_set_ne hrk, List.getElem?_set_ne (Ne.symm hrb)]; exact hR
-  simp only [List.append_assoc, List.cons_append,
-    List.nil_append]
+  dsimp only
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
   case cj =>

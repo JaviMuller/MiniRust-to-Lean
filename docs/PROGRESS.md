@@ -2,10 +2,44 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Current state (2026-12-13)
+## Resume here (2026-12-19)
+
+Any session, also one with another AI tool, starts from this section. `main` holds all finished work.
+The plan and its order: `docs/PLAN-VG-SUPPORT.md`, "Order from 2026-12-17"; decisions:
+`docs/DECISIONS.md`. Where work stands:
+
+- **C6, the entry lemma** (VerificationGym statement to summary of the entry function): done, 305 of the
+  307 translations covered; CL-0123 and CL-0160 do not translate (SIMD). The MiniRust side is on `main`;
+  VerificationGym's side is its branch `c6-entry` (worktree `~/GitHub/c6/verification-gym`, the Lean adapter
+  `adapters/rust/minirust/`), not merged there until the final delivery. How a proof uses it: its
+  `docs/PROVING-RUST.md`; an example per layout class: `vg-tests/` here (re-check all:
+  `build/vt/all.sh` of the worktree `~/GitHub/c6/MiniRust-to-Lean`, notes in its `build/C6-STATUS.md`).
+  `check_rust.py` there, on all 305: the committed programs and type tables match a fresh translation, and the
+  adapter agrees with the native programs on every input but three, which need more than its 10^7 steps
+  (SV-0014 `003`, SV-0018 `003`, SV-0029 `005`).
+- **Library summaries (C4)**, on `main`: `Weak` and the small `Rc` functions done. Next, in order:
+  `Box<T>`/`Option<Box<T>>` generic in the payload (notes: `build/box/STATUS.md`), `Vec<T>` generic
+  with `to_vec`, `extend_with`, `resize`, `clone`; the drop of `Rc` chains with `Weak` back links and
+  of `Rc` trees; HS0070 end to end.
+  Unfinished proofs kept on branches: `vec-leftovers` (`VecToVec.lean`, with `sorry`) and `dll-drop`
+  (`RcDDropN.lean`, `RcDDropP.lean`); their notes in `build/retired/{vec,dll}/`.
+- **Then** A5 items 4-7 (discuss with Javier first), A6, A7, A8, delivery to VerificationGym.
+
+How to work here, beyond `CLAUDE.md`:
+- `build/` is git-ignored: status files and probes there exist on this machine only.
+- What is stale: `python3 -I scripts/parallel_build.py --dry-run`; build it with the same command
+  without `--dry-run`. A change in `src/MiniRustLean/Proof/` or `Frontend/` makes most of `Library/`
+  stale (about 2.5 h): collect such changes under "Next proof-layer batch" below and make them together.
+- A proof is developed in a copy (a probe) under `build/`, checked with
+  `MEM=10G SECS=3600 scripts/capped.sh lake env lean <file>`, finished parts as `sorry`; `src/` on
+  `main` never holds a `sorry`.
+- Before calling a step done: `lake build`, `scripts/check_trusted.sh` (over 10 min),
+  `scripts/check_constructs.sh`, `tests/minirust` (141/141 agree).
+
+## Current state
 
 On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
-- **Part C: C1-C5 done, C4.3 (`Rc<RefCell<_>>`) in progress, C6: `Machine.init` and `call_spec` done** (`docs/PLAN-VG-SUPPORT.md`).
+- **Part C: C1-C5 done, C4.3 (`Rc<RefCell<_>>`) in progress, C6 done** (`docs/PLAN-VG-SUPPORT.md`).
   Library summaries that hold in every program with the bodies (`src/MiniRustLean/Library/`,
   bundles from `Library/rust/lib.rs` in `Library/Bundles.lean`):
   - `Range<usize>::next` (`RangeNext.lean`);
@@ -71,26 +105,20 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   result back. `ImageOk` is proved for arguments without cells (`ImageOk.args_only`,
   `valuesOk_scalar`) and for shared slices of integers with integer and `bool` arguments
   (`ImageOk.slices`: `valueOk_intArray`, `valueOk_slicePtr`).
-  VerificationGym's half (branch `rust-adapter`, `adapters/rust/minirust/VGRustAdapterEntry.lean`):
-  `place_scalar`, `total_of_call`, `decodeResults_int`/`_bool` (no parameter observable),
-  `leakedAllocs_dead`, and **`total_of_summary_int`/`_bool`: `Impl.Total` of a translation whose
-  parameters are integers or `bool`s passed by value and whose result is an integer or a `bool`,
-  from its entry function's summary** (86 of the 307 translations), and
-  **`total_of_summary_int_slices`/`_bool_slices`** for shared slices of integers among the
-  parameters (`place_slices`, `sliceImage`, `imageOk_slices`; the slices' bytes bounded by the
-  adapter's `size` restriction, Javier 2026-12-16). The problems' MiniRust
-  programs and type tables are committed (`Problems/<ID>/rust/program.json`, `types.json`, by
-  `check_rust.py --write`, checked against the binding's types; CL-0159 so far; the type tables
-  agree with the bindings for all 305 translations `minimize` accepts). `Impl.Admits` gives each
-  integer argument its range (`fits_of_admits`; `Layout.restricts` is total for it). A summary in
-  the standard call form (`ArgsSummaryG`, as the library's) gives `EntrySummaryG` by
-  `ArgsSummary.entry`; `minirust_types` makes the type table a Lean term; `Library/IntOps.lean`:
-  `i64::rem_euclid` and `i64::abs`. Tested end to end on CL-0159 (`vg-tests/CL0159/Proof.lean`,
-  outside VerificationGym: `Impl.Correct`, 8 min, 7.6 GB). Every layout without shared
-  nodes has its lemmas (`Proof/EntryOwned.lean`, VerificationGym's `Owned*.lean`; one example per
-  kind in `vg-tests/Owned`): 279 of the 307 translations (`coverage.py`). Not done: the `Rc`
-  layouts (25 problems), LS-0015's chain of boxes; CL-0123 and CL-0160 have no program
-  (`simd_splat`).
+  VerificationGym's half (its branch `c6-entry`, `adapters/rust/minirust/VGRustAdapterEntry/`):
+  `Impl.Total` of a translation from its entry function's summary, for every layout the bindings use.
+  Each parameter has an `ArgSpec` (the cells the adapter places, the Rust argument, the final value), each
+  class of results a `total_of_summary_*` lemma; layouts without shared nodes are composed from one
+  lemma per constructor (`Encs`, `Decs`; here `Proof/EntryOwned.lean`), chains, headers, sentinel lists, cursors and
+  trees of `Rc<RefCell<_>>` likewise with their counts (`EncsC`, `DecsN`; here `Proof/LayoutRc.lean`,
+  `LayoutRcTree.lean`, `EntryRc.lean`, `EntryRef.lean`), and parameters that share cells through `ParamOk` (a node of
+  a list, a ring and its capacity, two joined lists: `Proof/LayoutRcJoined.lean`). `coverage.py` there names the
+  lemma for each problem. The problems' MiniRust programs and type tables are committed
+  (`Problems/<ID>/rust/{program,types}.json`, by `check_rust.py --write`, checked against the binding's
+  types). `fits_of_admits` gives each integer argument its range; a summary in the standard call form
+  (`ArgsSummaryG`) gives `EntrySummaryG` by `ArgsSummary.entry`; `minirust_types` makes the type table a
+  Lean term. Tested end to end on CL-0159 (`vg-tests/CL0159/Proof.lean`: `Impl.Correct`, 7 min); the other
+  `vg-tests` derive `Impl.Total` from a summary as a hypothesis, or check the layouts on the real type tables.
 - **Summaries do not leave the callee before their target** (Javier, 2026-12-13). `Reaches` has
   a floor (`ReachesF o d`, `Proof/Total.lean`): it takes no step from a machine with fewer than
   `d` frames, and a statement `Reaches o I Q m` has the floor of `m`'s depth. So `Entry.call`,
@@ -139,8 +167,7 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     every payload (`minirust_generic_library` bundles in `Library/BundlesRc.lean`, parameters:
     the payload's fields and the sizes of `T`, `RefCell<T>`, `RcInner<RefCell<T>>`, with size
     hypotheses that `decide` closes for a concrete layout); the `Weak` counters and the
-    `Option<Rc>` helpers are payload-independent bundles; `Rc::new` and the chain's drop stay per
-    payload (`Node`), the drop calling the generic parts.
+    `Option<Rc>` helpers are payload-independent bundles.
   - *Build runner:* a memory kill by systemd (SIGTERM without a peak) is recognised and retried
     with 1.5× the cap; `--exclude`; while a higher-priority module waits for memory only modules
     of at most 10 min fill the gap.
@@ -152,35 +179,57 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     preambles and ~100 allocation facts of older modules as `minirust_open` / `minirust_facts`
     (readability only, A7); `LocalAddr` for the three address facts of every statement (A7);
     folders in `Library/` (the bundle commands compare dump paths as written, A7).
-  - *Later, an option for the end of the plan* (Javier, 2026-12-16: VerificationGym support
-    first): `Box::<T>::new`, `Option<Box<T>>` and `Vec<T>` summaries generic in the element type.
   - *Checks after the rebuild:* `check_trusted.sh` ok (51,927 roots), `check_constructs.sh` ok
     (149/149; `scripts/CheckConstructs.lean` no longer names a variable `fn`, a keyword of the
     bundle commands), `tests/minirust` 141/141 agree with `minirun` (no regression from
     `docs/perf/baseline-minirust.json`).
-- **Next proof-layer batch (candidates from C6):**
-  - `minirust_library … uses X` with X from another dump reads X's JSON at `X.sourcePath`,
-    relative to the file that declared X (`rust/int.json` in `Library/`), so a file elsewhere
-    cannot use it (`vg-tests/CL0159/rust` is a symlink meanwhile). Store the dump's absolute
-    path, or resolve it from X's declaring module (`Frontend/Function.lean`).
-  - `reduceIntLandLit` (`Int.land'` of literals) from `Proof/EntrySummary.lean` into
-    `Proof/Unfold.lean`; `CallExit.of_bytes` into `Proof/Call.lean`.
-  - A closer for a return whose stored integer is another expression of the same value (today:
-    `apply CallExit.of_bytes`, `congrArg List.toArray`, byte by byte `congr 1; omega`).
-  - `minirust_library` could generate `B.ptrs_of_fns : Body prog ns → (∀ x ∈ prog.functions,
-    ∃ q, FnAt fp x.1 q) → Ptrs fp ns` (today `FnIn.ptr`, field by field).
-  - `omega` does not see through `Address`/`Size` in lemma statements (e.g. `a + n - a = n` with
-    `a : Address`, `it.size ≠ 0`): state them over `Int`/`Nat` or add a preprocessing simp (today: `rw`).
+- **Proof-layer batch of 2026-12-18** (every module rebuilt 2026-12-19 with
+  `scripts/parallel_build.py`, 2.5 h, no failure; `check_constructs.sh` ok, 152 constructs and
+  methods; `tests/minirust` 141/141 agree with `minirun`):
+  - *Summaries generic in the payload's type:* `RefCell::new`, `Box::<RcInner<_>>::new`, `Box::leak`
+    and `Rc::new` are one summary each for every payload layout (`Library/RefCellNew.lean`,
+    `Library/RcNew.lean`, bundles in `Library/BundlesRc.lean`). The executor keeps `Ty.decode`
+    and `check_abi_compatibility` of a tuple with a variable field list folded; the hypothesis `TypedBytes ty v bytes` (`Proof/TypedCopy.lean`) rewrites them, and
+    `minirust_typed_bytes` proves it for a concrete layout (`Proof/PayloadLayouts.lean`: the node
+    types of `rust/rc.rs`). The scoped simp set `Simps.Payload` handles byte lists of variable length.
+  - *Allocation freshness:* every allocation summary says that the new block overlaps no live
+    allocation of the caller (`Fresh pre ah size`, `Proof/CallHeap.lean`); `minirust_fresh h`
+    restates a callee's fact for the caller's own allocations.
+  - *Executor:* a store writes its bytes as one list append when their number is symbolic
+    (`storeBytes`, `reduceStoreBytes`), `/` and `%` of non-negative terms by literals, `&`, `|`, `^` of
+    literals, struct sizes rounded up to their alignment, comparisons stored as `bool`s
+    (`Proof/Unfold.lean`), the sign wrap of `i32` fields (`signed32_emod_emod`).
+  - *Tactics:* `minirust_open hb hp` (a composed summary's preamble), `minirust_steps_to_block b s`,
+    `minirust_return_eq` (a return whose stored integer is another expression of the same value).
+  - *Bundles:* `B.ptrs_of_fns` (every function's pointer from the program's function table);
+    `uses X` finds `X`'s dump from the module that declares `X`, so a file in any folder can use a
+    library bundle.
+- **`Weak` and the small `Rc` functions** (C4.3; modules added after the rebuild, nothing below them
+  changed): `Rc::downgrade` (`Library/RcDowngrade.lean`), `Weak::upgrade` with its three outcomes (alive,
+  value dropped, dangling; `RcUpgrade.lean`), `Weak::clone` and `Option<Weak<_>>`'s `clone`, `as_ref`,
+  `unwrap` (`RcWeakClone.lean`; `Option::<&Weak<_>>::unwrap` is `optRcUnwrapRef_summary`),
+  `Option::map(Rc::downgrade)` and `Option::and_then(Weak::upgrade)`, `RefMut`'s shared `deref` and
+  `mem::drop` of a `RefMut` and of an `Rc` of a singly linked chain (`RcMemDrop.lean`); counters in
+  `RcWeakCounts.lean`, bundles in `BundlesRcWeak.lean` (new dump `rust/rc4.rs`). Generic in the
+  payload. Every bundle a problem calls is matched by the kernel (`minirust_generic_library_in`) in
+  the programs of HS0070, HS0075, HS0077, SV0004, SV0024, SV0031, SV0034, SV0037, SV0038 and LS0023.
+  - *Drop glue's return place:* programs call drop glue with a dangling zero-sized return place
+    (`CallExitZ`). `refDropZ_summary` and `refMutDropZ_summary` (`RcMemDrop.lean`) are the guards'
+    drops for those calls; `refDrop_summary` and `refMutDrop_summary` (`RcRef.lean`) assume a return
+    slot, which no call of a guard's drop glue has (checked in the 25 `Rc` programs).
+- **Next proof-layer batch (candidates):**
+  - `refDrop_summary` and `refMutDrop_summary` replaced by the `Z` forms (in `RcRef.lean`);
+  - `callFrame2` (`RcWeakCounts.lean`) next to `callFrame1` in `Proof/Drop.lean`;
+  - the side-condition rule of `RcWeakClone.lean` (a caller's local allocated after a callee's junk,
+    its bytes literal) among `minirust_call_side_ext`'s rules;
+  - `RcJoins` and `RcJoins.local_` deleted from `LayoutRc.lean` (unused; `RcJoined` of `LayoutRcJoined.lean` replaces them).
 - **Work during rebuilds** (Javier, 2026-12-16): part of the memory budget goes to
   implementation in a worktree (`../MiniRust-to-Lean-gen`); that work is adapted to the rebuilt
   proof layer afterwards.
-- **Next:** C6: `Entry.call` (`src/MiniRustLean/Entry.lean`) and `minimize`'s type table (patch 20)
-  are done, and VerificationGym's Rust adapter over them (its branch `rust-adapter`,
-  `adapters/rust/minirust/`) places every layout and share and agrees with the native runs of
-  the translations; the adapter lemma's generic half (`call_spec`) is done, `ValuesOk` and the
-  decoding per layout (C6.3) are next. C4.3: `ptr_eq`, then `Rc::new` and the drop chain per
-  payload for the other layouts VerificationGym uses (the `DNode` doubly linked list with `Weak`
-  back links, trees, the `i32` node), then HS0070 end to end; A5 items 4-7 (to discuss with Javier first); A6 with the full rebuild, `check_trusted.sh`,
+- **Next:** C4.3: the singly linked chain's drop is one generic
+  proof for every payload layout (`Library/RcDrop.lean`: `Node`, `INode`, `NNode`, `UNode`, `KNode`)
+  and `RefCell::new` and `Rc::new` are generic in the payload too; next the doubly linked drop (two shapes by field order:
+  `rust/rc.rs`'s `DNode`, `rust/rc2.rs`'s `PNode`, `rust/rc3.rs`), trees, then HS0070 end to end; A5 items 4-7 (to discuss with Javier first); A6 with the full rebuild, `check_trusted.sh`,
   `check_constructs.sh` and the A/B comparison; A7.
 
 ### Previous state (2026-12-08)

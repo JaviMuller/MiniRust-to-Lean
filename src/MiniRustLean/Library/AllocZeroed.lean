@@ -152,7 +152,8 @@ theorem allocZeroed_summary (o : Oracle) (prog : Program)
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
       x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (an : Int), (an % 8 = 0 ∧ 0 < an ∧ an + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (an : Int), (an % 8 = 0 ∧ 0 < an ∧ an + sz < 18446744073709551616 ∧
+            Fresh pre an sz) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes (k + 3) an).toArray [k + 3]
             (fun allocs => allocs[k + 3]? = some
               ⟨(List.replicate sz.toNat (AbstractByte.Init 0 none)).toArray, an, 8, .Heap, true, ()⟩)
@@ -175,6 +176,7 @@ theorem allocZeroed_summary (o : Oracle) (prog : Program)
     List.replicate_succ, List.replicate_zero] at ⊢
   -- `Allocate`, then the counter: at the loop head, nothing written
   iterate 4 minirust_step
+  have hfr : Fresh pre a_c_1 sz := Fresh.of_noOverlap (by assumption) (by omega)
   -- the loop (`AllocZeroedInv`, variant: the bytes left), then the exit
   refine Reaches.cycleEx (AllocZeroedInv prog gp fp vp ns pre sz x0 x1 x2 a_c_1 a_c_3
     cf callers nb ub r raddr out) (fun j => sz.toNat - j) ?_ (by minirust_inv_depth AllocZeroedInv)
@@ -188,7 +190,7 @@ theorem allocZeroed_summary (o : Oracle) (prog : Program)
       subst hjd
       exact (allocZeroed_loop_exit o prog gp fp vp ns hb' hp' sz hsz hsz' pre x0 x1 x2 a_c_1 a_c_3
         cf callers nb ub r raddr out hslot hr h0 (by omega) (by omega) (by omega) _ hm).mono
-        (fun _ h => .inr ⟨a_c_1, ⟨by omega, by omega, by omega⟩, h⟩) (fun _ _ h => h)
+        (fun _ h => .inr ⟨a_c_1, ⟨by omega, by omega, by omega, hfr⟩, h⟩) (fun _ _ h => h)
   · exact ⟨_, _, Nat.zero_le _, rfl⟩
 
 /-- `std::alloc::alloc_zeroed`'s frame right after the `Call` (block 5 is its start block): the
@@ -216,7 +218,8 @@ theorem allocZeroedCall_summary (o : Oracle) (prog : Program)
       raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616 ∧
+            Fresh pre ah sz) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? = some
               ⟨(List.replicate sz.toNat (AbstractByte.Init 0 none)).toArray, ah, 8, .Heap, true, ()⟩)
@@ -241,11 +244,12 @@ theorem allocZeroedCall_summary (o : Oracle) (prog : Program)
     List.replicate_zero] at ⊢
   minirust_steps_to [RustAllocZeroed.alloc___rust_alloc_zeroed]
   minirust_call_h (allocZeroed_summary o prog gp fp vp ns.RustAllocZeroed hZ pZ sz hsz hsz') entering 3
-  obtain ⟨an, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨an, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [soloMachine, ptrBytes] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨?kh, an, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨?kh, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hx =>
     unfold CallExitH
     refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩

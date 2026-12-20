@@ -75,7 +75,7 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
       raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ BoxAddr ah 16 ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (BoxAddr ah 16 ∧ Fresh pre ah 16) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? =
               some ⟨(listNode v nx).toArray, ah, 8, .Heap, true, ()⟩)
@@ -110,7 +110,8 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
     minirust_steps_to [BoxNewUninit.boxed_box_new_uninit]
     minirust_call_h (boxNewUninit_summary o prog gp fp vp ns.BoxNewUninit hA pA ag kg hg hag hag'
       16 (by omega) (by omega)) entering 2
-    obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+    obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+    minirust_fresh hfr
     obtain ⟨j, rfl⟩ : ∃ j, kh = pre.length + (j + 6) :=
       ⟨kh - (pre.length + 6), by omega⟩
     minirust_lookup at hpost
@@ -121,7 +122,7 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
     simp only [soloMachine, ptrBytes] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
-    refine ⟨pre.length + (j + 6), ah, by omega, ⟨ha0, ha1, by omega⟩, ?_⟩
+    refine ⟨pre.length + (j + 6), ah, by omega, ⟨⟨ha0, ha1, by omega⟩, hfr⟩, ?_⟩
     unfold CallExitH
     refine ⟨_, _, _, ?_, ?_, rfl⟩
     · -- the leak condition
@@ -132,6 +133,5 @@ theorem boxNewNode_summary (o : Oracle) (prog : Program)
       · apply CallJunk.of_dead; simp
     · -- the new node: the bytes the store wrote into it
       minirust_lookup
-      try simp only [signed64_emod_emod]
 
 end MiniRust.Library

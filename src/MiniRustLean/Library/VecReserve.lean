@@ -76,8 +76,7 @@ theorem vecReserveNoGrow_summary (o : Oracle) (prog : Program)
   have hX' : ∀ hh : kx < pre.length, pre[kx] = _ :=
     fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hX)
   obtain ⟨hx0, hx1, hx2⟩ := hax
-  simp only [vecReserveFrame, soloMachine, ptrBytes, u64Bytes, List.toList_toArray,
-    List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [vecReserveFrame, soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit

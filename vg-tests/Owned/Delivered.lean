@@ -44,8 +44,8 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln li lj : Min
         ok .unit [.seq (ys.map .int), .int i, .int j]) :
     (impl prog).Total (arr, i, j) ok := by
   refine total_of_summary_delivered (impl prog) (arr, i, j) ok (es := args arr.toList h hs i j (m := m) hlay hinh) (info := _) (dl := .finalOf 0)
-    ⟨hF, rfl, rfl, rfl, ?_, .cons (seqArg_localOk hlay) (.cons (.inl ⟨_, _, rfl, rfl, IntTy.fits_mr .usize i hi⟩) (.cons (.inl ⟨_, _, rfl, rfl, IntTy.fits_mr .usize j hj⟩) .nil)),
-      ?_, ?_, rfl, rfl, rfl⟩
+    (EntrySetup.shared ⟨hF, rfl, rfl, rfl, ?_, .cons (seqArg_localOk hlay) (.cons (.inl ⟨_, _, rfl, rfl, IntTy.fits_mr .usize i hi⟩) (.cons (.inl ⟨_, _, rfl, rfl, IntTy.fits_mr .usize j hj⟩) .nil)),
+      ?_, ?_, rfl, rfl, rfl⟩)
     (by show ("()" : String).startsWith "&" = false; decide +kernel) rfl (hsum.mono ?_)
   · intro k p v e t hp hv he ht
     match k with

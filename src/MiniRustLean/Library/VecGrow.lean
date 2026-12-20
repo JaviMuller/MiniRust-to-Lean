@@ -58,7 +58,8 @@ theorem vecPushGrow_summary (o : Oracle) (prog : Program)
       pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → (db.length : Int) = 8 * cap →
       BoxAddr ab db.length →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
-          (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616) ∧
+          (an % 8 = 0 ∧ 0 < an ∧ an + 8 * max 4 (2 * cap) < 18446744073709551616 ∧
+            Fresh pre an (8 * max 4 (2 * cap))) ∧
           CallExitH prog gp fp vp
             ((pre.set kb ⟨db.toArray, ab, 8, .Heap, false, ()⟩).set kx
               ⟨(dl ++ vecHdr (max 4 (2 * cap)) (ptrBytes kn an) (cap + 1) ++ dr).toArray, ax, 8, kd,
@@ -110,7 +111,8 @@ theorem vecPushGrow_summary (o : Oracle) (prog : Program)
     List.map_nil] at ⊢
   minirust_steps_to [GrowOne.RawVec_grow_one]
   minirust_call_h (growOne_summary o prog gp fp vp ns.GrowOne hG pG cap hc hc') entering 2
-  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   -- the new buffer is in `grow_one`'s `junk`, after the 33 allocations made before the call
   obtain ⟨j, rfl⟩ : ∃ j, kn = pre.length + (j + 33) := ⟨kn - (pre.length + 33), by omega⟩
   minirust_lookup at hpost
@@ -129,14 +131,13 @@ theorem vecPushGrow_summary (o : Oracle) (prog : Program)
     rw [List.length_replicate]; omega
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨pre.length + (j + 33), an, by omega, ⟨ha0, ha1, ha2⟩, ?_⟩
+  refine ⟨pre.length + (j + 33), an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
   unfold CallExitH
   -- the `()` result writes nothing: `r` keeps its allocation
   rw [List.set_eq_self_of_getElem? (l := (_ : List Allocation)) (i := r)
     (a := (⟨#[], raddr, 1, .Stack, true, ()⟩ : Allocation)) ?hr]
   case hr => rw [List.getElem?_set_ne hrk, List.getElem?_set_ne (Ne.symm hrb)]; exact hR
-  simp only [vecHdr, u64Bytes, List.toList_toArray, List.append_assoc, List.cons_append,
-    List.nil_append]
+  simp only [vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append]
   refine ⟨_, _, _, ?cj, ?post, rfl⟩
   case cj =>
     simp only [CallJunk.cons_iff, CallJunk.append_iff, true_and, and_true, reduceCtorEq,

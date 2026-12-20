@@ -1,0 +1,458 @@
+0	main
+1	from_elem
+2	resize
+3	clones
+4	std::vec::from_elem::<usize>
+5	std::vec::from_elem::<u16>
+6	std::vec::from_elem::<char>
+7	std::vec::from_elem::<std::option::Option<usize>>
+8	<std::vec::Vec<usize> as std::ops::Index<usize>>::index
+9	<std::vec::Vec<u16> as std::ops::Index<usize>>::index
+10	std::vec::Vec::<char>::len
+11	std::vec::Vec::<std::option::Option<usize>>::len
+12	std::ptr::drop_in_place::<std::vec::Vec<std::option::Option<usize>>> - shim(Some(std::vec::Vec<std::option::Option<usize>>))
+13	std::ptr::drop_in_place::<std::vec::Vec<char>> - shim(Some(std::vec::Vec<char>))
+14	std::ptr::drop_in_place::<std::vec::Vec<u16>> - shim(Some(std::vec::Vec<u16>))
+15	std::ptr::drop_in_place::<std::vec::Vec<usize>> - shim(Some(std::vec::Vec<usize>))
+16	std::vec::Vec::<i64>::new
+17	std::vec::Vec::<i64>::resize
+18	<std::vec::Vec<i64> as std::ops::Index<usize>>::index
+19	std::ptr::drop_in_place::<std::vec::Vec<i64>> - shim(Some(std::vec::Vec<i64>))
+20	std::boxed::Box::<[i64; 3]>::new_uninit
+21	std::boxed::box_assume_init_into_vec_unsafe::<i64, 3>
+22	<std::vec::Vec<i64> as std::clone::Clone>::clone
+23	<std::vec::Vec<i64> as std::ops::Index<std::ops::RangeTo<usize>>>::index
+24	std::slice::<impl [i64]>::to_vec
+25	std::array::<impl std::ops::Index<std::ops::RangeFull> for [char; 2]>::index
+26	std::slice::<impl [char]>::to_vec
+27	std::boxed::Box::<[u8; 2]>::new_uninit
+28	std::boxed::box_assume_init_into_vec_unsafe::<u8, 2>
+29	<std::vec::Vec<u8> as std::clone::Clone>::clone
+30	<std::vec::Vec<u8> as std::ops::Index<usize>>::index
+31	std::ptr::drop_in_place::<std::vec::Vec<u8>> - shim(Some(std::vec::Vec<u8>))
+32	<usize as std::vec::spec_from_elem::SpecFromElem>::from_elem::<std::alloc::Global>
+33	<u16 as std::vec::spec_from_elem::SpecFromElem>::from_elem::<std::alloc::Global>
+34	<char as std::vec::spec_from_elem::SpecFromElem>::from_elem::<std::alloc::Global>
+35	<std::option::Option<usize> as std::vec::spec_from_elem::SpecFromElem>::from_elem::<std::alloc::Global>
+36	<std::vec::Vec<usize> as std::ops::Deref>::deref
+37	core::slice::index::<impl std::ops::Index<usize> for [usize]>::index
+38	<std::vec::Vec<u16> as std::ops::Deref>::deref
+39	core::slice::index::<impl std::ops::Index<usize> for [u16]>::index
+40	<std::vec::Vec<std::option::Option<usize>> as std::ops::Drop>::drop
+41	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<std::option::Option<usize>>> - shim(Some(alloc::raw_vec::RawVec<std::option::Option<usize>>))
+42	<std::vec::Vec<char> as std::ops::Drop>::drop
+43	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<char>> - shim(Some(alloc::raw_vec::RawVec<char>))
+44	<std::vec::Vec<u16> as std::ops::Drop>::drop
+45	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<u16>> - shim(Some(alloc::raw_vec::RawVec<u16>))
+46	<std::vec::Vec<usize> as std::ops::Drop>::drop
+47	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<usize>> - shim(Some(alloc::raw_vec::RawVec<usize>))
+48	alloc::raw_vec::RawVec::<i64>::new
+49	std::vec::Vec::<i64>::len
+50	std::vec::Vec::<i64>::extend_with
+51	std::vec::Vec::<i64>::truncate
+52	<std::vec::Vec<i64> as std::ops::Deref>::deref
+53	core::slice::index::<impl std::ops::Index<usize> for [i64]>::index
+54	<std::vec::Vec<i64> as std::ops::Drop>::drop
+55	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<i64>> - shim(Some(alloc::raw_vec::RawVec<i64>))
+56	std::boxed::box_new_uninit
+57	std::boxed::Box::<std::mem::MaybeUninit<[i64; 3]>>::assume_init
+58	std::slice::<impl [i64]>::into_vec::<std::alloc::Global>
+59	std::vec::Vec::<i64>::allocator
+60	<std::alloc::Global as std::clone::Clone>::clone
+61	std::slice::<impl [i64]>::to_vec_in::<std::alloc::Global>
+62	core::slice::index::<impl std::ops::Index<std::ops::RangeTo<usize>> for [i64]>::index
+63	core::slice::index::<impl std::ops::Index<std::ops::RangeFull> for [char]>::index
+64	std::slice::<impl [char]>::to_vec_in::<std::alloc::Global>
+65	std::boxed::Box::<std::mem::MaybeUninit<[u8; 2]>>::assume_init
+66	std::slice::<impl [u8]>::into_vec::<std::alloc::Global>
+67	std::vec::Vec::<u8>::allocator
+68	<std::vec::Vec<u8> as std::ops::Deref>::deref
+69	std::slice::<impl [u8]>::to_vec_in::<std::alloc::Global>
+70	core::slice::index::<impl std::ops::Index<usize> for [u8]>::index
+71	<std::vec::Vec<u8> as std::ops::Drop>::drop
+72	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<u8>> - shim(Some(alloc::raw_vec::RawVec<u8>))
+73	<usize as std::vec::is_zero::IsZero>::is_zero
+74	alloc::raw_vec::RawVec::<usize>::with_capacity_zeroed_in
+75	std::vec::Vec::<usize>::with_capacity_in
+76	std::vec::Vec::<usize>::extend_with
+77	<u16 as std::vec::is_zero::IsZero>::is_zero
+78	alloc::raw_vec::RawVec::<u16>::with_capacity_zeroed_in
+79	std::vec::Vec::<u16>::with_capacity_in
+80	std::vec::Vec::<u16>::extend_with
+81	<char as std::vec::is_zero::IsZero>::is_zero
+82	alloc::raw_vec::RawVec::<char>::with_capacity_zeroed_in
+83	std::vec::Vec::<char>::with_capacity_in
+84	std::vec::Vec::<char>::extend_with
+85	<std::option::Option<usize> as std::vec::is_zero::IsZero>::is_zero
+86	alloc::raw_vec::RawVec::<std::option::Option<usize>>::with_capacity_zeroed_in
+87	std::vec::Vec::<std::option::Option<usize>>::with_capacity_in
+88	std::vec::Vec::<std::option::Option<usize>>::extend_with
+89	std::vec::Vec::<usize>::as_slice
+90	<usize as std::slice::SliceIndex<[usize]>>::index
+91	std::vec::Vec::<u16>::as_slice
+92	<usize as std::slice::SliceIndex<[u16]>>::index
+93	std::vec::Vec::<std::option::Option<usize>>::as_mut_ptr
+94	std::ptr::slice_from_raw_parts_mut::<std::option::Option<usize>>
+95	std::ptr::drop_in_place::<[std::option::Option<usize>]> - shim(None)
+96	<alloc::raw_vec::RawVec<std::option::Option<usize>> as std::ops::Drop>::drop
+97	std::vec::Vec::<char>::as_mut_ptr
+98	std::ptr::slice_from_raw_parts_mut::<char>
+99	std::ptr::drop_in_place::<[char]> - shim(None)
+100	<alloc::raw_vec::RawVec<char> as std::ops::Drop>::drop
+101	std::vec::Vec::<u16>::as_mut_ptr
+102	std::ptr::slice_from_raw_parts_mut::<u16>
+103	std::ptr::drop_in_place::<[u16]> - shim(None)
+104	<alloc::raw_vec::RawVec<u16> as std::ops::Drop>::drop
+105	std::vec::Vec::<usize>::as_mut_ptr
+106	std::ptr::slice_from_raw_parts_mut::<usize>
+107	std::ptr::drop_in_place::<[usize]> - shim(None)
+108	<alloc::raw_vec::RawVec<usize> as std::ops::Drop>::drop
+109	alloc::raw_vec::RawVec::<i64>::new_in
+110	std::vec::Vec::<i64>::reserve
+111	std::vec::Vec::<i64>::as_mut_ptr
+112	std::ptr::mut_ptr::<impl *mut i64>::add
+113	std::vec::set_len_on_drop::SetLenOnDrop::<'_>::new
+114	<std::ops::Range<usize> as std::iter::IntoIterator>::into_iter
+115	std::iter::range::<impl std::iter::Iterator for std::ops::Range<usize>>::next
+116	std::clone::impls::<impl std::clone::Clone for i64>::clone
+117	std::ptr::write::<i64>
+118	std::vec::set_len_on_drop::SetLenOnDrop::<'_>::increment_len
+119	std::ptr::drop_in_place::<std::vec::set_len_on_drop::SetLenOnDrop<'_>> - shim(Some(std::vec::set_len_on_drop::SetLenOnDrop<'_>))
+120	std::ptr::slice_from_raw_parts_mut::<i64>
+121	std::ptr::drop_in_place::<[i64]> - shim(None)
+122	std::vec::Vec::<i64>::as_slice
+123	<usize as std::slice::SliceIndex<[i64]>>::index
+124	<alloc::raw_vec::RawVec<i64> as std::ops::Drop>::drop
+125	<std::alloc::Global as std::alloc::Allocator>::allocate
+126	std::alloc::handle_alloc_error
+127	std::ptr::NonNull::<[u8]>::as_mut_ptr
+128	core::slice::<impl [i64]>::len
+129	std::boxed::Box::<[i64]>::into_raw_with_allocator
+130	std::vec::Vec::<i64>::from_raw_parts_in
+131	std::ptr::drop_in_place::<std::boxed::Box<[i64]>> - shim(Some(std::boxed::Box<[i64]>))
+132	alloc::raw_vec::RawVec::<i64>::allocator
+133	<i64 as std::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec::<std::alloc::Global>
+134	<std::ops::RangeTo<usize> as std::slice::SliceIndex<[i64]>>::index
+135	<std::ops::RangeFull as std::slice::SliceIndex<[char]>>::index
+136	<char as std::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec::<std::alloc::Global>
+137	core::slice::<impl [u8]>::len
+138	std::boxed::Box::<[u8]>::into_raw_with_allocator
+139	std::vec::Vec::<u8>::from_raw_parts_in
+140	std::ptr::drop_in_place::<std::boxed::Box<[u8]>> - shim(Some(std::boxed::Box<[u8]>))
+141	alloc::raw_vec::RawVec::<u8>::allocator
+142	std::vec::Vec::<u8>::as_slice
+143	<u8 as std::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec::<std::alloc::Global>
+144	<usize as std::slice::SliceIndex<[u8]>>::index
+145	std::vec::Vec::<u8>::as_mut_ptr
+146	std::ptr::slice_from_raw_parts_mut::<u8>
+147	std::ptr::drop_in_place::<[u8]> - shim(None)
+148	<alloc::raw_vec::RawVec<u8> as std::ops::Drop>::drop
+149	<usize as std::vec::is_zero::IsZero>::is_zero::{closure#0}
+150	alloc::raw_vec::RawVecInner::with_capacity_zeroed_in
+151	alloc::raw_vec::RawVec::<usize>::with_capacity_in
+152	std::vec::Vec::<usize>::reserve
+153	std::vec::Vec::<usize>::len
+154	std::ptr::mut_ptr::<impl *mut usize>::add
+155	std::clone::impls::<impl std::clone::Clone for usize>::clone
+156	std::ptr::write::<usize>
+157	<u16 as std::vec::is_zero::IsZero>::is_zero::{closure#0}
+158	alloc::raw_vec::RawVec::<u16>::with_capacity_in
+159	std::vec::Vec::<u16>::reserve
+160	std::vec::Vec::<u16>::len
+161	std::ptr::mut_ptr::<impl *mut u16>::add
+162	std::clone::impls::<impl std::clone::Clone for u16>::clone
+163	std::ptr::write::<u16>
+164	<char as std::vec::is_zero::IsZero>::is_zero::{closure#0}
+165	alloc::raw_vec::RawVec::<char>::with_capacity_in
+166	std::vec::Vec::<char>::reserve
+167	std::ptr::mut_ptr::<impl *mut char>::add
+168	std::clone::impls::<impl std::clone::Clone for char>::clone
+169	std::ptr::write::<char>
+170	std::option::Option::<usize>::is_none
+171	alloc::raw_vec::RawVec::<std::option::Option<usize>>::with_capacity_in
+172	std::vec::Vec::<std::option::Option<usize>>::reserve
+173	std::ptr::mut_ptr::<impl *mut std::option::Option<usize>>::add
+174	<std::option::Option<usize> as std::clone::Clone>::clone
+175	std::ptr::write::<std::option::Option<usize>>
+176	std::vec::Vec::<usize>::as_ptr
+177	std::vec::Vec::<u16>::as_ptr
+178	alloc::raw_vec::RawVec::<std::option::Option<usize>>::ptr
+179	std::ptr::from_raw_parts_mut::<[std::option::Option<usize>], std::option::Option<usize>>
+180	alloc::raw_vec::RawVecInner::deallocate
+181	alloc::raw_vec::RawVec::<char>::ptr
+182	std::ptr::from_raw_parts_mut::<[char], char>
+183	alloc::raw_vec::RawVec::<u16>::ptr
+184	std::ptr::from_raw_parts_mut::<[u16], u16>
+185	alloc::raw_vec::RawVec::<usize>::ptr
+186	std::ptr::from_raw_parts_mut::<[usize], usize>
+187	std::mem::Alignment::of::<i64>
+188	alloc::raw_vec::RawVecInner::new_in
+189	alloc::raw_vec::RawVec::<i64>::reserve
+190	alloc::raw_vec::RawVec::<i64>::ptr
+191	<std::ops::Range<usize> as std::iter::range::RangeIteratorImpl>::spec_next
+192	<std::vec::set_len_on_drop::SetLenOnDrop<'_> as std::ops::Drop>::drop
+193	std::ptr::from_raw_parts_mut::<[i64], i64>
+194	std::vec::Vec::<i64>::as_ptr
+195	std::alloc::Global::alloc_impl
+196	std::alloc::handle_alloc_error::rt_error
+197	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+198	std::ptr::NonNull::<u8>::as_ptr
+199	std::ptr::metadata::<[i64]>
+200	std::mem::ManuallyDrop::<std::boxed::Box<[i64]>>::new
+201	<std::mem::ManuallyDrop<std::boxed::Box<[i64]>> as std::ops::DerefMut>::deref_mut
+202	<std::mem::ManuallyDrop<std::boxed::Box<[i64]>> as std::ops::Deref>::deref
+203	std::ptr::read::<std::alloc::Global>
+204	std::vec::Vec::<T, A>::from_raw_parts_in::precondition_check
+205	alloc::raw_vec::RawVec::<i64>::from_raw_parts_in
+206	<std::boxed::Box<[i64]> as std::ops::Drop>::drop
+207	alloc::raw_vec::RawVecInner::allocator
+208	std::vec::Vec::<i64>::with_capacity_in
+209	core::slice::<impl [i64]>::as_ptr
+210	std::ptr::const_ptr::<impl *const i64>::copy_to_nonoverlapping
+211	std::vec::Vec::<i64>::set_len
+212	<std::ops::Range<usize> as std::slice::SliceIndex<[i64]>>::index
+213	core::slice::<impl [char]>::len
+214	core::slice::<impl [char]>::as_ptr
+215	std::ptr::const_ptr::<impl *const char>::copy_to_nonoverlapping
+216	std::vec::Vec::<char>::set_len
+217	std::ptr::metadata::<[u8]>
+218	std::mem::ManuallyDrop::<std::boxed::Box<[u8]>>::new
+219	<std::mem::ManuallyDrop<std::boxed::Box<[u8]>> as std::ops::DerefMut>::deref_mut
+220	<std::mem::ManuallyDrop<std::boxed::Box<[u8]>> as std::ops::Deref>::deref
+221	alloc::raw_vec::RawVec::<u8>::from_raw_parts_in
+222	<std::boxed::Box<[u8]> as std::ops::Drop>::drop
+223	std::vec::Vec::<u8>::as_ptr
+224	std::vec::Vec::<u8>::with_capacity_in
+225	core::slice::<impl [u8]>::as_ptr
+226	std::ptr::const_ptr::<impl *const u8>::copy_to_nonoverlapping
+227	std::vec::Vec::<u8>::set_len
+228	alloc::raw_vec::RawVec::<u8>::ptr
+229	std::ptr::from_raw_parts_mut::<[u8], u8>
+230	alloc::raw_vec::RawVecInner::try_allocate_in
+231	alloc::raw_vec::handle_error
+232	alloc::raw_vec::RawVecInner::with_capacity_in
+233	alloc::raw_vec::RawVec::<usize>::reserve
+234	alloc::raw_vec::RawVec::<u16>::reserve
+235	alloc::raw_vec::RawVec::<char>::reserve
+236	std::option::Option::<usize>::is_some
+237	alloc::raw_vec::RawVec::<std::option::Option<usize>>::reserve
+238	alloc::raw_vec::RawVecInner::ptr::<std::option::Option<usize>>
+239	alloc::raw_vec::RawVecInner::current_memory
+240	<std::alloc::Global as std::alloc::Allocator>::deallocate
+241	alloc::raw_vec::RawVecInner::ptr::<char>
+242	alloc::raw_vec::RawVecInner::ptr::<u16>
+243	alloc::raw_vec::RawVecInner::ptr::<usize>
+244	std::mem::Alignment::as_nonzero_usize
+245	std::ptr::NonNull::<u8>::without_provenance
+246	std::ptr::Unique::<u8>::from_non_null
+247	alloc::raw_vec::RawVecInner::reserve
+248	alloc::raw_vec::RawVecInner::ptr::<i64>
+249	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+250	<usize as std::iter::Step>::forward_unchecked
+251	std::alloc::Global::alloc_impl_runtime
+252	std::alloc::Layout::size
+253	std::alloc::Layout::align
+254	std::ptr::NonNull::<[u8]>::cast::<u8>
+255	std::mem::MaybeDangling::<std::boxed::Box<[i64]>>::new
+256	std::mem::MaybeDangling::<std::boxed::Box<[i64]>>::as_mut
+257	std::mem::MaybeDangling::<std::boxed::Box<[i64]>>::as_ref
+258	std::fmt::Arguments::<'_>::from_str
+259	std::ptr::mut_ptr::<impl *mut i64>::cast::<u8>
+260	alloc::raw_vec::new_cap::<i64>
+261	alloc::raw_vec::RawVecInner::from_raw_parts_in
+262	std::ptr::Unique::<[i64]>::as_ptr
+263	std::alloc::Layout::for_value_raw::<[i64]>
+264	std::ptr::Unique::<[i64]>::cast::<u8>
+265	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+266	alloc::raw_vec::RawVec::<i64>::with_capacity_in
+267	std::ptr::copy_nonoverlapping::<i64>
+268	std::vec::Vec::<i64>::capacity
+269	std::vec::Vec::<T, A>::set_len::precondition_check
+270	core::num::<impl usize>::checked_sub
+271	core::slice::index::get_offset_len_noubcheck::<i64>
+272	std::ptr::metadata::<[char]>
+273	std::ptr::copy_nonoverlapping::<char>
+274	std::vec::Vec::<char>::capacity
+275	std::mem::MaybeDangling::<std::boxed::Box<[u8]>>::new
+276	std::mem::MaybeDangling::<std::boxed::Box<[u8]>>::as_mut
+277	std::mem::MaybeDangling::<std::boxed::Box<[u8]>>::as_ref
+278	std::ptr::mut_ptr::<impl *mut u8>::cast::<u8>
+279	alloc::raw_vec::new_cap::<u8>
+280	std::ptr::Unique::<[u8]>::as_ptr
+281	std::alloc::Layout::for_value_raw::<[u8]>
+282	std::ptr::Unique::<[u8]>::cast::<u8>
+283	alloc::raw_vec::RawVec::<u8>::with_capacity_in
+284	std::ptr::copy_nonoverlapping::<u8>
+285	std::vec::Vec::<u8>::capacity
+286	alloc::raw_vec::RawVecInner::ptr::<u8>
+287	alloc::raw_vec::layout_array
+288	<std::collections::TryReserveErrorKind as std::convert::Into<std::collections::TryReserveError>>::into
+289	std::alloc::Layout::alignment
+290	<std::alloc::Global as std::alloc::Allocator>::allocate_zeroed
+291	<std::ptr::Unique<u8> as std::convert::From<std::ptr::NonNull<u8>>>::from
+292	core::num::niche_types::UsizeNoHighBit::new_unchecked
+293	std::collections::TryReserveError::kind
+294	alloc::raw_vec::capacity_overflow
+295	alloc::raw_vec::RawVecInner::needs_to_grow
+296	std::hint::assert_unchecked
+297	alloc::raw_vec::RawVecInner::non_null::<std::option::Option<usize>>
+298	std::ptr::NonNull::<std::option::Option<usize>>::as_ptr
+299	core::num::niche_types::UsizeNoHighBit::as_inner
+300	core::num::<impl usize>::unchecked_mul
+301	std::alloc::Layout::from_size_align_unchecked
+302	<std::ptr::Unique<u8> as std::convert::Into<std::ptr::NonNull<u8>>>::into
+303	std::alloc::Global::deallocate_impl
+304	alloc::raw_vec::RawVecInner::non_null::<char>
+305	std::ptr::NonNull::<char>::as_ptr
+306	alloc::raw_vec::RawVecInner::non_null::<u16>
+307	std::ptr::NonNull::<u16>::as_ptr
+308	alloc::raw_vec::RawVecInner::non_null::<usize>
+309	std::ptr::NonNull::<usize>::as_ptr
+310	alloc::raw_vec::RawVecInner::<A>::reserve::do_reserve_and_handle::<std::alloc::Global>
+311	alloc::raw_vec::RawVecInner::non_null::<i64>
+312	std::ptr::NonNull::<i64>::as_ptr
+313	core::num::<impl usize>::unchecked_add
+314	std::alloc::Layout::dangling_ptr
+315	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+316	std::alloc::alloc_zeroed
+317	std::alloc::alloc
+318	std::ptr::NonNull::<u8>::new
+319	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+320	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+321	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+322	std::mem::Alignment::as_usize
+323	std::ptr::NonNull::<[u8]>::as_ptr
+324	core::str::<impl str>::as_ptr
+325	core::str::<impl str>::len
+326	std::ptr::Unique::<u8>::new_unchecked
+327	std::ptr::NonNull::<[i64]>::as_ptr
+328	std::mem::size_of_val_raw::<[i64]>
+329	std::mem::Alignment::of_val_raw::<[i64]>
+330	std::alloc::Layout::from_size_alignment_unchecked
+331	std::ptr::NonNull::<[i64]>::cast::<u8>
+332	std::ptr::Unique::<u8>::as_non_null_ptr
+333	core::ub_checks::check_language_ub
+334	std::mem::size_of::<i64>
+335	std::mem::align_of::<i64>
+336	std::ptr::copy_nonoverlapping::precondition_check
+337	shim CopyNonOverlapping(i64)
+338	alloc::raw_vec::RawVec::<i64>::capacity
+339	std::mem::size_of::<char>
+340	std::mem::align_of::<char>
+341	shim CopyNonOverlapping(char)
+342	alloc::raw_vec::RawVec::<char>::capacity
+343	std::mem::size_of_val_raw::<[u8]>
+344	std::mem::Alignment::of_val_raw::<[u8]>
+345	std::mem::size_of::<u8>
+346	std::mem::align_of::<u8>
+347	shim CopyNonOverlapping(u8)
+348	alloc::raw_vec::RawVec::<u8>::capacity
+349	alloc::raw_vec::RawVecInner::non_null::<u8>
+350	std::alloc::Layout::pad_to_align
+351	std::alloc::Layout::repeat_packed
+352	<std::collections::TryReserveError as std::convert::From<std::collections::TryReserveErrorKind>>::from
+353	<std::collections::TryReserveErrorKind as std::clone::Clone>::clone
+354	alloc::raw_vec::RawVecInner::capacity
+355	core::num::<impl usize>::wrapping_sub
+356	std::hint::assert_unchecked::precondition_check
+357	std::ptr::Unique::<u8>::cast::<std::option::Option<usize>>
+358	std::ptr::Unique::<std::option::Option<usize>>::as_non_null_ptr
+359	core::num::<impl usize>::unchecked_mul::precondition_check
+360	std::alloc::Layout::from_size_align_unchecked::precondition_check
+361	std::alloc::Global::deallocate_impl_runtime
+362	std::ptr::Unique::<u8>::cast::<char>
+363	std::ptr::Unique::<char>::as_non_null_ptr
+364	std::ptr::Unique::<u8>::cast::<u16>
+365	std::ptr::Unique::<u16>::as_non_null_ptr
+366	std::ptr::Unique::<u8>::cast::<usize>
+367	std::ptr::Unique::<usize>::as_non_null_ptr
+368	alloc::raw_vec::RawVecInner::grow_amortized
+369	std::ptr::Unique::<u8>::cast::<i64>
+370	std::ptr::Unique::<i64>::as_non_null_ptr
+371	core::num::<impl usize>::unchecked_add::precondition_check
+372	std::ptr::NonNull::<[u8]>::new_unchecked
+373	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+374	alloc::alloc::__rust_alloc_zeroed
+375	alloc::alloc::__rust_alloc
+376	std::ptr::mut_ptr::<impl *mut u8>::is_null
+377	std::ptr::NonNull::<u8>::new_unchecked
+378	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+379	std::num::NonZero::<usize>::get
+380	core::str::<impl str>::as_bytes
+381	std::mem::align_of_val_raw::<[i64]>
+382	std::mem::Alignment::new_unchecked
+383	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+384	core::ub_checks::check_language_ub::runtime
+385	core::ub_checks::maybe_is_aligned_and_not_null
+386	core::ub_checks::maybe_is_nonoverlapping
+387	std::mem::align_of_val_raw::<[u8]>
+388	std::ptr::Unique::<u8>::cast::<u8>
+389	std::alloc::Layout::size_rounded_up_to_custom_alignment
+390	core::num::<impl usize>::checked_mul
+391	std::alloc::Layout::from_size_alignment
+392	std::ptr::NonNull::<u8>::cast::<std::option::Option<usize>>
+393	core::num::<impl usize>::overflowing_mul
+394	std::alloc::Layout::is_size_align_valid
+395	alloc::alloc::dealloc_nonnull
+396	std::ptr::NonNull::<u8>::cast::<char>
+397	std::ptr::NonNull::<u8>::cast::<u16>
+398	std::ptr::NonNull::<u8>::cast::<usize>
+399	core::num::<impl usize>::checked_add
+400	std::option::Option::<usize>::ok_or::<std::collections::TryReserveErrorKind>
+401	<std::result::Result<usize, std::collections::TryReserveErrorKind> as std::ops::Try>::branch
+402	<std::result::Result<(), std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveErrorKind>>>::from_residual
+403	std::cmp::max::<usize>
+404	alloc::raw_vec::min_non_zero_cap
+405	alloc::raw_vec::RawVecInner::finish_grow
+406	<std::result::Result<std::ptr::NonNull<[u8]>, std::collections::TryReserveError> as std::ops::Try>::branch
+407	alloc::raw_vec::RawVecInner::set_ptr_and_cap
+408	<std::result::Result<(), std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveError>>>::from_residual
+409	std::ptr::NonNull::<u8>::cast::<i64>
+410	core::num::<impl usize>::overflowing_add
+411	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+412	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+413	std::ptr::const_ptr::<impl *const u8>::is_null
+414	std::mem::Alignment::new_unchecked::precondition_check
+415	std::alloc::Layout::is_size_alignment_valid
+416	core::ub_checks::maybe_is_aligned
+417	std::ptr::const_ptr::<impl *const ()>::is_null
+418	core::ub_checks::maybe_is_nonoverlapping::runtime
+419	std::ptr::NonNull::<u8>::cast::<u8>
+420	std::intrinsics::unlikely
+421	std::mem::Alignment::new
+422	alloc::alloc::__rust_dealloc
+423	<usize as std::cmp::Ord>::max
+424	<std::result::Result<std::alloc::Layout, std::collections::TryReserveError> as std::ops::Try>::branch
+425	<std::result::Result<std::ptr::NonNull<[u8]>, std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveError>>>::from_residual
+426	<std::alloc::Global as std::alloc::Allocator>::grow
+427	<std::collections::TryReserveError as std::convert::From<std::collections::TryReserveError>>::from
+428	std::ptr::mut_ptr::<impl *mut ()>::is_null
+429	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+430	core::num::<impl usize>::is_power_of_two
+431	std::alloc::Layout::max_size_for_alignment
+432	core::ub_checks::maybe_is_aligned::runtime
+433	std::ptr::const_ptr::<impl *const ()>::addr
+434	core::num::<impl usize>::abs_diff
+435	std::alloc::Global::grow_impl
+436	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+437	std::ptr::const_ptr::<impl *const u8>::addr
+438	core::num::<impl usize>::count_ones
+439	std::ptr::const_ptr::<impl *const ()>::is_aligned_to
+440	std::ptr::const_ptr::<impl *const ()>::cast::<()>
+441	std::mem::size_of::<usize>
+442	core::num::<impl i32>::wrapping_sub
+443	core::num::<impl i32>::unsigned_abs
+444	std::alloc::Global::grow_impl_runtime
+445	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+446	core::num::<impl i32>::wrapping_abs
+447	alloc::alloc::realloc_nonnull
+448	std::ptr::mut_ptr::<impl *mut u8>::add
+449	std::ptr::mut_ptr::<impl *mut u8>::write_bytes
+450	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::Try>::branch
+451	core::num::<impl i32>::is_negative
+452	core::num::<impl i32>::wrapping_neg
+453	alloc::alloc::__rust_realloc
+454	std::ptr::write_bytes::<u8>
+455	std::ptr::write_bytes::precondition_check
+456	shim WriteBytes(u8)
+457	start

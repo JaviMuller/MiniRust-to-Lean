@@ -168,6 +168,18 @@ def CallExit (prog : Program) (global_ptrs : Map GlobalName (ThinPointer BasicPr
       (pre.set r ⟨bytes, raddr, align, .Stack, true, ()⟩ ++ junk) accesses
       ({ cf with next_block := nb, next_stmt := 0 } :: callers) stdout choices
 
+/-- A `CallExit` whose return place holds other bytes `bs'` equal to `bs`: so that a summary's
+proof can let `CallExit`'s machine fix the bytes (`refine CallExit.of_bytes ?_ ?_`, then the
+machine by `rfl`), and prove the equality afterwards (by `omega` on each byte, when the stored
+integer is a different expression of the same value). -/
+theorem CallExit.of_bytes {prog : Program} {gp : Map GlobalName (ThinPointer BasicProvenance)}
+    {fp : Map FnName (ThinPointer BasicProvenance)} {vp : Map VTableName (ThinPointer BasicProvenance)}
+    {pre : List Allocation} {r : Nat} {raddr : Int} {align : Nat} {cf : StackFrame BasicMemory}
+    {callers : List (StackFrame BasicMemory)} {nb : BbName} {out : String} {m : Machine BasicMemory}
+    {bs bs' : Array (AbstractByte BasicProvenance)}
+    (h : CallExit prog gp fp vp pre r raddr align bs' cf callers nb out m) (e : bs' = bs) :
+    CallExit prog gp fp vp pre r raddr align bs cf callers nb out m := e ▸ h
+
 /-- The call rule as `minirust_call` applies it: a summary up to `R` that never stops the program,
 then the caller's continuation from every `R`-machine (`Leads.bind`). -/
 theorem Leads.call {o : Oracle} {I R : Machine BasicMemory → Prop}

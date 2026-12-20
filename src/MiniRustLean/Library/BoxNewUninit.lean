@@ -49,7 +49,8 @@ theorem boxNewUninit_summary (o : Oracle) (prog : Program)
       raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
       x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616 ∧
+            Fresh pre ah sz) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? =
               some ⟨Array.replicate sz.toNat .Uninit, ah, 8, .Heap, true, ()⟩)
@@ -75,12 +76,13 @@ theorem boxNewUninit_summary (o : Oracle) (prog : Program)
   minirust_steps_to [GlobalAllocate.Global_allocate]
   minirust_call_h (globalAllocate_summary o prog gp fp vp ns.GlobalAllocate hA pA sz hsz hsz')
     entering 3
-  obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append,
     List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩

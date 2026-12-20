@@ -82,7 +82,7 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln : MiniRust.
         (∀ j a, junk[j]? = some a → a.live = false ∨ n + j ∈ ids) ∧ ok .unit [Abstract.toVal b']) :
     (impl prog).Total b ok := by
   refine total_of_summary_unit_slices (impl prog) b ok (es := arg b hs hl hr (MiniRust.Entry.safePtr_ref (mu := m) hlay hinh)) (info := _)
-    ⟨hF, rfl, rfl, rfl, ?_, .cons (ownedArg_localOk (sizeAlign_thin (MiniRust.Entry.safePtr_ref hlay hinh))) .nil, ?_, ?_, rfl, rfl, rfl⟩
+    (EntrySetup.shared ⟨hF, rfl, rfl, rfl, ?_, .cons (ownedArg_localOk (sizeAlign_thin (MiniRust.Entry.safePtr_ref hlay hinh))) .nil, ?_, ?_, rfl, rfl, rfl⟩)
     (by show ("()" : String).startsWith "&" = false; decide +kernel) rfl rfl (hsum.mono ?_)
   · intro k p v e t hp hv he ht
     match k with
@@ -117,7 +117,7 @@ theorem entry (b : Buffer) (hs : 4 * b.data.size ≤ 9223372036854775807) (hl : 
       A[n + N]? = some ⟨bs.toArray, a, 8, .Stack, true, ()⟩ ∧ bufRep b A ids bs := by
   obtain ⟨N, a, bs, ids, h1, h2, -, h3, -, -, h4, h5, -⟩ := celled_placed (encs b hs hl hr).good sizeAlign_buf hP (j := 0) (es := arg b hs hl hr hp) rfl
   refine ⟨N, a, bs, ids, ?_, h3, h4, h5⟩
-  rw [h1]; simp only [PV.toValue, thinAt_zero, h2]
+  refine h1.trans ?_; simp only [PV.toValue, thinAt_zero, h2]
 
 /-- The buffer's bytes as the library states a struct: `data` a `Rep.vec`, `l` and `r` integers. -/
 theorem bufRep_rep (b : Buffer) {A : List MiniRust.Allocation} {ids : List Nat} {bs : MiniRust.Bytes} :

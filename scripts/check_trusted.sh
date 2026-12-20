@@ -9,9 +9,19 @@ lake build MiniRustLean Examples >/dev/null
 # proof terms that the kernel checks, so it may use `partial` too; `sorry`/`native_decide` are
 # still forbidden there. The same holds for a `partial def` elsewhere whose type is a
 # metaprogram monad (`TacticM`, `MetaM`, …: e.g. `stepsTo` in `Proof/CallHeap.lean`).
-if grep -rnE '\bsorry\b|native_decide|^\s*(private |protected )?partial def|^\s*axiom ' \
-    src/MiniRustLean/{Prelude,Mem,Lang,Library} src/MiniRustLean/Interp.lean src/Examples \
-    $(ls src/MiniRustLean/Proof/*.lean | grep -v '/Tactic.lean$') 2>/dev/null \
+# A signature may wrap over several lines: each `partial def` is joined up to its `:=` (or `|`).
+trusted_src=$(find src/MiniRustLean/{Prelude,Mem,Lang,Library} src/MiniRustLean/Interp.lean src/Examples \
+  src/MiniRustLean/Proof -name '*.lean' ! -path 'src/MiniRustLean/Proof/Tactic.lean')
+partial_defs() {
+  awk 'FNR == 1 { if (d != "") print d; d = "" }
+       d == "" && /^[[:space:]]*(private |protected )?partial def/ { d = FILENAME ":" FNR ":" $0; n = 1
+         if ($0 ~ /:=|^[[:space:]]*\|/) { print d; d = "" }; next }
+       d != "" { if ($0 !~ /^[[:space:]]*\|/) d = d " " $0
+         if ($0 ~ /:=|^[[:space:]]*\|/ || ++n > 12) { print d; d = "" } }
+       END { if (d != "") print d }' $trusted_src
+}
+if grep -nE '\bsorry\b|native_decide|^\s*axiom ' $trusted_src \
+  || partial_defs \
     | grep -vE 'partial def [^:]*(\([^)]*\) *)*: *[^:]*\b(TacticM|MetaM|TermElabM|CommandElabM|CoreM)\b' \
   || grep -nE '\bsorry\b|native_decide|^\s*axiom ' src/MiniRustLean/Proof/Tactic.lean; then
   echo "trusted-base check FAILED: forbidden construct in a trusted source" >&2

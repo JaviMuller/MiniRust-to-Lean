@@ -185,7 +185,7 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {lx lk : MiniRu
         ok (Abstract.toVal x') [Abstract.toVal x, .seq (key.map .int)]) :
     (impl prog).Total (x, key) ok := by
   refine total_of_summary_owned (impl prog) (x, key) ok (es := args x hx key hk hs (mu := m) hlay hinh) (info := _) (al := 8) (n := 2)
-    ⟨hF, rfl, rfl, rfl, ?_, .cons (ownedArg_localOk (al := 8) rfl) (.cons (seqArg_localOk hlay) .nil), ?_, ?_, rfl, rfl, rfl⟩
+    (EntrySetup.shared ⟨hF, rfl, rfl, rfl, ?_, .cons (ownedArg_localOk (al := 8) rfl) (.cons (seqArg_localOk hlay) .nil), ?_, ?_, rfl, rfl, rfl⟩)
     rfl (by show 2 ≤ 2 * depthC tt; decide) (hsum.mono ?_)
   · intro k p v e t hp hv he ht
     match k with

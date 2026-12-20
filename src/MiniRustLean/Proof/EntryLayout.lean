@@ -25,7 +25,7 @@ theorem encodeInt_u64 {x : Int} (h0 : 0 ≤ x) (h1 : x < 18446744073709551616) :
     ite_false, unwrapOr, Size.bits, List.range_succ, List.range_zero, List.nil_append,
     List.cons_append, List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil,
     Nat.shiftRight_eq_div_pow]
-  simp only [u64Bytes, List.map_cons, List.map_nil, UInt8.ofNat_mod256]
+  simp only [u64Bytes, UInt8.ofNat_mod256]
   simp only [Nat.reduceMul, Nat.reducePow, Nat.div_one, pure_bind]
   have hm : (x % 2 ^ 64).toNat = x.toNat := by rw [Int.emod_eq_of_lt h0 (by omega)]
   simp only [hm]
@@ -38,13 +38,12 @@ theorem encode_ptr_bytes {k : Nat} {a : Int} (h0 : 0 ≤ a) (h1 : a < 1844674407
     rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq, T, x86_64]
     simp only [Size.bits, Nat.reduceMul, Int.reducePow, Bool.and_eq_true]
     exact ⟨decide_eq_true (by omega), decide_eq_true (by omega)⟩
-  simp only [encode_ptr, Endianness.encode, hb, Bool.not_true, Bool.false_eq_true,
-    ite_false, unwrapOr, T, x86_64, Size.bits, List.range_succ, List.range_zero, List.nil_append,
+  simp only [encode_ptr, Endianness.encode, unwrapOr, T, x86_64, Size.bits, List.range_succ, List.range_zero, List.nil_append,
     List.cons_append, List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil,
     Nat.shiftRight_eq_div_pow]
-  simp only [ptrBytes, List.zipIdx_cons, List.zipIdx_nil, List.map_cons, List.map_nil, UInt8.ofNat_mod256,
+  simp only [ptrBytes, UInt8.ofNat_mod256,
     Option.map_some]
-  simp only [Nat.reduceMul, Nat.reducePow, Nat.div_one, pure_bind]
+  simp only [Nat.reduceMul, Nat.reducePow, Nat.div_one]
   have hm : (a % 2 ^ 64).toNat = a.toNat := by rw [Int.emod_eq_of_lt h0 (by omega)]
   have hb' : Int.inBounds a Signedness.Unsigned 8 = true := hb
   simp only [hm, hb', Bool.not_true, Bool.false_eq_true, ite_false]
@@ -60,9 +59,9 @@ theorem encode_ptr_none {a : Int} (h0 : 0 ≤ a) (h1 : a < 18446744073709551616)
   simp only [encode_ptr, Endianness.encode, unwrapOr, T, x86_64, Size.bits, List.range_succ, List.range_zero,
     List.nil_append, List.cons_append, List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil,
     Nat.shiftRight_eq_div_pow]
-  simp only [u64Bytes, List.zipIdx_cons, List.zipIdx_nil, List.map_cons, List.map_nil, UInt8.ofNat_mod256,
+  simp only [u64Bytes, UInt8.ofNat_mod256,
     Option.map_none]
-  simp only [Nat.reduceMul, Nat.reducePow, Nat.div_one, pure_bind]
+  simp only [Nat.reduceMul, Nat.reducePow, Nat.div_one]
   have hm : (a % 2 ^ 64).toNat = a.toNat := by rw [Int.emod_eq_of_lt h0 (by omega)]
   simp only [hm, hb, Bool.not_true, Bool.false_eq_true, ite_false]
   rfl

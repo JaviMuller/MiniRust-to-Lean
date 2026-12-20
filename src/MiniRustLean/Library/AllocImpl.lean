@@ -57,7 +57,8 @@ theorem allocImplRuntime_summary (o : Oracle) (prog : Program)
       x0 % 8 = 0 → 0 < x0 → x0 + 16 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 16 < 18446744073709551616 →
       0 < x2 → x2 + 1 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616 ∧
+            Fresh pre ah sz) ∧
           CallExitH prog gp fp vp pre r raddr 8 ((ptrBytes kh ah).toArray ++ u64Bytes sz) [kh]
             (fun allocs => allocs[kh]? =
               some ⟨allocData zeroed sz.toNat, ah, 8, .Heap, true, ()⟩)
@@ -99,7 +100,8 @@ theorem allocImplRuntime_summary (o : Oracle) (prog : Program)
     minirust_call_h (allocZeroedCall_summary o prog gp fp vp ns.AllocZeroed hZ pZ sz hsz hsz')
       entering 2
   all_goals
-    obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+    obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+    minirust_fresh hfr
     simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [NonNullNew.NonNull_new]
     minirust_call (nonNullNew_summary o prog gp fp vp ns.NonNullNew hN pN kh ah (by omega)
@@ -112,7 +114,7 @@ theorem allocImplRuntime_summary (o : Oracle) (prog : Program)
       List.nil_append] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
-    refine ⟨kh, ah, by omega, ⟨ha0, ha1, ha2⟩, ?_⟩
+    refine ⟨kh, ah, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
     unfold CallExitH
     refine ⟨_, _, _, ?_, ?_, rfl⟩
     · minirust_call_junk hcj

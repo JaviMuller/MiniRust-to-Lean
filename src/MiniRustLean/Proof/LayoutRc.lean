@@ -50,6 +50,16 @@ structure RcCfg where
   nextOff : Nat
   prevOff : Option Nat
 
+/-- The bytes of an `RcInner<RefCell<T>>`: the strong and weak counts, the borrow flag, the
+payload's bytes `pl`. -/
+def rcBytes (s : RcState) (pl : List (AbstractByte BasicProvenance)) :
+    List (AbstractByte BasicProvenance) :=
+  (u64Bytes s.strong).toList ++ ((u64Bytes s.weak).toList ++ (i64Bytes s.flag ++ pl))
+
+@[minirust_simps, minirust_length] theorem rcBytes_length (s : RcState) (pl : List (AbstractByte BasicProvenance)) :
+    (rcBytes s pl).length = pl.length + 24 := by
+  simp [rcBytes, u64Bytes_size, i64Bytes_length]; omega
+
 /-- The 40 bytes of an `RcInner<RefCell<Node>>` node of `rc.rs` (`Node { val: i64, next:
 Option<Rc<RefCell<Node>>> }`), as `Rc::new` writes them: the strong and weak counts, the borrow
 flag, the value, the `next` link. -/
@@ -58,9 +68,13 @@ def rcNodeBytes (s : RcState) (v : Int) (nx : Option (Nat × Int)) :
   (u64Bytes s.strong).toList ++ (u64Bytes s.weak).toList ++ i64Bytes s.flag ++ i64Bytes v ++
     optPtrBytes nx
 
-theorem rcNodeBytes_length (s : RcState) (v : Int) (nx : Option (Nat × Int)) :
+@[minirust_simps, minirust_length] theorem rcNodeBytes_length (s : RcState) (v : Int) (nx : Option (Nat × Int)) :
     (rcNodeBytes s v nx).length = 40 := by
   simp [rcNodeBytes, u64Bytes_size, i64Bytes_length, optPtrBytes_length]
+
+theorem rcNodeBytes_eq (s : RcState) (v : Int) (nx : Option (Nat × Int)) :
+    rcNodeBytes s v nx = rcBytes s (i64Bytes v ++ optPtrBytes nx) := by
+  simp only [rcNodeBytes, rcBytes, List.append_assoc]
 
 /-- A non-negative `i64` below `2^63` (a borrow flag, a count) has the bytes of the same `u64`. -/
 theorem i64Bytes_of_nonneg {v : Int} (h0 : 0 ≤ v) (h1 : v < 18446744073709551616) :
@@ -367,7 +381,7 @@ circular chain of `cap` nodes: the `len` nodes from `active` hold the list, the 
 def RcRingL {α : Type} (c : RcCfg) (r : Rep α) (size activeOff inactiveOff lenOff capOff : Nat)
     (cap : Nat) (a : List Allocation) (ns : List (Nat × Int)) (xs : List α) (ids : List Nat)
     (bs : Bytes) : Prop :=
-  ∃ ys, bs.length = size ∧ ns.length = cap ∧ xs.length + ys.length = cap ∧
+  ∃ ys, bs.length = size ∧ cap < 18446744073709551616 ∧ ns.length = cap ∧ xs.length + ys.length = cap ∧
     at8 bs activeOff = optPtrBytes ns.head? ∧
     at8 bs inactiveOff = optPtrBytes ns[xs.length % cap]? ∧
     at8 bs lenOff = (u64Bytes xs.length).toList ∧ at8 bs capOff = (u64Bytes cap).toList ∧
@@ -474,9 +488,9 @@ theorem rcSentinelL_good (hr : r.Good) (size headOff lastOff : Nat) (at_ : List 
 
 theorem rcRingL_good (hr : r.Good) (size activeOff inactiveOff lenOff capOff cap : Nat) :
     GoodL (RcRingL c r size activeOff inactiveOff lenOff capOff cap) where
-  local_ _ _ _ _ _ _ hf := fun ⟨ys, h1, h2, h3, h4, h5, h6, h7, h8⟩ =>
-    ⟨ys, h1, h2, h3, h4, h5, h6, h7, h8.local_ hr hf⟩
-  bound _ _ _ _ _ := fun ⟨_, _, _, _, _, _, _, _, h8⟩ => h8.bound hr
+  local_ _ _ _ _ _ _ hf := fun ⟨ys, h0, h1, h2, h3, h4, h5, h6, h7, h8⟩ =>
+    ⟨ys, h0, h1, h2, h3, h4, h5, h6, h7, h8.local_ hr hf⟩
+  bound _ _ _ _ _ := fun ⟨_, _, _, _, _, _, _, _, _, h8⟩ => h8.bound hr
 
 theorem rcCursorL_good
     {hdr : List Nat → List Allocation → List (Nat × Int) → List α → List Nat → Bytes → Prop}

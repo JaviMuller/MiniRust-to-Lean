@@ -54,7 +54,8 @@ theorem globalAllocate_summary (o : Oracle) (prog : Program)
       x0 % 8 = 0 → 0 < x0 → x0 + 16 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
       x2 % 8 = 0 → 0 < x2 → x2 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616 ∧
+            Fresh pre ah sz) ∧
           CallExitH prog gp fp vp pre r raddr 8 ((ptrBytes kh ah).toArray ++ u64Bytes sz) [kh]
             (fun allocs => allocs[kh]? =
               some ⟨Array.replicate sz.toNat .Uninit, ah, 8, .Heap, true, ()⟩)
@@ -83,13 +84,14 @@ theorem globalAllocate_summary (o : Oracle) (prog : Program)
   minirust_steps_to [AllocImplRuntime.Global_alloc_impl_runtime]
   minirust_call_h (allocImplRuntime_summary o prog gp fp vp ns.AllocImplRuntime hA pA false sz hsz
     hsz') entering 3
-  obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [allocData, Bool.false_eq_true, ↓reduceIte] at hpost
   simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append,
     List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
@@ -129,7 +131,8 @@ theorem globalAllocateZ_summary (o : Oracle) (prog : Program)
       x0 % 8 = 0 → 0 < x0 → x0 + 16 < 18446744073709551616 →
       x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
       x2 % 8 = 0 → 0 < x2 → x2 + 16 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (ah % 8 = 0 ∧ 0 < ah ∧ ah + sz < 18446744073709551616 ∧
+            Fresh pre ah sz) ∧
           CallExitH prog gp fp vp pre r raddr 8 ((ptrBytes kh ah).toArray ++ u64Bytes sz) [kh]
             (fun allocs => allocs[kh]? =
               some ⟨(List.replicate sz.toNat (AbstractByte.Init 0 none)).toArray, ah, 8, .Heap, true, ()⟩)
@@ -158,13 +161,14 @@ theorem globalAllocateZ_summary (o : Oracle) (prog : Program)
   minirust_steps_to [AllocImplRuntime.Global_alloc_impl_runtime]
   minirust_call_h (allocImplRuntime_summary o prog gp fp vp ns.AllocImplRuntime hA pA true sz hsz
     hsz') entering 3
-  obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
   simp only [allocData, ↓reduceIte] at hpost
   simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append,
     List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2⟩, ?hx⟩
+  refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
   case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩

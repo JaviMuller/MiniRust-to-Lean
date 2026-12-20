@@ -193,7 +193,8 @@ theorem realloc_summary (o : Oracle) (prog : Program)
       x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
       x3 % 8 = 0 → 0 < x3 → x3 + 8 < 18446744073709551616 →
       x4 % 8 = 0 → 0 < x4 → x4 + 8 < 18446744073709551616 →
-      Reaches o (fun m => ∃ (an : Int), (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616) ∧
+      Reaches o (fun m => ∃ (an : Int), (an % 8 = 0 ∧ 0 < an ∧ an + nsz < 18446744073709551616 ∧
+            Fresh pre an nsz) ∧
           CallExitH prog gp fp vp (pre.set kh ⟨d.toArray, ah, 8, .Heap, false, ()⟩) r raddr 8
             (ptrBytes (k + 5) an).toArray [k + 5]
             (fun allocs => allocs[k + 5]? = some
@@ -223,6 +224,7 @@ theorem realloc_summary (o : Oracle) (prog : Program)
     List.replicate_zero] at ⊢
   -- `Allocate`, then the loop's bound and counter: at the loop head, nothing copied
   iterate 8 minirust_step
+  have hfr : Fresh pre a_c_1 nsz := Fresh.of_noOverlap (by assumption) (by omega)
   -- the copy loop (`ReallocInv`, variant: the bytes left), then the exit
   refine Reaches.cycleEx (ReallocInv prog gp fp vp ns pre kh ah d nsz x0 x1 x2 x3 x4 a_c_1 a_c_3 a_c_8
     cf callers nb ub r raddr out) (fun j => d.length - j) ?_ (by minirust_inv_depth ReallocInv)
@@ -237,7 +239,7 @@ theorem realloc_summary (o : Oracle) (prog : Program)
       exact (realloc_loop_exit o prog gp fp vp ns hb' hp' kh ah d nsz hd0 hdn hn pre x0 x1 x2 x3 x4
         a_c_1 a_c_3 a_c_8 cf callers nb ub r raddr out hslot hrk hr h0 hK hh0 hh1 hh2 (by omega)
         (by omega) (by omega) _ hm).mono
-        (fun _ h => .inr ⟨a_c_1, ⟨by omega, by omega, by omega⟩, h⟩) (fun _ _ h => h)
+        (fun _ h => .inr ⟨a_c_1, ⟨by omega, by omega, by omega, hfr⟩, h⟩) (fun _ _ h => h)
   · exact ⟨_, _, Nat.zero_le _, rfl⟩
 
 end MiniRust.Library

@@ -38,12 +38,6 @@ by the kernel: it fails if any body differs.
 namespace MiniRust
 open Lean Elab Command Meta
 
-/-- Program `prog` has the function `f` under the name `n`: the lookup a call makes
-(`Machine::fn_from_ptr`, after the pointer's name is found with `FnAt`). A summary that
-executes a call of `n` takes this as a hypothesis instead of naming the program. -/
-def FnIn (prog : Program) (n : FnName) (f : Function) : Prop :=
-  prog.functions.get? n = some f
-
 /-- The names a function body refers to, in the order of their first occurrence in `e`
 (pre-order): applications of `FnName.mk`, `GlobalName.mk`, `VTableName.mk` to a literal. -/
 partial def collectNames (e : Expr) (acc : Array Expr := #[]) : Array Expr :=
@@ -149,6 +143,32 @@ def litOf (n : Name) : CommandElabM Literal := do
     | some k => pure (.natVal k)
     | none => throwError "{n} is not a literal"
 
+/-- The directory of the source file that declares `n`: the current file's for a declaration of this
+module; for an imported module, its file in the source search path (`LEAN_SRC_PATH`) or, when the
+build does not set that, in the package its `.olean` lies in (`<package>/.lake/build/lib/lean/…`):
+under the package's root or one of its top directories (a library's `srcDir`). -/
+def declSourceDir (n : Name) : CommandElabM System.FilePath := do
+  let some idx := (← getEnv).getModuleIdxFor? n
+    | return (System.FilePath.mk (← getFileName)).parent.getD "."
+  let mod := (← getEnv).header.moduleNames[idx.toNat]!
+  if let some f ← (← getSrcSearchPath).findWithExt "lean" mod then return f.parent.getD "."
+  let olean ← findOLean mod
+  let mut dir := olean.parent
+  while dir.isSome && (dir.bind (·.fileName)) != some ".lake" do dir := dir.bind (·.parent)
+  let some pkg := dir.bind (·.parent) | throwError "no source file of module {mod}"
+  let subdirs ← (← pkg.readDir).filterMapM fun e => do
+    pure (if ← e.path.isDir then some e.path else none)
+  for d in #[pkg] ++ subdirs do
+    let f := modToFilePath d mod "lean"
+    if ← f.pathExists then return f.parent.getD "."
+  throwError "no source file of module {mod} in {pkg}"
+
+/-- The file of the dump bundle `X` was taken from (`X.sourcePath`, relative to the file that
+declares `X`). -/
+def bundleDump (X : Name) : CommandElabM System.FilePath := do
+  let .strVal src ← litOf (X ++ `sourcePath) | throwError "{X}.sourcePath"
+  IO.FS.realPath ((← declSourceDir (X ++ `sourcePath)) / src)
+
 /-- The value of a definition that is a list literal of strings. -/
 def stringsOf (n : Name) : CommandElabM (List String) := do
   let some v := (← getEnv).find? n >>= (·.value?) | throwError "missing {n}"
@@ -172,13 +192,13 @@ def numberedBody (f : Function) : Expr × Array Nat :=
   (e, (ns.filter (nameKind · == "f")).map nameId)
 
 /-- The root, in program `prog` (Rust names `rustNames`), of bundle `X` taken from another dump
-`src` (root `r₀` there): the function with the same Rust name. Its closure is checked against
+`src` (a full path; root `r₀` there): the function with the same Rust name. Its closure is checked against
 the one in `src`, body by body up to names, so that a mismatch fails here rather than when a
 program is matched (`minirust_library_in`, where the kernel checks every body). -/
-def foreignRoot (X : Name) (src : String) (r₀ : Nat) (prog : Program)
-    (rustNames : List (Nat × String)) (dir : System.FilePath) : CommandElabM Nat := do
-  let srcProg ← readProgram src
-  let srcNamesPath := dir / ((System.FilePath.mk src).withExtension "names")
+def foreignRoot (X : Name) (src : System.FilePath) (r₀ : Nat) (prog : Program)
+    (rustNames : List (Nat × String)) : CommandElabM Nat := do
+  let srcProg ← readProgram src.toString
+  let srcNamesPath := src.withExtension "names"
   let txt ← IO.FS.readFile srcNamesPath
   let srcNames := (txt.splitOn "\n").filterMap fun l => match l.splitOn "\t" with
     | [n, s] => n.toNat?.map (·, s)
@@ -206,6 +226,19 @@ def foreignRoot (X : Name) (src : String) (r₀ : Nat) (prog : Program)
     todo := todo ++ ca.zip cb
   pure r
 
+/-- The theorem `B.ptrs_of_fns`: `B.Ptrs` from `B.Body`, in a program whose functions all have a
+pointer (`EntrySummary`'s hypothesis): the used bundles' by theirs, `B`'s functions by
+`FnIn.ptr`. `binders`/`args` are the parameters of a generic bundle. -/
+def ptrsOfFnsSrc (Bs : String) (subs : List (Name × String)) (fields : List String)
+    (binders args : String) : String :=
+  s!"/-- Every function of `{Bs}` has a pointer when every function of the program does. -/\n\
+    theorem {Bs}.ptrs_of_fns \{prog : MiniRust.Program} \{fp : MiniRust.Map MiniRust.FnName \
+      (MiniRust.ThinPointer MiniRust.BasicProvenance)} \{ns : {Bs}.Names}{binders}\n    \
+      (hB : {Bs}.Body prog ns{args}) (hfn : ∀ x ∈ prog.functions, ∃ q, MiniRust.FnAt fp x.1 q) :\n    \
+      {Bs}.Ptrs fp ns where\n" ++
+    "\n".intercalate (subs.map (fun (X, short) => s!"  {short} := {X}.ptrs_of_fns hB.{short} hfn") ++
+      fields.map fun f => s!"  {f} := MiniRust.FnIn.ptr hB.{f} hfn")
+
 /-- The command behind `minirust_library`: the bundle `B` of function `root` of the program in
 `path` and of every function it calls (directly or not), except the closures of the bundles it
 `uses` (entered through their roots). -/
@@ -214,6 +247,7 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) (uses : Array Ident) :
   let prog ← readProgram path
   let file := (← getFileName)
   let dir := (System.FilePath.mk file).parent.getD "."
+  let dump ← IO.FS.realPath (dir / path)
   let namesPath := dir / ((System.FilePath.mk path).withExtension "names")
   let rustNames : List (Nat × String) ← do
     if ← namesPath.pathExists then
@@ -227,9 +261,9 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) (uses : Array Ident) :
   for u in uses do
     let X := (← liftCoreM <| realizeGlobalConstNoOverloadWithInfo
       (mkIdent (u.getId ++ `Names))).getPrefix
-    let .strVal src ← litOf (X ++ `sourcePath) | throwError "{X}.sourcePath"
+    let src ← bundleDump X
     let .natVal r₀ ← litOf (X ++ `rootId) | throwError "{X}.rootId"
-    let r ← if src == path then pure r₀ else foreignRoot X src r₀ prog rustNames dir
+    let r ← if src == dump then pure r₀ else foreignRoot X src r₀ prog rustNames
     subs := subs.push (X, X.getString!, r)
   let subOf (k : Nat) : Option (Name × String × Nat) := subs.find? (·.2.2 == k)
   -- the closure, in breadth-first order from the root; each function's names in order
@@ -346,6 +380,8 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) (uses : Array Ident) :
     structure {Bs}.Ptrs (fp : MiniRust.Map MiniRust.FnName \
       (MiniRust.ThinPointer MiniRust.BasicProvenance)) (ns : {Bs}.Names) : Prop where\n" ++
     "\n".intercalate (subPtrs ++ ptrFields))
+  runCommandSrc (ptrsOfFnsSrc Bs (subs.toList.map fun (X, short, _) => (X, short))
+    (order.toList.map (fieldOf[·]!)) "" "")
   logInfo m!"minirust_library {Bs}: function {root} of {path} and the {order.size - 1} \
     functions it calls{if subs.isEmpty then "" else s!" besides {subs.toList.map (·.2.1)}"}; \
     fields: {", ".intercalate (order.toList.map (fieldOf[·]!))}"
@@ -353,10 +389,11 @@ def elabLibrary (id : Ident) (path : String) (root : Nat) (uses : Array Ident) :
 /-- `minirust_library B from "file.json" fn N [uses A₁, …]`: the bundle `B` of function `N` and
 the functions it calls (from the dump, with the Rust names from `file.names`, written by
 `minimize` with `MINIMIZE_FN_NAMES`): `B.Names`, one template `B.<name> : B.Names → Function`
-per function, `B.Body prog ns` (every body is in `prog` under its name) and `B.Ptrs fp ns`
-(every function has a pointer). A bundle `Aᵢ` it uses is entered through its root only (in
-this dump, or, for a bundle of another dump, the function with the same Rust name, its closure
-checked body by body against that dump's): its closure is not copied, `B.Names`, `B.Body`, `B.Ptrs` have a field
+per function, `B.Body prog ns` (every body is in `prog` under its name) `B.Ptrs fp ns`
+(every function has a pointer) and `B.ptrs_of_fns` (it holds in a program whose functions all
+have one). Dump paths are relative to the file they are written in. A bundle `Aᵢ` it uses is
+entered through its root only (in this dump, or, for a bundle of another dump, the function with
+the same Rust name, its closure checked body by body against that dump's): its closure is not copied, `B.Names`, `B.Body`, `B.Ptrs` have a field
 `Aᵢ` holding `Aᵢ`'s, so that `B`'s summaries apply `Aᵢ`'s. -/
 syntax "minirust_library " ident " from " str " fn " num (" uses " ident,+)? : command
 
@@ -488,6 +525,10 @@ constant `B.cᵢ`). A used bundle's parameter stays a parameter even when `B`'s 
 it (two payload types of the same size), so that `B` is as generic as what it uses. A used plain
 bundle (`minirust_library`) is found by its root's id in the same dump, or by its Rust name in
 another one (its closure checked against that dump's, as `minirust_library` does).
+
+`leaving L₁, …` (functions of instance 0's dump): `Lᵢ` gets a field of `B.Names` but no template, and
+its closure is not entered: code the summary never runs whose shape depends on the payload (the
+drop glue of `T` in the unwind blocks of a constructor). `B.Body` and `B.Ptrs` say nothing of it.
 
 ```lean
 minirust_generic_library_in prog from "prog.json" fn k is RcStrongG
@@ -738,6 +779,7 @@ partial def genericInst (B : Name) (prog : Program) (k : Nat) (progName? : Optio
   let .natVal m ← litOf (B ++ `numParams) | throwError "{B}.numParams"
   let .strVal rootField ← litOf (B ++ `rootField) | throwError "{B}.rootField"
   let subs ← stringsOf (B ++ `subs)
+  let leaves ← stringsOf (B ++ `leaves)
   let mut st : MatchSt := { names := ({} : Std.HashMap String Expr).insert rootField (toExpr (⟨k⟩ : FnName)) }
   let mut todo : Array String := #[rootField]
   let mut done : Std.HashSet String := {}
@@ -760,7 +802,7 @@ partial def genericInst (B : Name) (prog : Program) (k : Nat) (progName? : Optio
       | some ((), st') => st := st'
       | none => return none
     for (key, e) in st.names.toList do
-      if !key.startsWith "@" && nameKind e == "f" && !done.contains key then
+      if !key.startsWith "@" && nameKind e == "f" && !done.contains key && !leaves.contains key then
         todo := todo.push key
   -- the used bundles, and the parameters their arguments determine
   let mut subVals : Std.HashMap String (Expr × Option Expr) := {}
@@ -809,7 +851,7 @@ partial def genericInst (B : Name) (prog : Program) (k : Nat) (progName? : Optio
 
 /-- The command behind `minirust_generic_library`. -/
 def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × Option String))
-    (usesIds : Array Ident) : CommandElabM Unit := do
+    (usesIds : Array Ident) (leaves : Array Nat) : CommandElabM Unit := do
   let prog ← readProgram path
   let roots := instances.map (·.1)
   let progs ← instances.mapM fun (_, p?) => match p? with
@@ -817,6 +859,7 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
     | none => pure prog
   let file := (← getFileName)
   let dir := (System.FilePath.mk file).parent.getD "."
+  let dump ← IO.FS.realPath (dir / path)
   let namesPath := dir / ((System.FilePath.mk path).withExtension "names")
   let rustNames : List (Nat × String) ← do
     if ← namesPath.pathExists then
@@ -837,9 +880,9 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
   for h : si in [0:subs.size] do
     let (X, _, gen) := subs[si]
     unless gen do
-      let .strVal src ← litOf (X ++ `sourcePath) | throwError "{X}.sourcePath"
+      let src ← bundleDump X
       let .natVal r₀ ← litOf (X ++ `rootId) | throwError "{X}.rootId"
-      let r ← if src == path then pure r₀ else foreignRoot X src r₀ prog rustNames dir
+      let r ← if src == dump then pure r₀ else foreignRoot X src r₀ prog rustNames
       stopOf := stopOf.insert r si
   if subs.any (·.2.2) then
     let mut order : Array Nat := #[root]
@@ -849,7 +892,8 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
       i := i + 1
       let some f := prog.functions.get? ⟨k⟩ | throwError "no function {k}"
       for e in collectNames (toExpr f) do
-        if nameKind e != "f" || order.contains (nameId e) || stopOf.contains (nameId e) then continue
+        if nameKind e != "f" || order.contains (nameId e) || stopOf.contains (nameId e)
+          || leaves.contains (nameId e) then continue
         let mut hit := false
         for h : si in [0:subs.size] do
           let (X, _, gen) := subs[si]
@@ -858,7 +902,7 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
             hit := true
             break
         unless hit do order := order.push (nameId e)
-  let stops := stopOf.toArray.map (·.1)
+  let stops := stopOf.toArray.map (·.1) ++ leaves
   let (fns, others, gp0, maps) ← liftTermElabM <| genericClosure progs roots stops
   let mut gp := gp0
   -- the arguments of the used generic bundles, in `B`'s parameters
@@ -894,14 +938,14 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
   -- field names
   let mut used : Std.HashSet String := Std.HashSet.ofList (subs.toList.map (·.2.1))
   let mut fieldOf : Std.HashMap Nat String := {}
-  for g in fns do
-    let base := rustIdent ((rustNames.lookup g.id).getD s!"fn_{g.id}")
-    let nm := if used.contains base then s!"{base}_{g.id}" else base
+  for k in fns.map (·.id) ++ leaves do
+    let base := rustIdent ((rustNames.lookup k).getD s!"fn_{k}")
+    let nm := if used.contains base then s!"{base}_{k}" else base
     used := used.insert nm
-    fieldOf := fieldOf.insert g.id nm
+    fieldOf := fieldOf.insert k nm
   let subFields := subs.toList.map fun (X, short, _) => s!"  {short} : {X}.Names"
-  let fnFields := fns.toList.map fun g =>
-    s!"  /-- `{(rustNames.lookup g.id).getD s!"fn {g.id}"}` -/\n  {fieldOf[g.id]!} : MiniRust.FnName"
+  let fnFields := (fns.map (·.id) ++ leaves).toList.map fun k =>
+    s!"  /-- `{(rustNames.lookup k).getD s!"fn {k}"}` -/\n  {fieldOf[k]!} : MiniRust.FnName"
   let otherFields := others.toList.map fun e =>
     let t := if nameKind e == "g" then "MiniRust.GlobalName" else "MiniRust.VTableName"
     s!"  {nameKind e}{nameId e} : {t}"
@@ -964,6 +1008,7 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
   addDef (B ++ `roots) (toTypeExpr (List Nat)) (toExpr roots.toList)
   addDef (B ++ `numParams) (mkConst ``Nat) (toExpr m)
   addDef (B ++ `subs) (toTypeExpr (List String)) (toExpr (subs.toList.map (·.2.1)))
+  addDef (B ++ `leaves) (toTypeExpr (List String)) (toExpr (leaves.toList.map (fieldOf[·]!)))
   for (X, short, _) in subs do
     addDef (B ++ Name.mkSimple s!"sub_{short}_bundle") (mkConst ``String) (toExpr X.toString)
     addDef (B ++ Name.mkSimple s!"sub_{short}_args") (toTypeExpr (List String))
@@ -992,6 +1037,9 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
     structure {Bs}.Ptrs (fp : MiniRust.Map MiniRust.FnName \
       (MiniRust.ThinPointer MiniRust.BasicProvenance)) (ns : {Bs}.Names) : Prop where\n" ++
     "\n".intercalate (subPtrs ++ ptrFields))
+  let implicits := String.join ((pNames.zip tyStrs.toList).map fun (p, t) => s!" \{{p} : {t}}")
+  runCommandSrc (ptrsOfFnsSrc Bs (subs.toList.map fun (X, short, _) => (X, short))
+    (fns.toList.map (fieldOf[·.id]!)) implicits args)
   let shown ← liftTermElabM <| (Array.range m).mapM fun i => do
     let vs ← gp.vals[i]!.mapM fun v => do pure (m!"{← ppExpr v}")
     pure m!"\n  p{i} : {← ppExpr gp.types[i]!} := {MessageData.joinSep vs.toList " | "}"
@@ -1004,18 +1052,20 @@ def elabGenericLibrary (id : Ident) (path : String) (instances : Array (Nat × O
 /-- An instance: a function of the bundle's dump, or (`k in "other.json"`) of another one. -/
 syntax genericInstance := num (" in " str)?
 
-/-- `minirust_generic_library B from "file.json" fn N [also M₁, …] [uses A₁, …]`: see the module
-documentation. -/
+/-- `minirust_generic_library B from "file.json" fn N [also M₁, …] [uses A₁, …] [leaving L₁, …]`:
+see the module documentation. -/
 syntax "minirust_generic_library " ident " from " str " fn " num (" also " genericInstance,+)?
-  (" uses " ident,+)? : command
+  (" uses " ident,+)? (" leaving " num,+)? : command
 
 elab_rules : command
-  | `(minirust_generic_library $id from $path fn $k $[also $ks,*]? $[uses $us,*]?) => do
+  | `(minirust_generic_library $id from $path fn $k $[also $ks,*]? $[uses $us,*]?
+      $[leaving $ls,*]?) => do
     let insts ← ((ks.map (·.getElems)).getD #[]).mapM fun i => match i with
       | `(genericInstance| $n:num in $p:str) => pure (n.getNat, some p.getString)
       | `(genericInstance| $n:num) => pure (n.getNat, none)
       | _ => throwUnsupportedSyntax
-    elabGenericLibrary id path.getString (#[(k.getNat, none)] ++ insts) ((us.map (·.getElems)).getD #[])
+    elabGenericLibrary id path.getString (#[(k.getNat, none)] ++ insts)
+      ((us.map (·.getElems)).getD #[]) ((ls.map (·.getElems.map (·.getNat))).getD #[])
 
 /-- The command behind `minirust_generic_library_in`. -/
 def elabGenericLibraryIn (progId : Ident) (path : String) (k? : Option Nat) (bId : Ident) :

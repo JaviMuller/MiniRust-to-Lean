@@ -17,7 +17,7 @@ missing lemma belongs here (`minirust.collectSimp` on that proof shows it).
 
 namespace MiniRust
 
-attribute [minirust_simps] u64Bytes_toList_length u64Bytes_size
+attribute [minirust_simps] u64Bytes_toList_length u64Bytes_size Array.size_append
 
 attribute [minirust_simps]
   -- order/arithmetic normalisers used by factorial_spec (harvest of 2026-12-01)
@@ -65,7 +65,7 @@ attribute [minirust_simps]
   Nat.add_left_cancel_iff List.getElem_append_right Int.zero_mul List.all_nil List.foldlM_nil
   Ty.encode.eq_4 List.range_one List.set_append_right Nat.zero_mod Array.replicate_one
   Int.max_add_right List.replicate_zero Nat.add_sub_cancel_left Nat.le_add_right Nat.add_lt_add_iff_right
-  Ty.encode.eq_1 check_abi_compatibility.eq_4 Int.natCast_add Int.natCast_ediv Int.natCast_mul
+  Ty.encode.eq_1 Int.natCast_add Int.natCast_ediv Int.natCast_mul
   Nat.lt_add_left_iff_pos Nat.zero_lt_succ Array.foldl_push' Array.size_push List.find?
   Bool.and_true Nat.add_lt_add_iff_left Std.le_refl Int.dvd_refl Int.emod_emod_of_dvd
   List.foldl_append List.zipIdx_cons List.zipIdx_nil List.zip_cons_cons Ty.decode.eq_1
@@ -74,7 +74,7 @@ attribute [minirust_simps]
   Array.getElem_setIfInBounds_ne Array.size_setIfInBounds Bool.and_false Bool.true_and List.any_cons
   List.any_nil List.any_toArray' List.cons_ne_self MachineM.catchK_error MachineM.catchK_ite
   MachineM.catchK_ok Nat.left_eq_add Nat.lt_add_right_iff_pos Ordering.then_eq String.empty_append
-  ThinPointer.mk.injEq Ty.beq.eq_4 Ty.decode.eq_4 check_abi_compatibility.eq_1 Int.compare_eq_lt
+  ThinPointer.mk.injEq Ty.beq.eq_4 check_abi_compatibility.eq_1 Int.compare_eq_lt
   Int.toNat_one Int.zero_emod List.attach_cons List.foldlM_cons Nat.zero_shiftRight
   Option.getD_none false_implies Bool.false_or Bool.or_false Bool.or_true
   Int.compare_eq_gt Int.sub_zero List.any_append Nat.div_self Nat.one_mod

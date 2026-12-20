@@ -134,7 +134,7 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln : MiniRust.
     (impl prog).Total (obj l) ok := by
   have hm := list_fits l hl
   refine total_of_summary_unit_slices (impl prog) (obj l) ok (es := arg l) (info := _)
-    ⟨hF, rfl, rfl, rfl, ?_, .cons (boxTreeArg_localOk hlay hinh) .nil, ?_, ?_, rfl, rfl, rfl⟩
+    (EntrySetup.shared ⟨hF, rfl, rfl, rfl, ?_, .cons (boxTreeArg_localOk hlay hinh) .nil, ?_, ?_, rfl, rfl, rfl⟩)
     (by show ("()" : String).startsWith "&" = false; decide +kernel) rfl rfl
     (hsum.mono ?_)
   · intro k p v e t hp hv he ht
@@ -206,7 +206,7 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln la : MiniRu
     (impl prog).Total (obj (v :: vs), a) ok := by
   have hm := list_fits (v :: vs) hl
   refine total_of_summary_unit_slices (impl prog) (obj (v :: vs), a) ok (es := arg v vs a) (info := _)
-    ⟨hF, rfl, rfl, rfl, ?_, .cons (nodeArg_localOk (by decide) hlay hinh) (.cons ?_ .nil), ?_, ?_, rfl, rfl, rfl⟩
+    (EntrySetup.shared ⟨hF, rfl, rfl, rfl, ?_, .cons (nodeArg_localOk (by decide) hlay hinh) (.cons ?_ .nil), ?_, ?_, rfl, rfl, rfl⟩)
     (by show ("()" : String).startsWith "&" = false; decide +kernel) rfl rfl (hsum.mono ?_)
   · intro k p x e t hp hv he ht
     match k with

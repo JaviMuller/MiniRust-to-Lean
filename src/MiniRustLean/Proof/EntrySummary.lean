@@ -19,30 +19,6 @@ store of one integer into a cell holding integers (`store_intsAt`, `IntsAt.set`:
 `ys.set i y`).
 -/
 
-namespace MiniRust.Simprocs
-open Lean Meta
-
-/-- `Int.land' a b` of two non-negative integer literals (`MiniRust.Int.land'_of_nonneg`): the
-`&` of two `bool`s transmuted to `u8` (`a == b && c == d` lowered by `minimize`), which
-`reduceIntLandMask` (`Proof/Unfold.lean`) leaves alone when both operands are literals.
-Next proof-layer batch: move to `Proof/Unfold.lean`. -/
-simproc [minirust_unfold] reduceIntLandLit (Int.land' _ _) := fun e => do
-  unless e.isAppOfArity ``Int.land' 2 do return .continue
-  let x := e.appFn!.appArg!
-  let n := e.appArg!
-  let some xv := x.int? | return .continue
-  let some nv := n.int? | return .continue
-  if xv < 0 || nv < 0 then return .continue
-  let h1 ← mkDecideProof (← mkAppM ``LE.le #[mkIntLit 0, x])
-  let h2 ← mkDecideProof (← mkAppM ``LE.le #[mkIntLit 0, n])
-  let r := mkIntLit ((xv.toNat &&& nv.toNat : Nat) : Int)
-  let land ← mkAppM ``HAnd.hAnd #[← mkAppM ``Int.toNat #[x], ← mkAppM ``Int.toNat #[n]]
-  let hr ← mkDecideProof (← mkEq (← mkAppOptM ``Nat.cast #[mkConst ``Int, none, land]) r)
-  return .done { expr := r, proof? := some (← mkEqTrans
-    (mkAppN (mkConst ``MiniRust.Int.land'_of_nonneg) #[x, n, h1, h2]) hr) }
-
-end MiniRust.Simprocs
-
 namespace MiniRust
 namespace Entry
 
@@ -105,7 +81,7 @@ def EntrySummary (prog : Program) (fe : Function) (rty : Ty) (lts : List (LocalN
     (callers : List (StackFrame BasicMemory)) (out : String) (c : Nat) (addrs : List Int)
     (raddr : Int) (laddrs : List Int) (nb : BbName) (ub : Option BbName),
     (∀ x ∈ prog.functions, ∃ q, FnAt fp x.1 q) → GlobalsAt prog gp pre →
-    List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+    CellsFit img.cells addrs →
     AddrFit (cellSize rty) (cellAlign rty) raddr →
     List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) laddrs →
     Reaches o
@@ -147,26 +123,6 @@ theorem EntrySummary.mono {prog : Program} {fe : Function} {rty : Ty} {lts : Lis
     (fun _ ⟨v, bs, cells, junk, acc', out', c', hq, r⟩ => ⟨v, bs, cells, junk, acc', out', c', hp _ _ _ hq, r⟩)
     (fun _ _ h => h)
 
-/-- A function of the program has a pointer when every function does (`EntrySummary`'s
-hypothesis): what a bundle's `Ptrs fp ns` needs, field by field, from `Body prog ns`. -/
-theorem FnIn.ptr {prog : Program} {fp : Map FnName (ThinPointer BasicProvenance)} {n : FnName}
-    {f : Function} (h : FnIn prog n f) (hfn : ∀ x ∈ prog.functions, ∃ q, FnAt fp x.1 q) :
-    ∃ q, FnAt fp n q := by
-  have mem : ∀ (l : List (FnName × Function)), List.lookup n l = some f → (n, f) ∈ l := by
-    intro l
-    induction l with
-    | nil => intro h; cases h
-    | cons x l ih =>
-      intro h
-      rcases x with ⟨m, g⟩
-      by_cases hm : n = m
-      · subst hm
-        simp only [List.lookup, beq_self_eq_true, Option.some.injEq] at h
-        subst h; exact List.mem_cons_self ..
-      · simp only [List.lookup, show (n == m) = false from beq_eq_false_iff_ne.mpr hm] at h
-        exact List.mem_cons_of_mem _ (ih h)
-  exact hfn _ (mem _ h)
-
 /-- **The machine `Entry.call` returns in**, after the call `r` of an entry function whose summary
 is `EntrySummary … post`: the start function's frame only; after the allocations `init` made,
 the cells (`post r.1 v cells`, at the addresses `addrs` that `r.1` points to), then the return
@@ -199,7 +155,7 @@ def EntrySummaryH (prog : Program) (fe : Function) (rty : Ty) (lts : List (Local
     (callers : List (StackFrame BasicMemory)) (out : String) (c : Nat) (addrs : List Int)
     (raddr : Int) (laddrs : List Int) (nb : BbName) (ub : Option BbName),
     (∀ x ∈ prog.functions, ∃ q, FnAt fp x.1 q) → GlobalsAt prog gp pre →
-    List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+    CellsFit img.cells addrs →
     AddrFit (cellSize rty) (cellAlign rty) raddr →
     List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) laddrs →
     Reaches o
@@ -310,12 +266,12 @@ theorem entry_spec_summaryH (prog : Program) (params : Memory.Params BasicMemory
     (hal : ∀ ps, (img.args ps).length = lts.length)
     (hc₁ : ∀ gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ addrs : List Int, addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame fs p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
     (hc₂ : ∀ gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
@@ -391,12 +347,12 @@ theorem entry_spec_summary (prog : Program) (params : Memory.Params BasicMemory)
     (hal : ∀ ps, (img.args ps).length = lts.length)
     (hc₁ : ∀ gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ addrs : List Int, addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame fs p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs)))
     (hc₂ : ∀ gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
@@ -450,12 +406,12 @@ structure ImageOk (prog : Program) (rty : Ty) (lts : List (LocalName × Ty)) (im
   args : ∀ ps, (img.args ps).length = lts.length
   contents : ∀ fs gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ addrs : List Int, addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       ValuesOk (soloMachine prog gp fp vp (allocs ++ cellAllocs img.cells addrs) acc [startFrame fs p] ""
         (c + img.cells.length)) img.cells (img.contents (cellPtrs allocs.length addrs))
   stores : ∀ fs gp fp vp allocs acc p c, InitAt prog gp fp allocs fs →
       ∀ (addrs : List Int) (ra : Int) (addrs' : List Int), addrs.length = img.cells.length →
-      List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) img.cells addrs →
+      CellsFit img.cells addrs →
       AddrFit (cellSize rty) (cellAlign rty) ra →
       List.Forall₂ (fun c a => AddrFit (cellSize c.1) (cellAlign c.1) a) (localCells rty lts) addrs' →
       let P := placedCells allocs.length img.cells addrs (img.contents (cellPtrs allocs.length addrs))
@@ -581,18 +537,6 @@ theorem AddrFit.bounds {size align : Nat} {a : Int} (h : AddrFit size align a) :
   have := hb.2
   simp only [T, x86_64, Size.bits] at this
   exact this
-
-/-- A `CallExit` whose return place holds other bytes `bs'` equal to `bs`: so that a summary's
-proof can let `CallExit`'s machine fix the bytes (`refine CallExit.of_bytes ?_ ?_`, then the
-machine by `rfl`), and prove the equality afterwards (by `omega` on each byte, when the stored
-integer is a different expression of the same value). -/
-theorem CallExit.of_bytes {prog : Program} {gp : Map GlobalName (ThinPointer BasicProvenance)}
-    {fp : Map FnName (ThinPointer BasicProvenance)} {vp : Map VTableName (ThinPointer BasicProvenance)}
-    {pre : List Allocation} {r : Nat} {raddr : Int} {align : Nat} {cf : StackFrame BasicMemory}
-    {callers : List (StackFrame BasicMemory)} {nb : BbName} {out : String} {m : Machine BasicMemory}
-    {bs bs' : Array (AbstractByte BasicProvenance)}
-    (h : CallExit prog gp fp vp pre r raddr align bs' cf callers nb out m) (e : bs' = bs) :
-    CallExit prog gp fp vp pre r raddr align bs cf callers nb out m := e ▸ h
 
 /-! ## Scalar arguments and results -/
 
@@ -1504,57 +1448,6 @@ theorem mapM_set_ok {α β ε : Type} (f : α → Except ε β) (a : α) (b : β
         | succ i =>
           simp [List.mapM_cons, hx, mapM_set_ok f a b hb l cs' i hl, bind, Except.bind, pure, Except.pure]
 
-/-- Writing `n` bytes of `B` at offset `off` of an array: the positions `off .. off + n` get them,
-the others stay. -/
-theorem foldl_set_range {α : Type} [Inhabited α] (A B : Array α) (off : Nat) :
-    ∀ n, off + n ≤ A.size → n ≤ B.size →
-    ((List.range n).foldl (fun d i => d.set! (off + i) B[i]!) A).size = A.size ∧
-    ∀ j, j < A.size → ((List.range n).foldl (fun d i => d.set! (off + i) B[i]!) A)[j]! =
-      if off ≤ j ∧ j < off + n then B[j - off]! else A[j]!
-  | 0, _, _ => by simp
-  | n + 1, h1, h2 => by
-    obtain ⟨hs, hg⟩ := foldl_set_range A B off n (by omega) (by omega)
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    generalize List.foldl (fun d i => d.set! (off + i) B[i]!) A (List.range n) = F at hs hg ⊢
-    rw [Array.set!_eq_setIfInBounds]
-    refine ⟨by rw [Array.size_setIfInBounds, hs], fun j hj => ?_⟩
-    have hj' : j < F.size := by omega
-    rw [getElem!_pos _ j (by rw [Array.size_setIfInBounds]; exact hj'), Array.getElem_setIfInBounds hj']
-    by_cases hjn : off + n = j
-    · subst hjn; simp
-    · rw [ite_eq_right hjn, ← getElem!_pos _ j hj', hg j hj]
-      by_cases hlt : off ≤ j ∧ j < off + n
-      · rw [ite_eq_left hlt, ite_eq_left (by omega)]
-      · rw [ite_eq_right hlt, ite_eq_right (by omega)]
-
-/-- Writing the bytes `mid'` over the block `mid` (as long) of `pre ++ mid ++ post`. -/
-theorem foldl_set_block {α : Type} [Inhabited α] (pre mid mid' post : List α) (h : mid'.length = mid.length) :
-    (List.range mid'.toArray.size).foldl (fun d i => d.set! (pre.length + i) mid'.toArray[i]!)
-      (pre ++ mid ++ post).toArray = (pre ++ mid' ++ post).toArray := by
-  obtain ⟨hs, hg⟩ := foldl_set_range (pre ++ mid ++ post).toArray mid'.toArray pre.length mid'.toArray.size
-    (by simp only [List.size_toArray, List.length_append, h]; omega) (le_refl _)
-  apply Array.ext
-  · rw [hs]; simp only [List.size_toArray, List.length_append, h]
-  · intro j hj1 hj2
-    have hj : j < (pre ++ mid ++ post).toArray.size := by rw [← hs]; exact hj1
-    have := hg j hj
-    rw [getElem!_pos _ j hj1] at this
-    rw [this]
-    have hm : mid'.toArray.size = mid'.length := List.size_toArray
-    rw [hm]
-    simp only [List.size_toArray, List.length_append] at hj hj2
-    by_cases hb : pre.length ≤ j ∧ j < pre.length + mid'.length
-    · rw [ite_eq_left hb, getElem!_pos _ _ (by rw [hm]; omega)]
-      simp only [List.getElem_toArray]
-      rw [List.getElem_append_left (by simp only [List.length_append, List.size_toArray] at *; omega), List.getElem_append_right (by omega)]
-    · rw [ite_eq_right hb, getElem!_pos _ _ (by simp only [List.size_toArray, List.length_append]; omega)]
-      simp only [List.getElem_toArray]
-      by_cases hlt : j < pre.length
-      · simp only [List.getElem_append, List.length_append, hlt, dite_true,
-          show j < pre.length + mid.length by omega, show j < pre.length + mid'.length by omega]
-      · rw [List.getElem_append_right (by simp only [List.length_append, List.size_toArray] at *; omega), List.getElem_append_right (by simp only [List.length_append, List.size_toArray] at *; omega)]
-        simp only [List.length_append, h]
-
 /-- `Ty.encode` of an array of integers, in terms of the `mapM` of its elements' encodings. -/
 theorem encode_intArray_eq (it : IntType) (ys : List Int) :
     (Ty.Array (.Int it) ys.length).encode (.Tuple (ys.map .Int)) =
@@ -1665,7 +1558,7 @@ theorem store_intsAt (mem : BasicMemory) (k : Nat) (alloc : Allocation) (algn : 
   obtain ⟨-, -, hbl⟩ := decode_intArray henc hsz
   have hcl : cs.length = it.size := encodeInt_length hy
   have hoff : alloc.addr + ((i * it.size : Nat) : Int) - alloc.addr = ((i * it.size : Nat) : Int) := by
-    rw [Int.add_comm, Int.add_sub_cancel]
+    minirust_omega
   have hsize : alloc.data.size = it.size * ys.length := by rw [hdata, List.size_toArray, hbl]
   have hin : i * it.size + it.size ≤ it.size * ys.length := by
     rw [Nat.mul_comm it.size]; exact Nat.le_trans (by rw [← Nat.succ_mul]) (Nat.mul_le_mul_right _ hi)

@@ -16,7 +16,8 @@ has the lemmas that turn both back into the field, and the simp sets that add th
 
 They are scoped, not global: the step `simp` of a proof that does not open them is unchanged.
 The writes (`List.set8`, …) are stated for explicit `rw`: which form applies depends on what the
-caller knows of the list. `signed64_emod_emod` is the `i64` that a store writes back unchanged.
+caller knows of the list. `signed64_emod_emod` (`signed32_emod_emod`) is the `i64` (`i32`) that a
+store writes back unchanged.
 -/
 
 namespace MiniRust
@@ -92,6 +93,12 @@ a machine that stored a decoded `i64` matches a summary's entry machine with `i6
     (if 9223372036854775808 ≤ z % 18446744073709551616 then
       z % 18446744073709551616 - 18446744073709551616 else z % 18446744073709551616) %
         18446744073709551616 = z % 18446744073709551616 := by
+  split <;> omega
+
+/-- `signed64_emod_emod` for `i32`. -/
+@[minirust_simps] theorem signed32_emod_emod (z : Int) :
+    (if 2147483648 ≤ z % 4294967296 then z % 4294967296 - 4294967296 else z % 4294967296) %
+        4294967296 = z % 4294967296 := by
   split <;> omega
 
 namespace Simps.Field

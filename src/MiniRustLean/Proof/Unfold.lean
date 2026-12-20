@@ -16,6 +16,53 @@ namespace MiniRust
 variable {M : Type} [Memory M]
 open Machine
 
+/-! ### `Ty.Tuple` with a field list that is a variable
+
+The executor decodes a tuple and compares two tuples' ABI field by field, which needs the field
+list to be a literal. For a struct whose fields are a parameter (a summary for every payload type,
+`Proof/TypedCopy.lean`) the two functions must stay folded, so that the summary's hypotheses about
+the payload's type rewrite them: their equations for `Ty.Tuple` are given per list constructor. -/
+
+/-- `Ty.decode` of a tuple without sized fields. -/
+theorem Ty.decode_tuple_nil {P : Type} [DecidableEq P] (h : TupleHeadLayout) (u : Option Ty)
+    (bytes : List (AbstractByte P)) :
+    (Ty.Tuple [] h u).decode bytes = (do
+      if u.isSome then specPanic "decode of Type::Tuple with unsized field"
+      let (size, _) := h.head_size_and_align
+      if bytes.length != size then specPanic "decode of Type::Tuple with invalid length"
+      pure (some (.Tuple []))) := by
+  rw [Ty.decode]; rfl
+
+/-- `Ty.decode` of a tuple with a field (`Ty.decode`'s equation, for `::`). -/
+theorem Ty.decode_tuple_cons {P : Type} [DecidableEq P] (p : Offset × Ty) (fs : List (Offset × Ty))
+    (h : TupleHeadLayout) (u : Option Ty) (bytes : List (AbstractByte P)) :
+    (Ty.Tuple (p :: fs) h u).decode bytes = (do
+      if u.isSome then specPanic "decode of Type::Tuple with unsized field"
+      let (size, _) := h.head_size_and_align
+      if bytes.length != size then specPanic "decode of Type::Tuple with invalid length"
+      let vals ← (p :: fs).attach.mapM fun ⟨(offset, ty), _⟩ => do
+        let sz ← ty.expectSize "WF ensures all sized tuple fields are sized"
+        ty.decode (subsliceWithLength bytes offset sz)
+      pure ((vals.mapM id).map .Tuple)) := Ty.decode.eq_4 ..
+
+/-- `check_abi_compatibility` of two tuples, the first without sized fields. -/
+theorem check_abi_tuple_nil (fs : List (Offset × Ty)) (h h' : TupleHeadLayout) (u u' : Option Ty) :
+    check_abi_compatibility (Ty.Tuple [] h u) (Ty.Tuple fs h' u') =
+      (([] : List (Offset × Ty)).length == fs.length &&
+        h.head_size_and_align.1 == h'.head_size_and_align.1 &&
+        h.head_size_and_align.2 == h'.head_size_and_align.2) := by
+  rw [check_abi_compatibility]; simp
+
+/-- `check_abi_compatibility` of two tuples, the first with a field. -/
+theorem check_abi_tuple_cons (p : Offset × Ty) (ps fs : List (Offset × Ty)) (h h' : TupleHeadLayout)
+    (u u' : Option Ty) :
+    check_abi_compatibility (Ty.Tuple (p :: ps) h u) (Ty.Tuple fs h' u') =
+      ((p :: ps).length == fs.length &&
+        ((p :: ps).attach.zip fs).all (fun (⟨(co, cty), _⟩, (eo, ety)) =>
+          co == eo && check_abi_compatibility cty ety) &&
+        h.head_size_and_align.1 == h'.head_size_and_align.1 &&
+        h.head_size_and_align.2 == h'.head_size_and_align.2) := check_abi_compatibility.eq_4 ..
+
 attribute [minirust_unfold]
   -- interpreter loop
   runProgram runSteps
@@ -34,7 +81,8 @@ attribute [minirust_unfold]
   -- (the whole oracle answer becomes a variable, `minirust_gen_picks`), and unfolded it holds the
   -- previous allocation's address, i.e. the previous answer, so the answers nest in each other
   BasicMemory.allocDistr ConcurrentMemory.deallocate BasicMemory.deallocate
-  ConcurrentMemory.store BasicMemory.store ConcurrentMemory.load BasicMemory.load
+  -- `BasicMemory.store` through `BasicMemory.store_eq` (its byte loop as `storeBytes`)
+  ConcurrentMemory.store ConcurrentMemory.load BasicMemory.load
   ConcurrentMemory.deinit ConcurrentMemory.dereferenceable
   ConcurrentMemory.retag_ptr ConcurrentMemory.end_call Memory.signed_dereferenceable
   BasicMemory.check_ptr ConcurrentMemory.leak_check BasicMemory.leak_check
@@ -51,7 +99,8 @@ attribute [minirust_unfold]
   retagPtr fn_from_ptr compute_size compute_align
   compute_size_and_align
   -- representation
-  Ty.encode Ty.decode encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
+  Ty.encode Ty.decode.eq_1 Ty.decode.eq_2 Ty.decode.eq_3 Ty.decode_tuple_nil Ty.decode_tuple_cons
+  Ty.decode.eq_5 Ty.decode.eq_6 Ty.decode.eq_7 Ty.decode.eq_8 Ty.decode.eq_9 encodeInt decodeInt encodePtr decodePtr encode_ptr decode_ptr
   check_value check_ptr check_ptr_metadata typed_store typed_load transmute
   writeSubsliceAtIndex subsliceWithLength
   -- operators, expressions, statements, intrinsics, terminators
@@ -60,7 +109,9 @@ attribute [minirust_unfold]
   place_store retag_val storage_live storage_dead eval_statement
   exit eval_print eval_intrinsic syncThread spawn join lock_create lock_acquire
   lock_release expectInt
-  check_abi_compatibility jump_to_block prepare_for_inplace_passing eval_argument create_frame
+  check_abi_compatibility.eq_1 check_abi_compatibility.eq_2 check_abi_compatibility.eq_3
+  check_abi_tuple_nil check_abi_tuple_cons check_abi_compatibility.eq_5 check_abi_compatibility.eq_6
+  check_abi_compatibility.eq_7 check_abi_compatibility.eq_8 jump_to_block prepare_for_inplace_passing eval_argument create_frame
   eval_call terminate_active_thread deallocate_locals eval_terminator
   -- machine
   new_thread init reset_data_race_tracking step
@@ -130,6 +181,113 @@ variable {m : Type → Type} [Monad m] [MonadPick m] (kind : AllocationKind) (si
     Memory.leak_check mem = mem.leak_check := rfl
 
 end
+
+/-- The byte loop of `BasicMemory.store`: `bytes` written over `data` from `off`. A definition of its
+own, so that the executor can choose how to run it (`Simprocs.reduceStoreBytes`): byte by byte for
+a literal byte list, as one `List` append when the length of `bytes` is symbolic. -/
+def storeBytes {α : Type} [Inhabited α] (data : Array α) (off : Nat) (bytes : Array α) : Array α :=
+  (List.range bytes.size).foldl (fun d i => d.set! (off + i) bytes[i]!) data
+
+/-- `BasicMemory.store` with its byte loop folded (`storeBytes`). -/
+@[minirust_unfold] theorem BasicMemory.store_eq {PE AE : Type} (ptr : ThinPointer (BasicProvenance PE))
+    (bytes : Array (AbstractByte (BasicProvenance PE))) (align : Align)
+    (handle_extra : AE → PE → Offset → Result AE) :
+    BasicMemory.store ptr bytes align handle_extra = (do
+      if !Align.isAligned align ptr.addr then throwUB "store to a misaligned pointer"
+      let some (id, prov_extra, offset) ← MemM.ofResult (BasicMemory.check_ptr (← get) ptr bytes.size)
+        | return
+      let some allocation := (← get).allocations.arr[id.id]? | specPanic "invalid AllocId"
+      let extra ← MemM.ofResult (handle_extra allocation.extra prov_extra offset)
+      let data := storeBytes allocation.data offset bytes
+      modify fun mem =>
+        { mem with allocations := mem.allocations.set id.id { allocation with data, extra } }) := rfl
+
+/-- Writing `n` bytes of `B` at offset `off` of an array: the positions `off .. off + n` get them,
+the others stay. -/
+theorem foldl_set_range {α : Type} [Inhabited α] (A B : Array α) (off : Nat) :
+    ∀ n, off + n ≤ A.size → n ≤ B.size →
+    ((List.range n).foldl (fun d i => d.set! (off + i) B[i]!) A).size = A.size ∧
+    ∀ j, j < A.size → ((List.range n).foldl (fun d i => d.set! (off + i) B[i]!) A)[j]! =
+      if off ≤ j ∧ j < off + n then B[j - off]! else A[j]!
+  | 0, _, _ => by
+    refine ⟨rfl, fun j _ => ?_⟩
+    rw [ite_eq_right (by omega)]; rfl
+  | n + 1, h1, h2 => by
+    obtain ⟨hs, hg⟩ := foldl_set_range A B off n (by omega) (by omega)
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    generalize List.foldl (fun d i => d.set! (off + i) B[i]!) A (List.range n) = F at hs hg ⊢
+    rw [Array.set!_eq_setIfInBounds]
+    refine ⟨by rw [Array.size_setIfInBounds, hs], fun j hj => ?_⟩
+    have hj' : j < F.size := by omega
+    rw [getElem!_pos _ j (by rw [Array.size_setIfInBounds]; exact hj'), Array.getElem_setIfInBounds hj']
+    by_cases hjn : off + n = j
+    · subst hjn; simp
+    · rw [ite_eq_right hjn, ← getElem!_pos _ j hj', hg j hj]
+      by_cases hlt : off ≤ j ∧ j < off + n
+      · rw [ite_eq_left hlt, ite_eq_left (by omega)]
+      · rw [ite_eq_right hlt, ite_eq_right (by omega)]
+
+/-- Writing the bytes `mid'` over the block `mid` (as long) of `pre ++ mid ++ post`. -/
+theorem foldl_set_block {α : Type} [Inhabited α] (pre mid mid' post : List α) (h : mid'.length = mid.length) :
+    (List.range mid'.toArray.size).foldl (fun d i => d.set! (pre.length + i) mid'.toArray[i]!)
+      (pre ++ mid ++ post).toArray = (pre ++ mid' ++ post).toArray := by
+  obtain ⟨hs, hg⟩ := foldl_set_range (pre ++ mid ++ post).toArray mid'.toArray pre.length mid'.toArray.size
+    (by simp only [List.size_toArray, List.length_append, h]; omega) (Nat.le_refl _)
+  apply Array.ext
+  · rw [hs]; simp only [List.size_toArray, List.length_append, h]
+  · intro j hj1 hj2
+    have hj : j < (pre ++ mid ++ post).toArray.size := by rw [← hs]; exact hj1
+    have := hg j hj
+    rw [getElem!_pos _ j hj1] at this
+    rw [this]
+    have hm : mid'.toArray.size = mid'.length := List.size_toArray
+    rw [hm]
+    simp only [List.size_toArray, List.length_append] at hj hj2
+    by_cases hb : pre.length ≤ j ∧ j < pre.length + mid'.length
+    · rw [ite_eq_left hb, getElem!_pos _ _ (by rw [hm]; omega)]
+      simp only [List.getElem_toArray]
+      rw [List.getElem_append_left (by simp only [List.length_append, List.size_toArray] at *; omega), List.getElem_append_right (by omega)]
+    · rw [ite_eq_right hb, getElem!_pos _ _ (by simp only [List.size_toArray, List.length_append]; omega)]
+      simp only [List.getElem_toArray]
+      by_cases hlt : j < pre.length
+      · simp only [List.getElem_append, List.length_append, hlt, dite_true,
+          show j < pre.length + mid.length by omega, show j < pre.length + mid'.length by omega]
+      · rw [List.getElem_append_right (by simp only [List.length_append, List.size_toArray] at *; omega), List.getElem_append_right (by simp only [List.length_append, List.size_toArray] at *; omega)]
+        simp only [List.length_append, h]
+
+/-- The bytes written, between the data before and after them. -/
+theorem storeBytes_toList {α : Type} [Inhabited α] (data bytes : Array α) (off : Nat)
+    (h : off + bytes.size ≤ data.size) :
+    storeBytes data off bytes =
+      (data.toList.take off ++ bytes.toList ++ data.toList.drop (off + bytes.size)).toArray := by
+  have hl : (data.toList.take off).length = off := by
+    rw [List.length_take, Array.length_toList]; omega
+  have hd : data = (data.toList.take off ++ (data.toList.drop off).take bytes.size ++
+      data.toList.drop (off + bytes.size)).toArray := by
+    rw [List.append_assoc, ← List.drop_drop, List.take_append_drop, List.take_append_drop,
+      Array.toArray_toList]
+  have := foldl_set_block (data.toList.take off) ((data.toList.drop off).take bytes.size)
+    bytes.toList (data.toList.drop (off + bytes.size))
+    (by simp only [List.length_take, List.length_drop, Array.length_toList]; omega)
+  rw [Array.toArray_toList, hl, ← hd] at this
+  exact this
+
+/-- A store over a whole allocation replaces its data (`Simprocs.reduceStoreBytes`, with the sizes
+as `simp` left them). -/
+theorem storeBytes_whole {α : Type} [Inhabited α] (data bytes : Array α) (off n m : Nat)
+    (hn : bytes.size = n) (hm : data.size = m) (ho : off = 0) (h : m = n) :
+    storeBytes data off bytes = bytes := by
+  subst ho
+  rw [storeBytes_toList _ _ _ (by omega), List.take_zero, List.nil_append, List.drop_of_length_le
+    (by rw [Array.length_toList]; omega), List.append_nil, Array.toArray_toList]
+
+/-- A store inside an allocation, as an append (`Simprocs.reduceStoreBytes`, with the sizes as
+`simp` left them). -/
+theorem storeBytes_append {α : Type} [Inhabited α] (data bytes : Array α) (off n m : Nat)
+    (hn : bytes.size = n) (hm : data.size = m) (h : off + n ≤ m) :
+    storeBytes data off bytes =
+      (data.toList.take off ++ (bytes.toList ++ data.toList.drop (off + n))).toArray := by
+  subst hn hm; rw [storeBytes_toList _ _ _ h, List.append_assoc]
 
 /-- `memAllocate` of the basic memory model in one equation: the size check, the address `pick`
 (on the machine without its memory, as `memAllocate` runs it), and the new allocation. Tried
@@ -361,6 +519,17 @@ theorem uint8_toNat_ofNat (n : Nat) : (UInt8.ofNat n).toNat = n % 256 := by
 
 attribute [minirust_unfold] uint8_toNat_ofNat Nat.shiftRight_eq_div_pow Int.shiftRight_eq_div_pow
   Int.compare_eq_lt Int.compare_eq_gt Int.compare_eq_eq Int.toNat_of_nonneg
+
+/-- `a ≤ b` as `Rel Le` computes it (`Machine::eval_rel_op`), when the `Bool` itself is stored or
+combined with another. -/
+@[minirust_simps] theorem int_compare_ne_gt (a b : Int) :
+    (compare a b != Ordering.gt) = decide (a ≤ b) := by
+  rw [bne, beq_of_decEq, ← decide_not, decide_eq_decide, Int.compare_eq_gt]; omega
+
+/-- `b ≤ a` as `Rel Ge` computes it (`int_compare_ne_gt`). -/
+@[minirust_simps] theorem int_compare_ne_lt (a b : Int) :
+    (compare a b != Ordering.lt) = decide (b ≤ a) := by
+  rw [bne, beq_of_decEq, ← decide_not, decide_eq_decide, Int.compare_eq_lt]; omega
 
 /-- `Int.inBounds x .Unsigned sz` is `x == x % 2 ^ bits`: state it as linear bounds, which
 `omega` (and the `x % n` simproc below) can use. -/
@@ -805,6 +974,26 @@ simproc [minirust_unfold] reduceIntEmodBounded ((_ : Int) % _) := fun e => do
   let some h2 ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
   return .done { expr := x, proof? := some (← mkAppM ``Int.emod_eq_of_lt #[h1, h2]) }
 
+/-- `Int.tdiv`/`Int.tmod` (`f`, the integer `/` and `%` of `Machine::eval_int_bin_op`) of a term that
+is non-negative by `omega`, by a positive literal: `/`/`%` (`g`), which the other simprocs and
+`omega` know. Alignment checks and slot counts of addresses (`ptr.is_aligned()`, `offset_from`). -/
+def intTruncStep (f g th : Name) (e : Expr) : SimpM Simp.Step := do
+  unless e.isAppOfArity f 2 do return .continue
+  let x := e.appFn!.appArg!
+  let n := e.appArg!
+  let some nv := n.int? | return .continue
+  if nv ≤ 0 || x.int?.isSome then return .continue
+  let some h ← proveByOmega (← mkAppM ``LE.le #[mkIntLit 0, x]) | return .continue
+  return .visit { expr := ← mkAppM g #[x, n], proof? := some (← mkAppOptM th #[x, n, h]) }
+
+/-- `x.tdiv n = x / n` for `0 ≤ x` and a literal `n > 0` (`intTruncStep`). -/
+simproc [minirust_unfold] reduceIntTdivNonneg (Int.tdiv _ _) :=
+  intTruncStep ``Int.tdiv ``HDiv.hDiv ``Int.tdiv_eq_ediv_of_nonneg
+
+/-- `x.tmod n = x % n` for `0 ≤ x` and a literal `n > 0` (`intTruncStep`). -/
+simproc [minirust_unfold] reduceIntTmodNonneg (Int.tmod _ _) :=
+  intTruncStep ``Int.tmod ``HMod.hMod ``Int.tmod_eq_emod_of_nonneg
+
 /-- `Int.land' x n = x % (n + 1)` for an integer literal `n` with `n + 1 = 2 ^ k`, when
 `0 ≤ x` follows from the hypotheses by `omega` (`Int.land'_mask`): alignment checks
 `addr & (align - 1)` on symbolic addresses, which `omega` cannot see through as a bitwise `&`. -/
@@ -823,6 +1012,62 @@ simproc [minirust_unfold] reduceIntLandMask (Int.land' _ _) := fun e => do
   let hm ← mkDecideProof (← mkEq mE (← mkAppM ``HPow.hPow #[mkIntLit 2, k]))
   return .done { expr := ← mkAppM ``HMod.hMod #[x, mE],
                  proof? := some (mkAppN (mkConst ``Int.land'_mask) #[x, n, mE, k, hx, hn, hm]) }
+
+/-- The `BigInt` bitwise operation `e = f x n` (`f` one of `Int.land'`, `Int.lor'`, `Int.xor'`) of two
+integer literals, computed (`MiniRust.Prelude`), with the kernel's evaluation as the proof. -/
+def intBitLitStep (f : Int → Int → Int) (e : Expr) : MetaM Simp.Step := do
+  let some x := e.appFn!.appArg!.int? | return .continue
+  let some n := e.appArg!.int? | return .continue
+  let r := mkIntLit (f x n)
+  return .done { expr := r, proof? := some (← mkDecideProof (← mkEq e r)) }
+
+/-- `&` of two integer literals, e.g. of two `bool`s as `u8`s (`a == b && c == d` as `minimize`
+lowers it, or the condition of a shim's `Assume`); `reduceIntLandMask` leaves two literals alone. -/
+simproc [minirust_unfold] reduceIntLandLit (Int.land' _ _) := fun e => do
+  unless e.isAppOfArity ``Int.land' 2 do return .continue
+  intBitLitStep Int.land' e
+
+/-- `|` of two integer literals (`reduceIntLandLit`). -/
+simproc [minirust_unfold] reduceIntLorLit (Int.lor' _ _) := fun e => do
+  unless e.isAppOfArity ``Int.lor' 2 do return .continue
+  intBitLitStep Int.lor' e
+
+/-- `^` of two integer literals (`reduceIntLandLit`). -/
+simproc [minirust_unfold] reduceIntXorLit (Int.xor' _ _) := fun e => do
+  unless e.isAppOfArity ``Int.xor' 2 do return .continue
+  intBitLitStep Int.xor' e
+
+/-- The byte loop of a store (`storeBytes`). Of a byte list of literal length: the loop, which `simp`
+then runs (one `set` per byte). Of a list with a symbolic length (a typed copy of a payload whose size is a
+variable): the bytes as a whole, instead of the allocation's data when they cover it
+(`storeBytes_whole`), else between the data before and after them (`storeBytes_append`), when
+`omega` proves the bounds from the hypotheses. -/
+simproc [minirust_unfold] reduceStoreBytes (MiniRust.storeBytes _ _ _) := fun e => do
+  unless e.isAppOfArity ``MiniRust.storeBytes 5 do return .continue
+  let data := e.getArg! 2
+  let off := e.getArg! 3
+  let bytes := e.getArg! 4
+  let loop : SimpM Simp.Step := do
+    let some e' ← withDefault (unfoldDefinition? e) | return .continue
+    return .visit { expr := e'.headBeta }
+  if bytes.isAppOfArity ``List.toArray 2 && bytes.appArg!.listLit?.isSome then return ← loop
+  let sizeOf (a : Expr) : SimpM (Expr × Expr) := do
+    let t ← mkAppM ``Array.size #[a]
+    let r ← Simp.simp t
+    return (r.expr, ← r.getProof)
+  let (n, hn) ← sizeOf bytes
+  if n.nat?.isSome then return ← loop
+  let (m, hm) ← sizeOf data
+  if ← isDefEq off (mkNatLit 0) then
+    let eq ← mkEq m n
+    if let some h ← (if m == n then some <$> mkEqRefl m else proveByOmega eq) then
+      let pf ← mkAppM ``MiniRust.storeBytes_whole #[data, bytes, off, n, m, hn, hm, ← mkEqRefl off, h]
+      return .visit { expr := bytes, proof? := some pf }
+  let some h ← proveByOmega (← mkAppM ``LE.le #[← mkAppM ``HAdd.hAdd #[off, n], m])
+    | return .continue
+  let pf ← mkAppM ``MiniRust.storeBytes_append #[data, bytes, off, n, m, hn, hm, h]
+  let some (_, _, rhs) := (← inferType pf).eq? | return .continue
+  return .visit { expr := rhs, proof? := some pf }
 
 /-- Decide the proposition `p` with `omega` from the local hypotheses: `some (true, proof of p)`,
 `some (false, proof of ¬p)`, or `none`. -/
@@ -900,6 +1145,22 @@ simproc [minirust_unfold] reduceNatModByOmega ((_ : Nat) % _) := fun e => do
   unless x.hasFVar do return .continue
   let some h ← proveByOmega (← mkAppM ``LT.lt #[x, n]) | return .continue
   return .done { expr := x, proof? := some (← mkAppM ``Nat.mod_eq_of_lt #[h]) }
+
+/-- `(a + c) / n * n = a + c / n * n` for literals `n` and `c` (`a / n * n = a` without `c`), when
+`omega` proves it (`a` is a multiple of `n`): the size of a struct, rounded up to its alignment
+(`TupleHeadLayout.head_size_and_align`), whose end is a variable. -/
+simproc [minirust_unfold] reduceNatRoundUp ((_ : Nat) / _ * _) := fun e => do
+  let_expr HMul.hMul _ _ _ _ d n ← e | return .continue
+  let_expr HDiv.hDiv _ _ _ _ x n' ← d | return .continue
+  let some nv := n.nat? | return .continue
+  unless n'.nat? == some nv && nv > 1 do return .continue
+  let (a, c) := match_expr x with
+    | HAdd.hAdd _ _ _ _ a c => if let some cv := c.nat? then (a, cv / nv * nv) else (x, 0)
+    | _ => (x, 0)
+  unless a.hasFVar do return .continue
+  let r ← if c == 0 then pure a else mkAppM ``HAdd.hAdd #[a, mkNatLit c]
+  let some h ← proveByOmega (← mkEq e r) | return .continue
+  return .done { expr := r, proof? := some h }
 
 /-- `x / n = 0` (natural numbers) when `omega` proves `x < n`. -/
 simproc [minirust_unfold] reduceNatDivByOmega ((_ : Nat) / _) := fun e => do
