@@ -2,30 +2,30 @@
 
 _Keep this file current. A fresh session resumes from `CLAUDE.md` plus this file._
 
-## Resume here (2026-12-19)
+## Resume here (2026-12-22)
 
 Any session, also one with another AI tool, starts from this section. `main` holds all finished work.
 The plan and its order: `docs/PLAN-VG-SUPPORT.md`, "Order from 2026-12-17"; decisions:
 `docs/DECISIONS.md`. Where work stands:
 
-- **C6, the entry lemma** (VerificationGym statement to summary of the entry function): done, 305 of the
-  307 translations covered; CL-0123 and CL-0160 do not translate (SIMD). The MiniRust side is on `main`;
+- **C6, the entry lemma** (VerificationGym statement to summary of the entry function): done, all
+  307 translations covered. The MiniRust side is on `main`;
   VerificationGym's side is its branch `c6-entry` (worktree `~/GitHub/c6/verification-gym`, the Lean adapter
   `adapters/rust/minirust/`), not merged there until the final delivery. How a proof uses it: its
   `docs/PROVING-RUST.md`; an example per layout class: `vg-tests/` here (re-check all:
   `build/vt/all.sh` of the worktree `~/GitHub/c6/MiniRust-to-Lean`, notes in its `build/C6-STATUS.md`).
-  `check_rust.py` there, on all 305: the committed programs and type tables match a fresh translation, and the
+  `check_rust.py` there, on all 307: the committed programs and type tables match a fresh translation, and the
   adapter agrees with the native programs on every input but three, which need more than its 10^7 steps
   (SV-0014 `003`, SV-0018 `003`, SV-0029 `005`).
 - **Library summaries (C4)**, on `main`: `Weak` and the small `Rc` functions, and `Box<T>`,
   `Option<Box<T>>` and the drop of structures of boxes for every payload `T`, done. Next, in order:
   the node glue of payloads with a `Vec` field (AV0073, SB0002, SB0038; needs the generic `Vec` drop)
   and the drop glue of enum nodes (SB0006, SB0026); `Vec<T>` generic
-  with `extend_with`, `resize` (push, growth, `with_capacity`, `vec![..]`, `to_vec`, `clone` are done on the
-  branch `vec-generic`); HS0070 end to end.
+  with `extend_with`, `resize` (push, growth, `with_capacity`, `vec![..]`, `to_vec`, `clone` are done).
   The drop of any structure of `Rc<RefCell<T>>` nodes (chains with or without `Weak` back links, trees,
   shared nodes, cycles) and `mem::drop` of an `Rc` are done (`Library/DropRc.lean`, `RcDrop.lean`,
-  `RcDropChain.lean`; `docs/DECISIONS.md`, 2026-12-20).
+  `RcDropChain.lean`; `docs/DECISIONS.md`, 2026-12-20). HS0070 end to end: `vg-tests/HS0070/Proof.lean`
+  (`Impl.Correct` from the summaries, 68 min under `MEM=18G`).
   Unfinished proofs kept on a branch: `vec-leftovers` (`VecToVec.lean`, with `sorry`); notes in
   `build/retired/vec/`.
 - **Then** A5 items 4-7 (discuss with Javier first), A6, A7, A8, delivery to VerificationGym.
@@ -44,7 +44,8 @@ How to work here, beyond `CLAUDE.md`:
 ## Current state
 
 On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time limit, one at a time).
-- **Part C: C1-C5 done, C4.3 (`Rc<RefCell<_>>`) in progress, C6 done** (`docs/PLAN-VG-SUPPORT.md`).
+- **Part C: C1-C5 done, C4.3 (`Rc<RefCell<_>>`) done but for the problems' own code (proved with each problem),
+  C6 done** (`docs/PLAN-VG-SUPPORT.md`).
   Library summaries that hold in every program with the bodies (`src/MiniRustLean/Library/`,
   bundles from `Library/rust/lib.rs` in `Library/Bundles.lean`):
   - `Range<usize>::next` (`RangeNext.lean`);
@@ -237,6 +238,11 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   by induction without execution, as a change of the counts (`recount`); `RcDropChain.lean` its cases for
   the layouts of the entry lemma (`RcChainAt`, `RcTreeAt`). Bundles: `BundlesRcDrop.lean`, matched by the
   kernel in every translated problem that drops such a node (the list is in `docs/PLAN-VG-SUPPORT.md`).
+- **HS0070 end to end** (`vg-tests/HS0070/Proof.lean`, the test of C4.3): `Impl.Correct` of `delete` (a node taken out of a
+  doubly linked list with `Weak` back links), from one execution per case (`delete_step`, `delete_some`,
+  `delete_none`) over the library's summaries and the generic `Rc` drop, induction over the position, and the entry
+  lemma. Check from the adapter's folder of `~/GitHub/c6/verification-gym` with `MEM=18G SECS=8000 scripts/capped.sh
+  lake env lean …/vg-tests/HS0070/Proof.lean`: 68 min.
 - **Next proof-layer batch (candidates):**
   - `refDrop_summary` and `refMutDrop_summary` replaced by the `Z` forms (in `RcRef.lean`);
   - `callFrame2` (`RcWeakCounts.lean`) next to `callFrame1` in `Proof/Drop.lean`;
@@ -250,11 +256,18 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     (`BoxNewNode`, `OptionTakeNode`, `OptionIsSomeNode`, `OptionIsNoneNode`, `OptionAsRefNode`,
     `OptionAsMutNode`, `OptionUnwrapRefNode`, `OptionUnwrapMutNode`, `OptionUnwrapNode`): no proof uses
     them; deleting them makes most of `Library/` stale;
-  - `replaceFrame` (`Library/Replace.lean`) is `callFrame2` at block 1.
+  - `replaceFrame` (`Library/Replace.lean`) is `callFrame2` at block 1;
+  - from `vg-tests/HS0070/Proof.lean`: `minirust_split => tacs` (the rest of a long execution as an auxiliary theorem,
+    so its term is instantiated and kernel-checked apart: without it the end of `delete_some` needs more than 18 GB);
+    Javier, 2026-12-22: moved to the proof layer with the optimisations, or earlier if another proof needs it;
+    `hs_walk` (a lookup whose index the stepper wrote in another order than the list of allocations, one cons or
+    append at a time by `omega`); `set_next`/`set_prev` (a link written as 8 `List.set` at
+    `Int.toNat (a + 24 + o - a) + i - 8 - 8`, which `rfl` does not reduce): the stepper could normalise
+    `Int.toNat (a + c - a)` itself.
 - **Work during rebuilds** (Javier, 2026-12-16): part of the memory budget goes to
   implementation in a worktree; that work is adapted to the rebuilt
   proof layer afterwards.
-- **Next:** C4.3: HS0070 end to end; A5 items 4-7 (to discuss with Javier first); A6 with the full
+- **Next:** A5 items 4-7 (to discuss with Javier first); A6 with the full
   rebuild, `check_trusted.sh`, `check_constructs.sh` and the A/B comparison; A7.
 
 ### Previous state (2026-12-08)

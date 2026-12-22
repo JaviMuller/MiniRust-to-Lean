@@ -1,0 +1,10 @@
+0	main
+1	entry
+2	std::hint::black_box::<fn(u64, u64)>
+3	translation::ceil_div
+4	core::num::<impl u64>::saturating_sub
+5	core::num::<impl u64>::checked_div
+6	std::option::Option::<u64>::unwrap_or
+7	shim Saturating { ty: u64, sub: true }
+8	std::intrinsics::unlikely
+9	start

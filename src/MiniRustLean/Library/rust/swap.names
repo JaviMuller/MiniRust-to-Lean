@@ -1,0 +1,57 @@
+0	main
+1	std::hint::black_box::<i64>
+2	std::mem::swap::<i64>
+3	std::hint::black_box::<std::option::Option<std::boxed::Box<Node>>>
+4	std::mem::swap::<std::option::Option<std::boxed::Box<Node>>>
+5	std::mem::swap::<Node>
+6	std::hint::black_box::<Color>
+7	std::mem::swap::<Color>
+8	std::hint::black_box::<i32>
+9	std::mem::swap::<i32>
+10	std::hint::black_box::<(i64, i64, Color, Color, i32, i32)>
+11	std::ptr::drop_in_place::<Node> - shim(Some(Node))
+12	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<Node>>> - shim(Some(std::option::Option<std::boxed::Box<Node>>))
+13	shim TypedSwapNonoverlapping(i64)
+14	shim TypedSwapNonoverlapping(std::option::Option<std::boxed::Box<Node, std::alloc::Global>>)
+15	shim TypedSwapNonoverlapping(Node)
+16	shim TypedSwapNonoverlapping(Color)
+17	shim TypedSwapNonoverlapping(i32)
+18	std::ptr::drop_in_place::<std::boxed::Box<Node>> - shim(Some(std::boxed::Box<Node>))
+19	<std::boxed::Box<Node> as std::ops::Drop>::drop
+20	std::ptr::Unique::<Node>::as_ptr
+21	std::alloc::Layout::for_value_raw::<Node>
+22	std::alloc::Layout::size
+23	std::ptr::Unique::<Node>::cast::<u8>
+24	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+25	<std::alloc::Global as std::alloc::Allocator>::deallocate
+26	std::ptr::NonNull::<Node>::as_ptr
+27	std::mem::size_of_val_raw::<Node>
+28	std::mem::Alignment::of_val_raw::<Node>
+29	std::alloc::Layout::from_size_alignment_unchecked
+30	std::ptr::NonNull::<Node>::cast::<u8>
+31	std::ptr::Unique::<u8>::as_non_null_ptr
+32	std::alloc::Global::deallocate_impl
+33	std::mem::align_of_val_raw::<Node>
+34	std::mem::Alignment::new_unchecked
+35	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+36	std::alloc::Global::deallocate_impl_runtime
+37	core::ub_checks::check_language_ub
+38	std::mem::Alignment::new_unchecked::precondition_check
+39	std::alloc::Layout::is_size_alignment_valid
+40	std::fmt::Arguments::<'_>::from_str
+41	alloc::alloc::dealloc_nonnull
+42	core::ub_checks::check_language_ub::runtime
+43	core::num::<impl usize>::is_power_of_two
+44	std::alloc::Layout::max_size_for_alignment
+45	core::str::<impl str>::as_ptr
+46	core::str::<impl str>::len
+47	std::alloc::Layout::alignment
+48	alloc::alloc::__rust_dealloc
+49	core::num::<impl usize>::count_ones
+50	std::mem::Alignment::as_usize
+51	core::str::<impl str>::as_bytes
+52	core::slice::<impl [u8]>::len
+53	std::mem::Alignment::as_nonzero_usize
+54	std::num::NonZero::<usize>::get
+55	std::ptr::metadata::<[u8]>
+56	start

@@ -7,7 +7,7 @@ import MiniRustLean.Library.RcDrop
 `Proof/LayoutRcTree.lean`):
 
 * `HasCounts`: a memory with the counts `st` is `recount K st` of itself (`RcGlue.drop`, `RcGlue.dropRc`);
-* `RcNode.fieldsAt`, `RcLinked.fieldsAt`: the links of one node that dies, as a caller's own proof knows them;
+* `isNode_of_rcNode`, `isNode_of_rcLinked`: the links of one node that dies, as a caller's own proof knows them;
 * `RcChainAt.drop_shared`, `RcTreeAt.drop_shared`: a handle outside a chain or a tree dropped while others keep its node:
   the same chain or tree, without that handle;
 * `RcChainAt.drop_prefix`: the last handle of a chain's first node dropped: the nodes up to one that another handle

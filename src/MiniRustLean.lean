@@ -28,6 +28,11 @@ import MiniRustLean.Proof.Omega
 import MiniRustLean.Proof.Init
 import MiniRustLean.Proof.Entry
 import MiniRustLean.Proof.EntrySummary
+import MiniRustLean.Proof.EntryCall
+import MiniRustLean.Proof.Recursive
+import MiniRustLean.Proof.Tidy
+import MiniRustLean.Proof.BoxSide
+import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.EntryVec
 import MiniRustLean.Proof.EntryLayout
 import MiniRustLean.Proof.EntryBox
@@ -37,6 +42,7 @@ import MiniRustLean.Proof.EntryRef
 import MiniRustLean.Proof.EntryRc
 import MiniRustLean.Proof.EntryRcTree
 import MiniRustLean.Proof.LayoutBoxList
+import MiniRustLean.Proof.LayoutBoxTree
 import MiniRustLean.Proof.LayoutRcJoined
 import MiniRustLean.Proof.BoxPayload
 import MiniRustLean.Proof.DropGlue
@@ -101,3 +107,5 @@ import MiniRustLean.Library.CopyShim
 import MiniRustLean.Library.VecCopyTo
 import MiniRustLean.Library.VecToVec
 import MiniRustLean.Library.IntOps
+import MiniRustLean.Library.IntOps2
+import MiniRustLean.Library.MemSwap

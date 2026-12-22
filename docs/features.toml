@@ -343,11 +343,30 @@ facts = ["intrinsic:caller_location", "intrinsic:contract_*", "intrinsic:type_na
 
 [[feature]]
 id = "simd"
-title = "SIMD and target intrinsics"
+title = "SIMD on integer vectors"
+status = "supported"
+provided_by = "21-A5-8"
+scope = """Vector types (`#[repr(simd)]`, `core::simd`) as a tuple with the array of lanes at offset 0 and rustc's size and alignment, and the platform-independent intrinsics on integer vectors as MiniRust functions, lane by lane, with Miri's UB conditions: splat, extract, insert (also the _dyn forms), shuffle; add, sub, mul, div, rem, neg, shl, shr, and, or, xor; comparisons; cast, as; select, bitmask; reduce_and/or/xor, reduce_add/mul_ordered, reduce_min/max, reduce_all/any. This is what `str::contains(&str)` reaches on x86-64. Vectors of floats need floats (float); the other intrinsics are in simd-other."""
+facts = ["intrinsic:simd_splat", "intrinsic:simd_extract", "intrinsic:simd_extract_dyn",
+         "intrinsic:simd_insert", "intrinsic:simd_insert_dyn", "intrinsic:simd_shuffle",
+         "intrinsic:simd_add", "intrinsic:simd_sub", "intrinsic:simd_mul", "intrinsic:simd_div",
+         "intrinsic:simd_rem", "intrinsic:simd_neg", "intrinsic:simd_shl", "intrinsic:simd_shr",
+         "intrinsic:simd_and", "intrinsic:simd_or", "intrinsic:simd_xor",
+         "intrinsic:simd_eq", "intrinsic:simd_ne", "intrinsic:simd_lt", "intrinsic:simd_le",
+         "intrinsic:simd_gt", "intrinsic:simd_ge", "intrinsic:simd_cast", "intrinsic:simd_as",
+         "intrinsic:simd_select", "intrinsic:simd_bitmask",
+         "intrinsic:simd_reduce_and", "intrinsic:simd_reduce_or", "intrinsic:simd_reduce_xor",
+         "intrinsic:simd_reduce_add_ordered", "intrinsic:simd_reduce_mul_ordered",
+         "intrinsic:simd_reduce_min", "intrinsic:simd_reduce_max",
+         "intrinsic:simd_reduce_all", "intrinsic:simd_reduce_any"]
+
+[[feature]]
+id = "simd-other"
+title = "Other SIMD intrinsics"
 status = "unsupported"
-cause = "out-of-scope"
-scope = "simd_* intrinsics and target-specific LLVM intrinsics."
-detail = "No MiniRust model of vector types or target instructions."
+cause = "minimize"
+scope = "The other simd_* intrinsics: vectors of pointers (gather, scatter, cast_ptr, expose_provenance, arith_offset), masked loads and stores, saturating and funnel-shift operations, bit counting, select_bitmask, carryless_mul, and everything on floats (which MiniRust does not have)."
+detail = "The integer ones are expressible like those of simd; minimize: `unsupported Rust intrinsic`."
 facts = ["intrinsic:simd_*"]
 
 [[feature]]

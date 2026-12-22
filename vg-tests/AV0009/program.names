@@ -1,0 +1,10 @@
+0	main
+1	entry
+2	std::hint::black_box::<for<'a> fn(std::option::Option<&'a translation::Node>, i64)>
+3	translation::search
+4	std::option::Option::<std::boxed::Box<translation::Node>>::as_deref
+5	std::option::Option::<std::boxed::Box<translation::Node>>::as_ref
+6	std::option::Option::<&std::boxed::Box<translation::Node>>::map::<&translation::Node, for<'a> fn(&'a std::boxed::Box<translation::Node>) -> &'a <std::boxed::Box<translation::Node> as std::ops::Deref>::Target {<std::boxed::Box<translation::Node> as std::ops::Deref>::deref}>
+7	<for<'a> fn(&'a std::boxed::Box<translation::Node>) -> &'a <std::boxed::Box<translation::Node> as std::ops::Deref>::Target {<std::boxed::Box<translation::Node> as std::ops::Deref>::deref} as std::ops::FnOnce<(&std::boxed::Box<translation::Node>,)>>::call_once - shim(for<'a> fn(&'a std::boxed::Box<translation::Node>) -> &'a <std::boxed::Box<translation::Node> as std::ops::Deref>::Target {<std::boxed::Box<translation::Node> as std::ops::Deref>::deref})
+8	<std::boxed::Box<translation::Node> as std::ops::Deref>::deref
+9	start

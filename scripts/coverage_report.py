@@ -166,7 +166,7 @@ def main() -> None:
             lines.append(f"- `{tid}`: {detail}")
         if d["no_reference"]:
             ok = sum(1 for _, _, m in d["no_reference"] if m)
-            lines += ["", f"No reference (minirun crashed; interp compared with the suite only, "
+            lines += ["", f"No reference (minirun crashed or timed out; interp compared with the suite only, "
                           f"{ok}/{len(d['no_reference'])} match):", ""]
             for tid, out, m in d["no_reference"]:
                 lines.append(f"- `{tid}`: interp {out}, " + ("= suite" if m else "≠ suite"))

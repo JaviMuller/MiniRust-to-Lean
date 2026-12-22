@@ -1,0 +1,16 @@
+0	main
+1	std::hint::black_box::<u64>
+2	core::num::<impl u64>::checked_div
+3	std::option::Option::<u64>::unwrap_or
+4	core::num::<impl u64>::checked_rem
+5	core::num::<impl u64>::saturating_sub
+6	std::hint::black_box::<i64>
+7	core::num::<impl i64>::signum
+8	core::num::<impl i64>::unsigned_abs
+9	std::intrinsics::unlikely
+10	shim Saturating { ty: u64, sub: true }
+11	core::num::<impl i64>::wrapping_abs
+12	core::num::<impl i64>::is_negative
+13	core::num::<impl i64>::wrapping_neg
+14	core::num::<impl i64>::wrapping_sub
+15	start

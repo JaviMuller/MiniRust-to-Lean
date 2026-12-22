@@ -1,0 +1,64 @@
+diff --git a/tooling/minimize/src/vtable.rs b/tooling/minimize/src/vtable.rs
+--- a/tooling/minimize/src/vtable.rs
++++ b/tooling/minimize/src/vtable.rs
+@@ -78,8 +78,12 @@ impl<'tcx> Ctxt<'tcx> {
+                 })
+                 .collect()
+         } else {
+-            // This dyn type has no principal trait, and therefore no methods.
+-            Map::new()
++            // This dyn type has no principal trait: the vtable only has the drop glue (and size
++            // and alignment).
++            let drop_in_place_fn = rs::Instance::resolve_drop_in_place(self.tcx, ty);
++            let drop_name =
++                TraitMethodName(Name::from_internal(rs::COMMON_VTABLE_ENTRIES_DROPINPLACE as _));
++            [(drop_name, self.get_fn_name(drop_in_place_fn))].into_iter().collect()
+         };
+         let trait_name = self.get_trait_name(trait_obj_ty);
+ 
+@@ -111,8 +115,12 @@ impl<'tcx> Ctxt<'tcx> {
+         };
+ 
+         let Some(principal) = trait_.principal() else {
+-            // no principal trait means no methods
+-            return Set::new();
++            // no principal trait means no methods except the drop glue
++            return [TraitMethodName(Name::from_internal(
++                rs::COMMON_VTABLE_ENTRIES_DROPINPLACE as _,
++            ))]
++            .into_iter()
++            .collect();
+         };
+ 
+         let existential_trait_ref = self.tcx.instantiate_bound_regions_with_erased(principal);
+diff --git a/tooling/minimize/tests/pass/drop_dyn_auto_trait.rs b/tooling/minimize/tests/pass/drop_dyn_auto_trait.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/drop_dyn_auto_trait.rs
+@@ -0,0 +1,19 @@
++// Dropping a trait object without a principal trait (`dyn Send`) calls the drop glue in its vtable.
++extern crate intrinsics;
++use intrinsics::*;
++
++struct Print(u8);
++
++impl Drop for Print {
++    fn drop(&mut self) {
++        print(self.0);
++    }
++}
++
++struct Wrapper<T: ?Sized>(#[allow(unused)] u8, #[allow(unused)] T);
++
++fn main() {
++    let _no_glue: Box<dyn Send> = Box::new(1u8);
++    let _b: Box<dyn Send> = Box::new(Print(1));
++    let _w: Box<Wrapper<dyn Send + Sync>> = Box::new(Wrapper(0, Print(2)));
++}
+diff --git a/tooling/minimize/tests/pass/drop_dyn_auto_trait.stdout b/tooling/minimize/tests/pass/drop_dyn_auto_trait.stdout
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/drop_dyn_auto_trait.stdout
+@@ -0,0 +1,2 @@
++2
++1

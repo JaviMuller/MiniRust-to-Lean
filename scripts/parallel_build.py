@@ -34,7 +34,7 @@ allows, then `lake build` (every default target), the warning list and `check_tr
   (`<module> exit <code> <secs> s <peak> MB`) go to `build/rebuild/progress-par.txt`.
 
 Usage:
-  python3 -I scripts/parallel_build.py [--budget-gb N | --reserve-gb 6] [--max-jobs N] [--default-gb 12]
+  python3 -I scripts/parallel_build.py [--budget-gb N | --reserve-gb 6] [--max-jobs N] [--default-gb 6]
       [--margin 1.1] [--flat-gb 1] [--dry-run] [--no-final]
 """
 
@@ -177,7 +177,8 @@ def main() -> int:
     ap.add_argument("--reserve-gb", type=float, default=4.0,
                     help="memory left to the system and other services (default 4)")
     ap.add_argument("--max-jobs", type=int, default=None, help="default: one per two cores")
-    ap.add_argument("--default-gb", type=float, default=12.0)
+    ap.add_argument("--default-gb", type=float, default=6.0,
+                    help="cap of a module without a measured peak (too small: retried 1.5 times larger)")
     ap.add_argument("--margin", type=float, default=1.1, help="cap = margin × peak + flat-gb")
     ap.add_argument("--flat-gb", type=float, default=1.0, help="cap = margin × peak + flat-gb")
     ap.add_argument("--dry-run", action="store_true")
@@ -256,12 +257,15 @@ def main() -> int:
         logf = WORK / f"par-{m}.log"
         timef = WORK / f"par-{m}.peak"
         timef.unlink(missing_ok=True)
+        timef.with_suffix(".start").unlink(missing_ok=True)
         # the peak of the build's own cgroup (lake, lean and the page cache charged to them): the
         # quantity the cap limits, read inside the scope before it ends
-        script = ('lake build "$1"; rc=$?; cg=$(cut -d: -f3 /proc/self/cgroup); '
+        # its start time goes first: `capped.sh` may have waited for memory
+        script = ('date +%s > "$3"; lake build "$1"; rc=$?; cg=$(cut -d: -f3 /proc/self/cgroup); '
                   'cat "/sys/fs/cgroup$cg/memory.peak" > "$2" 2>/dev/null; exit $rc')
         cmd = ["env", f"MEM={int(cap * 1024)}M", f"SECS={SECS_LIMIT}", "nice", "-n", "19", str(CAPPED),
-               "bash", "-c", script, "_", m, str(timef)]
+               "bash", "-c", script, "_", m, str(timef),
+               str(timef.with_suffix(".start"))]
         proc = subprocess.Popen(cmd, cwd=ROOT, stdout=logf.open("w"), stderr=subprocess.STDOUT)
         running[m] = (proc, cap, time.time(), timef)
         log(f"start {m} (cap {cap:.1f} GB, est {est_secs(m):.0f} s, running {len(running)})")
@@ -273,6 +277,10 @@ def main() -> int:
             if rc is None:
                 continue
             del running[m]
+            try:
+                t0 = max(t0, float(timef.with_suffix(".start").read_text()))
+            except (OSError, ValueError):
+                pass
             secs = int(time.time() - t0)
             peak_mb = None
             try:
@@ -345,7 +353,9 @@ def main() -> int:
     if args.no_final:
         return 0
     t0 = time.time()
-    r = subprocess.run(["env", f"MEM={int(budget_gb(args.budget_gb))}G", f"SECS={SECS_LIMIT}", "nice", "-n", "19",
+    # every module is built: this run only checks that and links the executables, so it must not
+    # reserve the whole budget in the machine-wide queue of capped.sh
+    r = subprocess.run(["env", f"MEM={int(min(10, budget_gb(args.budget_gb)))}G", f"SECS={SECS_LIMIT}", "nice", "-n", "19",
                         str(CAPPED), "lake", "build"], cwd=ROOT, stdout=(WORK / "par-all.log").open("w"),
                        stderr=subprocess.STDOUT)
     progress(f"all exit {r.returncode} {int(time.time() - t0)} s")

@@ -169,7 +169,7 @@ def add_references(entries: list[dict], out_dir: Path, minirun: Path, env: dict[
                    jobs: int, timeout: float, runs: int,
                    compare: Callable[[dict], str | None],
                    classify: Callable[[dict], str] | None = None,
-                   repeat_below_ms: int = 5000) -> None:
+                   repeat_below_ms: int = 1000) -> None:
     """Set `reference`, `reference_runs`, `reference_alternatives` (and `nondeterministic`),
     `minirun_verified`, and for a mismatch with the suite `minirun_mismatch` (`compare`'s
     reason) and `mismatch_class` (`classify`)."""

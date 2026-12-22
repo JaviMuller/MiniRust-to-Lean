@@ -1,0 +1,128 @@
+diff --git a/tooling/minimize/src/enums.rs b/tooling/minimize/src/enums.rs
+--- a/tooling/minimize/src/enums.rs
++++ b/tooling/minimize/src/enums.rs
+@@ -109,17 +109,20 @@ impl<'tcx> Ctxt<'tcx> {
+                             niche_variants,
+                             niche_start,
+                         } => {
+-                            let discr_int = int_from_bits(discr.val, tag_ty);
+                             let tag_int = (discr_int
+                                 - Int::from(niche_variants.start().as_usize())
+                                 + Int::from(*niche_start))
+                             .bring_in_bounds(tag_ty.signed, tag_ty.size);
+                             if *untagged_variant != variant_idx {
+                                 // this is a tagged variant, meaning that it writes its tag and has a discriminator branch entry.
+-                                discriminator_branches.insert(
+-                                    (tag_int, tag_int + Int::ONE),
+-                                    Discriminator::Known(discr_int),
+-                                );
++                                // Only the variants in `niche_variants` have a tag value; the others are
++                                // uninhabited, and `tag_int` can be the tag of another variant.
++                                if niche_variants.contains(&variant_idx) {
++                                    discriminator_branches.insert(
++                                        (tag_int, tag_int + Int::ONE),
++                                        Discriminator::Known(discr_int),
++                                    );
++                                }
+                                 let tagger = [(tag_offset, (tag_ty, tag_int))]
+                                     .into_iter()
+                                     .collect::<Map<_, _>>();
+diff --git a/tooling/minimize/tests/pass/enum_niche_uninhabited.rs b/tooling/minimize/tests/pass/enum_niche_uninhabited.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/enum_niche_uninhabited.rs
+@@ -0,0 +1,79 @@
++// Niche-encoded enums (the niche of the `bool`) with uninhabited variants, which have no tag value.
++extern crate intrinsics;
++use intrinsics::*;
++
++pub enum Never {}
++
++#[allow(unused)]
++pub enum Few {
++    First(bool),
++    Uninhabited(Never),
++    Last,
++    Beyond,
++}
++
++fn which_few(x: Few) -> u32 {
++    match std::hint::black_box(x) {
++        Few::First(b) => b as u32,
++        Few::Last => 2,
++        Few::Beyond => 3,
++        Few::Uninhabited(_) => 4,
++    }
++}
++
++// The tag has one byte, but the last variants have indices above 255.
++#[allow(unused)]
++#[rustfmt::skip]
++pub enum Many<X> {
++    First(bool),
++    _00(X), _01(X), _02(X), _03(X), _04(X), _05(X), _06(X), _07(X), _08(X), _09(X),
++    _0A(X), _0B(X), _0C(X), _0D(X), _0E(X), _0F(X), _10(X), _11(X), _12(X), _13(X),
++    _14(X), _15(X), _16(X), _17(X), _18(X), _19(X), _1A(X), _1B(X), _1C(X), _1D(X),
++    _1E(X), _1F(X), _20(X), _21(X), _22(X), _23(X), _24(X), _25(X), _26(X), _27(X),
++    _28(X), _29(X), _2A(X), _2B(X), _2C(X), _2D(X), _2E(X), _2F(X), _30(X), _31(X),
++    _32(X), _33(X), _34(X), _35(X), _36(X), _37(X), _38(X), _39(X), _3A(X), _3B(X),
++    _3C(X), _3D(X), _3E(X), _3F(X), _40(X), _41(X), _42(X), _43(X), _44(X), _45(X),
++    _46(X), _47(X), _48(X), _49(X), _4A(X), _4B(X), _4C(X), _4D(X), _4E(X), _4F(X),
++    _50(X), _51(X), _52(X), _53(X), _54(X), _55(X), _56(X), _57(X), _58(X), _59(X),
++    _5A(X), _5B(X), _5C(X), _5D(X), _5E(X), _5F(X), _60(X), _61(X), _62(X), _63(X),
++    _64(X), _65(X), _66(X), _67(X), _68(X), _69(X), _6A(X), _6B(X), _6C(X), _6D(X),
++    _6E(X), _6F(X), _70(X), _71(X), _72(X), _73(X), _74(X), _75(X), _76(X), _77(X),
++    _78(X), _79(X), _7A(X), _7B(X), _7C(X), _7D(X), _7E(X), _7F(X), _80(X), _81(X),
++    _82(X), _83(X), _84(X), _85(X), _86(X), _87(X), _88(X), _89(X), _8A(X), _8B(X),
++    _8C(X), _8D(X), _8E(X), _8F(X), _90(X), _91(X), _92(X), _93(X), _94(X), _95(X),
++    _96(X), _97(X), _98(X), _99(X), _9A(X), _9B(X), _9C(X), _9D(X), _9E(X), _9F(X),
++    _A0(X), _A1(X), _A2(X), _A3(X), _A4(X), _A5(X), _A6(X), _A7(X), _A8(X), _A9(X),
++    _AA(X), _AB(X), _AC(X), _AD(X), _AE(X), _AF(X), _B0(X), _B1(X), _B2(X), _B3(X),
++    _B4(X), _B5(X), _B6(X), _B7(X), _B8(X), _B9(X), _BA(X), _BB(X), _BC(X), _BD(X),
++    _BE(X), _BF(X), _C0(X), _C1(X), _C2(X), _C3(X), _C4(X), _C5(X), _C6(X), _C7(X),
++    _C8(X), _C9(X), _CA(X), _CB(X), _CC(X), _CD(X), _CE(X), _CF(X), _D0(X), _D1(X),
++    _D2(X), _D3(X), _D4(X), _D5(X), _D6(X), _D7(X), _D8(X), _D9(X), _DA(X), _DB(X),
++    _DC(X), _DD(X), _DE(X), _DF(X), _E0(X), _E1(X), _E2(X), _E3(X), _E4(X), _E5(X),
++    _E6(X), _E7(X), _E8(X), _E9(X), _EA(X), _EB(X), _EC(X), _ED(X), _EE(X), _EF(X),
++    _F0(X), _F1(X), _F2(X), _F3(X), _F4(X), _F5(X), _F6(X), _F7(X), _F8(X), _F9(X),
++    _FA(X), _FB(X), _FC(X), _FD(X), _FE(X), _FF(X),
++    Last,
++    Beyond,
++}
++
++fn which(x: Many<Never>) -> u32 {
++    match std::hint::black_box(x) {
++        Many::First(b) => b as u32,
++        Many::Last => 2,
++        Many::Beyond => 3,
++        _ => 4,
++    }
++}
++
++fn main() {
++    print(size_of::<Few>());
++    print(which_few(Few::First(false)));
++    print(which_few(Few::First(true)));
++    print(which_few(Few::Last));
++    print(which_few(Few::Beyond));
++    print(size_of::<Many<Never>>());
++    print(which(Many::First(false)));
++    print(which(Many::First(true)));
++    print(which(Many::Last));
++    print(which(Many::Beyond));
++}
+diff --git a/tooling/minimize/tests/pass/enum_niche_uninhabited.stdout b/tooling/minimize/tests/pass/enum_niche_uninhabited.stdout
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/enum_niche_uninhabited.stdout
+@@ -0,0 +1,10 @@
++1
++0
++1
++2
++3
++1
++0
++1
++2
++3

@@ -26,7 +26,7 @@ if present, otherwise `expected` when `minirun_verified` is true; a result that 
 counts as `agree`. Each test lands in one
 category: `not-translated`, `skipped`, `import-error` (also a machine flag the runner cannot parse), `agree`, `disagree`,
 `nondeterministic` (a difference on a test marked `repeated`/`nondeterministic`),
-`no-reference` (minirun crashed, e.g. on `int2ptr`: compared with the suite only),
+`no-reference` (minirun crashed, e.g. on `int2ptr`, or timed out: compared with the suite only),
 `out-of-fuel`, `timeout`.
 
 Each test runs in its own child process (`minirust-lean run-one`, which prints its result as one
@@ -290,11 +290,13 @@ def classify (base : TestResult) (exp reference got : Json) (unsupportedFlag : O
     | "out_of_fuel" => { base with category := "out-of-fuel" }
     | o =>
       if reference.isNull then { base with category := "disagree", detail := "no reference result" }
-      else if getStr reference "outcome" == some "minirun_crash" then
-        -- minirun has no result (e.g. libspecr's `predict` is not implemented): only the suite's
-        -- expectation (`interp_matches_suite`) can be compared.
+      else if [some "minirun_crash", some "timeout"].contains (getStr reference "outcome") then
+        -- minirun has no result (e.g. libspecr's `predict` is not implemented, or it did not
+        -- finish in the exporter's time limit): only the suite's expectation
+        -- (`interp_matches_suite`) can be compared.
+        let why := if getStr reference "outcome" == some "timeout" then "timed out" else "crashed"
         { base with category := "no-reference",
-                    detail := s!"minirun crashed; interp: {o} {repr base.ubMessage}" }
+                    detail := s!"minirun {why}; interp: {o} {repr base.ubMessage}" }
       else if resultMatches reference got then { base with category := "agree" }
       else if (((reference.getObjValAs? (Array Json) "alternatives").toOption).getD #[]).any
           (resultMatches · got) then

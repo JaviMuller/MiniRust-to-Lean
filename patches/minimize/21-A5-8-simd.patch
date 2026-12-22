@@ -1,0 +1,744 @@
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -566,6 +566,8 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+             Some(self.cx.get_mem_shim_name(key))
+         } else if let Some(key) = shims::OpShim::of_intrinsic(intrinsic_name, intrinsic.args) {
+             Some(self.cx.get_op_shim_name(key))
++        } else if let Some(key) = simd::SimdShim::of_intrinsic(intrinsic_name, intrinsic) {
++            Some(self.cx.get_simd_shim_name(key))
+         } else {
+             None
+         };
+diff --git a/tooling/minimize/src/main.rs b/tooling/minimize/src/main.rs
+--- a/tooling/minimize/src/main.rs
++++ b/tooling/minimize/src/main.rs
+@@ -99,6 +99,7 @@ use enums::int_from_bits;
+ mod vtable;
+ 
+ mod shims;
++mod simd;
+ 
+ // Imports for `main``
+ 
+diff --git a/tooling/minimize/src/program.rs b/tooling/minimize/src/program.rs
+--- a/tooling/minimize/src/program.rs
++++ b/tooling/minimize/src/program.rs
+@@ -32,6 +32,8 @@ pub struct Ctxt<'tcx> {
+     pub mem_shims: HashMap<shims::MemShim<'tcx>, FnName>,
+     /// The other intrinsics minimize provides as MiniRust functions (`shims::OpShim`).
+     pub op_shims: HashMap<shims::OpShim<'tcx>, FnName>,
++    /// The SIMD intrinsics minimize provides as MiniRust functions (`simd::SimdShim`).
++    pub simd_shims: HashMap<simd::SimdShim<'tcx>, FnName>,
+ }
+ 
+ impl<'tcx> Ctxt<'tcx> {
+@@ -80,6 +82,7 @@ impl<'tcx> Ctxt<'tcx> {
+             ty_cache: Default::default(),
+             mem_shims: Default::default(),
+             op_shims: Default::default(),
++            simd_shims: Default::default(),
+         }
+     }
+ 
+@@ -149,6 +152,12 @@ impl<'tcx> Ctxt<'tcx> {
+             let f = self.translate_op_shim(key, name);
+             self.functions.insert(name, f);
+         }
++        let mut simd_shims: Vec<_> = self.simd_shims.iter().map(|(k, n)| (*k, *n)).collect();
++        simd_shims.sort_by_key(|(_, n)| n.0.get_internal());
++        for (key, name) in simd_shims {
++            let f = self.translate_simd_shim(key, name);
++            self.functions.insert(name, f);
++        }
+ 
+         // add a `start` function, which calls `entry`.
+         let start = self.fresh_fn_name();
+@@ -168,6 +177,9 @@ impl<'tcx> Ctxt<'tcx> {
+             for (key, name) in &self.op_shims {
+                 lines.push((name.0.get_internal(), format!("shim {key:?}")));
+             }
++            for (key, name) in &self.simd_shims {
++                lines.push((name.0.get_internal(), format!("shim {key:?}")));
++            }
+             lines.push((start.0.get_internal(), "start".to_string()));
+             lines.sort();
+             let text: String = lines.iter().map(|(n, s)| format!("{n}\t{s}\n")).collect();
+@@ -346,7 +358,10 @@ impl<'tcx> Ctxt<'tcx> {
+     /// A function name not used yet (Rust instances and memory shims share the numbering).
+     pub fn fresh_fn_name(&self) -> FnName {
+         FnName(Name::from_internal(
+-            (self.fn_name_map.len() + self.mem_shims.len() + self.op_shims.len()) as _,
++            (self.fn_name_map.len()
++                + self.mem_shims.len()
++                + self.op_shims.len()
++                + self.simd_shims.len()) as _,
+         ))
+     }
+ 
+diff --git a/tooling/minimize/src/simd.rs b/tooling/minimize/src/simd.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/src/simd.rs
+@@ -0,0 +1,327 @@
++use crate::*;
++
++/// The platform-independent SIMD intrinsics on integer vectors (`core::intrinsics::simd`),
++/// provided as MiniRust functions, one per intrinsic and instantiation. A vector type
++/// (`#[repr(simd)]`, a struct with one array field) is a MiniRust tuple with the array at offset
++/// 0 and the size and alignment of rustc's vector layout, so no spec change is needed: a lane is
++/// an element of that array, and every operation is written out lane by lane.
++///
++/// Semantics and UB conditions are Miri's (`rustc_const_eval/src/interpret/intrinsics/simd.rs`):
++/// arithmetic wraps, division by zero and overflowing shifts are UB, comparisons give lanes of 0
++/// or `!0`, masks must have only such lanes (checked with `Assume`), and an index that is out of
++/// bounds is UB.
++#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
++pub struct SimdShim<'tcx> {
++    op: SimdOp,
++    instance: rs::Instance<'tcx>,
++}
++
++#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
++enum SimdOp {
++    /// `simd_splat(value) -> T`
++    Splat,
++    /// `simd_extract(x, idx) -> U` and `simd_extract_dyn`
++    Extract,
++    /// `simd_insert(x, idx, val) -> T` and `simd_insert_dyn`
++    Insert,
++    /// `simd_shuffle(x, y, idx) -> V`: lane `i` is lane `idx[i]` of `x` followed by `y`
++    Shuffle,
++    /// Lanewise operators `op(x, y) -> T`
++    Bin(IntBinOp),
++    /// Lanewise comparisons `op(x, y) -> U`, lanes 0 or `!0`
++    Rel(RelOp),
++    /// `simd_neg(x) -> T`
++    Neg,
++    /// `simd_cast(x) -> U` and `simd_as` (the same on integers)
++    Cast,
++    /// `simd_select(mask, if_true, if_false) -> T`
++    Select,
++    /// `simd_bitmask(x) -> U`: bit `i` is lane `i` (little endian)
++    Bitmask,
++    /// `simd_reduce_{and,or,xor}(x) -> U`
++    Reduce(IntBinOp),
++    /// `simd_reduce_{add,mul}_ordered(x, y) -> U`, starting from `y`
++    ReduceOrdered(IntBinOp),
++    /// `simd_reduce_{min,max}(x) -> U`; `RelOp` says when a new lane replaces the result
++    ReduceMinMax(RelOp),
++    /// `simd_reduce_{all,any}(x) -> bool` on a mask
++    ReduceMask { all: bool },
++}
++
++impl<'tcx> SimdShim<'tcx> {
++    /// The shim for a call of the Rust intrinsic `name`, if any.
++    pub fn of_intrinsic(name: rustc_span::Symbol, instance: rs::Instance<'tcx>) -> Option<Self> {
++        let op = match name.as_str() {
++            "simd_splat" => SimdOp::Splat,
++            "simd_extract" | "simd_extract_dyn" => SimdOp::Extract,
++            "simd_insert" | "simd_insert_dyn" => SimdOp::Insert,
++            "simd_shuffle" => SimdOp::Shuffle,
++            "simd_add" => SimdOp::Bin(IntBinOp::Add),
++            "simd_sub" => SimdOp::Bin(IntBinOp::Sub),
++            "simd_mul" => SimdOp::Bin(IntBinOp::Mul),
++            "simd_div" => SimdOp::Bin(IntBinOp::Div),
++            "simd_rem" => SimdOp::Bin(IntBinOp::Rem),
++            "simd_shl" => SimdOp::Bin(IntBinOp::ShlUnchecked),
++            "simd_shr" => SimdOp::Bin(IntBinOp::ShrUnchecked),
++            "simd_and" => SimdOp::Bin(IntBinOp::BitAnd),
++            "simd_or" => SimdOp::Bin(IntBinOp::BitOr),
++            "simd_xor" => SimdOp::Bin(IntBinOp::BitXor),
++            "simd_eq" => SimdOp::Rel(RelOp::Eq),
++            "simd_ne" => SimdOp::Rel(RelOp::Ne),
++            "simd_lt" => SimdOp::Rel(RelOp::Lt),
++            "simd_le" => SimdOp::Rel(RelOp::Le),
++            "simd_gt" => SimdOp::Rel(RelOp::Gt),
++            "simd_ge" => SimdOp::Rel(RelOp::Ge),
++            "simd_neg" => SimdOp::Neg,
++            "simd_cast" | "simd_as" => SimdOp::Cast,
++            "simd_select" => SimdOp::Select,
++            "simd_bitmask" => SimdOp::Bitmask,
++            "simd_reduce_and" => SimdOp::Reduce(IntBinOp::BitAnd),
++            "simd_reduce_or" => SimdOp::Reduce(IntBinOp::BitOr),
++            "simd_reduce_xor" => SimdOp::Reduce(IntBinOp::BitXor),
++            "simd_reduce_add_ordered" => SimdOp::ReduceOrdered(IntBinOp::Add),
++            "simd_reduce_mul_ordered" => SimdOp::ReduceOrdered(IntBinOp::Mul),
++            "simd_reduce_min" => SimdOp::ReduceMinMax(RelOp::Lt),
++            "simd_reduce_max" => SimdOp::ReduceMinMax(RelOp::Gt),
++            "simd_reduce_all" => SimdOp::ReduceMask { all: true },
++            "simd_reduce_any" => SimdOp::ReduceMask { all: false },
++            _ => return None,
++        };
++        Some(SimdShim { op, instance })
++    }
++}
++
++/// A vector type: its MiniRust tuple, the array inside, the element type and the lanes.
++#[derive(Clone, Copy)]
++struct VecTy {
++    ty: Type,
++    array: Type,
++    elem: IntType,
++    lanes: u64,
++}
++
++impl VecTy {
++    fn lane(self, v: PlaceExpr, i: u64) -> ValueExpr {
++        build::load(build::index(build::field(v, 0), build::const_int(i as usize)))
++    }
++
++    /// The vector with these lanes.
++    fn build(self, lane: impl Fn(u64) -> ValueExpr) -> ValueExpr {
++        let lanes: List<ValueExpr> = (0..self.lanes).map(lane).collect();
++        ValueExpr::Tuple(list![ValueExpr::Tuple(lanes, self.array)], self.ty)
++    }
++}
++
++fn bin_op(op: IntBinOp, l: ValueExpr, r: ValueExpr) -> ValueExpr {
++    ValueExpr::BinOp { operator: BinOp::Int(op), left: GcCow::new(l), right: GcCow::new(r) }
++}
++
++fn rel_op(op: RelOp, l: ValueExpr, r: ValueExpr) -> ValueExpr {
++    ValueExpr::BinOp { operator: BinOp::Rel(op), left: GcCow::new(l), right: GcCow::new(r) }
++}
++
++fn int_const(i: impl Into<Int>, ty: IntType) -> ValueExpr {
++    ValueExpr::Constant(Constant::Int(i.into()), Type::Int(ty))
++}
++
++fn int_cast(v: ValueExpr, ty: IntType) -> ValueExpr {
++    ValueExpr::UnOp { operator: UnOp::Cast(CastOp::IntToInt(ty)), operand: GcCow::new(v) }
++}
++
++/// `v == !0` for a lane of a mask of type `ty`.
++fn is_true(v: ValueExpr, ty: IntType) -> ValueExpr {
++    build::eq(v, build::bit_not(int_const(0, ty)))
++}
++
++/// UB unless every lane of the mask `v` is 0 or `!0`.
++fn check_mask(f: &mut build::FunctionBuilder, vec: VecTy, v: PlaceExpr) {
++    for i in 0..vec.lanes {
++        let lane = vec.lane(v, i);
++        f.assume(build::bool_or(build::eq(lane, int_const(0, vec.elem)), is_true(lane, vec.elem)));
++    }
++}
++
++impl<'tcx> Ctxt<'tcx> {
++    pub fn get_simd_shim_name(&mut self, key: SimdShim<'tcx>) -> FnName {
++        if let Some(name) = self.simd_shims.get(&key) {
++            return *name;
++        }
++        let name = self.fresh_fn_name();
++        self.simd_shims.insert(key, name);
++        name
++    }
++
++    /// The vector type `ty`, whose elements must be integers.
++    fn simd_vec_ty(&mut self, ty: rs::Ty<'tcx>, span: rs::Span) -> VecTy {
++        let invalid = || -> ! {
++            rs::span_bug!(span, "SIMD intrinsic on a type that is not an integer vector: {ty}")
++        };
++        if !ty.is_simd() {
++            invalid()
++        }
++        let mini_ty = self.translate_ty(ty, span);
++        let Type::Tuple { sized_fields, .. } = mini_ty else { unreachable!() };
++        let (offset, array) = sized_fields.get(Int::ZERO).unwrap();
++        assert!(offset == Size::ZERO && sized_fields.len() == Int::ONE);
++        let Type::Array { elem, count } = array else { unreachable!() };
++        let Type::Int(elem) = elem.extract() else { invalid() };
++        let lanes = count.try_to_usize().unwrap() as u64;
++        VecTy { ty: mini_ty, array, elem, lanes }
++    }
++
++    pub fn translate_simd_shim(&mut self, key: SimdShim<'tcx>, name: FnName) -> Function {
++        let tcx = self.tcx;
++        let span = tcx.def_span(key.instance.def_id());
++        let sig = tcx.normalize_erasing_late_bound_regions(
++            self.typing_env(),
++            key.instance.ty(tcx, self.typing_env()).fn_sig(tcx),
++        );
++        let (inputs, output) = (sig.inputs(), sig.output());
++
++        let mut f = build::FunctionBuilder::with_name(name);
++        f.set_conv(CallingConvention::Rust);
++        let ret_ty = self.translate_ty(output, span);
++        let ret = f.declare_ret_with_ty(ret_ty);
++        let args: Vec<PlaceExpr> = inputs
++            .iter()
++            .map(|&ty| {
++                let ty = self.translate_ty(ty, span);
++                f.declare_arg_with_ty(ty)
++            })
++            .collect();
++        let load = build::load;
++
++        match key.op {
++            SimdOp::Splat => {
++                let out = self.simd_vec_ty(output, span);
++                f.assign(ret, out.build(|_| load(args[0])));
++            }
++            SimdOp::Extract => {
++                // MiniRust checks that the index is in bounds.
++                self.simd_vec_ty(inputs[0], span);
++                f.assign(ret, load(build::index(build::field(args[0], 0), load(args[1]))));
++            }
++            SimdOp::Insert => {
++                self.simd_vec_ty(inputs[0], span);
++                f.assign(ret, load(args[0]));
++                f.assign(build::index(build::field(ret, 0), load(args[1])), load(args[2]));
++            }
++            SimdOp::Shuffle => {
++                let x = self.simd_vec_ty(inputs[0], span);
++                let idx = self.simd_vec_ty(inputs[2], span);
++                let out = self.simd_vec_ty(output, span);
++                // Both inputs in one array; MiniRust checks that the indices are in bounds.
++                let both_ty = build::array_ty(Type::Int(x.elem), 2 * x.lanes);
++                let both = f.declare_local_with_ty(both_ty);
++                f.storage_live(both);
++                let lanes: List<ValueExpr> = args[..2]
++                    .iter()
++                    .flat_map(|&v| (0..x.lanes).map(move |i| x.lane(v, i)))
++                    .collect();
++                f.assign(both, ValueExpr::Tuple(lanes, both_ty));
++                f.assign(ret, out.build(|i| load(build::index(both, idx.lane(args[2], i)))));
++            }
++            SimdOp::Bin(op) => {
++                let v = self.simd_vec_ty(output, span);
++                f.assign(ret, v.build(|i| bin_op(op, v.lane(args[0], i), v.lane(args[1], i))));
++            }
++            SimdOp::Rel(op) => {
++                let v = self.simd_vec_ty(inputs[0], span);
++                let out = self.simd_vec_ty(output, span);
++                // `true` is 1, so `0 - b` is `!0` for true and 0 for false.
++                let lane = |i| {
++                    let b = rel_op(op, v.lane(args[0], i), v.lane(args[1], i));
++                    let b = int_cast(build::bool_to_int::<u8>(b), out.elem);
++                    build::sub(int_const(0, out.elem), b)
++                };
++                f.assign(ret, out.build(lane));
++            }
++            SimdOp::Neg => {
++                let v = self.simd_vec_ty(output, span);
++                f.assign(ret, v.build(|i| build::neg(v.lane(args[0], i))));
++            }
++            SimdOp::Cast => {
++                let v = self.simd_vec_ty(inputs[0], span);
++                let out = self.simd_vec_ty(output, span);
++                f.assign(ret, out.build(|i| int_cast(v.lane(args[0], i), out.elem)));
++            }
++            SimdOp::Select => {
++                let mask = self.simd_vec_ty(inputs[0], span);
++                let v = self.simd_vec_ty(output, span);
++                check_mask(&mut f, mask, args[0]);
++                f.assign(ret, load(args[2]));
++                for i in 0..v.lanes {
++                    let dest = build::index(build::field(ret, 0), build::const_int(i as usize));
++                    f.if_(
++                        is_true(mask.lane(args[0], i), mask.elem),
++                        |f| f.assign(dest, v.lane(args[1], i)),
++                        |_| {},
++                    );
++                }
++            }
++            SimdOp::Bitmask => {
++                assert_eq!(DefaultTarget::ENDIANNESS, Endianness::LittleEndian);
++                let v = self.simd_vec_ty(inputs[0], span);
++                check_mask(&mut f, v, args[0]);
++                // `dest` gets the lanes from `start` on, lane `start + i` as bit `i`. (One statement
++                // per lane: one nested expression would be too deep for the JSON format.)
++                let bits = |f: &mut build::FunctionBuilder, dest, ty: IntType, start: u64| {
++                    f.assign(dest, int_const(0, ty));
++                    let end = (start + ty.size.bits().try_to_usize().unwrap() as u64).min(v.lanes);
++                    for i in start..end {
++                        let bit = int_cast(v.lane(args[0], i), ty);
++                        let bit = build::bit_and(bit, int_const(1, ty));
++                        let bit = build::shl(bit, int_const(i - start, ty));
++                        f.assign(dest, build::bit_or(load(dest), bit));
++                    }
++                };
++                match ret_ty {
++                    Type::Int(ty) => bits(&mut f, ret, ty, 0),
++                    Type::Array { elem, .. } => {
++                        let Type::Int(byte) = elem.extract() else {
++                            rs::span_bug!(span, "simd_bitmask: invalid return type {output}")
++                        };
++                        for b in 0..v.lanes.div_ceil(8) {
++                            let dest = build::index(ret, build::const_int(b as usize));
++                            bits(&mut f, dest, byte, 8 * b);
++                        }
++                    }
++                    _ => rs::span_bug!(span, "simd_bitmask: invalid return type {output}"),
++                }
++            }
++            SimdOp::Reduce(op) => {
++                let v = self.simd_vec_ty(inputs[0], span);
++                f.assign(ret, v.lane(args[0], 0));
++                for i in 1..v.lanes {
++                    f.assign(ret, bin_op(op, load(ret), v.lane(args[0], i)));
++                }
++            }
++            SimdOp::ReduceOrdered(op) => {
++                let v = self.simd_vec_ty(inputs[0], span);
++                f.assign(ret, load(args[1]));
++                for i in 0..v.lanes {
++                    f.assign(ret, bin_op(op, load(ret), v.lane(args[0], i)));
++                }
++            }
++            SimdOp::ReduceMinMax(op) => {
++                let v = self.simd_vec_ty(inputs[0], span);
++                f.assign(ret, v.lane(args[0], 0));
++                for i in 1..v.lanes {
++                    let lane = v.lane(args[0], i);
++                    f.if_(rel_op(op, lane, load(ret)), |f| f.assign(ret, lane), |_| {});
++                }
++            }
++            SimdOp::ReduceMask { all } => {
++                let v = self.simd_vec_ty(inputs[0], span);
++                check_mask(&mut f, v, args[0]);
++                let op = if all { build::bool_and } else { build::bool_or };
++                f.assign(ret, build::const_bool(all));
++                for i in 0..v.lanes {
++                    f.assign(ret, op(load(ret), is_true(v.lane(args[0], i), v.elem)));
++                }
++            }
++        }
++        f.return_();
++        f.finish()
++    }
++}
+diff --git a/tooling/minimize/tests/pass/simd_intrinsics.rs b/tooling/minimize/tests/pass/simd_intrinsics.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/simd_intrinsics.rs
+@@ -0,0 +1,148 @@
++// The platform-independent SIMD intrinsics on integer vectors, provided as MiniRust functions.
++#![feature(core_intrinsics, repr_simd)]
++#![allow(internal_features, non_camel_case_types)]
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::hint::black_box;
++use std::intrinsics::simd::*;
++use std::mem::{align_of, size_of, transmute};
++
++#[repr(simd)]
++#[derive(Clone, Copy)]
++struct Simd<T, const N: usize>([T; N]);
++
++impl<T: Copy, const N: usize> Simd<T, N> {
++    fn to_array(self) -> [T; N] {
++        unsafe { (&raw const self).cast::<[T; N]>().read() }
++    }
++}
++
++type i8x4 = Simd<i8, 4>;
++type u8x4 = Simd<u8, 4>;
++type i32x4 = Simd<i32, 4>;
++type u32x4 = Simd<u32, 4>;
++type i64x2 = Simd<i64, 2>;
++
++fn v<T, const N: usize>(a: [T; N]) -> Simd<T, N> {
++    black_box(Simd(a))
++}
++
++/// A `const` vector of indices for `simd_shuffle`.
++const SWAP: Simd<u32, 4> = Simd([5, 0, 7, 2]);
++const WIDEN: Simd<u32, 6> = Simd([0, 1, 2, 3, 7, 7]);
++
++fn layout() {
++    // A vector has the size and alignment rustc gives it, not the alignment of its elements.
++    print(size_of::<Simd<u8, 16>>());
++    print(align_of::<Simd<u8, 16>>());
++    print(size_of::<Simd<u32, 3>>());
++    print(align_of::<Simd<u32, 3>>());
++    let s = black_box((1u8, v([1u8; 16]), 2u8));
++    assert!((&raw const s.1).addr() % 16 == 0);
++    // Unaligned loads and stores through any pointer, aligned ones through an aligned pointer.
++    let mut bytes = [0u8; 40];
++    for i in 0..40 {
++        bytes[i] = i as u8;
++    }
++    for i in 0..24 {
++        let x = unsafe { bytes.as_ptr().add(i).cast::<Simd<u8, 16>>().read_unaligned() };
++        assert!(x.to_array()[0] == i as u8 && x.to_array()[15] == i as u8 + 15);
++    }
++    unsafe { bytes.as_mut_ptr().add(3).cast::<Simd<u8, 16>>().write_unaligned(v([9; 16])) };
++    assert!(bytes[2] == 2 && bytes[3] == 9 && bytes[18] == 9 && bytes[19] == 19);
++    let mut x = v([1i32, 2, 3, 4]);
++    let p = &raw mut x;
++    unsafe { p.write(simd_add(p.read(), p.read())) };
++    assert!(x.to_array() == [2, 4, 6, 8]);
++}
++
++fn main() {
++    layout();
++    unsafe {
++        // Lanes.
++        let s: u8x4 = simd_splat(black_box(7u8));
++        assert!(s.to_array() == [7; 4]);
++        let x = v([10i32, 20, 30, 40]);
++        assert!(simd_extract::<_, i32>(x, 2) == 30);
++        assert!(simd_extract_dyn::<_, i32>(x, black_box(3)) == 40);
++        assert!(simd_insert(x, 1, -5i32).to_array() == [10, -5, 30, 40]);
++        assert!(simd_insert_dyn(x, black_box(0), -5i32).to_array() == [-5, 20, 30, 40]);
++        let y = v([50i32, 60, 70, 80]);
++        let z: i32x4 = simd_shuffle(x, y, const { SWAP });
++        assert!(z.to_array() == [60, 10, 80, 30]);
++        let z: Simd<i32, 6> = simd_shuffle(x, y, const { WIDEN });
++        assert!(z.to_array() == [10, 20, 30, 40, 80, 80]);
++
++        // Arithmetic wraps.
++        let (a, b) = (v([i8::MAX, i8::MIN, -7, 100]), v([1i8, -1, 2, 3]));
++        assert!(simd_add(a, b).to_array() == [i8::MIN, i8::MAX, -5, 103]);
++        assert!(simd_sub(a, b).to_array() == [126, -127, -9, 97]);
++        assert!(simd_mul(a, b).to_array() == [i8::MAX, i8::MIN, -14, 44]);
++        assert!(simd_neg(a).to_array() == [-127, i8::MIN, 7, -100]);
++        let (a, b) = (v([-7i32, 7, i32::MIN, 100]), v([2i32, -2, 2, 7]));
++        assert!(simd_div(a, b).to_array() == [-3, -3, i32::MIN / 2, 14]);
++        assert!(simd_rem(a, b).to_array() == [-1, 1, 0, 2]);
++        let (a, b) = (v([-8i32, 1, -1, 5]), v([1i32, 31, 31, 0]));
++        assert!(simd_shl(a, b).to_array() == [-16, i32::MIN, i32::MIN, 5]);
++        assert!(simd_shr(a, b).to_array() == [-4, 0, -1, 5]);
++        let (a, b) = (v([0b1100u8, 0xff, 0, 0x80]), v([0b1010u8, 0x0f, 0, 0x80]));
++        assert!(simd_and(a, b).to_array() == [0b1000, 0x0f, 0, 0x80]);
++        assert!(simd_or(a, b).to_array() == [0b1110, 0xff, 0, 0x80]);
++        assert!(simd_xor(a, b).to_array() == [0b0110, 0xf0, 0, 0]);
++        assert!(simd_shr(a, v([1u8, 7, 0, 7])).to_array() == [0b110, 1, 0, 1]);
++
++        // Casts: truncation, sign and zero extension.
++        let c: i64x2 = simd_cast(v([-1i32, i32::MIN]));
++        assert!(c.to_array() == [-1, i32::MIN as i64]);
++        let c: Simd<u64, 2> = simd_as(v([u32::MAX, 1]));
++        assert!(c.to_array() == [u32::MAX as u64, 1]);
++        let c: i8x4 = simd_as(v([0x180u32, 0xff, 1, 0x1_0000]));
++        assert!(c.to_array() == [i8::MIN, -1, 1, 0]);
++
++        // Comparisons: 0 or all ones, in any integer element type.
++        let (a, b) = (v([1i32, -2, 3, i32::MIN]), v([1i32, 2, -3, i32::MAX]));
++        assert!(simd_eq::<_, i32x4>(a, b).to_array() == [-1, 0, 0, 0]);
++        assert!(simd_ne::<_, i32x4>(a, b).to_array() == [0, -1, -1, -1]);
++        assert!(simd_lt::<_, i32x4>(a, b).to_array() == [0, -1, 0, -1]);
++        assert!(simd_le::<_, i32x4>(a, b).to_array() == [-1, -1, 0, -1]);
++        assert!(simd_gt::<_, i32x4>(a, b).to_array() == [0, 0, -1, 0]);
++        assert!(simd_ge::<_, i32x4>(a, b).to_array() == [-1, 0, -1, 0]);
++        // Unsigned lanes compare as unsigned.
++        let (a, b) = (transmute::<i32x4, u32x4>(a), transmute::<i32x4, u32x4>(b));
++        assert!(simd_lt::<_, i32x4>(a, b).to_array() == [0, 0, -1, 0]);
++        assert!(simd_eq::<_, u32x4>(a, b).to_array() == [u32::MAX, 0, 0, 0]);
++        assert!(simd_eq::<_, i8x4>(a, b).to_array() == [-1, 0, 0, 0]);
++
++        // Masks.
++        let m = v([-1i8, 0, -1, 0]);
++        assert!(simd_select(m, x, y).to_array() == [10, 60, 30, 80]);
++        assert!(!simd_reduce_all(m) && simd_reduce_any(m));
++        assert!(simd_reduce_all(v([-1i32; 4])) && simd_reduce_any(v([-1i32; 4])));
++        assert!(!simd_reduce_all(v([0i64; 2])) && !simd_reduce_any(v([0i64; 2])));
++
++        // The first lane is the least significant bit; missing lanes are zero bits.
++        assert!(simd_bitmask::<_, u8>(v([-1i32, 0, -1, -1])) == 0b1101);
++        assert!(simd_bitmask::<_, [u8; 1]>(v([-1i32, 0, -1, -1])) == [0b1101]);
++        let m = v([-1i8, 0, 0, 0, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0, -1, 0]);
++        assert!(simd_bitmask::<_, u16>(m) == 0b0100001100000001);
++        assert!(simd_bitmask::<_, [u8; 2]>(m) == [0b00000001, 0b01000011]);
++        let m = v([-1i8, -1, 0, -1, 0, 0, -1, 0, -1, 0]);
++        assert!(simd_bitmask::<_, u16>(m) == 0b0101001011);
++        assert!(simd_bitmask::<_, [u8; 2]>(m) == [0b01001011, 0b01]);
++        assert!(simd_bitmask::<_, u64>(v([-1i8; 64])) == u64::MAX);
++        assert!(simd_bitmask::<_, u8>(v([u16::MAX, 0, u16::MAX, 0])) == 0b101);
++
++        // Reductions.
++        let x = v([3i32, -4, i32::MAX, 2]);
++        assert!(simd_reduce_add_ordered(x, 0i32) == i32::MIN);
++        assert!(simd_reduce_mul_ordered(v([3i32, -4, 5, 1]), 2i32) == -120);
++        assert!(simd_reduce_min::<_, i32>(x) == -4 && simd_reduce_max::<_, i32>(x) == i32::MAX);
++        let x = v([3u8, 0xfc, 0x7f, 1]);
++        assert!(simd_reduce_min::<_, u8>(x) == 1 && simd_reduce_max::<_, u8>(x) == 0xfc);
++        assert!(simd_reduce_and::<_, u8>(x) == 0);
++        assert!(simd_reduce_or::<_, u8>(x) == 0xff);
++        assert!(simd_reduce_xor::<_, u8>(x) == 3 ^ 0xfc ^ 0x7f ^ 1);
++    }
++    print(true);
++}
+diff --git a/tooling/minimize/tests/pass/simd_intrinsics.stdout b/tooling/minimize/tests/pass/simd_intrinsics.stdout
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/simd_intrinsics.stdout
+@@ -0,0 +1,5 @@
++16
++16
++16
++16
++true
+diff --git a/tooling/minimize/tests/pass/str_contains.rs b/tooling/minimize/tests/pass/str_contains.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/str_contains.rs
+@@ -0,0 +1,19 @@
++// `str::contains`: on x86-64, std searches needles of 2 to 32 bytes with SIMD vectors
++// (`core::str::pattern::simd_contains`), 64 and then 16 bytes of the haystack at a time.
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::hint::black_box;
++
++fn main() {
++    let contains = |haystack: &str, needle: &str| print(haystack.contains(black_box(needle)));
++    // 26 bytes: one vector, then the right-aligned tail.
++    contains("aaaaaaaaaaaaaaaaaaaaaaaaab", "aab");
++    contains("aaaaaaaaaaaaaaaaaaaaaaaaaa", "aab");
++    // A `char` pattern: `simd_contains` is reachable for a non-ASCII `char` only.
++    let vowels = black_box("aeiouAEIOU");
++    for c in ['U', 'y', 'é', '😀'] {
++        print(vowels.contains(black_box(c)));
++    }
++    print(black_box("3 € für Äpfel").contains(black_box('Ä')));
++}
+diff --git a/tooling/minimize/tests/pass/str_contains.stdout b/tooling/minimize/tests/pass/str_contains.stdout
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/str_contains.stdout
+@@ -0,0 +1,7 @@
++true
++false
++true
++false
++false
++false
++true
+diff --git a/tooling/minimize/tests/pass/str_contains_long.rs b/tooling/minimize/tests/pass/str_contains_long.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/str_contains_long.rs
+@@ -0,0 +1,23 @@
++// `str::contains` with a haystack of more than 64 bytes: `core::str::pattern::simd_contains`
++// searches it 64 bytes at a time (shorter ones: `str_contains.rs`).
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::hint::black_box;
++
++fn main() {
++    let contains = |haystack: &str, needle: &str| print(haystack.contains(black_box(needle)));
++    // 78 bytes: found in the 64-byte loop, at the very end, not found.
++    contains(
++        "abababababababababababababababababxyabababababababababababababababababababababa",
++        "xy",
++    );
++    contains(
++        "abababababababababababababababababababababababababababababababababababababababxy",
++        "xy",
++    );
++    contains(
++        "ababababababababababababababababababababababababababababababababababababababab",
++        "bb",
++    );
++}
+diff --git a/tooling/minimize/tests/pass/str_contains_long.stdout b/tooling/minimize/tests/pass/str_contains_long.stdout
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/str_contains_long.stdout
+@@ -0,0 +1,3 @@
++true
++true
++false
+diff --git a/tooling/minimize/tests/ub/simd_bitmask_invalid_mask.rs b/tooling/minimize/tests/ub/simd_bitmask_invalid_mask.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_bitmask_invalid_mask.rs
+@@ -0,0 +1,13 @@
++// The lanes of a mask must be 0 or `!0`.
++#![feature(core_intrinsics, repr_simd)]
++#![allow(internal_features)]
++use std::intrinsics::simd::simd_bitmask;
++
++#[repr(simd)]
++#[derive(Clone, Copy)]
++struct Mask([i8; 8]);
++
++fn main() {
++    let x = std::hint::black_box(Mask([0, -1, 0, 0, 0, 1, 0, 0]));
++    let _bits: u8 = unsafe { simd_bitmask(x) };
++}
+diff --git a/tooling/minimize/tests/ub/simd_bitmask_invalid_mask.stderr b/tooling/minimize/tests/ub/simd_bitmask_invalid_mask.stderr
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_bitmask_invalid_mask.stderr
+@@ -0,0 +1 @@
++fatal error: UB: `Assume` intrinsic called on condition that is violated
+diff --git a/tooling/minimize/tests/ub/simd_extract_out_of_bounds.rs b/tooling/minimize/tests/ub/simd_extract_out_of_bounds.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_extract_out_of_bounds.rs
+@@ -0,0 +1,12 @@
++#![feature(core_intrinsics, repr_simd)]
++#![allow(internal_features)]
++use std::intrinsics::simd::simd_extract_dyn;
++
++#[repr(simd)]
++#[derive(Clone, Copy)]
++struct I32x4([i32; 4]);
++
++fn main() {
++    let x = std::hint::black_box(I32x4([1, 2, 3, 4]));
++    let _val: i32 = unsafe { simd_extract_dyn(x, std::hint::black_box(4)) };
++}
+diff --git a/tooling/minimize/tests/ub/simd_extract_out_of_bounds.stderr b/tooling/minimize/tests/ub/simd_extract_out_of_bounds.stderr
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_extract_out_of_bounds.stderr
+@@ -0,0 +1 @@
++fatal error: UB: access to out-of-bounds index
+diff --git a/tooling/minimize/tests/ub/simd_load_unaligned.rs b/tooling/minimize/tests/ub/simd_load_unaligned.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_load_unaligned.rs
+@@ -0,0 +1,17 @@
++// A vector is aligned to its size, not to its elements.
++#![feature(repr_simd)]
++#![allow(internal_features)]
++
++#[repr(simd)]
++#[derive(Clone, Copy)]
++struct U8x16([u8; 16]);
++
++#[repr(align(16))]
++struct Buf([u8; 32]);
++
++fn main() {
++    let buf = Buf([0; 32]);
++    let ptr = buf.0.as_ptr().cast::<U8x16>();
++    let _aligned = unsafe { *ptr };
++    let _val = unsafe { *ptr.byte_add(8) };
++}
+diff --git a/tooling/minimize/tests/ub/simd_load_unaligned.stderr b/tooling/minimize/tests/ub/simd_load_unaligned.stderr
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_load_unaligned.stderr
+@@ -0,0 +1 @@
++fatal error: UB: loading from a place based on a misaligned pointer
+diff --git a/tooling/minimize/tests/ub/simd_shl_too_far.rs b/tooling/minimize/tests/ub/simd_shl_too_far.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_shl_too_far.rs
+@@ -0,0 +1,13 @@
++// Unlike `<<`, `simd_shl` requires every shift amount to be below the width of the lane.
++#![feature(core_intrinsics, repr_simd)]
++#![allow(internal_features)]
++use std::intrinsics::simd::simd_shl;
++
++#[repr(simd)]
++#[derive(Clone, Copy)]
++struct I32x2([i32; 2]);
++
++fn main() {
++    let x = std::hint::black_box(I32x2([1, 1]));
++    unsafe { simd_shl(x, I32x2([1, 32])) };
++}
+diff --git a/tooling/minimize/tests/ub/simd_shl_too_far.stderr b/tooling/minimize/tests/ub/simd_shl_too_far.stderr
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/ub/simd_shl_too_far.stderr
+@@ -0,0 +1 @@
++fatal error: UB: overflow in unchecked shift

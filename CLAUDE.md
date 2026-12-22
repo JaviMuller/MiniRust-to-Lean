@@ -103,8 +103,9 @@ scripts/check_constructs.sh                          spec-lemma audit: every con
 ## Commands
 
 ```bash
-# Every heavy command (lake build, lake env lean, exporters, coverage) runs capped, one at a time
-# (Javier, 2026-12-05: an uncapped proof run froze WSL):
+# Every heavy command (lake build, lake env lean, exporters, coverage) runs capped (Javier,
+# 2026-12-05: an uncapped proof run froze WSL). Runs may be parallel: capped.sh keeps the caps of all
+# runs on the machine within its memory minus 4 GB, and a run that does not fit waits for its turn:
 MEM=10G SECS=1800 scripts/capped.sh <cmd>     # systemd-run scope with MemoryMax, no swap, timeout
 MINIRUST_PROFILE_FILE=$PWD/build/prof.txt scripts/capped.sh lake env lean -Dweak.minirust.profileSteps=true F.lean
                                   # per-step profile streamed to a file (time, goal size, rss, omega)
@@ -199,7 +200,7 @@ reason in `docs/DECISIONS.md`. Whatever you choose, the pipeline must provide:
      `disagree` is a bug in your interpreter until shown otherwise;
    - `nondeterministic`: a difference on a test whose result depends on `minirun`'s random
      choices (repeated-run assertions, thread schedules);
-   - `no-reference`: `minirun` has no result (it cannot run `int2ptr`'s `predict`); compared with
+   - `no-reference`: `minirun` has no result (it cannot run `int2ptr`'s `predict`, or it timed out); compared with
      the suite's expectation only;
    - `out-of-fuel` / `timeout`.
    The whole spec is ported, so there is no `unsupported` category or outcome any more

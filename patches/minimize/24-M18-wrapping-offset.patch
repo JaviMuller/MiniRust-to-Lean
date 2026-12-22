@@ -1,0 +1,50 @@
+diff --git a/tooling/minimize/src/bb.rs b/tooling/minimize/src/bb.rs
+--- a/tooling/minimize/src/bb.rs
++++ b/tooling/minimize/src/bb.rs
+@@ -637,7 +637,7 @@ impl<'cx, 'tcx> FnCtxt<'cx, 'tcx> {
+                 assert!(pointee.is_sized());
+                 let size = Int::from(pointee.size.bytes());
+                 let size = ValueExpr::Constant(Constant::Int(size), self.translate_ty(rty, span));
+-                let offset_bytes = build::mul_unchecked(r, size);
++                let offset_bytes = build::mul(r, size);
+ 
+                 let val = build::ptr_offset(l, offset_bytes, build::InBounds::No);
+ 
+diff --git a/tooling/minimize/tests/pass/wrapping_offset_overflow.rs b/tooling/minimize/tests/pass/wrapping_offset_overflow.rs
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/wrapping_offset_overflow.rs
+@@ -0,0 +1,24 @@
++// `wrapping_offset` (and `wrapping_add`, `wrapping_sub`) wraps when the offset in bytes overflows
++// `isize`: it is not UB, unlike for `offset`.
++extern crate intrinsics;
++use intrinsics::*;
++
++use std::hint::black_box;
++
++fn main() {
++    let mut v = [1u16, 2];
++    // `isize::MAX` elements are -2 bytes, i.e. one element back.
++    let p: *const u16 = (&raw const v).cast::<u16>().wrapping_offset(1);
++    print(unsafe { *p.wrapping_offset(black_box(isize::MAX)) });
++    // Twice `isize::MAX` and 1 element is again one element back.
++    let q = p.wrapping_offset(black_box(isize::MAX)).wrapping_offset(isize::MAX).wrapping_offset(1);
++    print(unsafe { *q });
++
++    let p: *mut u16 = (&raw mut v).cast::<u16>();
++    let q = p.wrapping_offset(black_box(isize::MIN)).wrapping_offset(isize::MIN).wrapping_add(1);
++    unsafe { *q = 3 };
++    let q = q.wrapping_sub(black_box(usize::MAX)).wrapping_sub(1).wrapping_sub(1);
++    unsafe { *q += 4 };
++    print(v[0]);
++    print(v[1]);
++}
+diff --git a/tooling/minimize/tests/pass/wrapping_offset_overflow.stdout b/tooling/minimize/tests/pass/wrapping_offset_overflow.stdout
+new file mode 100644
+--- /dev/null
++++ b/tooling/minimize/tests/pass/wrapping_offset_overflow.stdout
+@@ -0,0 +1,4 @@
++1
++1
++5
++3

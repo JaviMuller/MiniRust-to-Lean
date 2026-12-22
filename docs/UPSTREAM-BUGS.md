@@ -14,8 +14,8 @@ Status words:
   and matches every failing test;
 - **suspected**: the symptom is real, the cause is not yet established.
 
-Found so far (2026-12-04, reassessed 2026-12-05, M15 on 2026-12-06): 13 confirmed in `minimize` (M10 turned out not
-to be a bug), 0 in the MiniRust spec, 0 in `minirun` (beyond libspecr's missing `predict`, a
+Found so far (2026-12-04, M16-M21 and S2 on 2026-12-22): 19 confirmed in `minimize` (M10 turned out not
+to be a bug), 1 in the MiniRust spec (S2; S1 is a known gap), 0 in `minirun` (beyond libspecr's missing `predict`, a
 known gap), 0 in Miri.
 
 ## Upstream status (2026-12-05)
@@ -41,6 +41,12 @@ deviation. None is a spec bug and none is documented. Issues and PRs are on
 | M13 | [#209](https://github.com/minirust/minirust/issues/209) (existing) | | same program, reported by the maintainer |
 | M14 | not reported yet | | found 2026-12-05; local fix `patches/minimize/14-M14-drop-unsized-place.patch` |
 | M15 | not reported yet | | found 2026-12-06, reproduced on upstream `master` (d55ab41) 2026-12-07; local fix `patches/minimize/17-M15-union-wide-ptr.patch`; upstream fix + test as a named stash in `~/GitHub/minirust-fork` |
+| M16 | not reported yet | | found 2026-12-22 (`pass/issues/issue-26709`); local fix `patches/minimize/22-M16-dyn-auto-trait-drop.patch` |
+| M17 | not reported yet | | found 2026-12-22 (`pass/enums`); local fix `patches/minimize/23-M17-niche-discriminant.patch` |
+| M18 | not reported yet | | found 2026-12-22 (Miri `pass/ptr_offset`); local fix `patches/minimize/24-M18-wrapping-offset.patch` |
+| M19 | not reported yet | | unsized arguments; a missing feature reported as an ill-formed program |
+| M20, M21 | not reported yet | | two panics found 2026-12-22 in rustc-ui; not fixed here (5 tests) |
+| S2 | not reported yet | | found 2026-12-22 (rustc-ui `macros/macro-tt-followed-by-seq`); a spec change, not made here |
 | S1 formatting UB (`repr(transparent)` ABI) | not reported yet | | known spec FIXME; blocks `to_string`/`format!` of runtime values |
 | Q1 overlapping assignment | not raised | | the MIR rule itself is unsettled (rust-lang/rust#68364) |
 | Q2 read-only statics | not raised | | Tree Borrows already reports it |
@@ -274,6 +280,72 @@ deviation. None is a spec bug and none is documented. Issues and PRs are on
   `MaybeUninit<&[u8]>`, a union with a `&[u8]` field).
 - **Upstream:** not reported yet.
 
+### M16. Dropping a `dyn Send` gives an ill-formed program (confirmed)
+
+- **Symptom:** `program not well-formed: UnOp::VTableMethodLookup: invalid operand: method doesn't
+  exist in trait` when a trait object without a principal trait (`Box<dyn Send>`,
+  `Box<Wrapper<dyn Send + Sync>>`) is dropped.
+- **Evidence:** Miri's `pass/issues/issue-26709`; `let _b: Box<dyn Send> = Box::new(x);`.
+- **Cause:** `vtable.rs`: `generate_trait` and `generate_vtable` give a trait object type without a
+  principal trait no methods at all, but its vtable has the drop glue (rustc's
+  `TyCtxt::COMMON_VTABLE_ENTRIES`), and `Drop` calls it.
+- **Fix:** add the drop glue in both. Regression test `pass/drop_dyn_auto_trait.rs`.
+- **Upstream:** not reported yet.
+
+### M17. Niche-encoded enums with uninhabited variants get wrong discriminants (confirmed)
+
+- **Symptom:** two related ones, for enums that store the tag in a niche and have uninhabited
+  variants: the wrong variant is read (`enum Few { First(bool), Uninhabited(!), Last, Beyond }`:
+  `First(true)` is read as `Uninhabited`), and `minimize` panics with `something is wrong with this
+  enum` when a variant with index 256 or more is built.
+- **Evidence:** Miri's `pass/enums` (`more_discriminant_overflow`): a `bool` field gives the niche,
+  256 uninhabited variants take no tag value, and the variants after them have a tag in range.
+- **Cause:** `enums.rs`, niche encoding: the discriminant is computed with the tag's type
+  (`int_from_bits(discr.val, tag_ty)`, here `u8`) instead of the discriminant's type (`isize`), so
+  that variant 257 gets discriminant 1 and replaces variant 1 in the map.
+  And every tagged variant gets a branch for its tag, including the uninhabited variants outside
+  `niche_variants`, whose computed tag is the encoding of another variant.
+- **Fix:** use the discriminant's type, as for the other encodings; only the tag is wrapped to the
+  tag's type, and only the variants in `niche_variants` get a branch in the discriminator. Regression
+  test `pass/enum_niche_uninhabited.rs`.
+- **Upstream:** not reported yet.
+
+### M18. `wrapping_offset` that overflows is UB (confirmed)
+
+- **Symptom:** `UB: overflow in unchecked mul` for `ptr.wrapping_offset(isize::MAX)` on a pointer to
+  a type of 2 bytes or more. Miri runs it.
+- **Evidence:** Miri's `pass/ptr_offset`, `ptr_arith_offset_overflow`.
+- **Cause:** `bb.rs`, `arith_offset`: the offset in bytes is computed with `mul_unchecked`, as for
+  `offset`, whose overflow is UB. `arith_offset` wraps.
+- **Fix:** `build::mul`. It changes the MiniRust program of every caller of `arith_offset`, by that one
+  operator. Regression test `pass/wrapping_offset_overflow.rs`.
+- **Upstream:** not reported yet.
+
+### M19. Unsized arguments give an ill-formed program (missing feature)
+
+- **Symptom:** `program not well-formed: Terminator::Call: unsized argument type`,
+  `ValueExpr::Load: unsized value type` or `Function: unsized local variable`.
+- **Evidence:** rustc-ui `unsized-locals/box-fnonce`, `fn/dyn-fn-alignment`,
+  `unsized-locals/unsized-exprs-rpass`; mir-opt `inline/unsized_argument`. Calling a
+  `Box<dyn FnOnce()>` passes the closure by value as `dyn FnOnce()`.
+- **Cause:** MiniRust has no unsized arguments and locals; `minimize` should reject them.
+- **Upstream:** not reported yet.
+
+### M20. A trait object's method as a function pointer panics minimize (confirmed)
+
+- **Symptom:** `InstanceKind::Virtual(..) is for direct calls only` for `<dyn Trait>::method` used as
+  a `fn` pointer or through a shim.
+- **Evidence:** rustc-ui `attributes/fn-align-dyn`, `cast/codegen-object-shim`,
+  `const_prop/dont-propagate-generic-instance`.
+- **Cause:** a virtual instance has no MIR; rustc reifies it with a `ReifyShim`.
+- **Upstream:** not reported yet.
+
+### M21. A constant as the argument tuple of a "rust-call" panics minimize (confirmed)
+
+- **Symptom:** `Expected Move or Copy operand for rust-call tuple argument` (`bb.rs`).
+- **Evidence:** rustc-ui `moves/bycopy_untupled` (a closure called with a promoted argument tuple).
+- **Upstream:** not reported yet.
+
 ## MiniRust spec
 
 No confirmed bug. The interpreter port reads every line of the spec and turns every spec panic
@@ -313,6 +385,18 @@ disagree on these, and the Rust reference arguably sides with Miri:
 | Miri `fail/static_memory_modification2`, `…3` | UB | runs | Should immutable statics be read-only memory? MiniRust's `Global` has no mutability. **Not raised:** with Tree Borrows MiniRust reports these (MIR reaches statics and literals through `&T` constants: "local write of Frozen reference"), also a direct write to an immutable `static` through `&raw const X as *mut i32`. Only the basic model, which has no aliasing UB by design, runs them. |
 | Miri `fail/enum-set-discriminant-niche-variant-wrong` | UB | runs | Should `SetDiscriminant` check that the variant's data is consistent with its niche? **Already upstream:** [#178](https://github.com/minirust/minirust/issues/178) (also [#179](https://github.com/minirust/minirust/issues/179), [#288](https://github.com/minirust/minirust/issues/288)). |
 | Miri `fail/validity/invalid_char`, `nonzero`; rustc-ui `precondition-checks/char-from_u32_unchecked`, `nonnull` | UB / abort | runs | `char` and pattern types (`NonZero`, `NonNull`) are translated without their validity ranges (FIXMEs in minimize's `ty.rs`). A known minimize gap, listed in docs/FEATURES.md. **Already upstream:** [#191](https://github.com/minirust/minirust/issues/191) ("Add support for 'char'"). |
+
+### S2. A zero-sized field after a field at the same offset is "overlapping" (confirmed)
+
+- **Symptom:** `program not well-formed: Type::Tuple: overlapping fields` for
+  `enum J { Keep(i32, ()), Skip(i32, ()) }` (rustc-ui `macros/macro-tt-followed-by-seq`).
+- **Cause:** `spec/lang/well-formed.md`, `Type::check_wf`: the fields are sorted by offset only and
+  each must start after the end of the one before. rustc puts both fields at offset 4, so the `()`
+  comes after an `i32` that ends at 8, though it has no bytes. The order of the fields in the
+  tuple is their index, so `minimize` cannot swap them.
+- **Fix:** skip zero-sized fields in the overlap check, or sort by offset and size. `interp` has
+  the same check, as a port of the spec.
+- **Upstream:** not reported yet.
 
 ## minirun
 

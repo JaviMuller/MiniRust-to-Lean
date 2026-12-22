@@ -155,8 +155,8 @@
   "source": "2026-12-18"
  },
  "MiniRustLean": {
-  "peak_mb": 1545,
-  "secs": 5,
+  "peak_mb": 2080,
+  "secs": 9,
   "source": "2026-12-22"
  },
  "MiniRustLean.Frontend.Elab": {
@@ -236,6 +236,11 @@
   "peak_mb": 856,
   "secs": 75,
   "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.DropRc": {
+  "secs": 605,
+  "peak_mb": 4274,
+  "source": "2026-12-22"
  },
  "MiniRustLean.Library.DropSliceNop": {
   "secs": 20,
@@ -346,6 +351,11 @@
   "peak_mb": 3695,
   "secs": 1225,
   "source": "2026-12-19"
+ },
+ "MiniRustLean.Library.RcDropChain": {
+  "secs": 10,
+  "peak_mb": 489,
+  "source": "2026-12-22"
  },
  "MiniRustLean.Library.RcMemDrop": {
   "secs": 480,

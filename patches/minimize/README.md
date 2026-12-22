@@ -40,14 +40,23 @@ regression tests the fixes add (in `tooling/minimize/tests`) are part of the pat
 | `18-A5-3-custom-dst` | (feature) structs with an unsized last field become tuples with an unsized tail (field access, `size_of_val`, drops, `Rc<[T]>`, `Rc<str>`, `Cell<[T]>`, `array::IntoIter`); unsizing such a struct unsizes its tail (`struct_lockstep_tails_for_codegen`) | not reported yet (#258) |
 | `19-C4-deterministic-output` | (feature) the same program gives the same JSON: functions are translated in the order of their names and blocks in MIR order (fresh blocks, locals, vtables and globals get the same names every time), every map is written sorted by key; `MINIMIZE_FN_NAMES=<file>` writes each function's Rust name. A library function then has the same body in every program, up to the names of the functions and globals it refers to, which is what a summary proved once for every program needs (plan C4) | ours, not a bug |
 | `20-C6-type-dump` | (feature) `MINIMIZE_TYPES=<file>` with `MINIMIZE_ENTRY=<function>` writes the types of that function's signature and every type they reach, as JSON: each type's MiniRust `Type`, with what a `Type` leaves out, the names of fields and variants, each enum variant's discriminant, the type a pointer points to and an ADT's generic arguments. The program's JSON does not change. VerificationGym's Rust adapter lays the entry function's arguments out in memory with it, and reads the results back (plan C6) | ours, not a bug |
+| `21-A5-8-simd` | (feature) SIMD on integer vectors: a vector type (`#[repr(simd)]`) becomes a tuple whose only field is the array of its lanes at offset 0, with the size and alignment of rustc's vector layout; the platform-independent intrinsics (list: feature `simd` of `docs/features.toml`) become MiniRust functions that work lane by lane. `str::contains(&str)` uses them on x86-64 (`simd_contains`), and `str::contains(char)` reaches that code | not reported yet |
+| `22-M16-dyn-auto-trait-drop` | dropping a trait object without a principal trait (`Box<dyn Send>`) is ill-formed (its vtable has no drop glue) | not reported yet |
+| `23-M17-niche-discriminant` | niche-encoded enums with uninhabited variants: a variant is read as an uninhabited one, or `minimize` panics (more than 256 variants) | not reported yet |
+| `24-M18-wrapping-offset` | `wrapping_offset`/`wrapping_add`/`wrapping_sub` is UB when the offset in bytes overflows `isize`; now it wraps | not reported yet |
 
-Patches 11-13, 15, 16 and 18-20 add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
+Patches 11-13, 15, 16 and 18-21 add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
 `minimize` provides functions that have no MIR as MiniRust code built from existing operations
 and intrinsics, or translates MIR constructs it rejected, without spec changes. Their regression
 tests are in the patches too. Where the translation checks less than Miri:
 - `16-A5-2`: Miri also makes a slice-pattern projection UB when the length is below the
   pattern's minimum length. rustc's MIR always checks that before the projection, so only
   hand-written (`custom_mir`) MIR can reach the difference.
+
+`21-A5-8` checks everything Miri does on the intrinsics it provides, with other UB messages: an
+invalid mask lane is a violated `Assume`, an index out of bounds an out-of-bounds place access.
+A vector's size, alignment, padding and lanes are all expressed by the tuple, so no spec change is
+needed and `docs/DEVIATIONS.md` has no entry for it.
 
 Two of them may still change upstream: M5 (the PR waits for the maintainer's view on the
 validity of a custom-allocator `Box`'s pointer) and M8 (rejecting such a `main`, or adding an
