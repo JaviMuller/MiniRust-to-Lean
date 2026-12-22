@@ -1,0 +1,224 @@
+0	main
+1	hnode
+2	ops::<HNode>
+3	tnode
+4	ops::<TNode>
+5	ops::<ENode>
+6	std::boxed::Box::<ENode>::new
+7	std::vec::Vec::<i64>::new
+8	std::ptr::drop_in_place::<ThreeB> - shim(Some(ThreeB))
+9	std::ptr::drop_in_place::<ThreeA> - shim(Some(ThreeA))
+10	std::ptr::drop_in_place::<TwoB> - shim(Some(TwoB))
+11	std::ptr::drop_in_place::<TwoA> - shim(Some(TwoA))
+12	std::ptr::drop_in_place::<OneB> - shim(Some(OneB))
+13	std::ptr::drop_in_place::<OneA> - shim(Some(OneA))
+14	std::ptr::drop_in_place::<ENode> - shim(Some(ENode))
+15	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<TNode>>> - shim(Some(std::option::Option<std::boxed::Box<TNode>>))
+16	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<HNode>>> - shim(Some(std::option::Option<std::boxed::Box<HNode>>))
+17	std::ptr::drop_in_place::<std::boxed::Box<ENode>> - shim(Some(std::boxed::Box<ENode>))
+18	std::ptr::drop_in_place::<TNode> - shim(Some(TNode))
+19	std::ptr::drop_in_place::<HNode> - shim(Some(HNode))
+20	std::boxed::Box::<HNode>::new
+21	std::option::Option::<std::boxed::Box<HNode>>::is_some
+22	std::option::Option::<std::boxed::Box<HNode>>::is_none
+23	std::option::Option::<std::boxed::Box<HNode>>::as_ref
+24	std::option::Option::<&std::boxed::Box<HNode>>::unwrap
+25	std::option::Option::<std::boxed::Box<HNode>>::as_deref
+26	std::option::Option::<&HNode>::unwrap
+27	std::option::Option::<std::boxed::Box<HNode>>::as_mut
+28	std::option::Option::<&mut std::boxed::Box<HNode>>::unwrap
+29	std::option::Option::<std::boxed::Box<HNode>>::as_deref_mut
+30	std::option::Option::<&mut HNode>::unwrap
+31	std::option::Option::<std::boxed::Box<HNode>>::take
+32	std::option::Option::<std::boxed::Box<HNode>>::unwrap
+33	std::mem::replace::<std::boxed::Box<HNode>>
+34	std::mem::take::<std::option::Option<std::boxed::Box<HNode>>>
+35	std::mem::replace::<std::option::Option<std::boxed::Box<HNode>>>
+36	std::mem::drop::<std::option::Option<std::boxed::Box<HNode>>>
+37	std::mem::drop::<std::boxed::Box<HNode>>
+38	std::ptr::drop_in_place::<std::boxed::Box<HNode>> - shim(Some(std::boxed::Box<HNode>))
+39	std::boxed::Box::<TNode>::new
+40	std::option::Option::<std::boxed::Box<TNode>>::is_some
+41	std::option::Option::<std::boxed::Box<TNode>>::is_none
+42	std::option::Option::<std::boxed::Box<TNode>>::as_ref
+43	std::option::Option::<&std::boxed::Box<TNode>>::unwrap
+44	std::option::Option::<std::boxed::Box<TNode>>::as_deref
+45	std::option::Option::<&TNode>::unwrap
+46	std::option::Option::<std::boxed::Box<TNode>>::as_mut
+47	std::option::Option::<&mut std::boxed::Box<TNode>>::unwrap
+48	std::option::Option::<std::boxed::Box<TNode>>::as_deref_mut
+49	std::option::Option::<&mut TNode>::unwrap
+50	std::option::Option::<std::boxed::Box<TNode>>::take
+51	std::option::Option::<std::boxed::Box<TNode>>::unwrap
+52	std::mem::replace::<std::boxed::Box<TNode>>
+53	std::mem::take::<std::option::Option<std::boxed::Box<TNode>>>
+54	std::mem::replace::<std::option::Option<std::boxed::Box<TNode>>>
+55	std::mem::drop::<std::option::Option<std::boxed::Box<TNode>>>
+56	std::mem::drop::<std::boxed::Box<TNode>>
+57	std::ptr::drop_in_place::<std::boxed::Box<TNode>> - shim(Some(std::boxed::Box<TNode>))
+58	std::option::Option::<std::boxed::Box<ENode>>::is_some
+59	std::option::Option::<std::boxed::Box<ENode>>::is_none
+60	std::option::Option::<std::boxed::Box<ENode>>::as_ref
+61	std::option::Option::<&std::boxed::Box<ENode>>::unwrap
+62	std::option::Option::<std::boxed::Box<ENode>>::as_deref
+63	std::option::Option::<&ENode>::unwrap
+64	std::option::Option::<std::boxed::Box<ENode>>::as_mut
+65	std::option::Option::<&mut std::boxed::Box<ENode>>::unwrap
+66	std::option::Option::<std::boxed::Box<ENode>>::as_deref_mut
+67	std::option::Option::<&mut ENode>::unwrap
+68	std::option::Option::<std::boxed::Box<ENode>>::take
+69	std::option::Option::<std::boxed::Box<ENode>>::unwrap
+70	std::mem::replace::<std::boxed::Box<ENode>>
+71	std::mem::take::<std::option::Option<std::boxed::Box<ENode>>>
+72	std::mem::replace::<std::option::Option<std::boxed::Box<ENode>>>
+73	std::mem::drop::<std::option::Option<std::boxed::Box<ENode>>>
+74	std::mem::drop::<std::boxed::Box<ENode>>
+75	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<ENode>>> - shim(Some(std::option::Option<std::boxed::Box<ENode>>))
+76	std::boxed::box_new_uninit
+77	alloc::raw_vec::RawVec::<i64>::new
+78	std::ptr::drop_in_place::<std::vec::Vec<i64>> - shim(Some(std::vec::Vec<i64>))
+79	<std::boxed::Box<ENode> as std::ops::Drop>::drop
+80	std::option::unwrap_failed
+81	std::option::Option::<&std::boxed::Box<HNode>>::map::<&HNode, for<'a> fn(&'a std::boxed::Box<HNode>) -> &'a <std::boxed::Box<HNode> as std::ops::Deref>::Target {<std::boxed::Box<HNode> as std::ops::Deref>::deref}>
+82	std::option::Option::<&mut std::boxed::Box<HNode>>::map::<&mut HNode, for<'a> fn(&'a mut std::boxed::Box<HNode>) -> &'a mut <std::boxed::Box<HNode> as std::ops::Deref>::Target {<std::boxed::Box<HNode> as std::ops::DerefMut>::deref_mut}>
+83	<std::option::Option<std::boxed::Box<HNode>> as std::default::Default>::default
+84	<std::boxed::Box<HNode> as std::ops::Drop>::drop
+85	std::option::Option::<&std::boxed::Box<TNode>>::map::<&TNode, for<'a> fn(&'a std::boxed::Box<TNode>) -> &'a <std::boxed::Box<TNode> as std::ops::Deref>::Target {<std::boxed::Box<TNode> as std::ops::Deref>::deref}>
+86	std::option::Option::<&mut std::boxed::Box<TNode>>::map::<&mut TNode, for<'a> fn(&'a mut std::boxed::Box<TNode>) -> &'a mut <std::boxed::Box<TNode> as std::ops::Deref>::Target {<std::boxed::Box<TNode> as std::ops::DerefMut>::deref_mut}>
+87	<std::option::Option<std::boxed::Box<TNode>> as std::default::Default>::default
+88	<std::boxed::Box<TNode> as std::ops::Drop>::drop
+89	std::option::Option::<&std::boxed::Box<ENode>>::map::<&ENode, for<'a> fn(&'a std::boxed::Box<ENode>) -> &'a <std::boxed::Box<ENode> as std::ops::Deref>::Target {<std::boxed::Box<ENode> as std::ops::Deref>::deref}>
+90	std::option::Option::<&mut std::boxed::Box<ENode>>::map::<&mut ENode, for<'a> fn(&'a mut std::boxed::Box<ENode>) -> &'a mut <std::boxed::Box<ENode> as std::ops::Deref>::Target {<std::boxed::Box<ENode> as std::ops::DerefMut>::deref_mut}>
+91	<std::option::Option<std::boxed::Box<ENode>> as std::default::Default>::default
+92	<std::alloc::Global as std::alloc::Allocator>::allocate
+93	std::alloc::handle_alloc_error
+94	std::ptr::NonNull::<[u8]>::as_mut_ptr
+95	alloc::raw_vec::RawVec::<i64>::new_in
+96	<std::vec::Vec<i64> as std::ops::Drop>::drop
+97	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<i64>> - shim(Some(alloc::raw_vec::RawVec<i64>))
+98	std::ptr::Unique::<ENode>::as_ptr
+99	std::alloc::Layout::for_value_raw::<ENode>
+100	std::alloc::Layout::size
+101	std::ptr::Unique::<ENode>::cast::<u8>
+102	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+103	<std::alloc::Global as std::alloc::Allocator>::deallocate
+104	<for<'a> fn(&'a std::boxed::Box<HNode>) -> &'a <std::boxed::Box<HNode> as std::ops::Deref>::Target {<std::boxed::Box<HNode> as std::ops::Deref>::deref} as std::ops::FnOnce<(&std::boxed::Box<HNode>,)>>::call_once - shim(for<'a> fn(&'a std::boxed::Box<HNode>) -> &'a <std::boxed::Box<HNode> as std::ops::Deref>::Target {<std::boxed::Box<HNode> as std::ops::Deref>::deref})
+105	<for<'a> fn(&'a mut std::boxed::Box<HNode>) -> &'a mut <std::boxed::Box<HNode> as std::ops::Deref>::Target {<std::boxed::Box<HNode> as std::ops::DerefMut>::deref_mut} as std::ops::FnOnce<(&mut std::boxed::Box<HNode>,)>>::call_once - shim(for<'a> fn(&'a mut std::boxed::Box<HNode>) -> &'a mut <std::boxed::Box<HNode> as std::ops::Deref>::Target {<std::boxed::Box<HNode> as std::ops::DerefMut>::deref_mut})
+106	std::ptr::Unique::<HNode>::as_ptr
+107	std::alloc::Layout::for_value_raw::<HNode>
+108	std::ptr::Unique::<HNode>::cast::<u8>
+109	<for<'a> fn(&'a std::boxed::Box<TNode>) -> &'a <std::boxed::Box<TNode> as std::ops::Deref>::Target {<std::boxed::Box<TNode> as std::ops::Deref>::deref} as std::ops::FnOnce<(&std::boxed::Box<TNode>,)>>::call_once - shim(for<'a> fn(&'a std::boxed::Box<TNode>) -> &'a <std::boxed::Box<TNode> as std::ops::Deref>::Target {<std::boxed::Box<TNode> as std::ops::Deref>::deref})
+110	<for<'a> fn(&'a mut std::boxed::Box<TNode>) -> &'a mut <std::boxed::Box<TNode> as std::ops::Deref>::Target {<std::boxed::Box<TNode> as std::ops::DerefMut>::deref_mut} as std::ops::FnOnce<(&mut std::boxed::Box<TNode>,)>>::call_once - shim(for<'a> fn(&'a mut std::boxed::Box<TNode>) -> &'a mut <std::boxed::Box<TNode> as std::ops::Deref>::Target {<std::boxed::Box<TNode> as std::ops::DerefMut>::deref_mut})
+111	std::ptr::Unique::<TNode>::as_ptr
+112	std::alloc::Layout::for_value_raw::<TNode>
+113	std::ptr::Unique::<TNode>::cast::<u8>
+114	<for<'a> fn(&'a std::boxed::Box<ENode>) -> &'a <std::boxed::Box<ENode> as std::ops::Deref>::Target {<std::boxed::Box<ENode> as std::ops::Deref>::deref} as std::ops::FnOnce<(&std::boxed::Box<ENode>,)>>::call_once - shim(for<'a> fn(&'a std::boxed::Box<ENode>) -> &'a <std::boxed::Box<ENode> as std::ops::Deref>::Target {<std::boxed::Box<ENode> as std::ops::Deref>::deref})
+115	<for<'a> fn(&'a mut std::boxed::Box<ENode>) -> &'a mut <std::boxed::Box<ENode> as std::ops::Deref>::Target {<std::boxed::Box<ENode> as std::ops::DerefMut>::deref_mut} as std::ops::FnOnce<(&mut std::boxed::Box<ENode>,)>>::call_once - shim(for<'a> fn(&'a mut std::boxed::Box<ENode>) -> &'a mut <std::boxed::Box<ENode> as std::ops::Deref>::Target {<std::boxed::Box<ENode> as std::ops::DerefMut>::deref_mut})
+116	std::alloc::Global::alloc_impl
+117	std::alloc::handle_alloc_error::rt_error
+118	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+119	std::ptr::NonNull::<u8>::as_ptr
+120	std::mem::Alignment::of::<i64>
+121	alloc::raw_vec::RawVecInner::new_in
+122	std::vec::Vec::<i64>::as_mut_ptr
+123	std::ptr::slice_from_raw_parts_mut::<i64>
+124	std::ptr::drop_in_place::<[i64]> - shim(None)
+125	<alloc::raw_vec::RawVec<i64> as std::ops::Drop>::drop
+126	std::ptr::NonNull::<ENode>::as_ptr
+127	std::mem::size_of_val_raw::<ENode>
+128	std::mem::Alignment::of_val_raw::<ENode>
+129	std::alloc::Layout::from_size_alignment_unchecked
+130	std::ptr::NonNull::<ENode>::cast::<u8>
+131	std::ptr::Unique::<u8>::as_non_null_ptr
+132	std::alloc::Global::deallocate_impl
+133	<std::boxed::Box<HNode> as std::ops::Deref>::deref
+134	<std::boxed::Box<HNode> as std::ops::DerefMut>::deref_mut
+135	std::ptr::NonNull::<HNode>::as_ptr
+136	std::mem::size_of_val_raw::<HNode>
+137	std::mem::Alignment::of_val_raw::<HNode>
+138	std::ptr::NonNull::<HNode>::cast::<u8>
+139	<std::boxed::Box<TNode> as std::ops::Deref>::deref
+140	<std::boxed::Box<TNode> as std::ops::DerefMut>::deref_mut
+141	std::ptr::NonNull::<TNode>::as_ptr
+142	std::mem::size_of_val_raw::<TNode>
+143	std::mem::Alignment::of_val_raw::<TNode>
+144	std::ptr::NonNull::<TNode>::cast::<u8>
+145	<std::boxed::Box<ENode> as std::ops::Deref>::deref
+146	<std::boxed::Box<ENode> as std::ops::DerefMut>::deref_mut
+147	std::alloc::Global::alloc_impl_runtime
+148	std::alloc::Layout::align
+149	std::ptr::NonNull::<[u8]>::cast::<u8>
+150	std::mem::Alignment::as_nonzero_usize
+151	std::ptr::NonNull::<u8>::without_provenance
+152	std::ptr::Unique::<u8>::from_non_null
+153	alloc::raw_vec::RawVec::<i64>::ptr
+154	std::ptr::from_raw_parts_mut::<[i64], i64>
+155	alloc::raw_vec::RawVecInner::deallocate
+156	std::mem::align_of_val_raw::<ENode>
+157	std::mem::Alignment::new_unchecked
+158	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+159	std::alloc::Global::deallocate_impl_runtime
+160	std::mem::align_of_val_raw::<HNode>
+161	std::mem::align_of_val_raw::<TNode>
+162	std::alloc::Layout::dangling_ptr
+163	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+164	std::alloc::alloc_zeroed
+165	std::alloc::alloc
+166	std::ptr::NonNull::<u8>::new
+167	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+168	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+169	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+170	std::mem::Alignment::as_usize
+171	std::ptr::NonNull::<[u8]>::as_ptr
+172	alloc::raw_vec::RawVecInner::ptr::<i64>
+173	alloc::raw_vec::RawVecInner::current_memory
+174	core::ub_checks::check_language_ub
+175	std::mem::Alignment::new_unchecked::precondition_check
+176	std::alloc::Layout::is_size_alignment_valid
+177	std::fmt::Arguments::<'_>::from_str
+178	alloc::alloc::dealloc_nonnull
+179	std::ptr::slice_from_raw_parts_mut::<u8>
+180	std::ptr::NonNull::<[u8]>::new_unchecked
+181	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+182	std::alloc::Layout::alignment
+183	alloc::alloc::__rust_alloc_zeroed
+184	alloc::alloc::__rust_alloc
+185	std::ptr::mut_ptr::<impl *mut u8>::is_null
+186	std::ptr::NonNull::<u8>::new_unchecked
+187	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+188	std::num::NonZero::<usize>::get
+189	alloc::raw_vec::RawVecInner::non_null::<i64>
+190	std::ptr::NonNull::<i64>::as_ptr
+191	core::num::niche_types::UsizeNoHighBit::as_inner
+192	core::num::<impl usize>::unchecked_mul
+193	std::alloc::Layout::from_size_align_unchecked
+194	<std::ptr::Unique<u8> as std::convert::Into<std::ptr::NonNull<u8>>>::into
+195	core::ub_checks::check_language_ub::runtime
+196	core::num::<impl usize>::is_power_of_two
+197	std::alloc::Layout::max_size_for_alignment
+198	core::str::<impl str>::as_ptr
+199	core::str::<impl str>::len
+200	alloc::alloc::__rust_dealloc
+201	std::ptr::from_raw_parts_mut::<[u8], u8>
+202	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+203	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+204	std::ptr::const_ptr::<impl *const u8>::is_null
+205	std::ptr::Unique::<u8>::cast::<i64>
+206	std::ptr::Unique::<i64>::as_non_null_ptr
+207	core::num::<impl usize>::unchecked_mul::precondition_check
+208	std::alloc::Layout::from_size_align_unchecked::precondition_check
+209	core::num::<impl usize>::count_ones
+210	core::str::<impl str>::as_bytes
+211	core::slice::<impl [u8]>::len
+212	std::ptr::mut_ptr::<impl *mut ()>::is_null
+213	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+214	std::ptr::NonNull::<u8>::cast::<i64>
+215	core::num::<impl usize>::overflowing_mul
+216	std::alloc::Layout::is_size_align_valid
+217	std::ptr::metadata::<[u8]>
+218	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+219	std::ptr::const_ptr::<impl *const ()>::is_null
+220	std::ptr::const_ptr::<impl *const u8>::addr
+221	std::mem::Alignment::new
+222	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+223	start

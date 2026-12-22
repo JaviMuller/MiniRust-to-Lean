@@ -505,6 +505,18 @@ and `Realloc` take 10-25 s more; they now also prove `Fresh`. The long modules
 (`GrowImpl`, `FinishGrow`, `GrowAmortized`, `VecGrow`, `VecPush`, `Kadane`, `BstSearch`) are measured by the
 full rebuild.
 
+### The generic `Vec<T>` proof modules (2026-12-20): what is an optimisation and what an enabler
+
+| Change | Class |
+| --- | --- |
+| `Proof/ElemAlign.lean` (`Simps.ElemAlign`: an `Alignment` that is a variable, `decode_tuple1`/`2`), `Proof/DecodeFields.lean` (`Simps.DecodeFields`: a struct decoded field by field) | general proof enabler: the executor runs `std`'s `Layout` code with the alignment a variable, and decodes a struct whose field type is a variable without evaluating `Ty.decode` on symbolic bytes in the kernel |
+| `Proof/TypedAppend.lean` (`TypedAt.append`, `TypedBeside`, `vecFree_append`) | general proof enabler: a value's bytes stay valid in a callee's larger memory and in a memory where only a `Vec` changed |
+| `Proof/VecLayout.lean`, `Proof/DropSlice.lean`, `Proof/VecGrowth.lean` | neither: definitions the statements use (`vecHdr`, `VecBuf`, `DropsSliceTo`, `growCap`) |
+| `Proof/CallHeapSplit.lean` (`CallJunk.split`, `minirust_split_new`, `minirust_store`, `minirust_junk_split`) | general proof enabler: a caller reads and writes a callee's new heap allocation (a grown buffer) as one of its own allocations, between the callee's dead ones |
+| `Library/VecToVec.lean`'s local `minirust_call_vec` (`minirust_call2` that unfolds `vecHdr`/`vecPtr` in a side condition) and the corollaries `vecAsMutPtr_local_summary`, `vecSetLen_local_summary`, `copyToNonoverlapping_fresh_summary` | general proof enabler: a callee reads a `Vec` held in a local allocation, or copies into a whole new buffer; the argument pattern `ptrBytes k a` unifies with the caller's pointer, `ptrBytes k (a + l.length)` does not |
+
+None changes the executor's default simp set: the two simp sets are scoped and opened only by the `Vec` modules.
+
 ### 4.3 Proofs: only if the measurements still show it
 
 - **Unchanged state:** if goal sizes grow with program size (check on `count_spec` and on a

@@ -123,6 +123,7 @@ python3 -I scripts/coverage_report.py                         # run every export
 lake exe minirust-lean run tests/minirust/json/pass/bool.json # run one program
 scripts/check_trusted.sh                                      # no sorry/partial/native_decide/axioms under interp + theorems
 scripts/check_constructs.sh                                   # every construct + memory method has its equation (rule 8)
+python3 -I scripts/check_imports.py                           # every module of src/ is in the main build (check_trusted.sh calls it)
 python3 -I scripts/compare_results.py docs/perf/baseline-minirust.json build/results-minirust.json  # step-4 gate: no test may stop agreeing
 lake env lean -Dweak.minirust.profileSteps=true F.lean        # time of every symbolic step (and goal size)
 lake env lean -Dweak.minirust.collectSimp=true F.lean         # simp? per step: lemmas the curated set may be missing

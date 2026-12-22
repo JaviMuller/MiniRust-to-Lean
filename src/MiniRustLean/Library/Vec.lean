@@ -1,23 +1,13 @@
-import MiniRustLean.Library.Bundles
-import MiniRustLean.Proof.Bytes
-import MiniRustLean.Proof.Call
-import MiniRustLean.Proof.CallHeap
+import MiniRustLean.Library.BundlesVec
+import MiniRustLean.Proof.VecLayout
 
 /-!
-# `Vec<i64>`'s basic methods, in every program
+# `Vec::<T>::{new, len, is_empty, as_ptr, as_mut_ptr}`, for every `T`
 
-Summaries of `Vec::<i64>::new`, `len`, and `Index::index`/`IndexMut::index_mut` (bundles in this
-file, fns 18, 23, 22 and 24 of `rust/lib.json`). A `Vec<i64>` is 24 bytes (`vecHdr`): the
-capacity at offset 0, the buffer pointer at 8 and the length at 16. Like the `Option` helpers,
-the methods that take `&self`/`&mut self` reach the `Vec` at any offset `dl.length` of any
-allocation `kx`; the load of a field at offset `c` inside it needs the simp set
-`MiniRust.Simps.Field` (`Proof/Field.lean`). `vecHdr` (the 24 bytes) is in `Proof/Layout.lean`.
-
-`len` assumes (`Assume` intrinsic, UB otherwise) that the length is at most `isize::MAX / 8`;
-`index`/`index_mut` need `i < len` (otherwise they panic) and a buffer that is a live heap
-allocation of at least `8 * len` bytes (the slice reference they make must be dereferenceable).
-The buffer pointer of an empty `Vec` is dangling (address 8, no provenance): `vecHdr` takes the
-pointer's bytes as a list, so `len` holds for any pointer bytes.
+Summaries for every program and every element type.
+The element type is described by its size `sz` and alignment `al`, the memory of the `Vec` by `vecHdr` and
+`VecBuf` (`Proof/VecLayout.lean`). The `Vec` may lie anywhere in an allocation `kx` (`dl` before it, `dr` after
+it): a local, a field, a box.
 -/
 
 namespace MiniRust.Library
@@ -26,238 +16,243 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist
+open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist MiniRust.Simps.VecLayout MiniRust.Simps.ElemAlign
 
--- `Vec::<i64>::len(&self)`.
-minirust_library VecLen from "rust/lib.json" fn 23
+/-- **`Vec::<T>::new()`**: the `Vec` that never allocated (capacity 0, the dangling pointer `al`, length 0);
+nothing else changes. -/
+theorem vecNew_summary (o : Oracle) (prog : Program)
+    (gp : Map GlobalName (ThinPointer BasicProvenance))
+    (fp : Map FnName (ThinPointer BasicProvenance))
+    (vp : Map VTableName (ThinPointer BasicProvenance))
+    (ns : VecNew.Names) (al : Nat) (hb : VecNew.Body prog ns al) (hp : VecNew.Ptrs fp ns) (hal : ElemAlign al) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 : Int) (acc : List Access)
+      (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
+      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
+      pre.length = k →
+      RetSlot pre r raddr 24 8 →
+      LocalAddr raddr 8 24 →
+      LocalAddr x0 8 24 →
+      Reaches o (CallExit prog gp fp vp pre r raddr 8 (vecHdr 0 (vecPtr al none) 0).toArray cf callers nb out)
+        (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
+        (soloMachine prog gp fp vp
+          (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩])
+          acc ({ func := VecNew.Vec_new ns al
+                 locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩)]
+                 stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
+                 next_block := ⟨2⟩, next_stmt := 0, extra := () } :: cf :: callers) out c) := by
+  intro pre k r raddr x0 acc cf callers nb ub c out  hk hslot hr h0 
+  subst hk
+  minirust_open hb hp
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
+    b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
+  have e4 : (0 : Int) < al := by exact_mod_cast hal.pos
+  have e5 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
+  minirust_facts
+  simp only [soloMachine, vecHdr, vecPtr, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  minirust_run 24 then minirust_return
 
-/-- `Vec::<i64>::len`'s frame right after the `Call` (block 1 is its start block). -/
-def vecLenFrame (ns : VecLen.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
-    (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := VecLen.Vec_len ns
-    locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
-    stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
-    next_block := ⟨1⟩
-    next_stmt := 0
-    extra := () }
-
-/-- **`Vec::<i64>::len(&self)`** with `self` pointing to a `Vec` of length `n` (offset `dl.length`
-of allocation `kx`): returns `n`; nothing else changes. -/
+/-- **`Vec::<T>::len(&self)`**: the length; nothing else changes. `M` is the bound of the `Vec`'s invariant that
+`std` asserts (`isize::MAX` divided by the size of `T`). -/
 theorem vecLen_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : VecLen.Names) (hb : VecLen.Body prog ns) (hp : VecLen.Ptrs fp ns)
-    (n : Int) (hn : 0 ≤ n) (hn' : n ≤ 1152921504606846975) :
+    (ns : VecLen.Names) (M : Int) (hb : VecLen.Body prog ns M) (hp : VecLen.Ptrs fp ns) (al : Nat) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
       (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
-      (cap : Int) (p0 p1 p2 p3 p4 p5 p6 p7 : AbstractByte BasicProvenance),
-      pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
-      pre[kx]? = some ⟨(dl ++ vecHdr cap [p0, p1, p2, p3, p4, p5, p6, p7] n ++ dr).toArray, ax, 8,
-        kd, true, ()⟩ →
-      dl.length % 8 = 0 → BoxAddr ax (dl.length + 24 + dr.length) → kx ≠ r →
+      (p : Option (Nat × Int)) (cap n : Int),
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr al p) n ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      0 ≤ n →
+      n ≤ M →
+      n < 18446744073709551616 →
       Reaches o (CallExit prog gp fp vp pre r raddr 8 (u64Bytes n) cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
                    ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (vecLenFrame ns k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl dr cap p0 p1 p2 p3 p4 p5 p6 p7
-    hk hslot hr hr' hr'' h0 h0' h0'' h1 h1' h1'' hX hdl hax hrk
+          acc (callFrame1 (VecLen.Vec_len ns M) 1 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl dr p cap n hk hslot hr h0 h1 hX hdl hax hrk hn0 hnM hn1
   subst hk
-  cases hb; cases hp
-  casesm* (∃ _, _), FnAt _ _ _
-  simp only [FnIn, Map.get?] at *
-  have hkx : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-  simp only [vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append,
-    List.append_assoc] at hX
-  have hX' : ∀ hh : kx < pre.length, pre[kx] = _ :=
-    fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hX)
-  obtain ⟨hx0, hx1, hx2⟩ := hax
+  minirust_open hb hp
+  obtain ⟨p0, p1, p2, p3, p4, p5, p6, p7, hpb⟩ : ∃ p0 p1 p2 p3 p4 p5 p6 p7, vecPtr al p = [p0, p1, p2, p3, p4, p5, p6, p7] := by
+    rcases p with _ | ⟨kb, ab⟩ <;> exact ⟨_, _, _, _, _, _, _, _, rfl⟩
+  rw [hpb] at hX
+  clear hpb
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
-  simp only [vecLenFrame, soloMachine, ptrBytes, Array.replicate, List.replicate_succ,
-    List.replicate_zero] at ⊢
-  minirust_run 24
-  minirust_return
+  simp only [vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  minirust_facts
+  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  minirust_run 24 then minirust_return
 
--- `<Vec<i64> as Index<usize>>::index(&self, i)` and `IndexMut::index_mut(&mut self, i)`.
-minirust_library VecIndex from "rust/lib.json" fn 22
-minirust_library VecIndexMut from "rust/lib.json" fn 24
-
-/-- `Index::index`'s frame right after the `Call` (block 6 is its start block). -/
-def vecIndexFrame (ns : VecIndex.Names) (k : Nat) (x0 x1 x2 : Int) (nb : BbName)
-    (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := VecIndex.Vec_index ns
-    locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩),
-      (⟨2⟩, ⟨x2, some (⟨k + 2⟩, ())⟩)]
-    stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
-    next_block := ⟨6⟩
-    next_stmt := 0
-    extra := () }
-
-/-- `IndexMut::index_mut`'s frame right after the `Call` (block 6 is its start block). -/
-def vecIndexMutFrame (ns : VecIndexMut.Names) (k : Nat) (x0 x1 x2 : Int) (nb : BbName)
-    (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := VecIndexMut.Vec_index_mut ns
-    locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩),
-      (⟨2⟩, ⟨x2, some (⟨k + 2⟩, ())⟩)]
-    stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
-    next_block := ⟨6⟩
-    next_stmt := 0
-    extra := () }
-
-/-- **`<Vec<i64> as Index<usize>>::index(&self, i)`** for `i < n`: returns `&buf[i]`, the
-address `ab + 8 * i` in the buffer allocation `kb`; nothing else changes. -/
-theorem vecIndex_summary (o : Oracle) (prog : Program)
+/-- **`Vec::<T>::is_empty(&self)`**. -/
+theorem vecIsEmpty_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : VecIndex.Names) (hb : VecIndex.Body prog ns) (hp : VecIndex.Ptrs fp ns)
-    (n i : Int) (hi : 0 ≤ i) (hin : i < n) (hn' : n ≤ 1152921504606846975) :
-    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
+    (ns : VecIsEmpty.Names) (M : Int) (hb : VecIsEmpty.Body prog ns M) (hp : VecIsEmpty.Ptrs fp ns) (al : Nat) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
       (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
-      (cap : Int) (kb : Nat) (ab : Int) (db : List (AbstractByte BasicProvenance)),
-      pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
-      x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
-      pre[kx]? = some ⟨(dl ++ vecHdr cap (ptrBytes kb ab) n ++ dr).toArray, ax, 8, kd, true, ()⟩ →
-      dl.length % 8 = 0 → BoxAddr ax (dl.length + 24 + dr.length) → kx ≠ r →
-      pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → 8 * n ≤ db.length →
-      BoxAddr ab db.length →
-      Reaches o (CallExit prog gp fp vp pre r raddr 8 (ptrBytes kb (ab + 8 * i)).toArray cf callers
-          nb out)
+      (p : Option (Nat × Int)) (cap n : Int),
+      pre.length = k →
+      RetSlot pre r raddr 1 1 →
+      LocalAddr raddr 1 1 →
+      LocalAddr x0 1 1 →
+      LocalAddr x1 8 8 →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr al p) n ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      0 ≤ n →
+      n ≤ M →
+      n < 18446744073709551616 →
+      Reaches o (CallExit prog gp fp vp pre r raddr 1 #[.Init (if n = 0 then 1 else 0) none] cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
-          (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
-                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩,
-                   ⟨u64Bytes i, x2, 8, .Stack, true, ()⟩])
-          acc (vecIndexFrame ns k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr cap kb ab db
-    hk hslot hr hr' hr'' h0 h0' h0'' h1 h1' h1'' h2 h2' h2'' hX hdl hax hrk hB hbn hab
+          (pre ++ [⟨Array.replicate 1 .Uninit, x0, 1, .Stack, true, ()⟩,
+                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩])
+          acc (callFrame1 (VecIsEmpty.Vec_is_empty ns M) 2 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl dr p cap n hk hslot hr h0 h1 hX hdl hax hrk hn0 hnM hn1
   subst hk
-  cases hb; cases hp
-  casesm* (∃ _, _), FnAt _ _ _
-  simp only [FnIn, Map.get?] at *
-  have hkx : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-  have hkb : kb < pre.length := (List.getElem?_eq_some_iff.mp hB).1
-  have hB' : ∀ hh : kb < pre.length, pre[kb] = ⟨db.toArray, ab, 8, .Heap, true, ()⟩ :=
-    fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hB)
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append,
-    List.append_assoc] at hX
-  have hX' : ∀ hh : kx < pre.length, pre[kx] = _ :=
-    fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hX)
-  obtain ⟨hx0, hx1, hx2⟩ := hax
-  obtain ⟨hb0, hb1, hb2⟩ := hab
-  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
-  simp only [vecIndexFrame, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ,
-    List.replicate_zero] at ⊢
-  minirust_run 24
-  rw [show ab + i * 8 = ab + 8 * i by omega]
-  minirust_return
+  minirust_open hb hp
+  obtain ⟨b0, hrl, hR, hR'⟩ := hslot.elim1
+  minirust_facts
+  simp only [callFrame1, soloMachine, ptrBytes] at ⊢
+  minirust_steps_to [VecLen.Vec_len]
+  minirust_call' (vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen al) entering 2
+  simp only [soloMachine, u64Bytes] at ⊢
+  minirust_run 24 then minirust_return
 
-/-- **`<Vec<i64> as IndexMut<usize>>::index_mut(&mut self, i)`**: as `vecIndex_summary`. -/
-theorem vecIndexMut_summary (o : Oracle) (prog : Program)
+/-- **`RawVec::<T>::ptr(&self)`**: the buffer's pointer. -/
+theorem rawVecPtr_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : VecIndexMut.Names) (hb : VecIndexMut.Body prog ns) (hp : VecIndexMut.Ptrs fp ns)
-    (n i : Int) (hi : 0 ≤ i) (hin : i < n) (hn' : n ≤ 1152921504606846975) :
-    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
+    (ns : RawVecPtr.Names)  (hb : RawVecPtr.Body prog ns) (hp : RawVecPtr.Ptrs fp ns) (al : Nat) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
       (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
-      (cap : Int) (kb : Nat) (ab : Int) (db : List (AbstractByte BasicProvenance)),
-      pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
-      x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
-      pre[kx]? = some ⟨(dl ++ vecHdr cap (ptrBytes kb ab) n ++ dr).toArray, ax, 8, kd, true, ()⟩ →
-      dl.length % 8 = 0 → BoxAddr ax (dl.length + 24 + dr.length) → kx ≠ r →
-      pre[kb]? = some ⟨db.toArray, ab, 8, .Heap, true, ()⟩ → 8 * n ≤ db.length →
-      BoxAddr ab db.length →
-      Reaches o (CallExit prog gp fp vp pre r raddr 8 (ptrBytes kb (ab + 8 * i)).toArray cf callers
-          nb out)
+      (p : Option (Nat × Int)) (cap n : Int),
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr al p) n ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      0 < vecAddr al p →
+      vecAddr al p < 18446744073709551616 →
+      Reaches o (CallExit prog gp fp vp pre r raddr 8 (vecPtr al p).toArray cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
-                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩,
-                   ⟨u64Bytes i, x2, 8, .Stack, true, ()⟩])
-          acc (vecIndexMutFrame ns k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr cap kb ab db
-    hk hslot hr hr' hr'' h0 h0' h0'' h1 h1' h1'' h2 h2' h2'' hX hdl hax hrk hB hbn hab
+                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩])
+          acc (callFrame1 (RawVecPtr.RawVec_ptr ns) 2 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl dr p cap n hk hslot hr h0 h1 hX hdl hax hrk hp0 hp1
   subst hk
-  cases hb; cases hp
-  casesm* (∃ _, _), FnAt _ _ _
-  simp only [FnIn, Map.get?] at *
-  have hkx : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-  have hkb : kb < pre.length := (List.getElem?_eq_some_iff.mp hB).1
-  have hB' : ∀ hh : kb < pre.length, pre[kb] = ⟨db.toArray, ab, 8, .Heap, true, ()⟩ :=
-    fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hB)
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append,
-    List.append_assoc] at hX
-  have hX' : ∀ hh : kx < pre.length, pre[kx] = _ :=
-    fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hX)
-  obtain ⟨hx0, hx1, hx2⟩ := hax
-  obtain ⟨hb0, hb1, hb2⟩ := hab
+  minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
-  simp only [vecIndexMutFrame, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ,
-    List.replicate_zero] at ⊢
-  minirust_run 24
-  rw [show ab + i * 8 = ab + 8 * i by omega]
-  minirust_return
+  rcases p with _ | ⟨kb, ab⟩
+  all_goals
+    simp only [vecHdr, vecPtr, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
+    minirust_facts
+    simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then minirust_return
 
--- `Vec::<i64>::new()`.
-minirust_library VecNew from "rust/lib.json" fn 18
-
-/-- `Vec::<i64>::new`'s frame right after the `Call` (block 2 is its start block). -/
-def vecNewFrame (ns : VecNew.Names) (k : Nat) (x0 : Int) (nb : BbName)
-    (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := VecNew.Vec_new ns
-    locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩)]
-    stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
-    next_block := ⟨2⟩
-    next_stmt := 0
-    extra := () }
-
-/-- **`Vec::<i64>::new()`**: returns the empty `Vec` (capacity 0, dangling pointer 8, length
-0); nothing else changes. -/
-theorem vecNew_summary (o : Oracle) (prog : Program)
+/-- **`Vec::<T>::as_ptr(&self)`**: the buffer's pointer. -/
+theorem vecAsPtr_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : VecNew.Names) (hb : VecNew.Body prog ns) (hp : VecNew.Ptrs fp ns) :
-    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 : Int) (acc : List Access)
+    (ns : VecAsPtr.Names)  (hb : VecAsPtr.Body prog ns) (hp : VecAsPtr.Ptrs fp ns) (al : Nat) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
-      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
-      pre.length = k → RetSlot pre r raddr 24 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 24 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 24 < 18446744073709551616 →
-      Reaches o (CallExit prog gp fp vp pre r raddr 8 (vecHdr 0 (u64Bytes 8).toList 0).toArray cf
-          callers nb out)
+      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
+      (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
+      (p : Option (Nat × Int)) (cap n : Int),
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr al p) n ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      0 < vecAddr al p →
+      vecAddr al p < 18446744073709551616 →
+      Reaches o (CallExit prog gp fp vp pre r raddr 8 (vecPtr al p).toArray cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
-          (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩])
-          acc (vecNewFrame ns k x0 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 acc cf callers nb ub c out hk hslot hr hr' hr'' h0 h0' h0''
+          (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
+                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩])
+          acc (callFrame1 (VecAsPtr.Vec_as_ptr ns) 2 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl dr p cap n hk hslot hr h0 h1 hX hdl hax hrk hp0 hp1
   subst hk
-  cases hb; cases hp
-  casesm* (∃ _, _), FnAt _ _ _
-  simp only [FnIn, Map.get?] at *
-  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
-    b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
-  simp only [vecNewFrame, vecHdr, u64Bytes, soloMachine, Array.replicate, List.replicate_succ,
-    List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
-  minirust_run 24
-  minirust_return
+  minirust_open hb hp
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
+  minirust_facts
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  minirust_steps_to [RawVecPtr.RawVec_ptr]
+  minirust_call' (rawVecPtr_summary o prog gp fp vp ns.RawVecPtr h_RawVecPtr p_RawVecPtr al) entering 2
+  rcases p with _ | ⟨kb, ab⟩
+  all_goals
+    simp only [soloMachine, vecPtr, vecAddr, u64Bytes, ptrBytes] at *
+    minirust_run 24 then minirust_return
+
+/-- **`Vec::<T>::as_mut_ptr(&mut self)`**: the buffer's pointer. -/
+theorem vecAsMutPtr_summary (o : Oracle) (prog : Program)
+    (gp : Map GlobalName (ThinPointer BasicProvenance))
+    (fp : Map FnName (ThinPointer BasicProvenance))
+    (vp : Map VTableName (ThinPointer BasicProvenance))
+    (ns : VecAsMutPtr.Names)  (hb : VecAsMutPtr.Body prog ns) (hp : VecAsMutPtr.Ptrs fp ns) (al : Nat) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
+      (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
+      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
+      (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
+      (p : Option (Nat × Int)) (cap n : Int),
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr al p) n ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      0 < vecAddr al p →
+      vecAddr al p < 18446744073709551616 →
+      Reaches o (CallExit prog gp fp vp pre r raddr 8 (vecPtr al p).toArray cf callers nb out)
+        (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
+        (soloMachine prog gp fp vp
+          (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
+                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩])
+          acc (callFrame1 (VecAsMutPtr.Vec_as_mut_ptr ns) 2 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl dr p cap n hk hslot hr h0 h1 hX hdl hax hrk hp0 hp1
+  subst hk
+  minirust_open hb hp
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
+  minirust_facts
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  minirust_steps_to [RawVecPtr.RawVec_ptr]
+  minirust_call' (rawVecPtr_summary o prog gp fp vp ns.RawVecPtr h_RawVecPtr p_RawVecPtr al) entering 2
+  rcases p with _ | ⟨kb, ab⟩
+  all_goals
+    simp only [soloMachine, vecPtr, vecAddr, u64Bytes, ptrBytes] at *
+    minirust_run 24 then minirust_return
 
 end MiniRust.Library

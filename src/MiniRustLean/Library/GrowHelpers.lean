@@ -1,14 +1,11 @@
-import MiniRustLean.Library.Bundles
-import MiniRustLean.Proof.Bytes
-import MiniRustLean.Proof.Call
-import MiniRustLean.Proof.CallHeap
+import MiniRustLean.Library.UncheckedLayout
+import MiniRustLean.Library.LayoutArray
+import MiniRustLean.Proof.VecGrowth
 
 /-!
 # Small helpers of `RawVec`'s growth, in every program
 
-`Layout::align` (fn 112 of `rust/lib.json`), `usize::checked_add` (fn 154), `cmp::max::<usize>`
-(fn 158) and `raw_vec::min_non_zero_cap` (fn 159), which `RawVecInner::finish_grow` and
-`RawVecInner::grow_amortized` call. Summaries keep their callers' hypotheses few.
+`Layout::align`, `usize::checked_add`, `cmp::max::<usize>` and `raw_vec::min_non_zero_cap`, for any element layout.
 -/
 
 namespace MiniRust.Library
@@ -17,58 +14,46 @@ open MiniRust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
+open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist MiniRust.Simps.VecLayout MiniRust.Simps.ElemAlign
+
 -- `Layout::align(&self)`.
 minirust_library LayoutAlign from "rust/lib.json" fn 112
 
-/-- `Layout::align`'s frame right after the `Call` (block 2 is its start block). -/
-def layoutAlignFrame (ns : LayoutAlign.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
-    (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := LayoutAlign.Layout_align ns
-    locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
-    stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
-    next_block := ⟨2⟩
-    next_stmt := 0
-    extra := () }
-
-/-- **`layout.align()`** of a `Layout` with alignment 8 (any size `sz`, in the allocation `kl`):
-`8`. -/
-theorem layoutAlign8_summary (o : Oracle) (prog : Program)
+/-- **`layout.align()`**. -/
+theorem layoutAlign_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : LayoutAlign.Names) (hb : LayoutAlign.Body prog ns) (hp : LayoutAlign.Ptrs fp ns)
-    (sz : Int) :
+    (ns : LayoutAlign.Names) (hb : LayoutAlign.Body prog ns) (hp : LayoutAlign.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
-      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kl : Nat) (al : Int)
-      (kd : AllocationKind),
-      pre.length = k → RetSlot pre r raddr 8 8 → kl ≠ r →
-      pre[kl]? = some ⟨((u64Bytes 8).toList ++ (u64Bytes sz).toList).toArray, al, 8, kd, true, ()⟩ →
-      al % 8 = 0 → 0 < al → al + 16 < 18446744073709551616 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
-      Reaches o (CallExit prog gp fp vp pre r raddr 8 (u64Bytes 8) cf callers nb out)
+      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
+      (kl : Nat) (alr : Int) (kd : AllocationKind),
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      pre[kl]? = some ⟨(layoutBytes al s).toArray, alr, 8, kd, true, ()⟩ →
+      LocalAddr alr 8 16 →
+      kl ≠ r →
+      Reaches o (CallExit prog gp fp vp pre r raddr 8 (alignBytes al).toArray cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
-                   ⟨(ptrBytes kl al).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (layoutAlignFrame ns k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 acc cf callers nb ub c out kl al kd hk hslot hlr hL hl0 hl1 hl2
-    hr hr' hr'' h0 h0' h0'' h1 h1' h1''
+                   ⟨(ptrBytes kl alr).toArray, x1, 8, .Stack, true, ()⟩])
+          acc (callFrame1 (LayoutAlign.Layout_align ns) 2 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 acc cf callers nb ub c out kl alr kd hk hslot hr h0 h1 hL hla hlr
   subst hk
-  cases hb; cases hp
-  casesm* (∃ _, _), FnAt _ _ _
-  simp only [FnIn, Map.get?] at *
-  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := RetSlot.elim8 hslot
-  have hkl : kl < pre.length := (List.getElem?_eq_some_iff.mp hL).1
-  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hL
-  have hL' : ∀ hh : kl < pre.length, pre[kl] = _ :=
-    fun hh => Option.some.inj ((List.getElem?_eq_getElem hh).symm.trans hL)
-  simp only [layoutAlignFrame, soloMachine, ptrBytes, u64Bytes, Array.replicate,
-    List.replicate_succ, List.replicate_zero] at ⊢
-  minirust_run 24
-  minirust_return
+  minirust_open hb hp
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
+  have e0 : (0 : Int) < al := by exact_mod_cast hal.pos
+  have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
+  have ep := hal.pow2
+  simp only [u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hL
+  minirust_facts
+  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  minirust_run 24 then minirust_return
 
 -- `usize::checked_add(self, rhs)`.
 minirust_library CheckedAdd from "rust/lib.json" fn 154
@@ -172,48 +157,44 @@ theorem cmpMax_summary (o : Oracle) (prog : Program)
     minirust_run 24
     minirust_return
 
--- `alloc::raw_vec::min_non_zero_cap(size)`.
+-- `raw_vec::min_non_zero_cap(size)`.
 minirust_library MinNonZeroCap from "rust/lib.json" fn 159
 
-/-- `min_non_zero_cap`'s frame right after the `Call` (block 7 is its start block). -/
-def minNonZeroCapFrame (ns : MinNonZeroCap.Names) (k : Nat) (x0 x1 : Int) (nb : BbName)
-    (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := MinNonZeroCap.raw_vec_min_non_zero_cap ns
-    locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩)]
-    stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
-    next_block := ⟨7⟩
-    next_stmt := 0
-    extra := () }
-
-/-- **`min_non_zero_cap(8)`** (the element size of `i64`): `4`. -/
-theorem minNonZeroCap8_summary (o : Oracle) (prog : Program)
+/-- **`min_non_zero_cap(size)`**: `minCap` (`Proof/VecGrowth.lean`). -/
+theorem minNonZeroCap_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : MinNonZeroCap.Names) (hb : MinNonZeroCap.Body prog ns) (hp : MinNonZeroCap.Ptrs fp ns) :
+    (ns : MinNonZeroCap.Names) (hb : MinNonZeroCap.Body prog ns) (hp : MinNonZeroCap.Ptrs fp ns) (sz : Nat) (hsz2 : (sz : Int) ≤ 9223372036854775807) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
-      pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
-      Reaches o (CallExit prog gp fp vp pre r raddr 8 (u64Bytes 4) cf callers nb out)
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      Reaches o (CallExit prog gp fp vp pre r raddr 8 (u64Bytes (minCap sz)) cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
-                   ⟨u64Bytes 8, x1, 8, .Stack, true, ()⟩])
-          acc (minNonZeroCapFrame ns k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 acc cf callers nb ub c out hk hslot hr hr' hr''
-    h0 h0' h0'' h1 h1' h1''
+                   ⟨u64Bytes sz, x1, 8, .Stack, true, ()⟩])
+          acc (callFrame1 (MinNonZeroCap.raw_vec_min_non_zero_cap ns) 7 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 acc cf callers nb ub c out  hk hslot hr h0 h1 
   subst hk
-  cases hb; cases hp
-  casesm* (∃ _, _), FnAt _ _ _
-  simp only [FnIn, Map.get?] at *
-  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := RetSlot.elim8 hslot
-  simp only [minNonZeroCapFrame, soloMachine, u64Bytes, Array.replicate, List.replicate_succ,
-    List.replicate_zero] at ⊢
-  minirust_run 24
-  minirust_return
+  minirust_open hb hp
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
+  unfold minCap
+  by_cases h1 : sz = 1
+  · subst h1
+    minirust_facts
+    simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then minirust_return
+  · by_cases h2 : sz ≤ 1024
+    all_goals
+      simp only [h1, h2, ite_true, ite_false] at ⊢
+      minirust_facts
+      simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+      minirust_run 24 then minirust_return
 
 end MiniRust.Library

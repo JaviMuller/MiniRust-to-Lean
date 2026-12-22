@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Trusted-base check (CLAUDE.md rule 3): no sorry, no partial def / opaque constant under interp
 # or any theorem, no native_decide, no axioms beyond propext, Quot.sound, Classical.choice.
+# Also checks that every .lean file of the build is in the main build (scripts/check_imports.py).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 -I scripts/check_imports.py
 lake build MiniRustLean Examples >/dev/null
 # Textual check of the trusted sources (the frontend and the harness are not trusted: they may use
 # `partial`, see docs/DECISIONS.md). `Proof/Tactic.lean` is tactic code (metaprograms): it builds

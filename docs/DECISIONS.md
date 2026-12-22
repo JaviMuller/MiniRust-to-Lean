@@ -1115,3 +1115,64 @@ proved.
   `to_vec`, `extend_with`, `resize` and `clone` proved directly in the generic form; then the rest of C4.3.
 - Why: they unblock the most problems, and proving more `i64`-only `Vec` functions first would be redone.
 - Consequences: the long `Vec` growth proofs are redone once; the `Rc` drops come later.
+
+## 2026-12-19: How the `Box` summaries describe a payload
+- Context: `Box<T>` and `Option<Box<T>>` for the 15 node layouts of the translated problems, as lists,
+  trees and three-way trees, starting from what the entry lemma gives (`Rep.otree`).
+- Decision: no description of a payload as a list of fields inside the summaries. (1) Functions that only move
+  the pointer depend on the payload's size (`BoxTarget sz`). (2) `Box::new` takes any type, value and bytes
+  with `TypedAt pre ty v bs` (the bytes decode to the value, encode it, and it is valid in every memory that
+  extends `pre`); `TypedAt.tuple` proves it for a struct from its fields, `typedAt_node` for the nodes of the
+  entry lemma (`NodeSpec`). (3) Drop glue is a relation between memories (`DropsTo`), one lemma per glue
+  function; a whole structure is an induction on `Rep.otree` that asks `NodeGlue` of the payload.
+- Why: `drop_in_place::<T>` has one body per number of fields that need a drop, so a field list as a parameter
+  of one summary would have to execute a variable number of blocks; with `DropsTo` the number of children is
+  fixed only in `dropFields1`/`2`/`3`, and a field with a drop of its own (`Vec`, an enum) fits by its own `DropsTo`.
+- Keeps open / consequences: a node with more than three fields that need a drop needs its `dropFieldsN` (one
+  more dump and the same proof). Payloads are aligned to 8 bytes (every node of the problems is).
+
+## 2026-12-20: One theorem for the drop of every structure of `Rc` nodes
+- Context: the drop of `Rc<RefCell<T>>` nodes in the 25 translated problems that have it: chains with and without
+  `Weak` back links (two field orders), trees with strong parent links (cycles), nodes that other handles keep.
+- Decision: as for `Box`, one `DropsTo` per function of the glue (`Library/DropRc.lean`), and the structure by an
+  induction that executes nothing. The induction is not over a layout but over the handles the drop runs through
+  (`RcDrop`: the last handle of a node with its fields, a shared handle, a `Weak`, a null link), and the memory is the
+  old one with other counts in the headers (`recount`). The hypothesis is arithmetic on the counts (`RcDrop.Ok`).
+- Why: an induction over a layout needs one proof per shape, and while a node's value is dropped its header is in
+  a state that no layout describes (strong count 0, the back links of its successors still counted). Counts say it
+  for every graph, cycles included.
+- Consequences: it replaces the singly linked proof and the unfinished doubly linked one (branch `dll-drop`). A proof
+  gives the tree of handles of its own drop; `Library/RcDropChain.lean` has it for a chain's last handle and for a
+  shared handle of a chain or a tree. A node with more than three links needs its `dropFieldsN`, as for `Box`.
+
+## 2026-12-20: How the `Vec<T>` summaries describe the element type and the buffer
+- Context: `Vec` is used at `i64`, `usize`, `u64`, `char`, `u8`, `bool`, `Option<_>` and `Vec<_>` in the translated
+  problems; the earlier summaries were for `Vec<i64>` with the alignment 8 written into every statement.
+- Decision: an element type is a `Ty` with its size and alignment (`pt.layout T = .Sized sz al`, `0 < sz`,
+  `sz % al = 0`, `ElemAlign al`: `al` is 1, 2, 4 or 8), and a value of it is moved as `TypedAt` bytes, as for `Box`.
+  The memory of a `Vec` is its header `vecHdr` and its buffer `VecBuf` (`Proof/VecLayout.lean`): no buffer
+  (capacity 0, the dangling pointer `al`) or a heap allocation with `sz * cap` bytes. The alignment stays a
+  variable through the `Layout` and `Alignment` values of `std` (`Proof/ElemAlign.lean`); no case split on `al`.
+  `RawVecInner`'s functions take the element layout as an argument, so they get one summary for all `T`; the
+  functions generic in `T` are matched once per instance (`minirust_generic_library`). The drop of a `Vec<T>` takes
+  the drop of its elements as a hypothesis (`DropsSliceTo`), which the glue of a concrete `T` proves.
+- Why: this is exactly the entry lemma's `Rep.vec` (`Rep.vec_iff`), so a problem's proof uses the summaries
+  without a conversion; a case split on `al` would repeat every proof four times.
+- Consequences: element types with an alignment above 8 are not covered (none occurs in the problems). The
+  `i64`/align-8 growth, push, `with_capacity`, `vec!` and drop modules were removed; their generic versions
+  (`GrowAmortized`, `GrowOne`, `VecPush`, `VecWithCapacity`, `VecFromBox`) replace them.
+
+## 2026-12-22: `to_vec` and `clone` for `T: Copy`, with the slice pointer as a variable
+- Context: `<[T]>::to_vec` and `Vec::clone` end in `<T as ConvertVec>::to_vec`; `std` specialises it for `T: Copy`
+  (one `copy_to_nonoverlapping`) and for other `T` (a loop of `clone`s with a drop guard). Every instance in
+  `rust/vec3.rs` (`i64`, `u16`, `Option<usize>`) is `Copy`.
+- Decision: the summaries cover the `Copy` specialisation, separately for `n > 0` (a new heap allocation holding a
+  copy of the slice's bytes, `CallExitH`) and for an empty slice (`convertToVec_zero_summary`). The slice pointer is
+  a variable `sp` with the hypothesis `sp = sa + sl.length`, and callees that read a local `Vec` or copy into a new
+  buffer get corollaries whose pointer argument is `ptrBytes k a`: a summary's argument pattern
+  `ptrBytes k (a + l.length)` does not unify with a caller's bare address.
+- Why: the specialisation is what the translated programs run; a variable pointer lets `clone` (a buffer's
+  address) and a slice of a local both use the same summary.
+- Consequences: `to_vec`/`clone` of a non-`Copy` `T` (`Vec<Vec<_>>`) needs the other specialisation, not done. The
+  empty-slice wrappers (`to_vec_in`, `to_vec`, `clone` of an empty `Vec`) are not done: the executor re-encodes the
+  dangling pointer `al` as `UInt8.ofNat al`, which does not unify with `vecPtr al none`'s bytes.

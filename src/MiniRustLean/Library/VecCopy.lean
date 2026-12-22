@@ -1,4 +1,4 @@
-import MiniRustLean.Library.BundlesVec
+import MiniRustLean.Library.Bundles
 import MiniRustLean.Proof.Compose
 
 /-!
@@ -20,6 +20,9 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 open scoped MiniRust.Simps.Prefix
+
+-- `copy_nonoverlapping::<i64>`'s body (`minimize`'s shim, patch 12): a byte loop.
+minirust_library CopyI64 from "rust/vec2.json" fn 337
 
 /-- Writing byte `i` of `S` over byte `i` of `T`: the copied prefix grows by one. -/
 theorem take_append_drop_set {α} (S T R : List α) (i : Nat) (hi : i < S.length) (hT : i < T.length) :

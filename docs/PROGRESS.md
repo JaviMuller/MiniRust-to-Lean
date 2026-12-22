@@ -17,12 +17,17 @@ The plan and its order: `docs/PLAN-VG-SUPPORT.md`, "Order from 2026-12-17"; deci
   `check_rust.py` there, on all 305: the committed programs and type tables match a fresh translation, and the
   adapter agrees with the native programs on every input but three, which need more than its 10^7 steps
   (SV-0014 `003`, SV-0018 `003`, SV-0029 `005`).
-- **Library summaries (C4)**, on `main`: `Weak` and the small `Rc` functions done. Next, in order:
-  `Box<T>`/`Option<Box<T>>` generic in the payload (notes: `build/box/STATUS.md`), `Vec<T>` generic
-  with `to_vec`, `extend_with`, `resize`, `clone`; the drop of `Rc` chains with `Weak` back links and
-  of `Rc` trees; HS0070 end to end.
-  Unfinished proofs kept on branches: `vec-leftovers` (`VecToVec.lean`, with `sorry`) and `dll-drop`
-  (`RcDDropN.lean`, `RcDDropP.lean`); their notes in `build/retired/{vec,dll}/`.
+- **Library summaries (C4)**, on `main`: `Weak` and the small `Rc` functions, and `Box<T>`,
+  `Option<Box<T>>` and the drop of structures of boxes for every payload `T`, done. Next, in order:
+  the node glue of payloads with a `Vec` field (AV0073, SB0002, SB0038; needs the generic `Vec` drop)
+  and the drop glue of enum nodes (SB0006, SB0026); `Vec<T>` generic
+  with `extend_with`, `resize` (push, growth, `with_capacity`, `vec![..]`, `to_vec`, `clone` are done on the
+  branch `vec-generic`); HS0070 end to end.
+  The drop of any structure of `Rc<RefCell<T>>` nodes (chains with or without `Weak` back links, trees,
+  shared nodes, cycles) and `mem::drop` of an `Rc` are done (`Library/DropRc.lean`, `RcDrop.lean`,
+  `RcDropChain.lean`; `docs/DECISIONS.md`, 2026-12-20).
+  Unfinished proofs kept on a branch: `vec-leftovers` (`VecToVec.lean`, with `sorry`); notes in
+  `build/retired/vec/`.
 - **Then** A5 items 4-7 (discuss with Javier first), A6, A7, A8, delivery to VerificationGym.
 
 How to work here, beyond `CLAUDE.md`:
@@ -45,33 +50,41 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   - `Range<usize>::next` (`RangeNext.lean`);
   - the allocation path as a chain of summaries: `alloc`, `NonNull::new`,
     `slice_from_raw_parts`, `Global::alloc_impl_runtime`, `Global::allocate`, `box_new_uninit`,
-    then `Box::<Node>::new` (`boxNewNode_summary`, any value and any `next` that `Box` validity
-    accepts, `BoxTarget`); allocating calls end in `CallExitH` with the leak condition
+    then `Box::<T>::new` for every payload `T` (`boxNew_summary`; the value moved in is any one whose
+    bytes are valid at the call, `TypedAt`); allocating calls end in `CallExitH` with the leak condition
     (`Proof/CallHeap.lean`);
-  - `Option<Box<Node>>`'s `take`, `is_some`, `is_none`, `as_ref`, `as_mut` and the three `unwrap`s
-    (`Option.lean`), with the option at any offset of any allocation;
-  - `Global::deallocate` (`GlobalDealloc.lean`), `Box<Node>`'s `Drop::drop` (`BoxDrop.lean`) and
-    the drop of a whole list, by induction (`DropList.lean`);
-  - `Vec<i64>`'s `new`, `len`, `index`, `index_mut` (`Vec.lean`).
-  - `Option<Box<Tree>>::as_deref` and `Box::<Tree>::new` (`Tree.lean`);
-  - `__rust_realloc` (`Realloc.lean`), `Vec::push` into spare capacity (`VecPush.lean`), the drop
-    of a `Vec<i64>` (`VecDrop.lean`), and the push into a full `Vec` (`VecGrow.lean`) through
-    `grow_one`, `grow_amortized`, `finish_grow` and `Global::grow` (`GrowAmortized.lean`,
-    `FinishGrow.lean`, `GrowImpl.lean`, `LayoutArray.lean`, `GrowHelpers.lean`); the growth of an
-    empty `Vec` (`GrowEmpty.lean`) and the push into an empty `Vec` (`vecPushGrow0_summary`,
-    `VecGrow.lean`); `Vec::reserve` when the capacity suffices (`VecReserve.lean`);
-  - zeroed allocation (`alloc_zeroed` with its zeroing loop, `AllocZeroed.lean`;
-    `Global::allocate_zeroed`), `RawVec::with_capacity_in` and `with_capacity_zeroed_in`
-    (`WithCapacity.lean`), and `vec![0; n]` for `i64` (`specFromElemZero_summary`,
-    `FromElem.lean`);
-  - the drop of a whole binary tree, by induction (`DropTree.lean`, with `TreeAt` in
-    `Proof/Heap.lean`);
+  - `Option<Box<T>>` for every `T`, the option at any offset of any allocation: `take`, `is_some`,
+    `is_none`, `as_ref`, `as_mut` and the three `unwrap`s (`Option.lean`), `as_deref`, `as_deref_mut`
+    (`OptionDeref.lean`), `mem::replace` and `mem::take` (`Replace.lean`, with `mem::replace::<Box<T>>`);
+  - `Global::deallocate` (`GlobalDealloc.lean`), `Box<T>`'s `Drop::drop` (`BoxDrop.lean`) and the drop
+    of a whole structure of boxes, any number of children at any offsets, by induction on `Rep.otree`
+    (`drop_otree`, `DropBox.lean`), with `mem::drop` of a box. The bundles are in `BundlesBox.lean`, from
+    `Library/rust/box2.rs`; the kernel matched them against the 65 translations that call these functions;
+  - `Vec<T>` for every element type `T` (its size `sz` and alignment `al`, 1, 2, 4 or 8; the memory of
+    the `Vec` as `vecHdr` and `VecBuf`, `Proof/VecLayout.lean`; the alignment stays a variable,
+    `Proof/ElemAlign.lean`): `new`, `len`, `is_empty`, `as_ptr`, `as_mut_ptr` (`Vec.lean`), `deref`,
+    `deref_mut` (`VecDeref.lean`), `index`, `index_mut` (`VecIndex.lean`), `into_iter` of `&Vec`
+    (`VecIter.lean`), and `drop_in_place::<Vec<T>>` from the drop of its elements (`VecDropAny.lean`,
+    with `DropsSliceTo`, `Proof/DropSlice.lean`; elements without drop glue: `DropSliceNop.lean`)
+    through `RawVecInner::{current_memory, deallocate}` (`CurrentMemory.lean`, `RawVecDealloc.lean`,
+    `GlobalDeallocAl.lean`);
+  - the allocation and growth path for any element layout: `Global::allocate` and `allocate_zeroed`
+    (`AllocAl.lean`, `AllocZeroedAl.lean`; `alloc_zeroed` with its zeroing loop, `AllocZeroed.lean`),
+    `layout_array` (`LayoutArray.lean`, `UncheckedLayout.lean`), `__rust_realloc` (`Realloc.lean`)
+    and `Global::grow` (`GrowImpl.lean`), the small helpers of growth (`GrowHelpers.lean`), and
+    `copy_nonoverlapping::<i64>` (`VecCopy.lean`);
+  - on top of it, for every element type: `push` with spare capacity and of a full `Vec` (`VecPush.lean`)
+    through `grow_one`, `grow_amortized` and `finish_grow` (`GrowOne.lean`, `GrowAmortized.lean`,
+    `FinishGrow.lean`), `Vec::with_capacity` (`VecWithCapacity.lean`), `vec![a, ..]`
+    (`box_assume_init_into_vec_unsafe`, `VecFromBox.lean`), `ptr::copy_nonoverlapping::<T>` and
+    `copy_to_nonoverlapping` (`CopyShim.lean`, `VecCopyTo.lean`), and for `T: Copy` `<[T]>::to_vec` and
+    `Vec::clone` (`VecToVec.lean`; `n > 0`, and `ConvertVec::to_vec` of an empty slice). Not yet in this
+    form: `reserve`, `extend_with` (`vec![x; n]`), `resize`, the empty-slice wrappers of `to_vec`/`clone`;
   - `Option<Rc<RefCell<Node>>>`'s `take`, `is_some`, `is_none`, `as_ref` and `unwrap`s
     (`RcOption.lean`; bundles of `Library/rust/rc.rs` in `Library/BundlesRc.lean`).
   The summaries share the proof layer's call tactics (`minirust_call_side`), lookups
   (`minirust_lookup`, `Proof/Lookup.lean`) and field lemmas with their scoped simp sets
-  (`Proof/Field.lean`). Most proofs take 0.1-5 min; the longest (`VecPush`, `GrowImpl`,
-  `FinishGrow`) 35-45 min.
+  (`Proof/Field.lean`). Most proofs take 0.1-5 min; the longest (`GrowImpl`) 45 min.
 - **C5, layouts over shared chains** (`Proof/LayoutRc.lean`): `Rc<RefCell<_>>` chains, circular
   or not, `header`, `sentinel`, `ring`, `cursor`, `joins`, `nodeAt`, placed as `std` lays them
   out with the counts Rust keeps, the nodes an explicit list (`Seg`, `RcChainAt`) for proofs by
@@ -209,7 +222,7 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   value dropped, dangling; `RcUpgrade.lean`), `Weak::clone` and `Option<Weak<_>>`'s `clone`, `as_ref`,
   `unwrap` (`RcWeakClone.lean`; `Option::<&Weak<_>>::unwrap` is `optRcUnwrapRef_summary`),
   `Option::map(Rc::downgrade)` and `Option::and_then(Weak::upgrade)`, `RefMut`'s shared `deref` and
-  `mem::drop` of a `RefMut` and of an `Rc` of a singly linked chain (`RcMemDrop.lean`); counters in
+  `mem::drop` of a `RefMut` (`RcMemDrop.lean`); counters in
   `RcWeakCounts.lean`, bundles in `BundlesRcWeak.lean` (new dump `rust/rc4.rs`). Generic in the
   payload. Every bundle a problem calls is matched by the kernel (`minirust_generic_library_in`) in
   the programs of HS0070, HS0075, HS0077, SV0004, SV0024, SV0031, SV0034, SV0037, SV0038 and LS0023.
@@ -217,20 +230,32 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     (`CallExitZ`). `refDropZ_summary` and `refMutDropZ_summary` (`RcMemDrop.lean`) are the guards'
     drops for those calls; `refDrop_summary` and `refMutDrop_summary` (`RcRef.lean`) assume a return
     slot, which no call of a guard's drop glue has (checked in the 25 `Rc` programs).
+- **The drop of `Rc<RefCell<T>>` structures** (C4.3), generic in the node type: `DropRc.lean` has one
+  `DropsTo` per function of the glue (an `Rc` that is not the last one, the last one, `Option<Rc<_>>`,
+  `Option<Weak<_>>`, a value with 1 to 3 links: `rcGlue`, `valueGlue1`/`2`/`3`) and `mem::drop` of an `Rc`;
+  `RcDrop.lean` the drop of any finite tree of handles (`RcDrop`: last handles, shared nodes, `Weak` links),
+  by induction without execution, as a change of the counts (`recount`); `RcDropChain.lean` its cases for
+  the layouts of the entry lemma (`RcChainAt`, `RcTreeAt`). Bundles: `BundlesRcDrop.lean`, matched by the
+  kernel in every translated problem that drops such a node (the list is in `docs/PLAN-VG-SUPPORT.md`).
 - **Next proof-layer batch (candidates):**
   - `refDrop_summary` and `refMutDrop_summary` replaced by the `Z` forms (in `RcRef.lean`);
   - `callFrame2` (`RcWeakCounts.lean`) next to `callFrame1` in `Proof/Drop.lean`;
   - the side-condition rule of `RcWeakClone.lean` (a caller's local allocated after a callee's junk,
     its bytes literal) among `minirust_call_side_ext`'s rules;
-  - `RcJoins` and `RcJoins.local_` deleted from `LayoutRc.lean` (unused; `RcJoined` of `LayoutRcJoined.lean` replaces them).
+  - `RcJoins` and `RcJoins.local_` deleted from `LayoutRc.lean` (unused; `RcJoined` of `LayoutRcJoined.lean` replaces them);
+  - `OptRcDropNode` deleted from `BundlesRc.lean` (unused; `DropOptRc` and `DropRc` of `BundlesRcDrop.lean` replace it);
+  - `minirust_facts` unfolds `u64Bytes` also inside a fact `(m.set k a)[j]? = …`, where the machine has it folded, so the
+    fact does not match (workaround in `DropRc.lean`: `revert` the fact, or name the memory, before it);
+  - the bundles of `Library/Bundles.lean` for `Node` and `Tree` that `Library/BundlesBox.lean` replaces
+    (`BoxNewNode`, `OptionTakeNode`, `OptionIsSomeNode`, `OptionIsNoneNode`, `OptionAsRefNode`,
+    `OptionAsMutNode`, `OptionUnwrapRefNode`, `OptionUnwrapMutNode`, `OptionUnwrapNode`): no proof uses
+    them; deleting them makes most of `Library/` stale;
+  - `replaceFrame` (`Library/Replace.lean`) is `callFrame2` at block 1.
 - **Work during rebuilds** (Javier, 2026-12-16): part of the memory budget goes to
-  implementation in a worktree (`../MiniRust-to-Lean-gen`); that work is adapted to the rebuilt
+  implementation in a worktree; that work is adapted to the rebuilt
   proof layer afterwards.
-- **Next:** C4.3: the singly linked chain's drop is one generic
-  proof for every payload layout (`Library/RcDrop.lean`: `Node`, `INode`, `NNode`, `UNode`, `KNode`)
-  and `RefCell::new` and `Rc::new` are generic in the payload too; next the doubly linked drop (two shapes by field order:
-  `rust/rc.rs`'s `DNode`, `rust/rc2.rs`'s `PNode`, `rust/rc3.rs`), trees, then HS0070 end to end; A5 items 4-7 (to discuss with Javier first); A6 with the full rebuild, `check_trusted.sh`,
-  `check_constructs.sh` and the A/B comparison; A7.
+- **Next:** C4.3: HS0070 end to end; A5 items 4-7 (to discuss with Javier first); A6 with the full
+  rebuild, `check_trusted.sh`, `check_constructs.sh` and the A/B comparison; A7.
 
 ### Previous state (2026-12-08)
 

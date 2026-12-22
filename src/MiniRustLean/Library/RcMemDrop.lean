@@ -1,15 +1,13 @@
 import MiniRustLean.Library.BundlesRcWeak
-import MiniRustLean.Library.RcDrop
+import MiniRustLean.Library.RcRef
 
 /-!
-# `mem::drop` of a `RefMut` and of an `Rc`, the guards' drop glue as it is called, `RefMut::deref`
+# `mem::drop` of a `RefMut`, the guards' drop glue as it is called, `RefMut::deref`
 
 A drop-glue call writes its `()` into a dangling zero-sized place (`CallExitZ`): `refDropZ_summary`
 and `refMutDropZ_summary` are `Library/RcRef.lean`'s `refDrop_summary` and `refMutDrop_summary` for
-those calls, the only ones of the guards' glue in the 25 `Rc` programs. `mem::drop::<Rc<RefCell<T>>>` enters the payload's
-drop glue, here the singly linked chain's (`Library/RcDrop.lean`): a shared node loses one strong
-count, the last `Rc` drops the chain. Its bundle `RcMemDrop` does not contain the glue (`leaving`),
-so the same bundle serves the other payload shapes.
+those calls, the only ones of the guards' glue in the 25 `Rc` programs. `mem::drop` of an `Rc` is in
+`Library/DropRc.lean`, from the drop of the handle.
 -/
 
 namespace MiniRust.Library
@@ -167,108 +165,6 @@ theorem refMutMemDrop_summary (o : Oracle) (prog : Program)
   minirust_call_at [RefMutDrop.ptr_drop_in_place] (refMutDropZ_summary o prog gp fp vp ns.RefMutDrop
     h_RefMutDrop p_RefMutDrop kn an dh dn kdn) entering 2
   minirust_run 24
-  minirust_exit
-
-/-- **`mem::drop::<Rc<RefCell<T>>>(rc)`, another `Rc` still holds the node** `kn` (strong count
-`s + 1`, `s ≥ 1`): the count is `s`, and nothing else changes. `nsL` names the drop glue of the
-singly linked payload (`Library/RcDrop.lean`), `hd` says that this call enters it. -/
-theorem rcMemDropShared_summary (o : Oracle) (prog : Program)
-    (gp : Map GlobalName (ThinPointer BasicProvenance))
-    (fp : Map FnName (ThinPointer BasicProvenance))
-    (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : RcMemDrop.Names) (hb : RcMemDrop.Body prog ns) (hp : RcMemDrop.Ptrs fp ns)
-    (nsL : OptRcDropL.Names) (pt : List (Nat × Ty)) (fi : Int) (sT sR sI oo : Nat)
-    (hbL : OptRcDropL.Body prog nsL pt sT sR sI fi) (hpL : OptRcDropL.Ptrs fp nsL)
-    (hd : ns.ptr_drop_in_place = nsL.ptr_drop_in_place_38) (hL : ChainLayout pt fi sT sR sI oo)
-    (kn : Nat) (an : Int) (s : Nat) (dn : List (AbstractByte BasicProvenance)) (kdn : AllocationKind) :
-    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
-      (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
-      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
-      pre.length = k → RetSlot pre r raddr 0 1 → LocalAddr raddr 1 0 → LocalAddr x0 1 0 →
-      LocalAddr x1 8 8 →
-      pre[kn]? = some ⟨((u64Bytes (s + 1)).toList ++ dn).toArray, an, 8, kdn, true, ()⟩ →
-      dn.length + 8 = sI → BoxAddr an sI → kn ≠ r → 1 ≤ s → s + 1 < 18446744073709551616 →
-      Reaches o (CallExit prog gp fp vp
-          (pre.set kn ⟨((u64Bytes s).toList ++ dn).toArray, an, 8, kdn, true, ()⟩) r raddr 1 #[]
-          cf callers nb out)
-        (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
-        (soloMachine prog gp fp vp
-          (pre ++ [⟨#[], x0, 1, .Stack, true, ()⟩,
-                   ⟨(ptrBytes kn an).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (callFrame1 (RcMemDrop.mem_drop ns) 3 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 acc cf callers nb ub c out hk hslot hr h0 h1 hN hdn han hnr hs hs'
-  subst hk
-  have H := fun kx ax kd => rcDropSharedC_summary o prog gp fp vp nsL pt fi sT sR sI oo hbL hpL hL
-    kn an s dn kdn kx ax kd [] []
-  simp only [List.length_nil, List.nil_append, List.append_nil, Int.natCast_zero, Int.add_zero] at H
-  have hcF := hbL.ptr_drop_in_place_38; have hcP := hpL.ptr_drop_in_place_38
-  obtain ⟨_, _⟩ := ns
-  dsimp only at hd
-  subst hd
-  minirust_open hb hp
-  obtain ⟨hrl, hR⟩ := hslot.elim0
-  minirust_facts
-  simp only [callFrame1] at ⊢
-  minirust_call_at [OptRcDropL.ptr_drop_in_place_38] H entering 2
-  minirust_run 24
-  minirust_exit
-
-/-- **`mem::drop::<Rc<RefCell<T>>>(rc)`, the last `Rc` of the node `kn`** (strong and weak count `1`),
-singly linked: the node and the uniquely owned nodes `ks` after it are dropped and deallocated, and
-the shared node `e` they lead to (or null) loses one strong count, as `rcDropLast_summary`. -/
-theorem rcMemDropLast_summary (o : Oracle) (prog : Program)
-    (gp : Map GlobalName (ThinPointer BasicProvenance))
-    (fp : Map FnName (ThinPointer BasicProvenance))
-    (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : RcMemDrop.Names) (hb : RcMemDrop.Body prog ns) (hp : RcMemDrop.Ptrs fp ns)
-    (nsL : OptRcDropL.Names) (pt : List (Nat × Ty)) (fi : Int) (sT sR sI oo : Nat)
-    (hbL : OptRcDropL.Body prog nsL pt sT sR sI fi) (hpL : OptRcDropL.Ptrs fp nsL)
-    (hd : ns.ptr_drop_in_place = nsL.ptr_drop_in_place_38) (hL : ChainLayout pt fi sT sR sI oo)
-    (ds : List (List (AbstractByte BasicProvenance) × List (AbstractByte BasicProvenance)))
-    (ks : List Nat) (e : Option RcShared) (kn : Nat) (an : Int)
-    (pl pr : List (AbstractByte BasicProvenance)) (nx : Option (Nat × Int)) :
-    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
-      (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
-      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
-      pre.length = k → RetSlot pre r raddr 0 1 → LocalAddr raddr 1 0 → LocalAddr x0 1 0 →
-      LocalAddr x1 8 8 →
-      pre[kn]? = some ⟨(rcCellBytes ⟨1, 1, 0⟩ pl nx pr).toArray, an, 8, .Heap, true, ()⟩ →
-      pl.length = oo → 24 + oo + 8 + pr.length = sI → BoxAddr an sI →
-      RcUniqAt oo sI pre nx ds ks e → RcEndAt sI pre e → ks.Nodup → kn ∉ ks → r ∉ ks →
-      (∀ e' ∈ e, e'.k ∉ ks ∧ e'.k ≠ kn ∧ e'.k ≠ r) → kn ≠ r →
-      Reaches o (CallExit prog gp fp vp
-          ((rcDeadAll (rcEndPost pre e) ks).set kn (rcNodeDead pl nx pr an)) r raddr 1 #[]
-          cf callers nb out)
-        (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
-        (soloMachine prog gp fp vp
-          (pre ++ [⟨#[], x0, 1, .Stack, true, ()⟩,
-                   ⟨(ptrBytes kn an).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (callFrame1 (RcMemDrop.mem_drop ns) 3 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
-  intro pre k r raddr x0 x1 acc cf callers nb ub c out hk hslot hr h0 h1 hN hpl hpr han hU hE hnd hkn hkr he hnr
-  subst hk
-  have H := fun kx ax kd => rcDropLast_summary o prog gp fp vp nsL pt fi sT sR sI oo hbL hpL hL ds
-    (optRcDrop_summary o prog gp fp vp nsL pt fi sT sR sI oo hbL hpL hL ds) ks e kn an pl pr nx kx ax kd [] []
-  simp only [List.length_nil, List.nil_append, List.append_nil, Int.natCast_zero, Int.add_zero] at H
-  have hcF := hbL.ptr_drop_in_place_38; have hcP := hpL.ptr_drop_in_place_38
-  obtain ⟨_, _⟩ := ns
-  dsimp only at hd
-  subst hd
-  minirust_open hb hp
-  obtain ⟨hrl, hR⟩ := hslot.elim0
-  have hksl := RcUniqAt.lt hU
-  have hel := RcEndAt.lt hE
-  have hknl : kn < pre.length := (List.getElem?_eq_some_iff.mp hN).1
-  have hUk : pre.length + 1 ∉ ks := fun h => by have := hksl _ h; omega
-  have hEk : ∀ e' ∈ e, e'.k ∉ ks ∧ e'.k ≠ kn ∧ e'.k ≠ pre.length + 1 := fun e' h =>
-    ⟨(he e' h).1, (he e' h).2.1, by have := hel e' h; omega⟩
-  have hRX : (rcDeadAll (rcEndPost pre e) ks)[r]? = some ⟨#[], raddr, 1, .Stack, true, ()⟩ := by
-    rw [getElem?_chain_post hkr (fun e' h => (he e' h).2.2)]; exact hR
-  minirust_facts
-  simp only [callFrame1] at ⊢
-  minirust_call_at [OptRcDropL.ptr_drop_in_place_38] H entering 2
-  rw [chain_post_append_set _ _ hknl hksl hel]
-  minirust_run 24
-  try simp only [List.append_assoc] at ⊢
   minirust_exit
 
 end MiniRust.Library
