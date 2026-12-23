@@ -1,0 +1,18 @@
+0	main
+1	entry
+2	std::hint::black_box::<fn(i64, i64)>
+3	translation::divide_modulo_int
+4	core::num::<impl i64>::signum
+5	core::num::<impl i64>::unsigned_abs
+6	translation::nat_div
+7	translation::dvd
+8	translation::nat_mod
+9	core::num::<impl i64>::wrapping_abs
+10	core::num::<impl u64>::checked_div
+11	std::option::Option::<u64>::unwrap_or
+12	core::num::<impl u64>::checked_rem
+13	core::num::<impl i64>::is_negative
+14	core::num::<impl i64>::wrapping_neg
+15	std::intrinsics::unlikely
+16	core::num::<impl i64>::wrapping_sub
+17	start

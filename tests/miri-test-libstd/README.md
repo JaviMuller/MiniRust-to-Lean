@@ -32,3 +32,25 @@
   (`reference`).
 - **Expected result:** `stop`, or `abort` for `#[should_panic]` (a panic aborts a MiniRust
   program: nothing catches it). stdout is not compared. Miri is not run as a second oracle.
+- **`json/`** (11 GB) is not in git: see "Programs that are not in git" in `../README.md`.
+- **Memory and time:** most programs reach much of `alloc` and `core::fmt`, so they are large (up to 15 MB
+  of JSON). Export in two passes: `--jobs 2 --minimize-memory 3.5` under `MEM=8500M`, then the tests
+  that ran out of memory with `--jobs 1 --minimize-memory 8`. `minirun` takes about 4 h at 2 jobs: it
+  compares each new allocation with all earlier ones, so tests with many allocations are slow
+  (`--timeout`, 300 s).
+
+## Status
+
+3766 tests, 398 skipped (397 `#[ignore]` under `cfg(miri)`, 1 `#[bench]`), **2556 of 3368 translated**
+(75.9%). The largest `minimize` gaps: floats, union constants, std's atomics, `Box` with a
+custom allocator (`docs/COVERAGE.md`, `docs/FEATURES.md`). Four tests need more than 8 GiB in
+`minimize` (arrays of `usize::MAX` elements, `docs/UPSTREAM-BUGS.md` M10), one more than 300 s.
+
+`minirun` gives the expected result on 2391/2556. The others: 115 end in the UB of spec gap S1
+(formatting a value), 48 time out, `iter/traits/iterator/test_iterator_size_hint` is not
+well-formed (spec gap S2), and `any/dyn_type_name` aborts because of the export: it compares a type
+name with `coretests::...`, but the crate of an exported test has another name.
+
+**`interp` = `minirun` on 2508/2556**, 0 disagree, 45 `no-reference` (`minirun` times out; `interp`
+gives the expected result on 44 and S1's UB on `net/ip_addr/ipv6_properties`), 2 `out-of-fuel` and 1
+`timeout` at 600 s, on which `minirun` times out too.

@@ -23,10 +23,27 @@ Never write them by hand. Every exporter uses the `minimize` that
 | --- | --- | --- | --- | --- |
 | [`minirust/`](minirust/README.md) | MiniRust `tooling/minimize/tests` | 77 pass + 54 ub + 6 panic files = 141 cases | `.stdout`/`.stderr`, checked with `minirun` | **yes**: 141/141 translated, `minirun` agrees 141/141 |
 | [`minitest/`](minitest/README.md) | MiniRust `tooling/minitest` | 50 test modules (335 tests, 345 programs) | minitest's own assertions, `minirun` | yes |
-| [`miri/`](miri/README.md) | rust-lang/rust `src/tools/miri/tests` | pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13 | Miri's `.stdout`/`.stderr` (outcome + stdout), `minirun` | **yes**: 1196 cases, 298 translated, `minirun` = Miri on 180, `interp` = `minirun` on 217 (0 disagree) |
-| [`rustc-ui/`](rustc-ui/README.md) | rust-lang/rust `tests/ui` | 20,292 files; 4,177 run cases (run-pass, run-fail, run-crash) | native rustc binary (outcome + stdout), `minirun` | **yes**: 602 skipped, 1021 of 3575 translated, `interp` = `minirun` on 1012 (0 disagree) |
-| [`rustc-mir-opt/`](rustc-mir-opt/README.md) | rust-lang/rust `tests/mir-opt` | 390 files; 270 with `fn main` (273 cases) | native rustc binary, `minirun` | **yes**: 183 of 268 translated, `interp` = `minirun` on 177 (0 disagree, 5 non-terminating) |
-| [`miri-test-libstd/`](miri-test-libstd/README.md) | rust-lang/miri-test-libstd + rust-lang/rust `library` | coretests 2,435, alloctests 1,331 `#[test]`s (macro-generated included); std unit tests and doctests not exported | libtest: the tests' own asserts, `#[should_panic]`; `minirun` | **yes**: 398 skipped (397 `#[ignore]` under `cfg(miri)`, 1 `#[bench]`), 369 of 3368 translated, `minirun` = expectation on 369, `interp` = `minirun` on 369 (0 disagree) |
+| [`miri/`](miri/README.md) | rust-lang/rust `src/tools/miri/tests` | pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13 | Miri's `.stdout`/`.stderr` (outcome + stdout), `minirun` | **yes**: 1196 cases, 164 skipped, 573 of 1032 translated, `minirun` = Miri on 390, `interp` = `minirun` on 504 (0 disagree, 67 without a `minirun` result, 2 nondeterministic) |
+| [`rustc-ui/`](rustc-ui/README.md) | rust-lang/rust `tests/ui` | 20,292 files; 4,177 run cases (run-pass, run-fail, run-crash) | native rustc binary (outcome + stdout), `minirun` | **yes**: 602 skipped, 2379 of 3575 translated, `minirun` = native on 2221, `interp` = `minirun` on 2362 (0 disagree) |
+| [`rustc-mir-opt/`](rustc-mir-opt/README.md) | rust-lang/rust `tests/mir-opt` | 390 files; 270 with `fn main` (273 cases) | native rustc binary, `minirun` | **yes**: 224 of 268 translated, `minirun` = native on 212, `interp` = `minirun` on 218 (0 disagree, 5 non-terminating) |
+| [`miri-test-libstd/`](miri-test-libstd/README.md) | rust-lang/miri-test-libstd + rust-lang/rust `library` | coretests 2,435, alloctests 1,331 `#[test]`s (macro-generated included); std unit tests and doctests not exported | libtest: the tests' own asserts, `#[should_panic]`; `minirun` | **yes**: 398 skipped (397 `#[ignore]` under `cfg(miri)`, 1 `#[bench]`), 2556 of 3368 translated, `minirun` = expectation on 2391, `interp` = `minirun` on 2508 (0 disagree) |
+
+## Programs that are not in git
+
+`json/` is committed for `minirust` (15 MB) and `minitest` (2 MB). It is not for `miri` (0.7 GB),
+`rustc-mir-opt` (81 MB), `rustc-ui` (5 GB) and `miri-test-libstd` (11 GB): `.gitignore` lists them,
+and git has their `manifest.json` and `features.json` only. The patched `minimize` writes the same
+JSON for the same program every time, so running the suite's exporter again gives the same `json/`:
+
+```bash
+MEM=8500M SECS=43200 scripts/capped.sh python3 -I scripts/export_miri_tests.py --jobs 2 --minimize-memory 3.5 [--resume]
+```
+
+The run's cap must hold `--jobs` times `--minimize-memory` (the exporters check it). A test
+that fails at the limit is recorded with the cause `minimize out of memory`; run those again with
+`--jobs 1 --minimize-memory 8`. Seven tests need more than 8 GiB: six have huge arrays, which
+`minimize` expands element by element (`docs/UPSTREAM-BUGS.md` M10), and rustc-ui's
+`enum/issue-42747` nests 28 enums with four copies of the previous one each.
 
 ## Feature census (`features.json`)
 

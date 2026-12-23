@@ -1,0 +1,47 @@
+0	main
+1	entry
+2	std::hint::black_box::<for<'a> fn(&'a mut std::boxed::Box<translation::Node<i64>>, std::boxed::Box<translation::Node<i64>>)>
+3	translation::Node::<i64>::rotate_left
+4	std::mem::replace::<std::option::Option<std::boxed::Box<translation::Node<i64>>>>
+5	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<translation::Node<i64>>>> - shim(Some(std::option::Option<std::boxed::Box<translation::Node<i64>>>))
+6	std::mem::replace::<std::boxed::Box<translation::Node<i64>>>
+7	std::ptr::drop_in_place::<std::boxed::Box<translation::Node<i64>>> - shim(Some(std::boxed::Box<translation::Node<i64>>))
+8	std::ptr::drop_in_place::<translation::Node<i64>> - shim(Some(translation::Node<i64>))
+9	<std::boxed::Box<translation::Node<i64>> as std::ops::Drop>::drop
+10	std::ptr::Unique::<translation::Node<i64>>::as_ptr
+11	std::alloc::Layout::for_value_raw::<translation::Node<i64>>
+12	std::alloc::Layout::size
+13	std::ptr::Unique::<translation::Node<i64>>::cast::<u8>
+14	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+15	<std::alloc::Global as std::alloc::Allocator>::deallocate
+16	std::ptr::NonNull::<translation::Node<i64>>::as_ptr
+17	std::mem::size_of_val_raw::<translation::Node<i64>>
+18	std::mem::Alignment::of_val_raw::<translation::Node<i64>>
+19	std::alloc::Layout::from_size_alignment_unchecked
+20	std::ptr::NonNull::<translation::Node<i64>>::cast::<u8>
+21	std::ptr::Unique::<u8>::as_non_null_ptr
+22	std::alloc::Global::deallocate_impl
+23	std::mem::align_of_val_raw::<translation::Node<i64>>
+24	std::mem::Alignment::new_unchecked
+25	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+26	std::alloc::Global::deallocate_impl_runtime
+27	core::ub_checks::check_language_ub
+28	std::mem::Alignment::new_unchecked::precondition_check
+29	std::alloc::Layout::is_size_alignment_valid
+30	std::fmt::Arguments::<'_>::from_str
+31	alloc::alloc::dealloc_nonnull
+32	core::ub_checks::check_language_ub::runtime
+33	core::num::<impl usize>::is_power_of_two
+34	std::alloc::Layout::max_size_for_alignment
+35	core::str::<impl str>::as_ptr
+36	core::str::<impl str>::len
+37	std::alloc::Layout::alignment
+38	alloc::alloc::__rust_dealloc
+39	core::num::<impl usize>::count_ones
+40	std::mem::Alignment::as_usize
+41	core::str::<impl str>::as_bytes
+42	core::slice::<impl [u8]>::len
+43	std::mem::Alignment::as_nonzero_usize
+44	std::num::NonZero::<usize>::get
+45	std::ptr::metadata::<[u8]>
+46	start

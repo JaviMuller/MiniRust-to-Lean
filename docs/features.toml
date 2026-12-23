@@ -90,9 +90,10 @@ facts = ["ty:fn-ptr", "call:fn-ptr", "cast:ReifyFnPointer", "fn:shim:ReifyShim",
 id = "box"
 title = "Box"
 status = "supported"
-scope = """Box<T> as MiniRust's Box pointer type (with its aliasing rules). Allocating through std's global \
-allocator is a separate feature (std-alloc, unsupported); a Box built as a struct aggregate is too (box-aggregate)."""
-facts = ["ty:box"]
+scope = """Box<T> as MiniRust's Box pointer type (with its aliasing rules). A Box with another allocator is a \
+struct (patch 05-M5), also when it is built from its parts. Separate features: std's global allocator (std-alloc), and \
+a global Box built as a struct aggregate (box-aggregate, unsupported)."""
+facts = ["ty:box", "aggregate:box-custom-alloc"]
 
 [[feature]]
 id = "drop"
@@ -308,6 +309,22 @@ facts = ["intrinsic:saturating_add", "intrinsic:saturating_sub", "intrinsic:carr
          "intrinsic:unchecked_funnel_shr", "intrinsic:exact_div"]
 
 [[feature]]
+id = "prefetch"
+title = "Prefetch hints"
+status = "supported"
+provided_by = "15-A5-1"
+scope = "prefetch_read/write_data/instruction, through their fallback bodies (which do nothing)."
+facts = ["intrinsic:prefetch_*"]
+
+[[feature]]
+id = "const-eval-intrinsics"
+title = "Intrinsics for compile-time evaluation, called at run time"
+status = "supported"
+provided_by = "15-A5-1"
+scope = "const_allocate (returns null), const_deallocate and const_make_global (do nothing), through their fallback bodies."
+facts = ["intrinsic:const_allocate", "intrinsic:const_deallocate", "intrinsic:const_make_global"]
+
+[[feature]]
 id = "arith-intrinsics-other"
 title = "Other arithmetic intrinsics"
 status = "unsupported"
@@ -332,10 +349,10 @@ id = "introspection-intrinsics"
 title = "Introspection and other compiler intrinsics"
 status = "unsupported"
 cause = "minimize"
-scope = "caller_location (#[track_caller]), contract checks, type_name/type_id, prefetch, ub_checks, const_eval_select, needs_drop, forget, discriminant_value, breakpoint, assume, ptr_guaranteed_cmp, ptr_mask, vtable_size/align, variant_count, min_align_of_val, size_of, align_of, when they reach minimize as calls (rustc lowers most of them to MIR first)."
+scope = "caller_location (#[track_caller]), contract checks, type_name/type_id, ub_checks, const_eval_select, needs_drop, forget, discriminant_value, breakpoint, assume, ptr_guaranteed_cmp (std's own is translated through its fallback body; Miri's fail/intrinsic_fallback_is_spec declares one without the marker), ptr_mask, vtable_size/align, variant_count, min_align_of_val, size_of, align_of, when they reach minimize as calls (rustc lowers most of them to MIR first)."
 detail = "Most are constants or identities, but minimize has no translation: `unsupported Rust intrinsic caller_location`."
 facts = ["intrinsic:caller_location", "intrinsic:contract_*", "intrinsic:type_name", "intrinsic:type_id*",
-         "intrinsic:prefetch_*", "intrinsic:ub_checks",
+         "intrinsic:ub_checks",
          "intrinsic:const_eval_select", "intrinsic:needs_drop", "intrinsic:forget",
          "intrinsic:discriminant_value", "intrinsic:breakpoint", "intrinsic:assume",
          "intrinsic:ptr_guaranteed_cmp", "intrinsic:ptr_mask", "intrinsic:vtable_*",
@@ -462,7 +479,7 @@ id = "box-aggregate"
 title = "Box built from its parts"
 status = "unsupported"
 cause = "minimize"
-scope = "A Box constructed as a struct aggregate (Box::from_raw-style code in alloc)."
+scope = "A Box with the global allocator constructed as a struct aggregate (Box::from_raw_in-style code in alloc). With another allocator a Box is a struct for minimize (box)."
 detail = "minimize: `Invalid aggregate type: Ptr(Box ...)`."
 facts = ["aggregate:box"]
 

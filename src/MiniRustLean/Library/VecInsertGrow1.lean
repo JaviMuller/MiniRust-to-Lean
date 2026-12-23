@@ -1,0 +1,515 @@
+import MiniRustLean.Library.VecInsertGrow
+import MiniRustLean.Library.VecInsert1
+import MiniRustLean.Library.VecReserveGrow
+import MiniRustLean.Proof.CallHeapSplit
+import MiniRustLean.Proof.Return
+import MiniRustLean.Proof.Tidy
+import MiniRustLean.Proof.TypedAppend
+
+/-!
+# `Vec::<T>::insert` with growth, for element types of alignment 1
+
+Into a full buffer, one that was never allocated included: `RawVec::grow_one`, then as `Library/VecInsert1.lean` in the new buffer.
+-/
+
+namespace MiniRust.Library
+open MiniRust
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist MiniRust.Simps.VecLayout MiniRust.Simps.ElemAlign MiniRust.Simps.Prefix MiniRust.Simps.Payload
+
+/-- **`Vec::<T>::insert_mut(&mut self, i, x)`** of a full buffer, one that was never allocated included: the capacity becomes
+`growCap`, the buffer a new heap allocation `kn` with the old bytes and `x` at position `i`; the old buffer is freed. -/
+theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
+    (gp : Map GlobalName (ThinPointer BasicProvenance))
+    (fp : Map FnName (ThinPointer BasicProvenance))
+    (vp : Map VTableName (ThinPointer BasicProvenance))
+    (ns : VecInsertMut1.Names) (pt : Ty) (sz : Nat) (M M2 : Int) (hb : VecInsertMut1.Body prog ns pt sz sz 1 M M2) (hp : VecInsertMut1.Ptrs fp ns) (hpt : pt.layout T = .Sized sz 1) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807)
+     (v : Val BasicMemory) (pl : Bytes) (hl : pl.length = sz) (hsa : sz % 1 = 0) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
+      (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
+      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
+      (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
+      (p : Option (Nat × Int)) (cap : Nat) (d : Bytes) (i : Nat),
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      LocalAddr x2 8 8 →
+      LocalAddr x3 1 sz →
+      TypedBeside pre kx p pt v pl →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr 1 p) cap ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
+      VecBuf sz 1 pre cap p d →
+      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      i ≤ cap →
+      (cap : Int) ≤ M →
+      (cap : Int) ≤ M2 →
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
+          (an % 1 = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (cap + 1) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (cap + 1))) ∧
+          CallExitH prog gp fp vp ((vecFree pre 1 p d).set kx ⟨(dl ++ vecHdr (growCap sz cap (cap + 1)) (ptrBytes kn an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 8 (ptrBytes kn (an + (sz * i : Nat))).toArray [kn]
+            (fun allocs => allocs[kn]? = some ⟨(insertBytes (d ++ List.replicate ((sz * growCap sz cap (cap + 1)).toNat - d.length)
+              (AbstractByte.Uninit : AbstractByte BasicProvenance)) (sz * i) (sz * (cap - i)) pl).toArray, an, 1, .Heap, true, ()⟩)
+            cf callers nb out m)
+        (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
+        (soloMachine prog gp fp vp
+          (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
+                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩,
+                   ⟨u64Bytes i, x2, 8, .Stack, true, ()⟩,
+                   ⟨pl.toArray, x3, 1, .Stack, true, ()⟩])
+          acc ({ func := VecInsertMut1.Vec_insert_mut ns pt sz sz 1 M M2
+                 locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨k + 2⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨k + 3⟩, ())⟩)]
+                 stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
+                 next_block := ⟨21⟩, next_stmt := 0, extra := () } :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr p cap d i hk hslot hr h0 h1 h2 h3 hTB hX hdl hax hrk hxb hB hsg hin hcM hcM2
+  subst hk
+  have hal : ElemAlign 1 := .inl rfl
+  simp only [insertBytes] at ⊢
+  minirust_open hb hp
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
+  have e0 : (0 : Int) < 1 := by exact_mod_cast hal.pos
+  have e1 : ((1 : Nat) : Int) ≤ 8 := by exact_mod_cast hal.le
+  have ep := hal.pow2
+  have hcap : sz * cap ≤ 9223372036854775807 := hB.le
+  have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
+  have hT := hTB.self
+  have hc3 : (cap : Int) + 1 < 4611686018427387904 := by
+    have h1 : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
+    have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (cap + 1) by omega)
+    omega
+  have hdl' : d.length = sz * cap := hB.length
+  have hgc : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
+  have hgs : (sz : Int) * cap + sz ≤ sz * growCap sz cap (cap + 1) := by
+    have := Int.mul_le_mul_of_nonneg_left hgc (show (0 : Int) ≤ sz by omega)
+    rwa [Int.mul_add, Int.mul_one] at this
+  have hgd : (d.length : Int) = sz * cap := by exact_mod_cast hdl'
+  have hoa : d.length % 1 = 0 := by rw [hdl', Nat.mul_mod, hsa]; simp
+  have hoff : ((cap : Nat) : Int) * (sz : Nat) = ((d.length : Nat) : Int) := by rw [hgd]; exact Int.mul_comm ..
+  have hp0 : 0 < vecAddr 1 p := by rcases p with _ | ⟨kb, ab⟩ <;> [exact e0; exact hB.2.2.2.1.2.1]
+  have hp1 : vecAddr 1 p < 18446744073709551616 := by
+    rcases p with _ | ⟨kb, ab⟩ <;> [(show ((1 : Nat) : Int) < _; omega); (have := hB.2.2.2.1.2.2; show ab < _; omega)]
+  have hX2 : pre[kx]? = some ⟨(dl ++ (u64Bytes cap).toList ++ vecPtr 1 p ++ ((u64Bytes cap).toList ++ dr)).toArray,
+      ax, 8, kd, true, ()⟩ := by rw [hX]; simp [vecHdr]
+  have hax2 : BoxAddr ax (dl.length + 16 + ((u64Bytes cap).toList ++ dr).length) := by
+    have : ((u64Bytes cap).toList ++ dr).length = 8 + dr.length := by simp [u64Bytes]; omega
+    rw [this]; convert hax using 1; omega
+  -- the elements in front of the position, and behind it
+  have hoffi : ((i : Nat) : Int) * (sz : Nat) = ((sz * i : Nat) : Int) := by push_cast; exact Int.mul_comm ..
+  have hL : ((sz * (cap - i) : Nat) : Int) = sz * ((cap : Int) - i) := by rw [Int.natCast_mul, Int.natCast_sub hin]
+  have hnn : sz * i + sz * (cap - i) = d.length := by rw [hB.length, ← Nat.mul_add]; congr 1; omega
+  have hoai : sz * i % 1 = 0 := by rw [Nat.mul_mod, hsa]; simp
+  have hc1 : ((cap + 1 : Nat) : Int) < 18446744073709551616 := by
+    have h1 := hB.le
+    have h2 := Nat.le_mul_of_pos_left cap hsz
+    omega
+  have hc0 : (0 : Int) ≤ ((cap + 1 : Nat) : Int) := Int.natCast_nonneg _
+  have hne : pl ≠ [] := List.ne_nil_of_length_pos (by omega)
+  have hmk := Ty.meta_kind_of_sized hpt
+  have hpt0 := hpt
+  simp only [T, x86_64] at hpt
+  have hT0 := hT
+  subst hl
+  obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
+  have hgg : Unit → pl.length * growCap pl.length cap (cap + 1) < 4611686018427387904 := fun _ => hsg
+  have hgs' : Unit → (pl.length : Int) * cap + pl.length ≤ pl.length * growCap pl.length cap (cap + 1) := fun _ => hgs
+  -- the header in the two shapes of the callees, out of the executor's way
+  have hXs : Unit → _ := fun _ => hX
+  have hXs2 : Unit → _ := fun _ => hX2
+  clear hX2 hsg hgs
+  obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, hq⟩ : ∃ q0 q1 q2 q3 q4 q5 q6 q7, vecPtr 1 p = [q0, q1, q2, q3, q4, q5, q6, q7] := by
+    match vecPtr 1 p, vecPtr_length 1 p with
+    | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  minirust_facts
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  minirust_steps_to [VecLen.Vec_len]
+  have hX2 := hXs ()
+  have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 a6 a7 a8 => vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen 1 pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl dr p cap cap a0 a1 a2 a3 a4 a5 a6 a7 a8 (by omega) hcM (by omega)
+  minirust_call2 hC entering 2
+  clear hC
+  clear hX2
+  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  minirust_steps_to [RawVecCapacity.RawVec_capacity]
+  have hX2 := hXs2 ()
+  have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 a6 a7 a8 => rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity pl.length hsz hsz2 h_RawVecCapacity p_RawVecCapacity (vecPtr 1 p) (vecPtr_length ..) pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl ((u64Bytes cap).toList ++ dr) cap a0 a1 a2 a3 a4 a5 a6 a7 a8 hc2
+  minirust_call2 hC entering 2
+  clear hX2
+  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  minirust_steps_to [RawVecGrowOne.RawVec_grow_one]
+  have hX2 := hXs2 ()
+  have hsg := hgg ()
+  have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out => rawVecGrowOne_summary o prog gp fp vp ns.RawVecGrowOne pl.length 1 hsz hsz2 hal h_RawVecGrowOne p_RawVecGrowOne pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl ((u64Bytes cap).toList ++ dr) p cap d
+  minirust_call_h hC entering 2
+  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
+  minirust_split_new hcj hpost hkn
+  have han64 : an < 18446744073709551616 := by
+    have h1 := hgs' ()
+    have h2 : (0 : Int) ≤ pl.length * cap := Int.mul_nonneg (by omega) (by omega)
+    omega
+  clear hX2
+  simp only [vecFree_append hB.lt_length] at ⊢
+  have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
+  have hsl : ∀ L X, (vecFree pre 1 p d ++ L).set kx X = (vecFree pre 1 p d).set kx X ++ L := fun L X =>
+    List.set_append_left _ _ (by rw [vecFree_length]; exact hkxl)
+  simp only [hsl] at ⊢
+  have hR1 : (vecFree pre 1 p d)[r]? = pre[r]? := vecFree_get (hB.ne_slot hslot)
+  have hlen1 : (vecFree pre 1 p d).length = pre.length := vecFree_length ..
+  obtain ⟨m1, hm1⟩ : ∃ m, m = (vecFree pre 1 p d).set kx ⟨(dl ++ (u64Bytes (growCap pl.length cap (cap + 1))).toList ++ ptrBytes kn an ++ ((u64Bytes cap).toList ++ dr)).toArray, ax, 8, kd, true, ()⟩ := ⟨_, rfl⟩
+  have hR2 : m1[r]? = pre[r]? := by rw [hm1, List.getElem?_set_ne hrk, hR1]
+  have hlen2 : m1.length = pre.length := by rw [hm1, List.length_set, hlen1]
+  rw [hR] at hR2
+  simp only [← hm1] at ⊢
+  have hlk : List.length m1 = List.length pre := hlen2
+  have hX2 : m1[kx]? = some ⟨(dl ++ vecHdr (growCap pl.length cap (cap + 1)) (vecPtr 1 (some (kn, an))) cap ++ dr).toArray, ax, 8, kd, true, ()⟩ := by
+    rw [hm1, List.getElem?_set_self (by rw [hlen1]; exact hkxl)]; simp [vecHdr, vecPtr]
+  have hTm := hTB m1 hlen2 fun i h1 h2 => by rw [hm1, List.getElem?_set_ne (Ne.symm h1), vecFree_get h2]
+  obtain ⟨-, -, hchk, -, -⟩ := id hTm
+  have hX3 := hX2
+  simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX3
+  have hXs3 : Unit → _ := fun _ => hX2
+  have hm2 : Unit → _ := fun _ => hm1
+  clear hX2 hm1 hR1 hX hB hTB hsl
+  have hgc' : Unit → _ := fun _ => hgc
+  clear hlk hlen1
+  simp only [← hlen2] at *
+  have hpa0 : 0 < vecAddr 1 (some (kn, an)) := ha1
+  have hpa1 : vecAddr 1 (some (kn, an)) < 18446744073709551616 := han64
+  obtain ⟨kn0, hk0⟩ : ∃ x, x = kn := ⟨_, rfl⟩
+  rw [insert_index_grow] at hkn
+  subst hkn
+  generalize hoffd : pl.length * i = off at *
+  generalize hLd : pl.length * (cap - i) = L at *
+  generalize growCap pl.length cap (cap + 1) = nc at *
+  generalize hns : (pl.length : Int) * nc = nsz at *
+  have hgs := hgs' ()
+  have hsg := hgg ()
+  minirust_facts
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
+  have hX2 := hXs3 ()
+  minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 1) entering 2
+  clear hX2
+  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  obtain ⟨D, hD⟩ : ∃ D, D = d ++ List.replicate (nsz.toNat - d.length) (AbstractByte.Uninit : AbstractByte BasicProvenance) := ⟨_, rfl⟩
+  have hDl : D.length = nsz.toNat := by rw [hD]; simp; omega
+  simp only [← hD] at ⊢
+  have hDs : Unit → _ := fun _ => hD
+  clear hD
+  have hel : (an + (off : Int)) % 1 = 0 := by
+    have h : ((off : Nat) : Int) % 1 = 0 := by exact_mod_cast hoai
+    rw [Int.add_emod, show an % 1 = 0 from ha0, h]; simp
+  have hfit : off + L + pl.length ≤ D.length := by omega
+  have hs3 : ∀ L X, (m1 ++ L).set kx X = m1.set kx X ++ L := fun L X =>
+    List.set_append_left _ _ (by omega)
+  have ho1 : (off : Int) ≤ (D.length : Int) := by omega
+  have ho2 : (off : Int) + (pl.length : Int) ≤ (D.length : Int) := by omega
+  minirust_steps_to [MutPtrAdd.mut_ptr_add]
+  minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd 1 hal i off (by omega) (by omega) hsz2 (by omega) hoffi) entering 3
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  have hof : ((pl.length : Nat) : Int) * ((i : Nat) : Int) = ((off : Nat) : Int) := by rw [Int.mul_comm]; exact hoffi
+  rcases Nat.lt_or_ge i cap with hic | hic
+  · have hlt : (i : Int) < cap := by omega
+    minirust_steps_to [MutPtrAdd.mut_ptr_add]
+    minirust_call2 (mutPtrAddAt_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd 1 hal 1 pl.length (by omega) (by omega) hsz2 (by omega) (by omega) off) entering 3
+    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    minirust_steps_to [PtrCopy1.ptr_copy]
+    have hl1 : off + L ≤ D.length := by omega
+    have hl2 : (off + pl.length) + L ≤ D.length := by omega
+    have hel2 : (an + ((off + pl.length : Nat) : Int)) % 1 = 0 := by
+      have h : ((pl.length : Nat) : Int) % 1 = 0 := by exact_mod_cast hsa
+      push_cast; rw [← Int.add_assoc, Int.add_emod, hel, h]; simp
+    have hel3 : (an + (off : Int) + (pl.length : Int)) % 1 = 0 := by rw [← hel2]; push_cast; rw [Int.add_assoc]
+    minirust_call2 (ptrCopy1_at o prog gp fp vp ns.PtrCopy1 M2 pl.length h_PtrCopy1 p_PtrCopy1 hsz (cap - i) (by omega) (by omega) L hL (by omega) off (off + pl.length)) entering 4
+    minirust_store
+    have hD1l : (moveBytes D off (off + pl.length) L).length = D.length := moveBytes_length hl1 hl2
+    have hD1a : LocalAddr an 1 (moveBytes D off (off + pl.length) L).length := by rw [hD1l]; exact ⟨ha0, ha1, by omega⟩
+    have hD1b : off + pl.length ≤ (moveBytes D off (off + pl.length) L).length := by rw [hD1l]; omega
+    obtain ⟨D1, hD1⟩ : ∃ x, x = moveBytes D off (off + pl.length) L := ⟨_, rfl⟩
+    rw [← hD1] at hD1l
+    simp only [← hD1] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    minirust_steps_to [PtrWrite.ptr_write]
+    minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length 1 hpt0 hsz hsz2 hal v pl rfl off) entering 3
+    minirust_store
+    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    minirust_steps_to [SetLen.Vec_set_len]
+    have hX2 := hXs3 ()
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 => vecSetLen_at o prog gp fp vp ns.SetLen pl.length h_SetLen p_SetLen 1 ((cap + 1 : Nat) : Int) pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 hc0 hc1
+    minirust_call2 hC entering 3
+    clear hC
+    clear hX2
+    simp only [hs3, soloMachine, ptrBytes, u64Bytes] at ⊢
+    minirust_facts
+    minirust_run 24
+    refine Reaches.here (M := BasicMemory) ?_
+    refine ⟨kn0, an, by omega, ⟨ha1, ha2, hfr⟩, ?_⟩
+    have hg : ((vecFree pre 1 p d).set kx ⟨(dl ++ vecHdr (nc) (ptrBytes kn0 an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩) =
+        m1.set kx ⟨(dl ++ vecHdr nc (ptrBytes kn0 an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩ := by
+      rw [hm2 (), List.set_set]
+    subst hk0
+    have hD := hDs ()
+    (try simp only [← hD] at ⊢)
+    simp only [hof, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hg ⊢
+    rw [hg]
+    unfold CallExitH
+    refine ⟨_, _, _, ?_, ?_, rfl⟩
+    · minirust_junk_split
+    · minirust_lookup
+  · obtain rfl : cap = i := by omega
+    have hL0 : L = 0 := by rw [← hLd]; simp
+    subst hL0
+    simp only [moveBytes_zero] at ⊢
+    minirust_steps_to [PtrWrite.ptr_write]
+    minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length 1 hpt0 hsz hsz2 hal v pl rfl off) entering 3
+    minirust_store
+    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    minirust_steps_to [SetLen.Vec_set_len]
+    have hX2 := hXs3 ()
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 => vecSetLen_at o prog gp fp vp ns.SetLen pl.length h_SetLen p_SetLen 1 ((cap + 1 : Nat) : Int) pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 hc0 hc1
+    minirust_call2 hC entering 3
+    clear hC
+    clear hX2
+    simp only [hs3, soloMachine, ptrBytes, u64Bytes] at ⊢
+    minirust_facts
+    minirust_run 24
+    refine Reaches.here (M := BasicMemory) ?_
+    refine ⟨kn0, an, by omega, ⟨ha1, ha2, hfr⟩, ?_⟩
+    have hg : ((vecFree pre 1 p d).set kx ⟨(dl ++ vecHdr (nc) (ptrBytes kn0 an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩) =
+        m1.set kx ⟨(dl ++ vecHdr nc (ptrBytes kn0 an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩ := by
+      rw [hm2 (), List.set_set]
+    subst hk0
+    have hD := hDs ()
+    (try simp only [← hD] at ⊢)
+    simp only [hof, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hg ⊢
+    rw [hg]
+    unfold CallExitH
+    refine ⟨_, _, _, ?_, ?_, rfl⟩
+    · minirust_junk_split
+    · minirust_lookup
+
+/-- `vecInsertMut1_grow_summary` with the index as an `Int`. -/
+theorem vecInsertMut1_grow_at (o : Oracle) (prog : Program)
+    (gp : Map GlobalName (ThinPointer BasicProvenance))
+    (fp : Map FnName (ThinPointer BasicProvenance))
+    (vp : Map VTableName (ThinPointer BasicProvenance))
+    (ns : VecInsertMut1.Names) (pt : Ty) (sz : Nat) (M M2 : Int) (hb : VecInsertMut1.Body prog ns pt sz sz 1 M M2) (hp : VecInsertMut1.Ptrs fp ns) (hpt : pt.layout T = .Sized sz 1) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807)
+     (v : Val BasicMemory) (pl : Bytes) (hl : pl.length = sz) (hsa : sz % 1 = 0) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
+      (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
+      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
+      (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
+      (p : Option (Nat × Int)) (cap : Nat) (d : Bytes) (i : Nat) (iI : Int),
+      pre.length = k →
+      RetSlot pre r raddr 8 8 →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 8 →
+      LocalAddr x2 8 8 →
+      LocalAddr x3 1 sz →
+      iI = i →
+      TypedBeside pre kx p pt v pl →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr 1 p) cap ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
+      VecBuf sz 1 pre cap p d →
+      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      i ≤ cap →
+      (cap : Int) ≤ M →
+      (cap : Int) ≤ M2 →
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
+          (an % 1 = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (cap + 1) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (cap + 1))) ∧
+          CallExitH prog gp fp vp ((vecFree pre 1 p d).set kx ⟨(dl ++ vecHdr (growCap sz cap (cap + 1)) (ptrBytes kn an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 8 (ptrBytes kn (an + (sz * i : Nat))).toArray [kn]
+            (fun allocs => allocs[kn]? = some ⟨(insertBytes (d ++ List.replicate ((sz * growCap sz cap (cap + 1)).toNat - d.length)
+              (AbstractByte.Uninit : AbstractByte BasicProvenance)) (sz * i) (sz * (cap - i)) pl).toArray, an, 1, .Heap, true, ()⟩)
+            cf callers nb out m)
+        (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
+        (soloMachine prog gp fp vp
+          (pre ++ [⟨Array.replicate 8 .Uninit, x0, 8, .Stack, true, ()⟩,
+                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩,
+                   ⟨u64Bytes iI, x2, 8, .Stack, true, ()⟩,
+                   ⟨pl.toArray, x3, 1, .Stack, true, ()⟩])
+          acc ({ func := VecInsertMut1.Vec_insert_mut ns pt sz sz 1 M M2
+                 locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨k + 2⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨k + 3⟩, ())⟩)]
+                 stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
+                 next_block := ⟨21⟩, next_stmt := 0, extra := () } :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr p cap d i iI hk hslot hr h0 h1 h2 h3 hiI hTB hX hdl hax hrk hxb hB hsg hin hcM hcM2
+  subst hiI
+  exact vecInsertMut1_grow_summary o prog gp fp vp ns pt sz M M2 hb hp hpt hsz hsz2 v pl hl hsa pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr p cap d i
+    hk hslot hr h0 h1 h2 h3 hTB hX hdl hax hrk hxb hB hsg hin hcM hcM2
+
+/-- **`Vec::<T>::insert(&mut self, i, x)`** into a full buffer, one that was never allocated included: the capacity becomes `growCap`,
+the buffer a new heap allocation `kn` with the old bytes and the argument's at position `i`; the old buffer is freed. -/
+theorem vecInsert1_grow_summary (o : Oracle) (prog : Program)
+    (gp : Map GlobalName (ThinPointer BasicProvenance))
+    (fp : Map FnName (ThinPointer BasicProvenance))
+    (vp : Map VTableName (ThinPointer BasicProvenance))
+    (ns : VecInsert1.Names) (pt : Ty) (sz : Nat) (M M2 : Int) (hb : VecInsert1.Body prog ns pt sz sz 1 M M2) (hp : VecInsert1.Ptrs fp ns) (hpt : pt.layout T = .Sized sz 1) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807)
+     (v : Val BasicMemory) (pl : Bytes) (hl : pl.length = sz) (hsa : sz % 1 = 0) :
+    ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
+      (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
+      (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
+      (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
+      (p : Option (Nat × Int)) (cap : Nat) (d : Bytes) (i : Nat) (iI : Int),
+      pre.length = k →
+      RetSlot pre r raddr 0 1 →
+      LocalAddr raddr 1 0 →
+      LocalAddr x0 1 0 →
+      LocalAddr x1 8 8 →
+      LocalAddr x2 8 8 →
+      LocalAddr x3 1 sz →
+      iI = i →
+      TypedBeside pre kx p pt v pl →
+      pre[kx]? = some ⟨(dl ++ vecHdr cap (vecPtr 1 p) cap ++ dr).toArray, ax, 8, kd, true, ()⟩ →
+      dl.length % 8 = 0 →
+      BoxAddr ax (dl.length + 24 + dr.length) →
+      kx ≠ r →
+      (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
+      VecBuf sz 1 pre cap p d →
+      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      i ≤ cap →
+      (cap : Int) ≤ M →
+      (cap : Int) ≤ M2 →
+      Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
+          (an % 1 = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (cap + 1) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (cap + 1))) ∧
+          CallExitH prog gp fp vp ((vecFree pre 1 p d).set kx ⟨(dl ++ vecHdr (growCap sz cap (cap + 1)) (ptrBytes kn an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 1 #[] [kn]
+            (fun allocs => allocs[kn]? = some ⟨(insertBytes (d ++ List.replicate ((sz * growCap sz cap (cap + 1)).toNat - d.length)
+              (AbstractByte.Uninit : AbstractByte BasicProvenance)) (sz * i) (sz * (cap - i)) pl).toArray, an, 1, .Heap, true, ()⟩)
+            cf callers nb out m)
+        (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
+        (soloMachine prog gp fp vp
+          (pre ++ [⟨#[], x0, 1, .Stack, true, ()⟩,
+                   ⟨(ptrBytes kx (ax + dl.length)).toArray, x1, 8, .Stack, true, ()⟩,
+                   ⟨u64Bytes iI, x2, 8, .Stack, true, ()⟩,
+                   ⟨pl.toArray, x3, 1, .Stack, true, ()⟩])
+          acc ({ func := VecInsert1.Vec_insert ns pt sz sz 1 M M2
+                 locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨k + 2⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨k + 3⟩, ())⟩)]
+                 stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
+                 next_block := ⟨3⟩, next_stmt := 0, extra := () } :: cf :: callers) out c) := by
+  intro pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr p cap d i iI hk hslot hr h0 h1 h2 h3 hiI hTB hX hdl hax hrk hxb hB hsg hin hcM hcM2
+  subst hk
+  have hal : ElemAlign 1 := .inl rfl
+  have hi64 : iI < 9223372036854775808 := by
+    have := hB.le; have := Nat.le_mul_of_pos_left cap hsz; omega
+  have hi0 : 0 ≤ iI := by omega
+  have hiIs : Unit → iI = i := fun _ => hiI
+  clear hiI
+  have hdl0 : d.length = sz * cap := hB.length
+  minirust_open hb hp
+  obtain ⟨data, hsz0, hrl, hR⟩ := hslot.elim
+  obtain rfl : data = #[] := Array.eq_empty_of_size_eq_zero hsz0
+  have e0 : (0 : Int) < 1 := by exact_mod_cast hal.pos
+  have e1 : ((1 : Nat) : Int) ≤ 8 := by exact_mod_cast hal.le
+  have ep := hal.pow2
+  have hcap : sz * cap ≤ 9223372036854775807 := hB.le
+  have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
+  have hT := hTB.self
+  have hc3 : (cap : Int) + 1 < 4611686018427387904 := by
+    have h1 : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
+    have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (cap + 1) by omega)
+    omega
+  have hdl' : d.length = sz * cap := hB.length
+  have hgc : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
+  have hgs : (sz : Int) * cap + sz ≤ sz * growCap sz cap (cap + 1) := by
+    have := Int.mul_le_mul_of_nonneg_left hgc (show (0 : Int) ≤ sz by omega)
+    rwa [Int.mul_add, Int.mul_one] at this
+  have hgd : (d.length : Int) = sz * cap := by exact_mod_cast hdl'
+  have hoa : d.length % 1 = 0 := by rw [hdl', Nat.mul_mod, hsa]; simp
+  have hoff : ((cap : Nat) : Int) * (sz : Nat) = ((d.length : Nat) : Int) := by rw [hgd]; exact Int.mul_comm ..
+  have hp0 : 0 < vecAddr 1 p := by rcases p with _ | ⟨kb, ab⟩ <;> [exact e0; exact hB.2.2.2.1.2.1]
+  have hp1 : vecAddr 1 p < 18446744073709551616 := by
+    rcases p with _ | ⟨kb, ab⟩ <;> [(show ((1 : Nat) : Int) < _; omega); (have := hB.2.2.2.1.2.2; show ab < _; omega)]
+  have hX2 : pre[kx]? = some ⟨(dl ++ (u64Bytes cap).toList ++ vecPtr 1 p ++ ((u64Bytes cap).toList ++ dr)).toArray,
+      ax, 8, kd, true, ()⟩ := by rw [hX]; simp [vecHdr]
+  have hax2 : BoxAddr ax (dl.length + 16 + ((u64Bytes cap).toList ++ dr).length) := by
+    have : ((u64Bytes cap).toList ++ dr).length = 8 + dr.length := by simp [u64Bytes]; omega
+    rw [this]; convert hax using 1; omega
+  have hne : pl ≠ [] := List.ne_nil_of_length_pos (by omega)
+  have hmk := Ty.meta_kind_of_sized hpt
+  have hpt0 := hpt
+  simp only [T, x86_64] at hpt
+  have hT0 := hT
+  subst hl
+  obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
+  have hgs' : Unit → (pl.length : Int) * cap + pl.length ≤ pl.length * growCap pl.length cap (cap + 1) := fun _ => hgs
+  have hgg : Unit → pl.length * growCap pl.length cap (cap + 1) < 4611686018427387904 := fun _ => hsg
+  have hXs : Unit → _ := fun _ => hX
+  clear hX2 hsg hgs
+  minirust_facts
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  minirust_steps_to [VecInsertMut1.Vec_insert_mut]
+  have hsg := hgg ()
+  have hiI := hiIs ()
+  have hC := fun pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 => vecInsertMut1_grow_at o prog gp fp vp ns.VecInsertMut1 pt pl.length M M2 h_VecInsertMut1 p_VecInsertMut1 hpt0 hsz hsz2 v pl rfl hsa pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr p cap d i iI a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 hsg hin hcM hcM2
+  minirust_call_h hC entering 4
+  clear hC hiI
+  obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
+  minirust_fresh hfr
+  minirust_split_new hcj hpost hkn
+  simp only [vecFree_append hB.lt_length] at ⊢
+  have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
+  have hsl : ∀ L X, (vecFree pre 1 p d ++ L).set kx X = (vecFree pre 1 p d).set kx X ++ L := fun L X =>
+    List.set_append_left _ _ (by rw [vecFree_length]; exact hkxl)
+  simp only [hsl] at ⊢
+  have hR1 : (vecFree pre 1 p d)[r]? = pre[r]? := vecFree_get (hB.ne_slot hslot)
+  have hlen1 : (vecFree pre 1 p d).length = pre.length := vecFree_length ..
+  obtain ⟨m1, hm1⟩ : ∃ m, m = ((vecFree pre 1 p d).set kx ⟨(dl ++ vecHdr (growCap pl.length cap (cap + 1)) (ptrBytes kn an) (cap + 1) ++ dr).toArray, ax, 8, kd, true, ()⟩) := ⟨_, rfl⟩
+  have hR2 : m1[r]? = pre[r]? := by rw [hm1, List.getElem?_set_ne hrk, hR1]
+  have hlen2 : m1.length = pre.length := by rw [hm1, List.length_set, hlen1]
+  rw [hR] at hR2
+  simp only [← hm1] at ⊢
+  have hms : Unit → _ := fun _ => hm1
+  clear hm1
+  have hsr : m1.set r ⟨#[], raddr, 1, .Stack, true, ()⟩ = m1 := by
+    obtain ⟨h1, h2⟩ := List.getElem?_eq_some_iff.mp hR2
+    rw [← h2]; exact List.set_getElem_self h1
+  have hsr' : Unit → _ := fun _ => hsr
+  clear hsr hlen1 hX hB hTB hsl hR1 hXs
+  simp only [← hlen2] at *
+  have hel : (an + (pl.length * i : Nat)) % 1 = 0 := by
+    have h : ((pl.length * i : Nat) : Int) % 1 = 0 := by exact_mod_cast (by rw [Nat.mul_mod, hsa]; simp : pl.length * i % 1 = 0)
+    rw [Int.add_emod, show an % 1 = 0 from ha0, h]; simp
+  obtain ⟨kn0, hk0⟩ : ∃ x, x = kn := ⟨_, rfl⟩
+  rw [Nat.add_right_comm, Nat.add_assoc] at hkn
+  subst hkn
+  have hgs := hgs' ()
+  generalize hns : (pl.length : Int) * growCap pl.length cap (cap + 1) = nsz at *
+  have hnn : pl.length * i + pl.length * (cap - i) = d.length := by rw [hdl0, ← Nat.mul_add]; congr 1; omega
+  have hnl : (insertBytes (d ++ List.replicate (nsz.toNat - d.length) (AbstractByte.Uninit : AbstractByte BasicProvenance)) (pl.length * i) (pl.length * (cap - i)) pl).length = nsz.toNat := by
+    rw [insertBytes_length (by simp only [List.length_append, List.length_replicate]; omega)]
+    simp only [List.length_append, List.length_replicate]; omega
+  have hfit : pl.length * i + pl.length ≤ nsz.toNat := by omega
+  have hel1 : (an + (pl.length : Int) * i) % 1 = 0 := by have h := hel; rw [Int.natCast_mul] at h; exact h
+  have hpi0 : (0 : Int) ≤ (pl.length : Int) * i := Int.mul_nonneg (by omega) (by omega)
+  have hpi1 : (pl.length : Int) * i + pl.length ≤ nsz := by have h : ((pl.length * i : Nat) : Int) = pl.length * i := Int.natCast_mul ..; omega
+  have hnl0 := hnl
+  obtain ⟨dn, hdn⟩ : ∃ x, x = insertBytes (d ++ List.replicate (nsz.toNat - d.length) (AbstractByte.Uninit : AbstractByte BasicProvenance)) (pl.length * i) (pl.length * (cap - i)) pl := ⟨_, rfl⟩
+  rw [← hdn] at hnl
+  simp only [← hdn] at ⊢
+  have hdn' : Unit → _ := fun _ => hdn
+  clear hdn
+  minirust_facts
+  simp only [soloMachine, ptrBytes] at ⊢
+  minirust_run 24
+  refine Reaches.here (M := BasicMemory) ?_
+  refine ⟨kn0, an, by omega, ⟨ha1, ha2, hfr⟩, ?_⟩
+  subst hk0
+  have hm1 := hms ()
+  simp only [ptrBytes, List.append_assoc] at hm1 ⊢
+  rw [← hm1]
+  unfold CallExitH
+  rw [hsr' ()]
+  refine ⟨_, _, _, ?_, ?_, rfl⟩
+  · minirust_junk_split
+  · minirust_lookup
+    rw [hdn' ()]
+
+end MiniRust.Library

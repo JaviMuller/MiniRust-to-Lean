@@ -974,7 +974,7 @@ def globalAlloc (a : Int) (align : Nat) (d : Array (AbstractByte BasicProvenance
 
 /-- The machine after `init`: one thread running the start function `f`, whose return local is
 at `p`; every function of the program at its pointer; every global's bytes, relocations written
-in, in its allocation. -/
+in, in its allocation, whose address is a valid one for its size and alignment. -/
 def InitPost (prog : Program) (m : Machine BasicMemory) : Prop :=
   ∃ (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (allocs : List Allocation) (acc : List Access)
@@ -983,7 +983,8 @@ def InitPost (prog : Program) (m : Machine BasicMemory) : Prop :=
     prog.functions.get? prog.start = some f ∧
     (∀ x ∈ prog.functions, ∃ q, FnAt fp x.1 q) ∧
     ∀ x ∈ prog.globals, ∃ (a : Int) (k : Nat), List.lookup x.1 gp = some ⟨a, some (⟨k⟩, ())⟩ ∧
-      allocs[k]? = some (globalAlloc a x.2.align (globalBytes gp x.2).toArray)
+      allocs[k]? = some (globalAlloc a x.2.align (globalBytes gp x.2).toArray) ∧
+      AddrFit x.2.bytes.length x.2.align a
 
 theorem shell_soloMachine (m : Machine BasicMemory) (prog : Program) (f : Function)
     (p : ThinPointer BasicProvenance) (h : shell m = (prog, [], [], 0, [], [], "", "")) :
@@ -1010,7 +1011,9 @@ theorem global_contents (prog : Program) (params : Memory.Params BasicMemory) (a
           (Machine.empty prog params)).global_ptrs y) (D y))
         (allocLoop .Global (fun x => x.2.bytes.length) (fun x => x.2.align) globUpd prog.globals
           addrs (Machine.empty prog params)).mem.memory.allocations.arr)[k]? =
-        some (globalAlloc a x.2.align (D x)) := by
+        some (globalAlloc a x.2.align (D x)) ∧
+      (List.Forall₂ (fun x a => AddrFit x.2.bytes.length x.2.align a) prog.globals addrs →
+        AddrFit x.2.bytes.length x.2.align a) := by
   have hlk : ∀ i (hi : i < prog.globals.length), List.lookup prog.globals[i].1
       (allocLoop .Global (fun x => x.2.bytes.length) (fun x => x.2.align) globUpd prog.globals
         addrs (Machine.empty prog params)).global_ptrs =
@@ -1033,7 +1036,7 @@ theorem global_contents (prog : Program) (params : Memory.Params BasicMemory) (a
     (fun _ _ _ => rfl) prog.globals addrs (Machine.empty prog params) hl
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
   have hai : i < addrs.length := by omega
-  refine ⟨addrs[i], i, hlk i hi, hi, ?_⟩
+  refine ⟨addrs[i], i, hlk i hi, hi, ?_, fun hF => forall₂_getElem hF i hi hai⟩
   have key := (foldl_setData_get (slotOf (allocLoop .Global (fun x => x.2.bytes.length)
     (fun x => x.2.align) globUpd prog.globals addrs (Machine.empty prog params)).global_ptrs) D
     prog.globals (allocLoop .Global (fun x => x.2.bytes.length) (fun x => x.2.align) globUpd
@@ -1135,7 +1138,7 @@ theorem init_spec (prog : Program) (params : Memory.Params BasicMemory) (o : Ora
       · have hgp0 : ∀ (m : Machine BasicMemory) c mem,
             (fun m : Machine BasicMemory => m.global_ptrs) { m with choices := c, mem := mem } =
               m.global_ptrs := fun _ _ _ => rfl
-        obtain ⟨a', k, hlk, -, hk⟩ := global_contents prog params addrs hl hnd
+        obtain ⟨a', k, hlk, -, hk, hfit⟩ := global_contents prog params addrs hl hnd
           (fun y => (globalBytes GP y.2).toArray) x hx
         rw [hGP] at hlk hk
         simp only [allocStep]
@@ -1145,7 +1148,7 @@ theorem init_spec (prog : Program) (params : Memory.Params BasicMemory) (o : Ora
         simp only [Machine.empty] at hGP hlk hk
         rw [show ∀ (m : Machine BasicMemory) arr acc, (memUpd m arr acc).global_ptrs = m.global_ptrs
           from fun _ _ _ => rfl, hGP]
-        refine ⟨a', k, hlk, ?_⟩
+        refine ⟨a', k, hlk, ?_, hfit hF⟩
         have hkl := lt_of_getElem?_some hk
         simp only [AllocList.push, AllocList.ofArray_arr, Array.toList_push]
         rw [allocLoop_arr .VTable (fun _ => 0) (fun _ => 1) vtUpd (fun _ _ _ => rfl) _ _ _ hvl,

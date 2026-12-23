@@ -1176,3 +1176,56 @@ proved.
 - Consequences: `to_vec`/`clone` of a non-`Copy` `T` (`Vec<Vec<_>>`) needs the other specialisation, not done. The
   empty-slice wrappers (`to_vec_in`, `to_vec`, `clone` of an empty `Vec`) are not done: the executor re-encodes the
   dangling pointer `al` as `UInt8.ofNat al`, which does not unify with `vecPtr al none`'s bytes.
+
+## 2026-12-22: slices as `SliceRef`, iterators one theorem per outcome
+- Context: the functions on slices are called with a whole buffer, a part of one, or the dangling pointer of an empty
+  `Vec`; the ranges and `slice::Iter` are structs of integers and addresses that the caller holds in a local.
+- Decision: a slice argument is `SliceRef sz al pre n q` (`Proof/SliceRef.lean`): `q = none` (dangling, `n = 0`) or
+  `q = some (k, a)`, an address inside allocation `k`, whatever that allocation is. `next` has one theorem per outcome
+  (`_some`, `_none`, and `_last` for `RangeInclusive`), and an integer the caller knows in another form is a variable
+  with a hypothesis `n = ..` (`minirust_int_var`, `Proof/IntVar.lean`).
+- Why: one statement serves arrays, `Vec`s and subslices; one theorem per outcome gives the caller a concrete return
+  value without a case split inside its execution. A visible equation is a rewrite rule for the executor and would
+  undo the variable, so inside a proof it is hidden behind `Unit →`.
+- Consequences: `u64` and `usize` are the same MiniRust type, but `<u64 as Step>::forward_unchecked` has a cast that
+  `usize`'s does not: `next` has separate bundles for them. `RangeInclusive<i64>::next` and `<i32>::next` are not
+  proved (no VerificationGym translation calls them).
+
+## 2026-12-22: `T`'s own functions in a generic `Vec` summary, and memory after a long callee
+- Context: `extend_with` calls `<T as Clone>::clone` and `from_elem` calls `<T as IsZero>::is_zero`, whose bodies differ
+  by type; the exit memory of `extend_with` has a loop's worth of dead locals.
+- Decision: the bundle leaves such a function out (`leaving`), and the summary takes its behaviour as the hypothesis
+  `RefCallTo` (`Proof/RefCall.lean`: called with a reference to these bytes, it returns those bytes). `CallPost`
+  (`Proof/CallMem.lean`) describes the memory at the exit by lookups instead of an explicit list, and gives
+  `CallExit` at the end.
+- Why: one proof for every `T`, with a small obligation per type; an explicit list of the locals grows with the callee.
+- Consequences: each element type needs its `RefCallTo` instances, once.
+
+## 2026-12-22: The drop of an owned value, from the entry lemma's predicate of its type
+- Context: nodes with a `Vec` next to their children (SB0002, SB0038), children in a `Vec` (`Vec<Option<Box<_>>>`,
+  AV0073), and recursive enums (SB0006, SB0026). `Rep.otree` and `NodeGlue` describe only trees of `Option<Box<Node>>`.
+- Decision: the statement `DropsV n sz r` is about any predicate `r` of the entry lemma (`StructV`, `VariantV`,
+  `Rep.box`, `Rep.vec`): the glue `n`, called on a value that `r` lays out, frees exactly the value's footprint. There is
+  one lemma per type constructor, none of which executes anything beyond its own glue function; the drop of a recursive
+  type is a recursion on the value that applies them, written with the problem (15 to 40 lines). The loop over a slice
+  takes the drop of each element as a chain of memories (`DropsRow`).
+- Why: the entry lemma already gives these predicates for every type, so a proof needs no second description of its
+  data; a new shape (`Vec<Vec<Box<_>>>`, an enum in a `Vec`) is a combination of the lemmas and not a new induction.
+- Enum glue: the glue's body depends on which fields of which variants need a drop, so there is one bundle per such
+  combination, with the layout (field lists, tag offset, size and signedness, discriminator, size of the enum) as
+  parameters; a hypothesis on the tag's bytes (`TagIs`) says which variant is there, from `VariantV`.
+- Consequences: `vg-tests/Drop` keeps, for each problem, only the functions of its translation that its drop reaches
+  (`prune.py`; the kept functions are unchanged), so that the kernel's check of the bundles is short. `drop_otree` stays
+  for the trees of `Option<Box<Node>>`; `nodeGlue_of_fields` connects the two.
+
+## 2026-12-23: Three bundles each for `Vec::insert` and `Vec::remove`
+- Context: the MIR of `insert_mut` and `try_remove` depends on more of `T` than its layout. For alignment 1 `minimize`'s
+  copy shim has no alignment checks (other blocks), and for a `T` that owns memory there is one more cleanup block,
+  which names `T`'s drop glue.
+- Decision: one bundle and one summary per case: `VecInsert.lean`, `VecRemove.lean` (alignment 2, 4 or 8, nothing to drop), `…1.lean`
+  (alignment 1), `…D.lean` (alignment 8, owns memory). The statements are the same up to the bundle's names and the
+  alignment; `Option<T>`'s layout is a parameter (the niche or tag at offset 0 by `TagIs`, the payload's offset `fo`).
+- Why: the bundles come from real translations, so the kernel's match against a program stays an equality of
+  function bodies; one bundle for all cases would need a body with a variable number of blocks.
+- Consequences: a user picks the case by `T`. A `T` with an `UnsafeCell` (`RefCell`) matches `VecRemoveD` but not
+  `VecInsertD`, whose `&mut T` result type says that `T` is `Freeze`; no VerificationGym translation inserts such a `T`.

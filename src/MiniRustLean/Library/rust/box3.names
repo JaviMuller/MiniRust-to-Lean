@@ -1,0 +1,110 @@
+0	main
+1	std::boxed::Box::<A>::new
+2	fa
+3	std::option::Option::<std::boxed::Box<A>>::as_ref
+4	std::option::Option::<&std::boxed::Box<A>>::is_some_and::<{closure@box3.rs:35:34: 35:37}>
+5	std::option::Option::<&std::boxed::Box<A>>::is_some_and::<{closure@box3.rs:36:34: 36:37}>
+6	std::boxed::Box::<B>::new
+7	fb
+8	std::option::Option::<std::boxed::Box<B>>::as_ref
+9	std::option::Option::<&std::boxed::Box<B>>::is_some_and::<{closure@box3.rs:38:34: 38:37}>
+10	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<B>>> - shim(Some(std::option::Option<std::boxed::Box<B>>))
+11	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<A>>> - shim(Some(std::option::Option<std::boxed::Box<A>>))
+12	std::boxed::box_new_uninit
+13	std::ptr::drop_in_place::<A> - shim(Some(A))
+14	<std::option::Option<std::boxed::Box<A>> as std::ops::Try>::branch
+15	<std::option::Option<std::boxed::Box<A>> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+16	std::ptr::drop_in_place::<std::boxed::Box<A>> - shim(Some(std::boxed::Box<A>))
+17	main::{closure#0}
+18	main::{closure#1}
+19	std::ptr::drop_in_place::<B> - shim(Some(B))
+20	<std::option::Option<std::boxed::Box<B>> as std::ops::Try>::branch
+21	<std::option::Option<std::boxed::Box<B>> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+22	std::ptr::drop_in_place::<std::boxed::Box<B>> - shim(Some(std::boxed::Box<B>))
+23	main::{closure#2}
+24	<std::alloc::Global as std::alloc::Allocator>::allocate
+25	std::alloc::handle_alloc_error
+26	std::ptr::NonNull::<[u8]>::as_mut_ptr
+27	<std::boxed::Box<A> as std::ops::Drop>::drop
+28	std::option::Option::<std::boxed::Box<A>>::is_some
+29	<std::boxed::Box<B> as std::ops::Drop>::drop
+30	std::alloc::Global::alloc_impl
+31	std::alloc::handle_alloc_error::rt_error
+32	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+33	std::ptr::NonNull::<u8>::as_ptr
+34	std::ptr::Unique::<A>::as_ptr
+35	std::alloc::Layout::for_value_raw::<A>
+36	std::alloc::Layout::size
+37	std::ptr::Unique::<A>::cast::<u8>
+38	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+39	<std::alloc::Global as std::alloc::Allocator>::deallocate
+40	std::ptr::Unique::<B>::as_ptr
+41	std::alloc::Layout::for_value_raw::<B>
+42	std::ptr::Unique::<B>::cast::<u8>
+43	std::alloc::Global::alloc_impl_runtime
+44	std::alloc::Layout::align
+45	std::ptr::NonNull::<[u8]>::cast::<u8>
+46	std::ptr::NonNull::<A>::as_ptr
+47	std::mem::size_of_val_raw::<A>
+48	std::mem::Alignment::of_val_raw::<A>
+49	std::alloc::Layout::from_size_alignment_unchecked
+50	std::ptr::NonNull::<A>::cast::<u8>
+51	std::ptr::Unique::<u8>::as_non_null_ptr
+52	std::alloc::Global::deallocate_impl
+53	std::ptr::NonNull::<B>::as_ptr
+54	std::mem::size_of_val_raw::<B>
+55	std::mem::Alignment::of_val_raw::<B>
+56	std::ptr::NonNull::<B>::cast::<u8>
+57	std::alloc::Layout::dangling_ptr
+58	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+59	std::alloc::alloc_zeroed
+60	std::alloc::alloc
+61	std::ptr::NonNull::<u8>::new
+62	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+63	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+64	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+65	std::mem::Alignment::as_usize
+66	std::ptr::NonNull::<[u8]>::as_ptr
+67	std::mem::align_of_val_raw::<A>
+68	std::mem::Alignment::new_unchecked
+69	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+70	std::alloc::Global::deallocate_impl_runtime
+71	std::mem::align_of_val_raw::<B>
+72	std::mem::Alignment::as_nonzero_usize
+73	std::ptr::NonNull::<u8>::without_provenance
+74	std::ptr::slice_from_raw_parts_mut::<u8>
+75	std::ptr::NonNull::<[u8]>::new_unchecked
+76	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+77	std::alloc::Layout::alignment
+78	alloc::alloc::__rust_alloc_zeroed
+79	alloc::alloc::__rust_alloc
+80	std::ptr::mut_ptr::<impl *mut u8>::is_null
+81	std::ptr::NonNull::<u8>::new_unchecked
+82	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+83	std::num::NonZero::<usize>::get
+84	core::ub_checks::check_language_ub
+85	std::mem::Alignment::new_unchecked::precondition_check
+86	std::alloc::Layout::is_size_alignment_valid
+87	std::fmt::Arguments::<'_>::from_str
+88	alloc::alloc::dealloc_nonnull
+89	std::ptr::from_raw_parts_mut::<[u8], u8>
+90	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+91	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+92	std::ptr::const_ptr::<impl *const u8>::is_null
+93	core::ub_checks::check_language_ub::runtime
+94	core::num::<impl usize>::is_power_of_two
+95	std::alloc::Layout::max_size_for_alignment
+96	core::str::<impl str>::as_ptr
+97	core::str::<impl str>::len
+98	alloc::alloc::__rust_dealloc
+99	std::ptr::mut_ptr::<impl *mut ()>::is_null
+100	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+101	core::num::<impl usize>::count_ones
+102	core::str::<impl str>::as_bytes
+103	core::slice::<impl [u8]>::len
+104	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+105	std::ptr::const_ptr::<impl *const ()>::is_null
+106	std::ptr::const_ptr::<impl *const u8>::addr
+107	std::ptr::metadata::<[u8]>
+108	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+109	start

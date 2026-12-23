@@ -1,0 +1,627 @@
+0	main
+1	std::hint::black_box::<char>
+2	core::str::<impl str>::contains::<char>
+3	std::hint::black_box::<bool>
+4	<char as std::str::pattern::Pattern>::is_contained_in
+5	core::str::<impl str>::as_bytes
+6	core::slice::<impl [u8]>::contains
+7	std::char::methods::<impl char>::encode_utf8
+8	<&str as std::str::pattern::Pattern>::is_contained_in
+9	<u8 as core::slice::cmp::SliceContains>::slice_contains
+10	std::char::encode_utf8_raw
+11	std::str::from_utf8_unchecked_mut
+12	core::str::<impl str>::len
+13	std::cmp::impls::<impl std::cmp::Ord for usize>::cmp
+14	std::cmp::impls::<impl std::cmp::PartialEq for &str>::eq
+15	std::str::pattern::simd_contains
+16	<&str as std::str::pattern::Pattern>::into_searcher
+17	<std::str::pattern::StrSearcher<'_, '_> as std::str::pattern::Searcher<'_>>::next_match
+18	std::option::Option::<(usize, usize)>::is_some
+19	core::slice::memchr::memchr
+20	std::option::Option::<usize>::is_some
+21	std::char::methods::len_utf8
+22	core::slice::<impl [u8]>::len
+23	std::char::encode_utf8_raw::do_panic
+24	core::slice::<impl [u8]>::as_mut_ptr
+25	std::char::encode_utf8_raw_unchecked
+26	std::slice::from_raw_parts_mut::<'_, u8>
+27	core::str::traits::<impl std::cmp::PartialEq for str>::eq
+28	core::num::<impl usize>::saturating_sub
+29	<std::ops::Range<usize> as std::iter::DoubleEndedIterator>::rfind::<{closure@std::str::pattern::simd_contains::{closure#0}}>
+30	core::slice::<impl [u8]>::windows
+31	<std::slice::Windows<'_, u8> as std::iter::Iterator>::any::<{closure@std::str::pattern::simd_contains::{closure#1}}>
+32	std::simd::Simd::<u8, 16>::splat
+33	core::slice::index::<impl std::ops::Index<std::ops::RangeFrom<usize>> for [u8]>::index
+34	<std::ops::Range<usize> as std::iter::IntoIterator>::into_iter
+35	std::iter::range::<impl std::iter::Iterator for std::ops::Range<usize>>::next
+36	std::str::pattern::simd_contains::{closure#3}
+37	std::str::pattern::simd_contains::{closure#2}
+38	std::str::pattern::StrSearcher::<'_, '_>::new
+39	<std::str::pattern::StrSearcher<'_, '_> as std::str::pattern::Searcher<'_>>::next
+40	std::str::pattern::TwoWaySearcher::next::<std::str::pattern::MatchOnly>
+41	core::slice::memchr::memchr_naive
+42	core::slice::memchr::memchr_aligned
+43	std::ptr::metadata::<[u8]>
+44	std::char::encode_utf8_raw::do_panic::runtime
+45	std::ptr::mut_ptr::<impl *mut u8>::add
+46	core::ub_checks::check_language_ub
+47	std::mem::size_of::<u8>
+48	std::mem::align_of::<u8>
+49	std::slice::from_raw_parts_mut::precondition_check
+50	std::ptr::slice_from_raw_parts_mut::<u8>
+51	std::cmp::impls::<impl std::cmp::PartialEq for &[u8]>::eq
+52	shim Saturating { ty: usize, sub: true }
+53	std::iter::DoubleEndedIterator::rfind::check::<usize, {closure@std::str::pattern::simd_contains::{closure#0}}>
+54	<std::ops::Range<usize> as std::iter::DoubleEndedIterator>::try_rfold::<(), {closure@std::iter::DoubleEndedIterator::rfind::check<usize, {closure@std::str::pattern::simd_contains::{closure#0}}>::{closure#0}}, std::ops::ControlFlow<usize>>
+55	std::ops::ControlFlow::<usize>::break_value
+56	std::num::NonZero::<usize>::new
+57	std::option::Option::<std::num::NonZero<usize>>::expect
+58	std::slice::Windows::<'_, u8>::new
+59	std::iter::Iterator::any::check::<&[u8], {closure@std::str::pattern::simd_contains::{closure#1}}>
+60	<std::slice::Windows<'_, u8> as std::iter::Iterator>::try_fold::<(), {closure@std::iter::Iterator::any::check<&[u8], {closure@std::str::pattern::simd_contains::{closure#1}}>::{closure#0}}, std::ops::ControlFlow<()>>
+61	<std::ops::ControlFlow<()> as std::cmp::PartialEq>::eq
+62	shim SimdShim { op: Splat, instance: Instance { def: Intrinsic(DefId(2:1739 ~ core[6bf1]::intrinsics::simd::simd_splat)), args: [std::simd::Simd<u8, 16_usize>, u8] } }
+63	<std::ops::RangeFrom<usize> as std::slice::SliceIndex<[u8]>>::index
+64	<std::ops::Range<usize> as std::iter::range::RangeIteratorImpl>::spec_next
+65	core::slice::<impl [u8]>::as_ptr
+66	std::ptr::const_ptr::<impl *const u8>::add
+67	std::ptr::const_ptr::<impl *const u8>::cast::<std::simd::Simd<u8, 16>>
+68	std::ptr::const_ptr::<impl *const std::simd::Simd<u8, 16>>::read_unaligned
+69	<std::simd::Simd<u8, 16> as std::simd::cmp::SimdPartialEq>::simd_eq
+70	<std::simd::Mask<i8, 16> as std::ops::BitAnd>::bitand
+71	std::simd::Mask::<i8, 16>::to_bitmask
+72	core::num::<impl u16>::trailing_zeros
+73	core::slice::<impl [u8]>::get_unchecked::<std::ops::RangeFrom<usize>>
+74	core::slice::<impl [u8]>::get_unchecked::<std::ops::RangeTo<usize>>
+75	std::str::pattern::small_slice_eq
+76	core::str::<impl str>::is_empty
+77	std::str::pattern::TwoWaySearcher::new
+78	core::str::traits::<impl std::ops::Index<std::ops::RangeFrom<usize>> for str>::index
+79	core::str::<impl str>::chars
+80	<std::str::Chars<'_> as std::iter::Iterator>::next
+81	std::char::methods::<impl char>::len_utf8
+82	std::str::pattern::TwoWaySearcher::next::<std::str::pattern::RejectAndMatch>
+83	core::str::<impl str>::is_char_boundary
+84	std::cmp::max::<usize>
+85	core::slice::<impl [u8]>::get::<usize>
+86	<std::str::pattern::MatchOnly as std::str::pattern::TwoWayStrategy>::use_early_reject
+87	<std::str::pattern::MatchOnly as std::str::pattern::TwoWayStrategy>::rejecting
+88	std::str::pattern::TwoWaySearcher::byteset_contains
+89	<std::ops::Range<usize> as std::iter::Iterator>::rev
+90	<std::iter::Rev<std::ops::Range<usize>> as std::iter::IntoIterator>::into_iter
+91	<std::iter::Rev<std::ops::Range<usize>> as std::iter::Iterator>::next
+92	<std::str::pattern::MatchOnly as std::str::pattern::TwoWayStrategy>::matching
+93	core::slice::memchr::memchr_aligned::runtime
+94	core::fmt::rt::Argument::<'_>::new_display::<usize>
+95	core::fmt::rt::Argument::<'_>::new_upper_hex::<u32>
+96	std::fmt::Arguments::<'_>::new::<71, 3>
+97	core::ub_checks::check_language_ub::runtime
+98	core::ub_checks::maybe_is_aligned_and_not_null
+99	core::ub_checks::is_valid_allocation_size
+100	std::fmt::Arguments::<'_>::from_str
+101	std::ptr::from_raw_parts_mut::<[u8], u8>
+102	core::slice::cmp::<impl std::cmp::PartialEq for [u8]>::eq
+103	std::iter::range::<impl std::iter::DoubleEndedIterator for std::ops::Range<usize>>::next_back
+104	std::iter::DoubleEndedIterator::rfind::check::<usize, {closure@std::str::pattern::simd_contains::{closure#0}}>::{closure#0}
+105	<std::ops::ControlFlow<usize> as std::ops::Try>::branch
+106	<std::ops::ControlFlow<usize> as std::ops::FromResidual<std::ops::ControlFlow<usize, std::convert::Infallible>>>::from_residual
+107	<std::ops::ControlFlow<usize> as std::ops::Try>::from_output
+108	std::option::expect_failed
+109	<std::slice::Windows<'_, u8> as std::iter::Iterator>::next
+110	std::iter::Iterator::any::check::<&[u8], {closure@std::str::pattern::simd_contains::{closure#1}}>::{closure#0}
+111	<std::ops::ControlFlow<()> as std::ops::Try>::branch
+112	<std::ops::ControlFlow<()> as std::ops::FromResidual<std::ops::ControlFlow<(), std::convert::Infallible>>>::from_residual
+113	<std::ops::ControlFlow<()> as std::ops::Try>::from_output
+114	std::cmp::impls::<impl std::cmp::PartialEq for &()>::eq
+115	core::slice::index::get_offset_len_noubcheck::<u8>
+116	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+117	<usize as std::iter::Step>::forward_unchecked
+118	std::ptr::read_unaligned::<std::simd::Simd<u8, 16>>
+119	shim SimdShim { op: Rel(Eq), instance: Instance { def: Intrinsic(DefId(2:1782 ~ core[6bf1]::intrinsics::simd::simd_eq)), args: [std::simd::Simd<u8, 16_usize>, std::simd::Simd<i8, 16_usize>] } }
+120	std::simd::Mask::<i8, 16>::from_simd_unchecked
+121	shim SimdShim { op: Bin(BitAnd), instance: Instance { def: Intrinsic(DefId(2:1762 ~ core[6bf1]::intrinsics::simd::simd_and)), args: [std::simd::Simd<i8, 16_usize>] } }
+122	std::simd::Mask::<T, N>::to_bitmask::to_bitmask_impl::<i8, u8, 8, 16>
+123	std::simd::Mask::<T, N>::to_bitmask::to_bitmask_impl::<i8, u16, 16, 16>
+124	std::simd::Mask::<T, N>::to_bitmask::to_bitmask_impl::<i8, u32, 32, 16>
+125	std::simd::Mask::<T, N>::to_bitmask::to_bitmask_impl::<i8, u64, 64, 16>
+126	shim Cttz { ty: u16, nonzero: false }
+127	<std::ops::RangeFrom<usize> as std::slice::SliceIndex<[u8]>>::get_unchecked
+128	<std::ops::RangeTo<usize> as std::slice::SliceIndex<[u8]>>::get_unchecked
+129	core::panicking::assert_failed::<usize, usize>
+130	core::slice::<impl [u8]>::iter
+131	<std::slice::Iter<'_, u8> as std::iter::Iterator>::zip::<&[u8]>
+132	<std::iter::Zip<std::slice::Iter<'_, u8>, std::slice::Iter<'_, u8>> as std::iter::IntoIterator>::into_iter
+133	<std::iter::Zip<std::slice::Iter<'_, u8>, std::slice::Iter<'_, u8>> as std::iter::Iterator>::next
+134	std::ptr::const_ptr::<impl *const u32>::read_unaligned
+135	std::str::pattern::TwoWaySearcher::maximal_suffix
+136	core::slice::index::<impl std::ops::Index<std::ops::RangeTo<usize>> for [u8]>::index
+137	core::slice::index::<impl std::ops::Index<std::ops::Range<usize>> for [u8]>::index
+138	std::str::pattern::TwoWaySearcher::reverse_maximal_suffix
+139	std::str::pattern::TwoWaySearcher::byteset_create
+140	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::RangeFrom<usize>>::index
+141	core::str::validations::next_code_point::<'_, std::slice::Iter<'_, u8>>
+142	std::option::Option::<u32>::map::<char, {closure@<std::str::Chars<'_> as std::iter::Iterator>::next::{closure#0}}>
+143	<std::str::pattern::RejectAndMatch as std::str::pattern::TwoWayStrategy>::use_early_reject
+144	<std::str::pattern::RejectAndMatch as std::str::pattern::TwoWayStrategy>::rejecting
+145	<std::str::pattern::RejectAndMatch as std::str::pattern::TwoWayStrategy>::matching
+146	core::num::<impl u8>::is_utf8_char_boundary
+147	<usize as std::cmp::Ord>::max
+148	<usize as std::slice::SliceIndex<[u8]>>::get
+149	std::iter::Rev::<std::ops::Range<usize>>::new
+150	std::ptr::const_ptr::<impl *const u8>::align_offset
+151	<usize as std::cmp::Ord>::min
+152	core::num::<impl usize>::repeat_u8
+153	core::slice::memchr::contains_zero_byte
+154	std::slice::from_raw_parts::<'_, u8>
+155	std::ptr::NonNull::<usize>::from_ref
+156	std::ptr::NonNull::<usize>::cast::<()>
+157	core::fmt::num::imp::<impl std::fmt::Display for usize>::fmt
+158	std::ptr::NonNull::<u32>::from_ref
+159	std::ptr::NonNull::<u32>::cast::<()>
+160	core::fmt::num::<impl std::fmt::UpperHex for u32>::fmt
+161	core::ub_checks::maybe_is_aligned
+162	std::ptr::const_ptr::<impl *const ()>::is_null
+163	core::str::<impl str>::as_ptr
+164	<u8 as core::slice::cmp::SlicePartialEq<u8>>::equal_same_length
+165	<std::ops::Range<usize> as std::iter::range::RangeIteratorImpl>::spec_next_back
+166	std::str::pattern::simd_contains::{closure#0}
+167	std::rt::panic_display::<&str>
+168	std::num::NonZero::<usize>::get
+169	std::str::pattern::simd_contains::{closure#1}
+170	std::cmp::impls::<impl std::cmp::PartialEq for ()>::eq
+171	core::num::<impl usize>::unchecked_add
+172	std::mem::MaybeUninit::<std::simd::Simd<u8, 16>>::uninit
+173	std::mem::MaybeUninit::<std::simd::Simd<u8, 16>>::as_mut_ptr
+174	std::mem::size_of::<std::simd::Simd<u8, 16>>
+175	std::ptr::copy_nonoverlapping::<u8>
+176	std::mem::MaybeUninit::<std::simd::Simd<u8, 16>>::assume_init
+177	core::core_simd::masks::<impl core::core_simd::masks::sealed::Sealed for i8>::valid::<16>
+178	core::core_simd::swizzle::<impl std::simd::Mask<i8, 16>>::resize::<8>
+179	shim SimdShim { op: Bitmask, instance: Instance { def: Intrinsic(DefId(2:1857 ~ core[6bf1]::intrinsics::simd::simd_bitmask)), args: [std::simd::Simd<i8, 8_usize>, u8] } }
+180	<u8 as core::core_simd::masks::FixEndianness>::fix_endianness
+181	core::core_simd::swizzle::<impl std::simd::Mask<i8, 16>>::resize::<16>
+182	shim SimdShim { op: Bitmask, instance: Instance { def: Intrinsic(DefId(2:1857 ~ core[6bf1]::intrinsics::simd::simd_bitmask)), args: [std::simd::Simd<i8, 16_usize>, u16] } }
+183	<u16 as core::core_simd::masks::FixEndianness>::fix_endianness
+184	core::core_simd::swizzle::<impl std::simd::Mask<i8, 16>>::resize::<32>
+185	shim SimdShim { op: Bitmask, instance: Instance { def: Intrinsic(DefId(2:1857 ~ core[6bf1]::intrinsics::simd::simd_bitmask)), args: [std::simd::Simd<i8, 32_usize>, u32] } }
+186	<u32 as core::core_simd::masks::FixEndianness>::fix_endianness
+187	core::core_simd::swizzle::<impl std::simd::Mask<i8, 16>>::resize::<64>
+188	shim SimdShim { op: Bitmask, instance: Instance { def: Intrinsic(DefId(2:1857 ~ core[6bf1]::intrinsics::simd::simd_bitmask)), args: [std::simd::Simd<i8, 64_usize>, u64] } }
+189	<u64 as core::core_simd::masks::FixEndianness>::fix_endianness
+190	std::ptr::const_ptr::<impl *const [u8]>::len
+191	<std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::get_unchecked
+192	std::ptr::drop_in_place::<&usize> - shim(None)
+193	<&usize as std::fmt::Debug>::fmt
+194	core::panicking::assert_failed_inner
+195	std::slice::Iter::<'_, u8>::new
+196	core::slice::iter::<impl std::iter::IntoIterator for &[u8]>::into_iter
+197	std::iter::Zip::<std::slice::Iter<'_, u8>, std::slice::Iter<'_, u8>>::new
+198	<std::iter::Zip<std::slice::Iter<'_, u8>, std::slice::Iter<'_, u8>> as std::iter::adapters::zip::ZipImpl<std::slice::Iter<'_, u8>, std::slice::Iter<'_, u8>>>::next
+199	std::ptr::read_unaligned::<u32>
+200	<std::ops::RangeTo<usize> as std::slice::SliceIndex<[u8]>>::index
+201	<std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index
+202	<std::slice::Iter<'_, u8> as std::iter::Iterator>::fold::<u64, {closure@std::str::pattern::TwoWaySearcher::byteset_create::{closure#0}}>
+203	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::RangeFrom<usize>>::get
+204	<std::slice::Iter<'_, u8> as std::iter::Iterator>::next
+205	<std::option::Option<&u8> as std::ops::Try>::branch
+206	<std::option::Option<u32> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+207	core::str::validations::utf8_first_byte
+208	std::option::Option::<&u8>::unwrap_unchecked
+209	core::str::validations::utf8_acc_cont_byte
+210	<std::str::Chars<'_> as std::iter::Iterator>::next::{closure#0}
+211	core::num::<impl usize>::is_power_of_two
+212	std::ptr::align_offset::<u8>
+213	std::ptr::const_ptr::<impl *const u8>::wrapping_add
+214	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+215	std::intrinsics::miri_promise_symbolic_alignment
+216	core::num::<impl usize>::from_ne_bytes
+217	core::num::<impl usize>::wrapping_sub
+218	std::slice::from_raw_parts::precondition_check
+219	std::ptr::slice_from_raw_parts::<u8>
+220	std::ptr::NonNull::<usize>::as_ptr
+221	std::mem::MaybeUninit::<u8>::uninit
+222	core::fmt::num::imp::<impl usize>::_fmt
+223	std::fmt::Formatter::<'_>::pad_integral
+224	std::ptr::NonNull::<u32>::as_ptr
+225	core::slice::<impl [std::mem::MaybeUninit<u8>]>::len
+226	std::hint::assert_unchecked
+227	std::mem::MaybeUninit::<u8>::write
+228	core::fmt::num::slice_buffer_to_str
+229	core::ub_checks::maybe_is_aligned::runtime
+230	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+231	shim CompareBytes
+232	<usize as std::iter::Step>::backward_unchecked
+233	core::fmt::rt::Argument::<'_>::new_display::<&str>
+234	std::fmt::Arguments::<'_>::new::<2, 1>
+235	core::num::<impl usize>::unchecked_add::precondition_check
+236	std::ptr::copy_nonoverlapping::precondition_check
+237	shim CopyNonOverlapping(u8)
+238	std::ptr::const_ptr::<impl *const std::mem::ManuallyDrop<std::simd::Simd<u8, 16>>>::cast::<std::simd::Simd<u8, 16>>
+239	std::ptr::const_ptr::<impl *const std::simd::Simd<u8, 16>>::read
+240	std::simd::Simd::<i8, 16>::splat
+241	shim SimdShim { op: Rel(Eq), instance: Instance { def: Intrinsic(DefId(2:1782 ~ core[6bf1]::intrinsics::simd::simd_eq)), args: [std::simd::Simd<i8, 16_usize>, std::simd::Simd<i8, 16_usize>] } }
+242	shim SimdShim { op: Bin(BitOr), instance: Instance { def: Intrinsic(DefId(2:1764 ~ core[6bf1]::intrinsics::simd::simd_or)), args: [std::simd::Simd<i8, 16_usize>] } }
+243	shim SimdShim { op: ReduceMask { all: true }, instance: Instance { def: Intrinsic(DefId(2:1838 ~ core[6bf1]::intrinsics::simd::simd_reduce_all)), args: [std::simd::Simd<i8, 16_usize>] } }
+244	std::simd::Mask::<i8, 16>::to_simd
+245	core::core_simd::swizzle::<impl std::simd::Simd<i8, 16>>::resize::<8>
+246	std::simd::Mask::<i8, 8>::from_simd_unchecked
+247	core::num::<impl u8>::reverse_bits
+248	core::core_simd::swizzle::<impl std::simd::Simd<i8, 16>>::resize::<16>
+249	core::num::<impl u16>::reverse_bits
+250	core::core_simd::swizzle::<impl std::simd::Simd<i8, 16>>::resize::<32>
+251	std::simd::Mask::<i8, 32>::from_simd_unchecked
+252	core::num::<impl u32>::reverse_bits
+253	core::core_simd::swizzle::<impl std::simd::Simd<i8, 16>>::resize::<64>
+254	std::simd::Mask::<i8, 64>::from_simd_unchecked
+255	core::num::<impl u64>::reverse_bits
+256	<std::ops::Range<usize> as std::slice::SliceIndex<[T]>>::get_unchecked::precondition_check
+257	core::fmt::num::<impl std::fmt::Debug for usize>::fmt
+258	core::fmt::rt::Argument::<'_>::new_display::<std::fmt::Arguments<'_>>
+259	core::fmt::rt::Argument::<'_>::new_debug::<&dyn std::fmt::Debug>
+260	std::fmt::Arguments::<'_>::new::<59, 4>
+261	std::fmt::Arguments::<'_>::new::<55, 3>
+262	std::ptr::NonNull::<[u8]>::from_ref
+263	std::ptr::NonNull::<[u8]>::cast::<u8>
+264	std::ptr::without_provenance::<u8>
+265	std::ptr::NonNull::<u8>::as_ptr
+266	<std::iter::Zip<std::slice::Iter<'_, u8>, std::slice::Iter<'_, u8>> as std::iter::adapters::zip::ZipImpl<std::slice::Iter<'_, u8>, std::slice::Iter<'_, u8>>>::new
+267	<std::slice::Iter<'_, u8> as std::iter::Iterator>::__iterator_get_unchecked
+268	std::mem::MaybeUninit::<u32>::uninit
+269	std::mem::MaybeUninit::<u32>::as_mut_ptr
+270	std::mem::size_of::<u32>
+271	std::mem::MaybeUninit::<u32>::assume_init
+272	core::num::<impl usize>::checked_sub
+273	std::ptr::const_ptr::<impl *const u8>::addr
+274	<std::ptr::NonNull<u8> as std::cmp::PartialEq>::eq
+275	std::ptr::NonNull::<u8>::offset_from_unsigned
+276	std::ptr::NonNull::<u8>::add
+277	std::str::pattern::TwoWaySearcher::byteset_create::{closure#0}
+278	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::RangeFrom<usize>>::get_unchecked
+279	core::num::<impl usize>::unchecked_sub
+280	std::ptr::without_provenance_mut::<u8>
+281	std::ptr::NonNull::<u8>::as_ref::<'_>
+282	std::hint::unreachable_unchecked
+283	std::char::methods::<impl char>::from_u32_unchecked
+284	core::num::<impl usize>::count_ones
+285	shim Cttz { ty: usize, nonzero: true }
+286	std::ptr::align_offset::mod_inv
+287	std::ptr::const_ptr::<impl *const u8>::wrapping_offset
+288	std::intrinsics::miri_promise_symbolic_alignment::runtime
+289	std::ptr::from_raw_parts::<[u8], u8>
+290	core::fmt::num::imp::<impl usize>::_fmt_inner
+291	std::fmt::Formatter::<'_>::sign_plus
+292	std::fmt::Formatter::<'_>::alternate
+293	<std::str::Chars<'_> as std::iter::Iterator>::count
+294	std::convert::num::<impl std::convert::From<u16> for usize>::from
+295	std::fmt::Formatter::<'a>::pad_integral::write_prefix
+296	<std::result::Result<(), std::fmt::Error> as std::ops::Try>::branch
+297	<std::result::Result<(), std::fmt::Error> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::fmt::Error>>>::from_residual
+298	std::fmt::Formatter::<'_>::sign_aware_zero_pad
+299	std::fmt::FormattingOptions::fill
+300	std::fmt::FormattingOptions::align
+301	std::fmt::Formatter::<'_>::padding
+302	<std::result::Result<core::fmt::PostPadding, std::fmt::Error> as std::ops::Try>::branch
+303	core::fmt::PostPadding::write
+304	std::ptr::metadata::<[std::mem::MaybeUninit<u8>]>
+305	std::hint::assert_unchecked::precondition_check
+306	std::mem::MaybeUninit::<u8>::new
+307	std::mem::MaybeUninit::<u8>::assume_init_mut
+308	core::slice::<impl [std::mem::MaybeUninit<u8>]>::get_unchecked::<std::ops::RangeFrom<usize>>
+309	<[std::mem::MaybeUninit<u8>]>::assume_init_ref
+310	std::str::from_utf8_unchecked
+311	std::ptr::const_ptr::<impl *const ()>::is_aligned_to
+312	std::ptr::NonNull::<&str>::from_ref
+313	std::ptr::NonNull::<&str>::cast::<()>
+314	<&str as std::fmt::Display>::fmt
+315	core::num::<impl usize>::overflowing_add
+316	core::ub_checks::maybe_is_nonoverlapping
+317	std::ptr::read::<std::simd::Simd<u8, 16>>
+318	shim SimdShim { op: Splat, instance: Instance { def: Intrinsic(DefId(2:1739 ~ core[6bf1]::intrinsics::simd::simd_splat)), args: [std::simd::Simd<i8, 16_usize>, i8] } }
+319	<core::core_simd::swizzle::<impl std::simd::Simd<T, N>>::resize::Resize<16> as std::simd::Swizzle<8>>::concat_swizzle::<i8, 16>
+320	core::core_simd::masks::<impl core::core_simd::masks::sealed::Sealed for i8>::valid::<8>
+321	shim Bitreverse(u8)
+322	<core::core_simd::swizzle::<impl std::simd::Simd<T, N>>::resize::Resize<16> as std::simd::Swizzle<16>>::concat_swizzle::<i8, 16>
+323	shim Bitreverse(u16)
+324	<core::core_simd::swizzle::<impl std::simd::Simd<T, N>>::resize::Resize<16> as std::simd::Swizzle<32>>::concat_swizzle::<i8, 16>
+325	core::core_simd::masks::<impl core::core_simd::masks::sealed::Sealed for i8>::valid::<32>
+326	shim Bitreverse(u32)
+327	<core::core_simd::swizzle::<impl std::simd::Simd<T, N>>::resize::Resize<16> as std::simd::Swizzle<64>>::concat_swizzle::<i8, 16>
+328	core::core_simd::masks::<impl core::core_simd::masks::sealed::Sealed for i8>::valid::<64>
+329	shim Bitreverse(u64)
+330	std::fmt::Formatter::<'_>::debug_lower_hex
+331	core::fmt::num::<impl std::fmt::LowerHex for usize>::fmt
+332	std::fmt::Formatter::<'_>::debug_upper_hex
+333	core::fmt::num::<impl std::fmt::UpperHex for usize>::fmt
+334	std::ptr::NonNull::<std::fmt::Arguments<'_>>::from_ref
+335	std::ptr::NonNull::<std::fmt::Arguments<'_>>::cast::<()>
+336	<std::fmt::Arguments<'_> as std::fmt::Display>::fmt
+337	std::ptr::NonNull::<&dyn std::fmt::Debug>::from_ref
+338	std::ptr::NonNull::<&dyn std::fmt::Debug>::cast::<()>
+339	<&dyn std::fmt::Debug as std::fmt::Debug>::fmt
+340	std::ptr::NonNull::<[u8]>::as_ptr
+341	<std::slice::Iter<'_, u8> as std::iter::TrustedRandomAccessNoCoerce>::size
+342	std::cmp::min::<usize>
+343	std::ptr::const_ptr::<impl *const std::mem::ManuallyDrop<u32>>::cast::<u32>
+344	std::ptr::const_ptr::<impl *const u32>::read
+345	std::ptr::mut_ptr::<impl *mut u8>::offset_from_unsigned
+346	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::Range<usize>>::get_unchecked
+347	core::num::<impl usize>::unchecked_sub::precondition_check
+348	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+349	std::hint::unreachable_unchecked::precondition_check
+350	std::char::convert::from_u32_unchecked
+351	std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment
+352	std::mem::size_of::<usize>
+353	<i32 as std::convert::TryInto<usize>>::try_into
+354	std::result::Result::<usize, std::num::TryFromIntError>::expect
+355	std::str::Chars::<'_>::as_str
+356	core::str::count::count_chars
+357	<std::fmt::Error as std::convert::From<std::fmt::Error>>::from
+358	std::fmt::FormattingOptions::get_align
+359	std::option::Option::<std::fmt::Alignment>::unwrap_or
+360	std::fmt::FormattingOptions::get_fill
+361	<std::ops::Range<u16> as std::iter::IntoIterator>::into_iter
+362	std::iter::range::<impl std::iter::Iterator for std::ops::Range<u16>>::next
+363	core::fmt::PostPadding::new
+364	<std::result::Result<core::fmt::PostPadding, std::fmt::Error> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::fmt::Error>>>::from_residual
+365	std::mem::ManuallyDrop::<u8>::new
+366	std::mem::MaybeUninit::<u8>::as_mut_ptr
+367	<std::ops::RangeFrom<usize> as std::slice::SliceIndex<[std::mem::MaybeUninit<u8>]>>::get_unchecked
+368	std::ptr::const_ptr::<impl *const ()>::addr
+369	std::ptr::NonNull::<&str>::as_ptr
+370	<str as std::fmt::Display>::fmt
+371	core::ub_checks::maybe_is_nonoverlapping::runtime
+372	shim SimdShim { op: Shuffle, instance: Instance { def: Intrinsic(DefId(2:1800 ~ core[6bf1]::intrinsics::simd::simd_shuffle)), args: [std::simd::Simd<i8, 16_usize>, std::simd::Swizzle::concat_swizzle::{constant#0}::SimdShuffleIdx<8_usize>, std::simd::Simd<i8, 8_usize>] } }
+373	std::simd::Simd::<i8, 8>::splat
+374	shim SimdShim { op: Rel(Eq), instance: Instance { def: Intrinsic(DefId(2:1782 ~ core[6bf1]::intrinsics::simd::simd_eq)), args: [std::simd::Simd<i8, 8_usize>, std::simd::Simd<i8, 8_usize>] } }
+375	shim SimdShim { op: Bin(BitOr), instance: Instance { def: Intrinsic(DefId(2:1764 ~ core[6bf1]::intrinsics::simd::simd_or)), args: [std::simd::Simd<i8, 8_usize>] } }
+376	shim SimdShim { op: ReduceMask { all: true }, instance: Instance { def: Intrinsic(DefId(2:1838 ~ core[6bf1]::intrinsics::simd::simd_reduce_all)), args: [std::simd::Simd<i8, 8_usize>] } }
+377	shim SimdShim { op: Shuffle, instance: Instance { def: Intrinsic(DefId(2:1800 ~ core[6bf1]::intrinsics::simd::simd_shuffle)), args: [std::simd::Simd<i8, 16_usize>, std::simd::Swizzle::concat_swizzle::{constant#0}::SimdShuffleIdx<16_usize>, std::simd::Simd<i8, 16_usize>] } }
+378	shim SimdShim { op: Shuffle, instance: Instance { def: Intrinsic(DefId(2:1800 ~ core[6bf1]::intrinsics::simd::simd_shuffle)), args: [std::simd::Simd<i8, 16_usize>, std::simd::Swizzle::concat_swizzle::{constant#0}::SimdShuffleIdx<32_usize>, std::simd::Simd<i8, 32_usize>] } }
+379	std::simd::Simd::<i8, 32>::splat
+380	shim SimdShim { op: Rel(Eq), instance: Instance { def: Intrinsic(DefId(2:1782 ~ core[6bf1]::intrinsics::simd::simd_eq)), args: [std::simd::Simd<i8, 32_usize>, std::simd::Simd<i8, 32_usize>] } }
+381	shim SimdShim { op: Bin(BitOr), instance: Instance { def: Intrinsic(DefId(2:1764 ~ core[6bf1]::intrinsics::simd::simd_or)), args: [std::simd::Simd<i8, 32_usize>] } }
+382	shim SimdShim { op: ReduceMask { all: true }, instance: Instance { def: Intrinsic(DefId(2:1838 ~ core[6bf1]::intrinsics::simd::simd_reduce_all)), args: [std::simd::Simd<i8, 32_usize>] } }
+383	shim SimdShim { op: Shuffle, instance: Instance { def: Intrinsic(DefId(2:1800 ~ core[6bf1]::intrinsics::simd::simd_shuffle)), args: [std::simd::Simd<i8, 16_usize>, std::simd::Swizzle::concat_swizzle::{constant#0}::SimdShuffleIdx<64_usize>, std::simd::Simd<i8, 64_usize>] } }
+384	std::simd::Simd::<i8, 64>::splat
+385	shim SimdShim { op: Rel(Eq), instance: Instance { def: Intrinsic(DefId(2:1782 ~ core[6bf1]::intrinsics::simd::simd_eq)), args: [std::simd::Simd<i8, 64_usize>, std::simd::Simd<i8, 64_usize>] } }
+386	shim SimdShim { op: Bin(BitOr), instance: Instance { def: Intrinsic(DefId(2:1764 ~ core[6bf1]::intrinsics::simd::simd_or)), args: [std::simd::Simd<i8, 64_usize>] } }
+387	shim SimdShim { op: ReduceMask { all: true }, instance: Instance { def: Intrinsic(DefId(2:1838 ~ core[6bf1]::intrinsics::simd::simd_reduce_all)), args: [std::simd::Simd<i8, 64_usize>] } }
+388	std::ptr::NonNull::<std::fmt::Arguments<'_>>::as_ptr
+389	std::fmt::write
+390	std::ptr::NonNull::<&dyn std::fmt::Debug>::as_ptr
+391	<std::slice::Iter<'_, u8> as std::iter::Iterator>::size_hint
+392	std::ptr::read::<u32>
+393	std::ptr::const_ptr::<impl *const u8>::offset_from_unsigned
+394	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::Range<usize>>::get_unchecked::precondition_check
+395	std::ptr::const_ptr::<impl *const [u8]>::as_ptr
+396	core::num::<impl usize>::overflowing_sub
+397	std::char::convert::from_u32_unchecked::precondition_check
+398	std::convert::num::ptr_try_from_impls::<impl std::convert::TryFrom<i32> for usize>::try_from
+399	std::ptr::drop_in_place::<std::num::TryFromIntError> - shim(None)
+400	<std::num::TryFromIntError as std::fmt::Debug>::fmt
+401	std::result::unwrap_failed
+402	std::slice::Iter::<'_, u8>::as_slice
+403	core::str::count::char_count_general_case
+404	core::str::count::do_count_chars
+405	<std::ops::Range<u16> as std::iter::range::RangeIteratorImpl>::spec_next
+406	std::mem::MaybeDangling::<u8>::new
+407	std::ptr::const_ptr::<impl *const [std::mem::MaybeUninit<u8>]>::len
+408	<std::ops::Range<usize> as std::slice::SliceIndex<[std::mem::MaybeUninit<u8>]>>::get_unchecked
+409	std::ptr::const_ptr::<impl *const ()>::cast::<()>
+410	std::fmt::Formatter::<'_>::pad
+411	core::num::<impl usize>::checked_mul
+412	core::num::<impl usize>::abs_diff
+413	shim SimdShim { op: Splat, instance: Instance { def: Intrinsic(DefId(2:1739 ~ core[6bf1]::intrinsics::simd::simd_splat)), args: [std::simd::Simd<i8, 8_usize>, i8] } }
+414	shim SimdShim { op: Splat, instance: Instance { def: Intrinsic(DefId(2:1739 ~ core[6bf1]::intrinsics::simd::simd_splat)), args: [std::simd::Simd<i8, 32_usize>, i8] } }
+415	shim SimdShim { op: Splat, instance: Instance { def: Intrinsic(DefId(2:1739 ~ core[6bf1]::intrinsics::simd::simd_splat)), args: [std::simd::Simd<i8, 64_usize>, i8] } }
+416	std::fmt::Arguments::<'_>::as_str
+417	std::ptr::NonNull::<u8>::read
+418	std::str::from_raw_parts::<'_>
+419	std::ptr::NonNull::<u8>::cast_array::<2>
+420	std::ptr::NonNull::<[u8; 2]>::read
+421	core::num::<impl u16>::from_le_bytes
+422	std::ptr::NonNull::<core::fmt::rt::Argument<'_>>::add
+423	std::ptr::NonNull::<core::fmt::rt::Argument<'_>>::as_ref::<'_>
+424	std::fmt::FormattingOptions::new
+425	std::fmt::Formatter::<'_>::new
+426	core::fmt::rt::Argument::<'_>::fmt
+427	std::ptr::NonNull::<u8>::cast_array::<4>
+428	std::ptr::NonNull::<[u8; 4]>::read
+429	core::num::<impl u32>::from_le_bytes
+430	core::fmt::rt::Argument::<'_>::as_u16
+431	std::option::Option::<u16>::unwrap_unchecked
+432	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::precondition_check
+433	std::char::convert::char_try_from_u32
+434	std::result::Result::<char, std::char::CharTryFromError>::is_ok
+435	std::ptr::drop_in_place::<&std::num::IntErrorKind> - shim(None)
+436	<&std::num::IntErrorKind as std::fmt::Debug>::fmt
+437	std::fmt::Formatter::<'_>::debug_tuple_field1_finish
+438	std::fmt::Arguments::<'_>::new::<6, 2>
+439	std::slice::Iter::<'_, u8>::make_slice
+440	<std::slice::Iter<'_, u8> as std::iter::Iterator>::filter::<{closure@core::str::count::char_count_general_case::{closure#0}}>
+441	<std::iter::Filter<std::slice::Iter<'_, u8>, {closure@core::str::count::char_count_general_case::{closure#0}}> as std::iter::Iterator>::count
+442	core::slice::<impl [u8]>::align_to::<usize>
+443	core::slice::<impl [usize]>::is_empty
+444	std::intrinsics::unlikely
+445	core::slice::<impl [usize]>::chunks
+446	<std::slice::Chunks<'_, usize> as std::iter::IntoIterator>::into_iter
+447	<std::slice::Chunks<'_, usize> as std::iter::Iterator>::next
+448	core::slice::<impl [usize]>::as_chunks::<4>
+449	core::slice::iter::<impl std::iter::IntoIterator for &[[usize; 4]]>::into_iter
+450	<std::slice::Iter<'_, [usize; 4]> as std::iter::Iterator>::next
+451	std::array::<impl std::iter::IntoIterator for &[usize; 4]>::into_iter
+452	core::str::count::sum_bytes_in_usize
+453	<std::slice::Iter<'_, usize> as std::iter::Iterator>::next
+454	core::str::count::contains_non_continuation_byte
+455	core::slice::iter::<impl std::iter::IntoIterator for &[usize]>::into_iter
+456	std::cmp::impls::<impl std::cmp::PartialOrd for u16>::lt
+457	<u16 as std::iter::Step>::forward_unchecked
+458	core::slice::index::get_offset_len_noubcheck::<std::mem::MaybeUninit<u8>>
+459	std::fmt::FormattingOptions::get_precision
+460	core::str::<impl str>::char_indices
+461	<std::str::CharIndices<'_> as std::iter::Iterator>::advance_by
+462	std::str::CharIndices::<'_>::offset
+463	core::str::<impl str>::get_unchecked::<std::ops::RangeTo<usize>>
+464	core::num::<impl usize>::overflowing_mul
+465	core::num::<impl i32>::wrapping_sub
+466	core::num::<impl i32>::unsigned_abs
+467	std::ptr::read::<u8>
+468	std::ptr::from_raw_parts::<str, u8>
+469	std::ptr::NonNull::<u8>::cast::<[u8; 2]>
+470	std::ptr::NonNull::<[u8; 2]>::as_ptr
+471	std::ptr::read::<[u8; 2]>
+472	core::num::<impl u16>::from_ne_bytes
+473	core::num::<impl u16>::from_le
+474	std::ptr::NonNull::<core::fmt::rt::Argument<'_>>::as_ptr
+475	std::ptr::mut_ptr::<impl *mut core::fmt::rt::Argument<'_>>::cast_const
+476	std::ptr::NonNull::<u8>::cast::<[u8; 4]>
+477	std::ptr::NonNull::<[u8; 4]>::as_ptr
+478	std::ptr::read::<[u8; 4]>
+479	core::num::<impl u32>::from_ne_bytes
+480	core::num::<impl u32>::from_le
+481	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge
+482	core::num::<impl u32>::wrapping_sub
+483	<std::num::IntErrorKind as std::fmt::Debug>::fmt
+484	core::fmt::builders::debug_tuple_new
+485	std::fmt::DebugTuple::<'_, '_>::field
+486	std::fmt::DebugTuple::<'_, '_>::finish
+487	std::iter::Filter::<std::slice::Iter<'_, u8>, {closure@core::str::count::char_count_general_case::{closure#0}}>::new
+488	std::option::Option::<usize>::unwrap_or
+489	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>
+490	<std::slice::Iter<'_, u8> as std::iter::Iterator>::map::<usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>
+491	<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}> as std::iter::Iterator>::sum::<usize>
+492	<std::slice::Iter<'_, u8> as std::iter::adapters::filter::SpecAssumeCount>::assume_count_le_upper_bound
+493	std::mem::align_of::<usize>
+494	core::slice::<impl [u8]>::split_at
+495	core::slice::<impl [u8]>::align_to_offsets::<usize>
+496	std::slice::from_raw_parts::<'_, usize>
+497	core::slice::<impl [usize]>::len
+498	std::slice::Chunks::<'_, usize>::new
+499	core::slice::<impl [usize]>::split_at
+500	core::slice::<impl [usize]>::split_at_unchecked
+501	core::slice::<impl [usize]>::as_chunks_unchecked::<4>
+502	core::slice::<impl [[usize; 4]]>::iter
+503	std::ptr::const_ptr::<impl *const [usize; 4]>::addr
+504	std::ptr::without_provenance_mut::<[usize; 4]>
+505	<std::ptr::NonNull<[usize; 4]> as std::cmp::PartialEq>::eq
+506	std::ptr::NonNull::<[usize; 4]>::add
+507	std::ptr::NonNull::<[usize; 4]>::as_ref::<'_>
+508	core::slice::<impl [usize]>::iter
+509	core::num::<impl usize>::wrapping_mul
+510	std::ptr::const_ptr::<impl *const usize>::addr
+511	std::ptr::without_provenance_mut::<usize>
+512	<std::ptr::NonNull<usize> as std::cmp::PartialEq>::eq
+513	std::ptr::NonNull::<usize>::add
+514	std::ptr::NonNull::<usize>::as_ref::<'_>
+515	core::num::<impl u16>::unchecked_add
+516	<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by
+517	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::RangeTo<usize>>::get_unchecked
+518	core::num::<impl i32>::wrapping_abs
+519	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge::runtime
+520	std::fmt::Formatter::<'_>::write_str
+521	std::fmt::DebugTuple::<'_, '_>::field_with::<{closure@std::fmt::DebugTuple<'_, '_>::field::{closure#0}}>
+522	std::result::Result::<(), std::fmt::Error>::and_then::<(), {closure@std::fmt::DebugTuple<'_, '_>::finish::{closure#0}}>
+523	std::iter::Map::<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>::new
+524	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>
+525	core::slice::<impl [u8]>::split_at_checked
+526	std::ptr::slice_from_raw_parts::<usize>
+527	std::ptr::metadata::<[usize]>
+528	core::slice::<impl [usize]>::split_at_checked
+529	core::slice::<impl [usize]>::as_ptr
+530	core::slice::<impl [T]>::split_at_unchecked::precondition_check
+531	std::ptr::const_ptr::<impl *const usize>::add
+532	core::slice::<impl [T]>::as_chunks_unchecked::precondition_check
+533	std::ptr::const_ptr::<impl *const usize>::cast::<[usize; 4]>
+534	std::slice::from_raw_parts::<'_, [usize; 4]>
+535	std::slice::Iter::<'_, [usize; 4]>::new
+536	std::ptr::const_ptr::<impl *const [usize; 4]>::cast::<()>
+537	std::ptr::NonNull::<[usize; 4]>::as_ptr
+538	std::ptr::mut_ptr::<impl *mut [usize; 4]>::cast_const
+539	std::slice::Iter::<'_, usize>::new
+540	std::ptr::const_ptr::<impl *const usize>::cast::<()>
+541	std::ptr::mut_ptr::<impl *mut usize>::cast_const
+542	core::num::<impl u16>::unchecked_add::precondition_check
+543	<std::str::CharIndices<'_> as std::iter::Iterator>::try_fold::<std::num::NonZero<usize>, {closure@<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by::{closure#0}}, std::option::Option<std::num::NonZero<usize>>>
+544	core::num::<impl i32>::is_negative
+545	core::num::<impl i32>::wrapping_neg
+546	std::result::Result::<(), std::fmt::Error>::and_then::<(), {closure@std::fmt::DebugTuple<'_, '_>::field_with<{closure@std::fmt::DebugTuple<'_, '_>::field::{closure#0}}>::{closure#0}}>
+547	std::fmt::DebugTuple::<'_, '_>::finish::{closure#0}
+548	<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>
+549	core::slice::<impl [u8]>::split_at_unchecked
+550	std::ptr::from_raw_parts::<[usize], usize>
+551	core::num::<impl usize>::is_multiple_of
+552	std::mem::size_of::<[usize; 4]>
+553	std::mem::align_of::<[usize; 4]>
+554	std::ptr::slice_from_raw_parts::<[usize; 4]>
+555	core::slice::<impl [[usize; 4]]>::len
+556	std::ptr::NonNull::<[[usize; 4]]>::from_ref
+557	std::ptr::NonNull::<[[usize; 4]]>::cast::<[usize; 4]>
+558	std::ptr::without_provenance::<[usize; 4]>
+559	std::ptr::mut_ptr::<impl *mut [usize; 4]>::add
+560	std::ptr::NonNull::<[usize]>::from_ref
+561	std::ptr::NonNull::<[usize]>::cast::<usize>
+562	std::ptr::without_provenance::<usize>
+563	std::ptr::mut_ptr::<impl *mut usize>::add
+564	core::num::<impl u16>::overflowing_add
+565	<std::str::CharIndices<'_> as std::iter::Iterator>::next
+566	<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by::{closure#0}
+567	<std::option::Option<std::num::NonZero<usize>> as std::ops::Try>::branch
+568	<std::option::Option<std::num::NonZero<usize>> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+569	<std::option::Option<std::num::NonZero<usize>> as std::ops::Try>::from_output
+570	std::fmt::DebugTuple::<'_, '_>::field_with::<{closure@std::fmt::DebugTuple<'_, '_>::field::{closure#0}}>::{closure#0}
+571	std::fmt::DebugTuple::<'_, '_>::is_pretty
+572	std::iter::adapters::map::map_fold::<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>
+573	<std::slice::Iter<'_, u8> as std::iter::Iterator>::fold::<usize, {closure@std::iter::adapters::map::map_fold<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>::{closure#0}}>
+574	std::ptr::from_raw_parts::<[[usize; 4]], [usize; 4]>
+575	std::ptr::metadata::<[[usize; 4]]>
+576	std::ptr::NonNull::<[[usize; 4]]>::as_ptr
+577	std::ptr::NonNull::<[usize]>::as_ptr
+578	<std::slice::Iter<'_, u8> as std::iter::ExactSizeIterator>::len
+579	<core::fmt::builders::PadAdapterState as std::default::Default>::default
+580	core::fmt::builders::PadAdapter::<'_, '_>::wrap::<'_, '_>
+581	std::fmt::DebugTuple::<'_, '_>::field::{closure#0}
+582	std::iter::adapters::map::map_fold::<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>::{closure#0}
+583	std::fmt::Formatter::<'_>::wrap_buf::<'_, '_, {closure@core::fmt::builders::PadAdapter<'_, '_>::wrap<'_, '_>::{closure#0}}>
+584	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}
+585	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}
+586	core::fmt::builders::PadAdapter::<'_, '_>::wrap::<'_, '_>::{closure#0}
+587	core::str::count::char_count_general_case::{closure#0}
+588	std::option::Option::<core::fmt::builders::PadAdapter<'_, '_>>::insert
+589	std::ptr::drop_in_place::<core::fmt::builders::PadAdapter<'_, '_>> - shim(None)
+590	<core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write>::write_str
+591	<core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write>::write_char
+592	<core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write>::write_fmt
+593	core::str::validations::utf8_is_cont_byte
+594	std::option::Option::<core::fmt::builders::PadAdapter<'_, '_>>::as_mut
+595	std::option::Option::<&mut core::fmt::builders::PadAdapter<'_, '_>>::unwrap_unchecked
+596	core::str::<impl str>::split_inclusive::<char>
+597	<std::str::SplitInclusive<'_, char> as std::iter::IntoIterator>::into_iter
+598	<std::str::SplitInclusive<'_, char> as std::iter::Iterator>::next
+599	core::str::<impl str>::ends_with::<char>
+600	<&mut core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write::write_fmt::SpecWriteFmt>::spec_write_fmt
+601	<char as std::str::pattern::Pattern>::into_searcher
+602	core::str::iter::SplitInternal::<'_, char>::next_inclusive
+603	<char as std::str::pattern::Pattern>::is_suffix_of::<'_>
+604	std::fmt::Arguments::<'_>::as_statically_known_str
+605	<usize as std::convert::TryInto<u8>>::try_into
+606	std::result::Result::<u8, std::num::TryFromIntError>::expect
+607	<std::str::pattern::CharSearcher<'_> as std::str::pattern::Searcher<'_>>::haystack
+608	<std::str::pattern::CharSearcher<'_> as std::str::pattern::Searcher<'_>>::next_match
+609	core::str::iter::SplitInternal::<'_, char>::get_end
+610	core::str::<impl str>::get_unchecked::<std::ops::Range<usize>>
+611	<&str as std::str::pattern::Pattern>::is_suffix_of::<'_>
+612	std::option::Option::<&str>::is_some
+613	std::convert::num::ptr_try_from_impls::<impl std::convert::TryFrom<usize> for u8>::try_from
+614	core::slice::<impl [u8]>::get::<std::ops::Range<usize>>
+615	<std::option::Option<&[u8]> as std::ops::Try>::branch
+616	std::str::pattern::CharSearcher::<'_>::utf8_size
+617	<std::option::Option<(usize, usize)> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+618	core::slice::<impl [u8]>::get_unchecked::<usize>
+619	std::array::<impl std::ops::Index<std::ops::Range<usize>> for [u8; 4]>::index
+620	core::slice::<impl [u8]>::ends_with
+621	<std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::get
+622	<u8 as std::convert::Into<usize>>::into
+623	<usize as std::slice::SliceIndex<[u8]>>::get_unchecked
+624	std::convert::num::<impl std::convert::From<u8> for usize>::from
+625	<usize as std::slice::SliceIndex<[T]>>::get_unchecked::precondition_check
+626	start

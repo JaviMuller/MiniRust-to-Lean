@@ -1357,15 +1357,17 @@ theorem read_bool (m : Machine BasicMemory) (o : Oracle) (k : Nat) (alloc : Allo
   cases b <;> simp [hk, hdata, MemM.run'_bind, MemM.run'_ofResult, MemM.run'_modify,
     MachineM.bindK_ok, Ty.decode, decodeBool, hpure, Machine.check_value]
 
-open Init (globalAlloc globalBytes) in
+open Init (globalAlloc globalBytes AddrFit) in
 /-- What `InitPost` says of its `soloMachine` besides its shape: the start function is `f`, every
-function of the program is at its pointer, every global's bytes are in its allocation. -/
+function of the program is at its pointer, every global's bytes are in its allocation, at a valid
+address for its size and alignment. -/
 def InitAt (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance)) (allocs : List Allocation) (f : Function) : Prop :=
   prog.functions.get? prog.start = some f ∧
     (∀ x ∈ prog.functions, ∃ q, FnAt fp x.1 q) ∧
     ∀ x ∈ prog.globals, ∃ (a : Int) (k : Nat), List.lookup x.1 gp = some ⟨a, some (⟨k⟩, ())⟩ ∧
-      allocs[k]? = some (globalAlloc a x.2.align (globalBytes gp x.2).toArray)
+      allocs[k]? = some (globalAlloc a x.2.align (globalBytes gp x.2).toArray) ∧
+      AddrFit x.2.bytes.length x.2.align a
 
 open Init (AddrFit startFrame InitPost) in
 /-- **The entry lemma** (`Entry.call` for every oracle): for a well-formed program (`init_spec_wf`'s

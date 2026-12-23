@@ -1,0 +1,102 @@
+0	main
+1	entry
+2	std::hint::black_box::<fn(std::vec::Vec<i64>, usize, usize, usize)>
+3	translation::sort_three
+4	std::ptr::drop_in_place::<std::vec::Vec<i64>> - shim(Some(std::vec::Vec<i64>))
+5	translation::sort_two
+6	<std::vec::Vec<i64> as std::ops::Drop>::drop
+7	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<i64>> - shim(Some(alloc::raw_vec::RawVec<i64>))
+8	<std::vec::Vec<i64> as std::ops::Index<usize>>::index
+9	<std::vec::Vec<i64> as std::ops::DerefMut>::deref_mut
+10	core::slice::<impl [i64]>::swap
+11	std::vec::Vec::<i64>::as_mut_ptr
+12	std::ptr::slice_from_raw_parts_mut::<i64>
+13	std::ptr::drop_in_place::<[i64]> - shim(None)
+14	<alloc::raw_vec::RawVec<i64> as std::ops::Drop>::drop
+15	<std::vec::Vec<i64> as std::ops::Deref>::deref
+16	core::slice::index::<impl std::ops::Index<usize> for [i64]>::index
+17	std::vec::Vec::<i64>::as_mut_slice
+18	std::ptr::swap::<i64>
+19	alloc::raw_vec::RawVec::<i64>::ptr
+20	std::ptr::from_raw_parts_mut::<[i64], i64>
+21	alloc::raw_vec::RawVecInner::deallocate
+22	std::vec::Vec::<i64>::as_slice
+23	<usize as std::slice::SliceIndex<[i64]>>::index
+24	std::mem::MaybeUninit::<i64>::uninit
+25	std::mem::MaybeUninit::<i64>::as_mut_ptr
+26	std::ptr::copy_nonoverlapping::<i64>
+27	std::ptr::copy::<i64>
+28	std::mem::MaybeUninit::<i64>::as_ptr
+29	alloc::raw_vec::RawVecInner::ptr::<i64>
+30	alloc::raw_vec::RawVecInner::current_memory
+31	<std::alloc::Global as std::alloc::Allocator>::deallocate
+32	std::vec::Vec::<i64>::as_ptr
+33	core::ub_checks::check_language_ub
+34	std::mem::size_of::<i64>
+35	std::mem::align_of::<i64>
+36	std::ptr::copy_nonoverlapping::precondition_check
+37	shim CopyNonOverlapping(i64)
+38	std::ptr::copy::precondition_check
+39	shim Copy(i64)
+40	alloc::raw_vec::RawVecInner::non_null::<i64>
+41	std::ptr::NonNull::<i64>::as_ptr
+42	std::alloc::Layout::size
+43	core::num::niche_types::UsizeNoHighBit::as_inner
+44	core::num::<impl usize>::unchecked_mul
+45	std::alloc::Layout::align
+46	std::alloc::Layout::from_size_align_unchecked
+47	<std::ptr::Unique<u8> as std::convert::Into<std::ptr::NonNull<u8>>>::into
+48	std::alloc::Global::deallocate_impl
+49	core::ub_checks::check_language_ub::runtime
+50	core::ub_checks::maybe_is_aligned_and_not_null
+51	core::ub_checks::maybe_is_nonoverlapping
+52	std::fmt::Arguments::<'_>::from_str
+53	std::ptr::Unique::<u8>::cast::<i64>
+54	std::ptr::Unique::<i64>::as_non_null_ptr
+55	core::num::<impl usize>::unchecked_mul::precondition_check
+56	std::mem::Alignment::as_usize
+57	std::alloc::Layout::from_size_align_unchecked::precondition_check
+58	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+59	std::alloc::Global::deallocate_impl_runtime
+60	core::ub_checks::maybe_is_aligned
+61	std::ptr::const_ptr::<impl *const ()>::is_null
+62	core::ub_checks::maybe_is_nonoverlapping::runtime
+63	core::str::<impl str>::as_ptr
+64	core::str::<impl str>::len
+65	std::ptr::NonNull::<u8>::cast::<i64>
+66	core::num::<impl usize>::overflowing_mul
+67	std::mem::Alignment::as_nonzero_usize
+68	std::num::NonZero::<usize>::get
+69	std::alloc::Layout::is_size_align_valid
+70	std::ptr::Unique::<u8>::as_non_null_ptr
+71	alloc::alloc::dealloc_nonnull
+72	core::ub_checks::maybe_is_aligned::runtime
+73	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+74	std::ptr::const_ptr::<impl *const ()>::addr
+75	core::num::<impl usize>::checked_mul
+76	core::num::<impl usize>::abs_diff
+77	core::str::<impl str>::as_bytes
+78	core::slice::<impl [u8]>::len
+79	std::ptr::NonNull::<u8>::as_ptr
+80	std::mem::Alignment::new
+81	std::alloc::Layout::is_size_alignment_valid
+82	std::alloc::Layout::alignment
+83	alloc::alloc::__rust_dealloc
+84	std::ptr::const_ptr::<impl *const ()>::is_aligned_to
+85	std::ptr::const_ptr::<impl *const u8>::addr
+86	std::ptr::const_ptr::<impl *const ()>::cast::<()>
+87	std::intrinsics::unlikely
+88	std::mem::size_of::<usize>
+89	core::num::<impl i32>::wrapping_sub
+90	core::num::<impl i32>::unsigned_abs
+91	std::ptr::metadata::<[u8]>
+92	core::num::<impl usize>::is_power_of_two
+93	std::mem::Alignment::new_unchecked
+94	std::alloc::Layout::max_size_for_alignment
+95	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+96	core::num::<impl i32>::wrapping_abs
+97	core::num::<impl usize>::count_ones
+98	std::mem::Alignment::new_unchecked::precondition_check
+99	core::num::<impl i32>::is_negative
+100	core::num::<impl i32>::wrapping_neg
+101	start

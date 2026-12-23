@@ -34,6 +34,7 @@ programs are proved correct about the same `interp` the tests run. Details:
 | `patches/` | Patches applied to copies of upstream tools under `build/` (the minitest exporter) |
 | `docs/DECISIONS.md`, `docs/DEVIATIONS.md` | Design decision log; deviations from the spec |
 | `docs/COVERAGE.md`, `docs/coverage.json` | Per-suite results of the last run (generated) |
+| [`docs/COMPARISON.md`](docs/COMPARISON.md) | How this project compares with Anneal and lean-miri |
 | `docs/PERFORMANCE.md`, `docs/perf/` | Plan step 4: profiles, run-time and proof-time benchmarks and their history |
 | `LICENSES/` | Upstream license files not already inside a vendored tree |
 

@@ -358,9 +358,13 @@ into `Outcome.specPanic` (`docs/DEVIATIONS.md`). No well-formed test has reached
   `minirun` and `interp` agree (the port is faithful). A literal argument is fine
   (`format!("{}", 7)`), since rustc inlines it into the string and calls no formatter.
 - **Evidence:** idiom probes `display_format`, `debug_format`, `to_string_format`
-  (`tools/idiom-probes/`, 2026-12-05). No suite test showed it in the last exports because
-  `core::fmt` was out of reach before patch 13 (bit intrinsics). Expect it in many suite tests
-  at the next re-export (plan A6).
+  (`tools/idiom-probes/`, 2026-12-05). In the suites, 170 translated tests end in this UB: 115 of
+  coretests/alloctests, 47 of rustc-ui, 8 of Miri; 163 of them should run normally. With a scratch
+  `minirun` that treats a struct whose only sized field is `T` like `T`, tried on 168 of them, 90 give the
+  suite's result, 68 do not finish in 120 s, and 10 differ for another reason: 9 are rustc-ui's
+  `codegen/equal-pointers-unequal` (they compare addresses), and one is Miri's
+  `abi_mismatch_repr_C`, which is UB because the struct is `repr(C)`. So the rule needs the
+  attribute, not only the shape of the type.
 - **Cause:** `core::fmt::rt::ArgumentType::Placeholder` (rust-src at `f53b654a8`,
   `core/src/fmt/rt.rs`) stores `formatter: unsafe fn(NonNull<()>, &mut Formatter<'_>) -> Result`,
   transmuted from `fn(&T, &mut Formatter<'_>) -> Result`, and calls it with a `NonNull<()>`.

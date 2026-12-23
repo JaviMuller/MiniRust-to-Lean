@@ -5,9 +5,10 @@
   files, plus `utils/` (helpers imported by tests), `deps/` (crates.io dependencies for `*-dep`),
   `many-seeds/`, `genmc/`, `native-lib/` (out of scope), and Miri's harness `ui.rs`.
 - **Export:** `python3 -I scripts/export_miri_tests.py [--jobs 6] [--resume] [--filter pass/]`
-  (about an hour; translations are checkpointed in `build/miri-export-checkpoint.jsonl`, and
-  `--resume` reuses them). `--reference-only` re-runs only `minirun`. Writes `manifest.json`
-  (schema: `../README.md`) and `json/` (6 MB, committed).
+  (translations are checkpointed in `build/miri-export-checkpoint.jsonl`, and `--resume` reuses
+  them). `--reference-only` re-runs only `minirun`. Writes `manifest.json` (schema:
+  `../README.md`) and `json/` (0.7 GB, not in git: see "Programs that are not in git" in
+  `../README.md`).
 - **Cases:** one per file and `//@revisions` entry: 1196 (pass 458, fail 574, panic 13, pass-dep
   65, fail-dep 86). `//@only-target`/`ignore-target`/`*-host`/`*-bitwidth` are evaluated for
   x86_64-unknown-linux-gnu; excluded cases are `skipped` with the directive as `reason`.
@@ -23,9 +24,12 @@
 - Miri words UB differently from MiniRust, so `expected` has no `ub_message`: the suite's result
   is compared on outcome and stdout only. `interp` is compared with `minirun` (the `reference`)
   on outcome, UB message and stdout as in every suite.
-- `minirun` runs 10 times per test (it picks addresses at random). Distinct results are in
-  `reference_alternatives` and the test is marked `nondeterministic`; a result equal to any of
-  them is `agree` (`docs/DECISIONS.md`, 2026-12-02). Example: `fail/validity/dangling_ref3`.
+- `minirun` picks addresses at random, so it runs 10 times on every test that takes less than a
+  second. Distinct results are in `reference_alternatives` and the test is marked
+  `nondeterministic`; a result equal to any of them is `agree` (`docs/DECISIONS.md`,
+  2026-12-02). Example: `fail/validity/dangling_ref3`. Tests whose result depends on an address
+  too rarely, or that are too slow, for 10 runs to show it are listed in the exporter's
+  `ADDRESS_DEPENDENT`, with the reason.
 
 ## Flags
 
@@ -40,28 +44,32 @@
 
 ## minirun against Miri (`mismatch_class`)
 
-`minirun` matches Miri's expectation on 180 of 298 translated cases. Every mismatch is classified:
+`minirun` matches Miri's expectation on 390 of 573 translated cases. Every mismatch is classified:
 
 | Class | Cases | Meaning |
 | --- | --- | --- |
-| aliasing model (Stacked/Tree Borrows) | 47 | `fail/` tests of Miri's aliasing models; `minirun` runs the basic model (or its own Tree Borrows) |
-| `minirun` crash: libspecr `predict` not implemented | 44 | integer-to-pointer casts: `minirun` panics; `interp` runs them with the angelic `predict` (2026-12-04), `no-reference`: 38/44 = Miri (the 6 others: 5 Stacked Borrows, 1 unsupported by Miri) |
-| MiniRust semantics differ from Miri | 15 | e.g. `ptr_offset_from` across allocations, overlapping assignment, writes to statics, `char`/`NonZero` validity without a typed copy, `main` returning `Result` |
-| Miri flag (disables a check) | 8 | `-Zmiri-disable-alignment-check`, `-Zmiri-disable-validation` |
-| `minimize` bug: program not well-formed | 4 | `minirun` (and `interp`) report `ill_formed` |
+| aliasing model (Stacked/Tree Borrows) | 74 | `fail/` tests of Miri's aliasing models; `minirun` runs the basic model (or its own Tree Borrows) |
+| `minirun` crash: libspecr `predict` not implemented | 64 | integer-to-pointer casts: `minirun` panics; `interp` runs them with the angelic `predict` and is compared with Miri only (`no-reference`) |
+| MiniRust semantics differ from Miri | 24 | e.g. `ptr_offset_from` across allocations, overlapping assignment, writes to statics, `char`/`NonZero` validity without a typed copy, spec gap S1 (formatting a value, `docs/UPSTREAM-BUGS.md`) |
+| Miri flag | 20 | a flag without a MiniRust counterpart: disabled checks (alignment, validation, leaks), provenance modes, symbolic alignment |
+| Miri unsupported operation | 1 | Miri stops at an operation MiniRust supports |
+
+Six `pass/` tests with integer-to-pointer casts end in UB in `interp` and pass in Miri. In
+`tree_borrows/wildcard/` the angelic `predict` picks one provenance for a pointer, where Miri's
+wildcard provenance accepts any exposed one (the tests' own comments say that some of this is UB
+Miri misses); `intptrcast` formats a value (S1).
 
 ## minimize
 
-734 of 1045 non-skipped cases are not translated. `translation_cause` gives a normalised cause
-(the ranking is in `docs/COVERAGE.md`). The largest groups: unsized types; intrinsics
-(`cttz_nonzero`, `float_to_int_unchecked`, atomics, `compare_bytes`, `typed_swap_nonoverlapping`);
-foreign functions (`__rust_alloc`/`__rust_dealloc`, so `Box`/`Vec` from `std`; Miri's own
-`miri_*` extern functions; `pthread_*`); `CopyNonOverlapping`; floats; coroutines. Each
-`minimize` run has a 120 s timeout and an 8 GiB address-space limit (`fail/type-too-large` used
-all the machine's memory).
+459 of 1032 non-skipped cases are not translated. `translation_cause` gives a normalised cause
+(the ranking is in `docs/COVERAGE.md`, the features behind them in `docs/FEATURES.md`). The
+largest groups: constants `minimize` does not support, `pthread_*` and Miri's own `miri_*` extern
+functions, `Box` with a custom allocator, coroutines, floats, std's atomics (`atomic_*`),
+thread-locals. Each `minimize` run has a 120 s timeout and an address-space limit
+(`--minimize-memory`, 8 GiB by default; `fail/type-too-large` needs more than any limit).
 
-## Status (2026-12-02)
+## Status
 
-`interp` = `minirun` on **217 of 298** translated cases, **0 disagree**, 81 `unsupported`
-(67 Tree Borrows, 14 int2ptr), 0 import errors. See `docs/COVERAGE.md`. (2026-12-04: 254 agree,
-44 `no-reference` (int2ptr, `minirun` crashes); the `unsupported` category no longer exists.)
+`interp` = `minirun` on **504 of 573** translated cases, **0 disagree**, 67 `no-reference`
+(`minirun` crashes in `predict` or times out), 2 `nondeterministic` (`fail/provenance/mix-ptrs2`,
+`pass/intptrcast`: the result depends on the addresses), 0 import errors.

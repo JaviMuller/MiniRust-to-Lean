@@ -98,6 +98,14 @@ class Directives:
     unknown: list[str] = field(default_factory=list)
 
 
+# Tests whose result depends on the addresses the allocator picks, which minirun chooses at random
+# from the whole address space: repeated runs almost never show the other result.
+ADDRESS_DEPENDENT = {
+    "fail/provenance/mix-ptrs2": "asserts that the highest byte of an address is 0",
+    "pass/intptrcast": "doubles an address, which overflows for half of the addresses",
+}
+
+
 def parse_directives(src: Path) -> Directives:
     d = Directives()
     for line in src.read_text(errors="replace").splitlines():
@@ -218,6 +226,8 @@ def collect(filter_: str | None) -> list[dict]:
                     c["rustc_env"] = env
                 if THREADS.search(src.read_text(errors="replace")):
                     c["nondeterministic"] = "threads: minirun schedules at random, interp with the fixed test oracle"
+                if tid in ADDRESS_DEPENDENT:
+                    c["nondeterministic"] = f"addresses: {ADDRESS_DEPENDENT[tid]}"
                 why = excluded(d.conds.get(None, []) + (d.conds.get(rev, []) if rev else []))
                 if suite in DEP_SUITES:
                     why = why or "needs Miri's crates.io dependencies (tests/miri/upstream/deps), not built with minimize"
@@ -355,6 +365,7 @@ def main() -> None:
         xl.summary(manifest["tests"], "Miri")
         return
 
+    xl.check_memory(args.jobs, args.minimize_memory)
     # Translation results are checkpointed one line per case (the full export takes about an
     # hour); `--resume` reuses them for cases whose inputs (source, flags) are unchanged.
     if not args.resume and not args.filter and (OUT / "json").exists():

@@ -41,7 +41,7 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln li lj : Min
       fun ps v cells n junk => v = .Tuple [] ∧ ∃ (ys : List Int) (A : List MiniRust.Allocation) (a : Int) (k : Nat) (bs : MiniRust.Bytes),
         (After.mk ps cells n junk).In A ∧ ps[0]? = some ⟨a, some (⟨k⟩, ())⟩ ∧ a % 8 = 0 ∧ cells[0]? = some ⟨bs.toArray, a, 8, .Heap, true, ()⟩ ∧
         ys.length = arr.toList.length ∧ Rep.seq 8 intR A ys [] bs ∧ (∀ a ∈ junk, a.live = false) ∧
-        ok .unit [.seq (ys.map .int), .int i, .int j]) :
+        ok (.seq (ys.map .int)) [.seq (ys.map .int), .int i, .int j]) :
     (impl prog).Total (arr, i, j) ok := by
   refine total_of_summary_delivered (impl prog) (arr, i, j) ok (es := args arr.toList h hs i j (m := m) hlay hinh) (info := _) (dl := .finalOf 0)
     (EntrySetup.shared ⟨hF, rfl, rfl, rfl, ?_, .cons (seqArg_localOk hlay) (.cons (.inl ⟨_, _, rfl, rfl, IntTy.fits_mr .usize i hi⟩) (.cons (.inl ⟨_, _, rfl, rfl, IntTy.fits_mr .usize j hj⟩) .nil)),
@@ -62,7 +62,7 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln li lj : Min
   · rintro ps v cells n junk ⟨rfl, ys, A, a, k, bs, hA, hp, ha, hc, hlen, hrep, hj, hok⟩
     have hty : (Val.seq (ys.map .int)).hasTy .unit problem.sig.ret = true :=
       Abstract.toVal_hasTy (α := Array Int) ys.toArray
-    refine ⟨rfl, fun _ => .seq (ys.map .int), hty, ⟨fun _ => [], ⟨fun _ => ⟨?_, fun q hq => ?_⟩, trivial⟩, fun j a h => .inl (hj a (List.mem_of_getElem? h))⟩, hok⟩
+    refine ⟨rfl, fun _ => .seq (ys.map .int), ⟨Nat.zero_lt_succ _, hty⟩, ⟨fun _ => [], ⟨fun _ => ⟨?_, fun q hq => ?_⟩, trivial⟩, fun j a h => .inl (hj a (List.mem_of_getElem? h))⟩, hok⟩
     · exact seqArg_final hlen (fun y _ => decs_int .i64 y (by decide +kernel)) rfl
         (Left.of_rep hA hp hc ha .nil (by simp) (MiniRust.Entry.GoodV.of_good (MiniRust.Rep.seq_good (MiniRust.Rep.pure_good _)) ys) hrep)
     · cases hq; exact hty

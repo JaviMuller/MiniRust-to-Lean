@@ -4,9 +4,7 @@ Each `probes/<name>.rs` is a small `main` that uses one idiom and checks it with
 each probe (docs/PLAN-VG-SUPPORT.md, A5):
 
 1. **native**: compiled with the pinned nightly and run (a probe must pass natively);
-2. **census**: `tools/mir-census`, classified with `docs/features.toml`; features provided by
-   the minimize patches but not yet marked supported in the catalog (`PATCHED`, plan A6) are
-   left out of the blockers;
+2. **census**: `tools/mir-census`, classified with `docs/features.toml`;
 3. **minimize** (the patched build of `scripts/export_minirust_tests.py`), **minirun** and
    **interp** (`minirust-lean run`) on the translated program.
 
@@ -33,9 +31,6 @@ import feature_filter as ff  # noqa: E402
 
 TOOLCHAIN = "nightly-2026-05-01"
 EDITION = "2024"
-# Provided by patches/minimize 11-13; docs/features.toml still lists them as unsupported until
-# the catalog is updated (plan A6).
-PATCHED = {"std-alloc", "mem-intrinsics", "hint-intrinsics", "bit-intrinsics", "miri-extern"}
 CENSUS = REPO / "build/mir-census-target/release/mir-census"
 MINIMIZE = REPO / "build/minirust-target/release/minimize"
 MINIRUN = REPO / "build/minirust-target/release/minirun"
@@ -75,7 +70,7 @@ def probe(src: Path, env: dict, catalog: list) -> dict:
     try:
         facts = json.loads(p.stdout)["facts"]
         cl = ff.classify({"facts": sorted(facts)}, catalog, {})
-        rec["blockers"] = sorted(set(cl["unsupported"]) - PATCHED) + cl["unclassified"]
+        rec["blockers"] = sorted(set(cl["unsupported"])) + cl["unclassified"]
         rec["at"] = {k: v["at"] for k, v in sorted(facts.items())
                      if ff.feature_of(k, catalog) in rec["blockers"] or k in cl["unclassified"]}
     except (json.JSONDecodeError, KeyError):

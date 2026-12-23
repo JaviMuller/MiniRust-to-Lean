@@ -1,0 +1,32 @@
+0	main
+1	entry
+2	std::hint::black_box::<for<'a> fn(&'a mut [i32], usize)>
+3	translation::rotate
+4	core::slice::<impl [i32]>::len
+5	core::slice::index::<impl std::ops::IndexMut<std::ops::RangeTo<usize>> for [i32]>::index_mut
+6	translation::reverse
+7	core::slice::index::<impl std::ops::IndexMut<std::ops::RangeFrom<usize>> for [i32]>::index_mut
+8	std::ptr::metadata::<[i32]>
+9	<std::ops::RangeTo<usize> as std::slice::SliceIndex<[i32]>>::index_mut
+10	<std::ops::Range<usize> as std::iter::IntoIterator>::into_iter
+11	std::iter::range::<impl std::iter::Iterator for std::ops::Range<usize>>::next
+12	translation::swap
+13	<std::ops::RangeFrom<usize> as std::slice::SliceIndex<[i32]>>::index_mut
+14	<std::ops::Range<usize> as std::slice::SliceIndex<[i32]>>::index_mut
+15	<std::ops::Range<usize> as std::iter::range::RangeIteratorImpl>::spec_next
+16	core::slice::index::get_offset_len_mut_noubcheck::<i32>
+17	core::num::<impl usize>::checked_sub
+18	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+19	<usize as std::iter::Step>::forward_unchecked
+20	core::num::<impl usize>::unchecked_add
+21	core::ub_checks::check_language_ub
+22	core::num::<impl usize>::unchecked_add::precondition_check
+23	core::ub_checks::check_language_ub::runtime
+24	core::num::<impl usize>::overflowing_add
+25	std::fmt::Arguments::<'_>::from_str
+26	core::str::<impl str>::as_ptr
+27	core::str::<impl str>::len
+28	core::str::<impl str>::as_bytes
+29	core::slice::<impl [u8]>::len
+30	std::ptr::metadata::<[u8]>
+31	start

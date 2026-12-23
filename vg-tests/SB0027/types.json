@@ -1,0 +1,1 @@
+{"entry":3,"args":["i64","i64"],"ret":"(i64, i64)","types":{"(i64, i64)":{"ty":{"Tuple":{"sized_fields":[[0,{"Int":{"signed":"Signed","size":8}}],[8,{"Int":{"signed":"Signed","size":8}}]],"sized_head_layout":{"align":8,"end":16,"packed_align":null},"unsized_field":null}},"fields":["i64","i64"]},"i64":{"ty":{"Int":{"signed":"Signed","size":8}}}}}

@@ -1,0 +1,65 @@
+0	main
+1	entry
+2	std::hint::black_box::<for<'a> fn(&'a mut translation::Node<i64, i64>)>
+3	translation::Node::<i64, i64>::balance
+4	translation::Tree::<i64, i64>::is_red
+5	translation::Node::<i64, i64>::rotate_left
+6	std::option::Option::<std::boxed::Box<translation::Node<i64, i64>>>::as_ref
+7	std::option::Option::<&std::boxed::Box<translation::Node<i64, i64>>>::unwrap
+8	translation::Node::<i64, i64>::rotate_right
+9	translation::Node::<i64, i64>::flip_colors
+10	std::mem::take::<std::option::Option<std::boxed::Box<translation::Node<i64, i64>>>>
+11	std::option::Option::<std::boxed::Box<translation::Node<i64, i64>>>::unwrap
+12	std::mem::swap::<translation::Tree<i64, i64>>
+13	std::mem::swap::<translation::Node<i64, i64>>
+14	std::mem::swap::<translation::Color>
+15	std::ptr::drop_in_place::<translation::Tree<i64, i64>> - shim(Some(translation::Tree<i64, i64>))
+16	std::ptr::drop_in_place::<std::boxed::Box<translation::Node<i64, i64>>> - shim(Some(std::boxed::Box<translation::Node<i64, i64>>))
+17	std::option::unwrap_failed
+18	std::option::Option::<std::boxed::Box<translation::Node<i64, i64>>>::as_mut
+19	std::option::Option::<&mut std::boxed::Box<translation::Node<i64, i64>>>::unwrap
+20	<std::option::Option<std::boxed::Box<translation::Node<i64, i64>>> as std::default::Default>::default
+21	std::mem::replace::<std::option::Option<std::boxed::Box<translation::Node<i64, i64>>>>
+22	shim TypedSwapNonoverlapping(translation::Tree<i64, i64>)
+23	shim TypedSwapNonoverlapping(translation::Node<i64, i64>)
+24	shim TypedSwapNonoverlapping(translation::Color)
+25	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<translation::Node<i64, i64>>>> - shim(Some(std::option::Option<std::boxed::Box<translation::Node<i64, i64>>>))
+26	std::ptr::drop_in_place::<translation::Node<i64, i64>> - shim(Some(translation::Node<i64, i64>))
+27	<std::boxed::Box<translation::Node<i64, i64>> as std::ops::Drop>::drop
+28	std::ptr::Unique::<translation::Node<i64, i64>>::as_ptr
+29	std::alloc::Layout::for_value_raw::<translation::Node<i64, i64>>
+30	std::alloc::Layout::size
+31	std::ptr::Unique::<translation::Node<i64, i64>>::cast::<u8>
+32	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+33	<std::alloc::Global as std::alloc::Allocator>::deallocate
+34	std::ptr::NonNull::<translation::Node<i64, i64>>::as_ptr
+35	std::mem::size_of_val_raw::<translation::Node<i64, i64>>
+36	std::mem::Alignment::of_val_raw::<translation::Node<i64, i64>>
+37	std::alloc::Layout::from_size_alignment_unchecked
+38	std::ptr::NonNull::<translation::Node<i64, i64>>::cast::<u8>
+39	std::ptr::Unique::<u8>::as_non_null_ptr
+40	std::alloc::Global::deallocate_impl
+41	std::mem::align_of_val_raw::<translation::Node<i64, i64>>
+42	std::mem::Alignment::new_unchecked
+43	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+44	std::alloc::Global::deallocate_impl_runtime
+45	core::ub_checks::check_language_ub
+46	std::mem::Alignment::new_unchecked::precondition_check
+47	std::alloc::Layout::is_size_alignment_valid
+48	std::fmt::Arguments::<'_>::from_str
+49	alloc::alloc::dealloc_nonnull
+50	core::ub_checks::check_language_ub::runtime
+51	core::num::<impl usize>::is_power_of_two
+52	std::alloc::Layout::max_size_for_alignment
+53	core::str::<impl str>::as_ptr
+54	core::str::<impl str>::len
+55	std::alloc::Layout::alignment
+56	alloc::alloc::__rust_dealloc
+57	core::num::<impl usize>::count_ones
+58	std::mem::Alignment::as_usize
+59	core::str::<impl str>::as_bytes
+60	core::slice::<impl [u8]>::len
+61	std::mem::Alignment::as_nonzero_usize
+62	std::num::NonZero::<usize>::get
+63	std::ptr::metadata::<[u8]>
+64	start

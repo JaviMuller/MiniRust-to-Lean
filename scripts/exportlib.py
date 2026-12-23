@@ -80,6 +80,24 @@ def limit_memory(gib: float):
     return set_limit
 
 
+def check_memory(jobs: int, memory_gib: float) -> None:
+    """Stop if `jobs` minimize processes at their limit (`--minimize-memory`) do not fit in the memory
+    cap of this run (`scripts/capped.sh`, a cgroup): the kernel would kill the whole export, and a
+    resumed one would start the same tests again."""
+    group = Path("/proc/self/cgroup")
+    path = next((l.split(":", 2)[2] for l in group.read_text().splitlines() if l.startswith("0::")),
+                "/") if group.exists() else "/"
+    caps = []
+    here = Path("/sys/fs/cgroup") / path.lstrip("/")
+    for d in (here, *here.parents):
+        f = d / "memory.max"
+        if f.is_file() and (text := f.read_text().strip()).isdigit():
+            caps.append(int(text) / 2**30)
+    if caps and jobs * memory_gib > min(caps):
+        sys.exit(f"error: --jobs {jobs} x --minimize-memory {memory_gib:g} GiB does not fit in this run's "
+                 f"cap of {min(caps):.3g} GiB: lower one of them, or raise MEM")
+
+
 def translate(c: dict, cmd: list[str], cwd: Path, env: dict[str, str], json_path: Path,
               out_dir: Path, timeout: float, memory_gib: float) -> dict:
     """Run `minimize` (`cmd`, which dumps JSON to stdout) and record the result in `c`:

@@ -167,6 +167,7 @@ def main() -> None:
         xl.summary(manifest["tests"], "the native binary")
         return
 
+    xl.check_memory(args.jobs, args.minimize_memory)
     if not args.resume and not args.filter and (OUT / "json").exists():
         shutil.rmtree(OUT / "json")
     ckpt = xl.Checkpoint(BUILD / f"{TAG}-export-checkpoint.jsonl", OUT, args.resume,

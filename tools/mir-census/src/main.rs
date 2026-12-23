@@ -312,10 +312,14 @@ impl<'tcx> Census<'tcx> {
                 }
                 match &**kind {
                     AggregateKind::Array(_) | AggregateKind::Tuple => {}
-                    AggregateKind::Adt(def_id, ..) => {
+                    AggregateKind::Adt(def_id, _, args, ..) => {
                         let adt = tcx.adt_def(*def_id);
                         if adt.is_box() {
-                            self.fact("aggregate:box".into());
+                            // minimize translates a `Box` with another allocator as a struct
+                            // (patch 05), so building one from its parts is a tuple.
+                            let global = Ty::new_adt(tcx, adt, args).is_box_global(tcx);
+                            let kind = if global { "box" } else { "box-custom-alloc" };
+                            self.fact(format!("aggregate:{kind}"));
                         } else if adt.is_union() {
                             self.fact("aggregate:union".into());
                         }

@@ -18,23 +18,30 @@ The plan and its order: `docs/PLAN-VG-SUPPORT.md`, "Order from 2026-12-17"; deci
   adapter agrees with the native programs on every input but three, which need more than its 10^7 steps
   (SV-0014 `003`, SV-0018 `003`, SV-0029 `005`).
 - **Library summaries (C4)**, on `main`: `Weak` and the small `Rc` functions, and `Box<T>`,
-  `Option<Box<T>>` and the drop of structures of boxes for every payload `T`, done. Next, in order:
-  the node glue of payloads with a `Vec` field (AV0073, SB0002, SB0038; needs the generic `Vec` drop)
-  and the drop glue of enum nodes (SB0006, SB0026); `Vec<T>` generic
-  with `extend_with`, `resize` (push, growth, `with_capacity`, `vec![..]`, `to_vec`, `clone` are done).
+  `Option<Box<T>>` and the drop of structures of boxes for every payload `T`, done; the drop of nodes with a `Vec`
+  field, of `Vec`s of owned elements and of enums (AV0073, SB0002, SB0038, SB0006, SB0026; `Library/DropOwned.lean`),
+  done. Next: `Vec<T>` generic
+  with `insert`, `remove`, `resize` (push, growth, `with_capacity`, `vec![..]`, `vec![x; n]`, `to_vec`, `clone` are done).
   The drop of any structure of `Rc<RefCell<T>>` nodes (chains with or without `Weak` back links, trees,
   shared nodes, cycles) and `mem::drop` of an `Rc` are done (`Library/DropRc.lean`, `RcDrop.lean`,
   `RcDropChain.lean`; `docs/DECISIONS.md`, 2026-12-20). HS0070 end to end: `vg-tests/HS0070/Proof.lean`
   (`Impl.Correct` from the summaries, 68 min under `MEM=18G`).
   Unfinished proofs kept on a branch: `vec-leftovers` (`VecToVec.lean`, with `sorry`); notes in
   `build/retired/vec/`.
-- **Then** A5 items 4-7 (discuss with Javier first), A6, A7, A8, delivery to VerificationGym.
+- **Suites (A6):** all re-exported with `minimize` patches 01-24; `interp` disagrees with `minirun` nowhere
+  ("Pass rates" below, `docs/COVERAGE.md`). What A5 items 4-7 and spec gap S1 would add: the table in
+  `docs/PLAN-VG-SUPPORT.md`, A5.
+- **Then** A5 items 4-7 (discuss with Javier first), the rest of A6 (full rebuild), A7, A8, delivery to VerificationGym.
 
 How to work here, beyond `CLAUDE.md`:
 - `build/` is git-ignored: status files and probes there exist on this machine only.
 - What is stale: `python3 -I scripts/parallel_build.py --dry-run`; build it with the same command
   without `--dry-run`. A change in `src/MiniRustLean/Proof/` or `Frontend/` makes most of `Library/`
   stale (about 2.5 h): collect such changes under "Next proof-layer batch" below and make them together.
+- `scripts/rebuild_impact.py` says what a change makes stale and what rebuilding it costs. A branch that only adds modules
+  is merged after building those alone. A change of an existing module that makes more than an hour of builds stale waits
+  for the batch, which gets one rebuild and one recheck of the program proofs, before the end of the plan. A program proof
+  is rechecked only when a module it imports changed.
 - A proof is developed in a copy (a probe) under `build/`, checked with
   `MEM=10G SECS=3600 scripts/capped.sh lake env lean <file>`, finished parts as `sorry`; `src/` on
   `main` never holds a `sorry`.
@@ -69,6 +76,14 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     with `DropsSliceTo`, `Proof/DropSlice.lean`; elements without drop glue: `DropSliceNop.lean`)
     through `RawVecInner::{current_memory, deallocate}` (`CurrentMemory.lean`, `RawVecDealloc.lean`,
     `GlobalDeallocAl.lean`);
+  - the drop of an owned value from the entry lemma's predicate of its type (`DropsV`, `Library/DropOwned.lean`; how to use
+    it: the header there and the five proofs in `vg-tests/Drop/`): structs and tuples with 1 to 3 fields that need a drop
+    (`DropsV.struct`, on `dropFields1`/`2`/`3`), `Box` and `Option<Box>`, `Vec` (`DropsV.vec`) with the loop of
+    `drop_in_place::<[T]>` for elements that have a drop (`dropSlice`, `DropSliceGlue.lean`), and enums (`DropsV.variant`,
+    `DropEnum.lean`; the glue bodies in `BundlesEnum.lean`, from `Library/rust/enum.rs`: a variant with at most one, two,
+    or three fields that need a drop, enums of two or three variants, 8-byte aligned, the tag at any offset, read by a
+    discriminator of one level). Not covered: more than three fields that need a drop (AV0058), enums that drop other
+    combinations of fields, the drop of arrays (VE0052);
   - the allocation and growth path for any element layout: `Global::allocate` and `allocate_zeroed`
     (`AllocAl.lean`, `AllocZeroedAl.lean`; `alloc_zeroed` with its zeroing loop, `AllocZeroed.lean`),
     `layout_array` (`LayoutArray.lean`, `UncheckedLayout.lean`), `__rust_realloc` (`Realloc.lean`)
@@ -79,8 +94,44 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     `FinishGrow.lean`), `Vec::with_capacity` (`VecWithCapacity.lean`), `vec![a, ..]`
     (`box_assume_init_into_vec_unsafe`, `VecFromBox.lean`), `ptr::copy_nonoverlapping::<T>` and
     `copy_to_nonoverlapping` (`CopyShim.lean`, `VecCopyTo.lean`), and for `T: Copy` `<[T]>::to_vec` and
-    `Vec::clone` (`VecToVec.lean`; `n > 0`, and `ConvertVec::to_vec` of an empty slice). Not yet in this
-    form: `reserve`, `extend_with` (`vec![x; n]`), `resize`, the empty-slice wrappers of `to_vec`/`clone`;
+    `Vec::clone` (`VecToVec.lean` for `n > 0`, `VecToVecZero.lean` for the empty slice, `VecToVec1.lean` for elements of
+    alignment 1), and
+    `with_capacity_zeroed_in` (`VecZeroed.lean`, the buffer of `vec![0; n]`); `reserve` with spare capacity
+    (`VecReserve.lean`) and with growth (`VecReserveGrow.lean`); a `Vec` indexed by `lo..hi`, `..hi`, `lo..`, by `&` and
+    `&mut`, in bounds (`VecIndexRange.lean`, `VecIndexRangeTo.lean`, `VecIndexRangeFrom.lean`); `ptr::copy` within one allocation
+    (`PtrCopyMem.lean`). `vec![x; n]` (`VecFromElem.lean`, with `extend_with` in
+    `VecExtendLoop.lean` and `VecExtendWith.lean`), whose arguments `clone` and `is_zero` are proved for the integer types,
+    `bool`, `char` and `Option<usize>` (`ScalarFns.lean`). `extend_with` with growth (`VecExtendGrow.lean`), `truncate` and `resize` of
+    elements that own nothing (`VecTruncate.lean`, `VecResize.lean`), `copy_from_slice` (`CopyFromSlice.lean`), `insert` with spare capacity
+    (`VecInsert.lean`) and with growth (`VecInsertGrow.lean`), `remove` in bounds (`VecTryRemove.lean`, `VecRemove.lean`) and `pop` (`VecPop.lean`), for any layout of `Option<T>`, a tag or a niche at offset 0.
+    `insert` and `remove` have further bundles for elements of alignment 1 (`…1.lean`, as `ptr::copy`: `PtrCopyMem1.lean`) and for
+    elements that own memory (`…D.lean`); `push` and `vec![a, ..]` of elements that own memory are `VecPushD.lean` and
+    `VecFromBoxD.lean`. The clone of a `Vec` whose elements own memory is not covered;
+  - slices and iterators (bundles in `BundlesSlice.lean`): `<[T]>::{len, is_empty, iter}` and `into_iter` of
+    `&[T]` (`Slices.lean`), `slice::Iter::next` (`SliceIterNext.lean`), for every element type and any part of an
+    allocation (`SliceRef`, `Proof/SliceRef.lean`); `&s[lo..hi]`, `&s[..hi]`, `&s[lo..]` and their `&mut` forms on a
+    slice, in bounds (`SliceIndexRange.lean`, `SliceIndexRangeTo.lean`, `SliceIndexRangeFrom.lean`); `swap` (`SliceSwap.lean`);
+    `get(i)` in and out of bounds (`SliceGet.lean`); `into_iter` of `Range` (`usize`/`u64`, `i64`, `i32`), `RangeInclusive`
+    and `slice::Iter`, and `RangeInclusive::new` (`RangeIntoIter.lean`); `Range::next` for `i64`, `u64`, `i32`
+    (`RangeNextInt.lean`) and `RangeInclusive::next` for `usize`, `u64` (`RangeInclusiveNext.lean`);
+  - iterator adaptors (bundles in `BundlesIter.lean`, from `Library/rust/iter.rs`; the closure is a hypothesis per call, `ClosureTo`
+    in `Proof/ClosureCall.lean`, for an environment of any size anywhere in the caller's memory): `Iterator::map` and `Map::size_hint` (`MapAdaptor.lean`),
+    `Range::fold` (`RangeFold.lean`), `Map::for_each` into a new `Vec` (`MapForEach.lean`), `Vec::extend_trusted` and `collect::<Vec<U>>` for any iterator
+    of exact length (`ExtendTrusted.lean`, `MapCollect.lean`), and together `(s..e).map(f).collect::<Vec<U>>()` (`CollectRange.lean`: `collectRange_summary`,
+    `collectRange_zero_summary`). Closures that change the memory outside their environment are not covered;
+  - integers and `Option`s of them (bundles in `BundlesInt.lean`, from `Library/rust/int3.rs`; one summary per
+    instance, `usize` being `u64` in MiniRust): `max`, `min`, `cmp`, `==`, and `<`, `<=`, `==` through references, `clone`,
+    `default` (`IntCmp.lean`); `+`, `+=`, `%` with references, `div_euclid`, `div_ceil` (`IntArith.lean`); `u8` to `char`
+    and `u16`, `try_from` of `i64` to `u8` and `u64` to `u32` with the `unwrap` of their results (`IntConv.lean`);
+    `Option::unwrap`, `is_some`, `is_none` (`OptionInt.lean`), `==`, `!=` (`OptionIntEq.lean`); `u64::pow` and `i64::pow` for
+    every exponent whose power is in range (`IntPow.lean`); `str::contains::<char>` for an ASCII character and a string of
+    fewer than 16 bytes (`StrContains.lean`, with `memchr_naive`); not covered, and needed for a full proof of
+    CL-0123 and CL-0160, whose specifications range over any `String`: a character above ASCII, which takes `encode_utf8` and
+    `<&str as Pattern>::is_contained_in` (the string searched is a literal of 10 or 5 bytes, so the bound of 16 is enough). `i64::{rem_euclid, abs, signum, unsigned_abs}`,
+    `u64::{checked_div, checked_rem, saturating_sub}` and `Option::<u64>::unwrap_or` are in `IntOps.lean`, `IntOps2.lean`;
+  - `mem::drop` of a value of any type aligned to 8 whose drop is known (`MemDrop.lean`); `?` on an `Option<Box<T>>` (`Try::branch`,
+    `FromResidual::from_residual`) and `Option<&Box<T>>::is_some_and` with a closure that captures nothing, whose call is a
+    hypothesis (`BoxTry.lean`);
   - `Option<Rc<RefCell<Node>>>`'s `take`, `is_some`, `is_none`, `as_ref` and `unwrap`s
     (`RcOption.lean`; bundles of `Library/rust/rc.rs` in `Library/BundlesRc.lean`).
   The summaries share the proof layer's call tactics (`minirust_call_side`), lookups
@@ -143,9 +194,6 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   (`Reaches.cycleEx`) takes its rounds at the loop frame's depth and `minirust_inv_depth Inv`
   (the invariant's machine is above the floor), a whole program's loop (`Ends.cycleEx`) its
   rounds at the program's floor `1`, since they may return below the loop's frame.
-- **Not done in C4:** `vec![x; n]` for `x ≠ 0` (its `Vec::extend_with` loop). VerificationGym
-  uses a non-zero element only with `usize`, `bool` and `Option` elements, other instantiations
-  than `lib.rs`'s `i64`; the loop is proved when a program needs it.
 - **No A/B benchmark until A6** (Javier, 2026-12-11). Full rebuilds only for fixes in the lower
   layers (Javier, 2026-12-12), otherwise only the library modules are built after each change.
   The last full rebuild (every library module and example, `check_trusted.sh` ok; 23 linter
@@ -244,6 +292,13 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   lemma. Check from the adapter's folder of `~/GitHub/c6/verification-gym` with `MEM=18G SECS=8000 scripts/capped.sh
   lake env lean …/vg-tests/HS0070/Proof.lean`: 68 min.
 - **Next proof-layer batch (candidates):**
+  - `except_bind_ok`, `except_bind_error`, `except_map_ok`, `except_map_error` (`Proof/Unfold.lean`) not proved by `rfl`
+    (e.g. `(Eq.refl (f a)).trans rfl`): as `rfl` lemmas they send the kernel into a deep recursion in VE0045, whose proof uses a
+    local copy meanwhile. Check the `simp only [except_bind_ok]` of `Proof/Step.lean` and measure the cost;
+  - the size bound `< 2^62` of the allocation path, `AllocAl` to `VecResize`, widened to `<= 9223372036854775800` (AV0055
+    needs it; its proof is developed against the widened modules on Draco and lands with the batch);
+  - `is_zero` and `clone` of `vec![x; n]` take a reference to a constant of the program: `RefCallTo` (`Proof/RefCall.lean`)
+    states them for a local of the caller only (the address bounds of the globals are in `GlobalsAt`);
   - `refDrop_summary` and `refMutDrop_summary` replaced by the `Z` forms (in `RcRef.lean`);
   - `callFrame2` (`RcWeakCounts.lean`) next to `callFrame1` in `Proof/Drop.lean`;
   - the side-condition rule of `RcWeakClone.lean` (a caller's local allocated after a callee's junk,
@@ -780,7 +835,11 @@ _From `docs/COVERAGE.md` (regenerate with `python3 -I scripts/coverage_report.py
 | --- | --- | --- | --- | --- |
 | minirust | 141/141 | 141/141 | 141/141 (0 disagree, 0 unsupported, 0 import errors) | 141/141 |
 | minitest | 344/344 | 333/333 | 343/344 (0 disagree, 0 nondeterministic, 1 skipped) | 333/344 |
-| miri | 298/1032 (164 skipped) | 180/298 | 254/298 (0 disagree, 44 no-reference: int2ptr, `minirun` crashes) | 218/298 |
-| rustc-ui | 1021/3575 (602 skipped) | 946/1021 | 1012/1021 (1 "disagree": `long-while`, where `minirun` timed out after 1 h; 8 no-reference: int2ptr) | 951/1021 |
-| rustc-mir-opt | 183/268 (5 skipped) | 172/183 | 177/183 (0 disagree, 1 no-reference: int2ptr, 5 out-of-fuel) | 173/183 |
-| miri-test-libstd | 369/3368 (398 skipped) | 369/369 | 369/369 (0 disagree) | 369/369 |
+| miri | 573/1032 (164 skipped) | 390/573 | 504/573 (0 disagree, 67 no-reference: `minirun` crashes on int2ptr or times out, 2 nondeterministic) | 448/573 |
+| rustc-ui | 2379/3575 (602 skipped) | 2221/2379 | 2362/2379 (0 disagree, 14 no-reference, 3 out-of-fuel) | 2231/2379 |
+| rustc-mir-opt | 224/268 (5 skipped) | 212/224 | 218/224 (0 disagree, 1 no-reference, 5 non-terminating) | 213/224 |
+| miri-test-libstd | 2556/3368 (398 skipped) | 2391/2556 | 2508/2556 (0 disagree, 45 no-reference: `minirun` times out, 3 out-of-fuel or timeout) | 2435/2556 |
+
+Exports with `minimize` patches 01-24. 170 translated tests end in the UB of spec gap S1 in `minirun` and
+`interp` alike (`docs/UPSTREAM-BUGS.md`). The `json/` of the last four suites is not in git
+(`tests/README.md`).

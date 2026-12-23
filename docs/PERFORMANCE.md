@@ -513,6 +513,9 @@ full rebuild.
 | `Proof/TypedAppend.lean` (`TypedAt.append`, `TypedBeside`, `vecFree_append`) | general proof enabler: a value's bytes stay valid in a callee's larger memory and in a memory where only a `Vec` changed |
 | `Proof/VecLayout.lean`, `Proof/DropSlice.lean`, `Proof/VecGrowth.lean` | neither: definitions the statements use (`vecHdr`, `VecBuf`, `DropsSliceTo`, `growCap`) |
 | `Proof/CallHeapSplit.lean` (`CallJunk.split`, `minirust_split_new`, `minirust_store`, `minirust_junk_split`) | general proof enabler: a caller reads and writes a callee's new heap allocation (a grown buffer) as one of its own allocations, between the callee's dead ones |
+| `Proof/RefCall.lean` (`RefCallTo`, `minirust_steps_to_top [refFn]`), `Proof/CallMem.lean` (`CallPost`, `CallMem`, `DeadExcept`) | general proof enabler: a call of a function that depends on `T`, stated by its effect; the memory at the exit of a long callee as a relation |
+| `Proof/IntVar.lean` (`minirust_int_var`) | general proof enabler: an integer the caller knows in one form and the callee computes in another |
+| `Proof/SliceRef.lean` | neither: a definition the statements use (a slice argument), with its lemmas |
 | `Library/VecToVec.lean`'s local `minirust_call_vec` (`minirust_call2` that unfolds `vecHdr`/`vecPtr` in a side condition) and the corollaries `vecAsMutPtr_local_summary`, `vecSetLen_local_summary`, `copyToNonoverlapping_fresh_summary` | general proof enabler: a callee reads a `Vec` held in a local allocation, or copies into a whole new buffer; the argument pattern `ptrBytes k a` unifies with the caller's pointer, `ptrBytes k (a + l.length)` does not |
 
 None changes the executor's default simp set: the two simp sets are scoped and opened only by the `Vec` modules.

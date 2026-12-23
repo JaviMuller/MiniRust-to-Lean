@@ -187,7 +187,7 @@ def suite_runner(suite: str, env: dict[str, str]):
 
         def one(c):
             dst = ls.WORK / c["suite"] / "tests"
-            name = "__minirust_" + __import__("re").sub(r"\W", "_", c["test_path"]) + ".rs"
+            name = ls.root_file(c)
             if not (dst / name).exists():
                 return {"error": "root file missing: re-run scripts/export_libstd_tests.py"}
             out = BUILD / "census-out" / "libstd" / c["id"]

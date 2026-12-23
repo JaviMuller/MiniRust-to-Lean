@@ -1,0 +1,151 @@
+0	main
+1	node
+2	core::slice::<impl [None1A]>::len
+3	w1
+4	w2
+5	w3
+6	w4
+7	core::slice::<impl [None1B]>::len
+8	core::slice::<impl [None1C]>::len
+9	core::slice::<impl [None2A]>::len
+10	core::slice::<impl [None2B]>::len
+11	core::slice::<impl [None2C]>::len
+12	core::slice::<impl [None1D]>::len
+13	core::slice::<impl [None2D]>::len
+14	core::slice::<impl [None23D]>::len
+15	core::slice::<impl [None23A]>::len
+16	core::slice::<impl [None23B]>::len
+17	core::slice::<impl [None23C]>::len
+18	core::slice::<impl [One1A]>::len
+19	core::slice::<impl [One1B]>::len
+20	core::slice::<impl [One1C]>::len
+21	std::ptr::drop_in_place::<[One1C; 2]> - shim(Some([One1C; 2]))
+22	std::ptr::drop_in_place::<[One1B; 1]> - shim(Some([One1B; 1]))
+23	std::ptr::drop_in_place::<[One1A; 2]> - shim(Some([One1A; 2]))
+24	std::ptr::drop_in_place::<[None23D; 2]> - shim(Some([None23D; 2]))
+25	std::ptr::drop_in_place::<[None23C; 3]> - shim(Some([None23C; 3]))
+26	std::ptr::drop_in_place::<[None23B; 2]> - shim(Some([None23B; 2]))
+27	std::ptr::drop_in_place::<[None23A; 3]> - shim(Some([None23A; 3]))
+28	std::ptr::drop_in_place::<[None2D; 2]> - shim(Some([None2D; 2]))
+29	std::ptr::drop_in_place::<[None2C; 2]> - shim(Some([None2C; 2]))
+30	std::ptr::drop_in_place::<[None2B; 1]> - shim(Some([None2B; 1]))
+31	std::ptr::drop_in_place::<[None2A; 2]> - shim(Some([None2A; 2]))
+32	std::ptr::drop_in_place::<[None1D; 2]> - shim(Some([None1D; 2]))
+33	std::ptr::drop_in_place::<[None1C; 2]> - shim(Some([None1C; 2]))
+34	std::ptr::drop_in_place::<[None1B; 1]> - shim(Some([None1B; 1]))
+35	std::ptr::drop_in_place::<[None1A; 2]> - shim(Some([None1A; 2]))
+36	std::ptr::drop_in_place::<One1C> - shim(Some(One1C))
+37	std::ptr::drop_in_place::<One1A> - shim(Some(One1A))
+38	std::ptr::drop_in_place::<W3> - shim(Some(W3))
+39	std::ptr::drop_in_place::<W2> - shim(Some(W2))
+40	std::ptr::drop_in_place::<None23D> - shim(Some(None23D))
+41	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<Node>>> - shim(Some(std::option::Option<std::boxed::Box<Node>>))
+42	std::ptr::drop_in_place::<None23C> - shim(Some(None23C))
+43	std::ptr::drop_in_place::<None23B> - shim(Some(None23B))
+44	std::ptr::drop_in_place::<None23A> - shim(Some(None23A))
+45	std::ptr::drop_in_place::<None2D> - shim(Some(None2D))
+46	std::ptr::drop_in_place::<None2C> - shim(Some(None2C))
+47	std::ptr::drop_in_place::<None2A> - shim(Some(None2A))
+48	std::ptr::drop_in_place::<None1D> - shim(Some(None1D))
+49	std::ptr::drop_in_place::<None1C> - shim(Some(None1C))
+50	std::ptr::drop_in_place::<None1A> - shim(Some(None1A))
+51	std::boxed::Box::<Node>::new
+52	std::ptr::metadata::<[None1A]>
+53	std::ptr::metadata::<[None1B]>
+54	std::ptr::metadata::<[None1C]>
+55	std::ptr::metadata::<[None2A]>
+56	std::ptr::metadata::<[None2B]>
+57	std::ptr::metadata::<[None2C]>
+58	std::ptr::metadata::<[None1D]>
+59	std::ptr::metadata::<[None2D]>
+60	std::ptr::metadata::<[None23D]>
+61	std::ptr::metadata::<[None23A]>
+62	std::ptr::metadata::<[None23B]>
+63	std::ptr::metadata::<[None23C]>
+64	std::ptr::metadata::<[One1A]>
+65	std::ptr::metadata::<[One1B]>
+66	std::ptr::metadata::<[One1C]>
+67	std::ptr::drop_in_place::<One1B> - shim(Some(One1B))
+68	std::ptr::drop_in_place::<None2B> - shim(Some(None2B))
+69	std::ptr::drop_in_place::<None1B> - shim(Some(None1B))
+70	std::ptr::drop_in_place::<W1> - shim(Some(W1))
+71	std::ptr::drop_in_place::<W4> - shim(Some(W4))
+72	std::ptr::drop_in_place::<std::boxed::Box<Node>> - shim(Some(std::boxed::Box<Node>))
+73	std::boxed::box_new_uninit
+74	std::ptr::drop_in_place::<Node> - shim(Some(Node))
+75	<std::boxed::Box<Node> as std::ops::Drop>::drop
+76	<std::alloc::Global as std::alloc::Allocator>::allocate
+77	std::alloc::handle_alloc_error
+78	std::ptr::NonNull::<[u8]>::as_mut_ptr
+79	std::ptr::Unique::<Node>::as_ptr
+80	std::alloc::Layout::for_value_raw::<Node>
+81	std::alloc::Layout::size
+82	std::ptr::Unique::<Node>::cast::<u8>
+83	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+84	<std::alloc::Global as std::alloc::Allocator>::deallocate
+85	std::alloc::Global::alloc_impl
+86	std::alloc::handle_alloc_error::rt_error
+87	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+88	std::ptr::NonNull::<u8>::as_ptr
+89	std::ptr::NonNull::<Node>::as_ptr
+90	std::mem::size_of_val_raw::<Node>
+91	std::mem::Alignment::of_val_raw::<Node>
+92	std::alloc::Layout::from_size_alignment_unchecked
+93	std::ptr::NonNull::<Node>::cast::<u8>
+94	std::ptr::Unique::<u8>::as_non_null_ptr
+95	std::alloc::Global::deallocate_impl
+96	std::alloc::Global::alloc_impl_runtime
+97	std::alloc::Layout::align
+98	std::ptr::NonNull::<[u8]>::cast::<u8>
+99	std::mem::align_of_val_raw::<Node>
+100	std::mem::Alignment::new_unchecked
+101	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+102	std::alloc::Global::deallocate_impl_runtime
+103	std::alloc::Layout::dangling_ptr
+104	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+105	std::alloc::alloc_zeroed
+106	std::alloc::alloc
+107	std::ptr::NonNull::<u8>::new
+108	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+109	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+110	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+111	std::mem::Alignment::as_usize
+112	std::ptr::NonNull::<[u8]>::as_ptr
+113	core::ub_checks::check_language_ub
+114	std::mem::Alignment::new_unchecked::precondition_check
+115	std::alloc::Layout::is_size_alignment_valid
+116	std::fmt::Arguments::<'_>::from_str
+117	alloc::alloc::dealloc_nonnull
+118	std::mem::Alignment::as_nonzero_usize
+119	std::ptr::NonNull::<u8>::without_provenance
+120	std::ptr::slice_from_raw_parts_mut::<u8>
+121	std::ptr::NonNull::<[u8]>::new_unchecked
+122	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+123	std::alloc::Layout::alignment
+124	alloc::alloc::__rust_alloc_zeroed
+125	alloc::alloc::__rust_alloc
+126	std::ptr::mut_ptr::<impl *mut u8>::is_null
+127	std::ptr::NonNull::<u8>::new_unchecked
+128	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+129	std::num::NonZero::<usize>::get
+130	core::ub_checks::check_language_ub::runtime
+131	core::num::<impl usize>::is_power_of_two
+132	std::alloc::Layout::max_size_for_alignment
+133	core::str::<impl str>::as_ptr
+134	core::str::<impl str>::len
+135	alloc::alloc::__rust_dealloc
+136	std::ptr::from_raw_parts_mut::<[u8], u8>
+137	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+138	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+139	std::ptr::const_ptr::<impl *const u8>::is_null
+140	core::num::<impl usize>::count_ones
+141	core::str::<impl str>::as_bytes
+142	core::slice::<impl [u8]>::len
+143	std::ptr::mut_ptr::<impl *mut ()>::is_null
+144	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+145	std::ptr::metadata::<[u8]>
+146	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+147	std::ptr::const_ptr::<impl *const ()>::is_null
+148	std::ptr::const_ptr::<impl *const u8>::addr
+149	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+150	start

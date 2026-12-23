@@ -25,11 +25,13 @@ namespace Entry
 open Init (AddrFit startFrame globalAlloc globalBytes)
 
 /-- Every global of `prog` is at its pointer in `gp`, holding its bytes, in the allocations
-`pre`: what `Machine.init` leaves (`InitAt`), for any allocations that extend its own. -/
+`pre`, at a valid address for its size and alignment: what `Machine.init` leaves (`InitAt`), for
+any allocations that extend its own. -/
 def GlobalsAt (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (pre : List Allocation) : Prop :=
   ∀ x ∈ prog.globals, ∃ (a : Int) (k : Nat), List.lookup x.1 gp = some ⟨a, some (⟨k⟩, ())⟩ ∧
-    pre[k]? = some (globalAlloc a x.2.align (globalBytes gp x.2).toArray)
+    pre[k]? = some (globalAlloc a x.2.align (globalBytes gp x.2).toArray) ∧
+    Init.AddrFit x.2.bytes.length x.2.align a
 
 /-- The machine right after `Entry.begin`'s call of the entry function `fe` (`beginResult`), for
 a caller with allocations `pre` and frame `cf` above `callers`: the image's cells at `addrs`
@@ -500,8 +502,8 @@ theorem GlobalsAt.append {prog : Program} {gp : Map GlobalName (ThinPointer Basi
     {pre : List Allocation} (h : GlobalsAt prog gp pre) (more : List Allocation) :
     GlobalsAt prog gp (pre ++ more) := by
   intro x hx
-  obtain ⟨a, k, h1, h2⟩ := h x hx
-  exact ⟨a, k, h1, by rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp h2).1]; exact h2⟩
+  obtain ⟨a, k, h1, h2, h3⟩ := h x hx
+  exact ⟨a, k, h1, by rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp h2).1]; exact h2, h3⟩
 
 /-- **The call form gives the entry form**: an `ArgsSummary` is the `EntrySummary` of the image
 of the arguments (`argsImage`), the caller's allocations followed by the return place being the

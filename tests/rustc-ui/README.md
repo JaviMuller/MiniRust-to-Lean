@@ -6,8 +6,9 @@
   hold `//@ aux-build` crates. rustc's shared `tests/auxiliary` (minicore) is not vendored; only
   cross-target `//@ add-minicore` tests use it, and none of them runs.
 - **Export:** `python3 -I scripts/export_rustc_ui_tests.py [--jobs 6] [--resume] [--filter X]`
-  (about half an hour; `--list-only` prints the selection and skip reasons, `--reference-only`
-  re-runs `minirun`). Writes `manifest.json` (schema: `../README.md`) and `json/` (committed).
+  (hours; `--list-only` prints the selection and skip reasons, `--reference-only` re-runs
+  `minirun`). Writes `manifest.json` (schema: `../README.md`) and `json/` (5 GB, not in git: see
+  "Programs that are not in git" in `../README.md`).
 
 ## Adaptation (Javier: remove implementation-specific details)
 
@@ -35,24 +36,30 @@ skipped (`docs/DECISIONS.md`, 2026-12-02):
   earlier one). Aux crates are built twice: as rlibs with rustc for the native binary, and with
   `minimize` as rustc (`MINIMIZE_BE_RUSTC=1`, which encodes their MIR) for the translation.
 
-## Status (2026-12-02)
+## Status
 
-4177 cases (run-pass 3865, run-fail 192, run-crash 114, run-fail-or-crash 6), 602 skipped, **1021 of 3575
-translated** (28.6%). The largest `minimize` gaps (`translation_cause`, ranked in
-`docs/COVERAGE.md`): `cttz_nonzero` (reached from `core::fmt`, so `println!`/`assert_eq!`),
-Miri's `miri_promise_symbolic_alignment`, constants (`constant.rs: unsupported!`),
-`compare_bytes`, `__rust_dealloc`/`__rust_alloc` (so `Box`/`Vec`), `is_val_statically_known`,
-coroutines, floats.
+4177 cases (run-pass 3865, run-fail 192, run-crash 114, run-fail-or-crash 6), 602 skipped, **2379 of 3575
+translated** (66.5%). The largest `minimize` gaps (`translation_cause`, ranked in
+`docs/COVERAGE.md`; the features behind them in `docs/FEATURES.md`): constants (`constant.rs:
+unsupported!`), `caller_location`, coroutines, floats, threads from `std` (`pthread_*`), contract
+checks, unwinding (`terminate(abi)`), std's atomics.
 
-`minirun` = native binary on 946/1021. Mismatches (`mismatch_class`): 52 tests whose program has
-UB that rustc's run-time checks turn into a panic (`precondition-checks/`, `mir/alignment/`,
-`mir/null/`, `mir/enum/*_break`: MiniRust reports the UB itself); 8 `minirun` crashes (int2ptr);
-5 `main` returning a value (Termination trait, unsupported by `minimize`); 5 ill-formed
-programs (`minimize` bugs); 2 + 2 real differences; 1 `minirun` timeout
-(`for-loop-while/long-while`, a 10⁶-iteration loop: over an hour in `minirun`, 30 s in
-`interp`).
+`minirun` = native binary on 2221/2379. Mismatches (`mismatch_class`):
 
-**`interp` = `minirun` on 1012/1021**, 0 real disagreements (the one listed is `long-while`'s
-missing reference: `minirun` gives up after an hour), 8 `no-reference` (int2ptr, ported
-2026-12-04; `minirun` crashes on it): `interp` = native binary on 4, the other 4 are rustc
-precondition checks that MiniRust reports as UB (as their `.null` siblings).
+| Class | Cases |
+| --- | --- |
+| UB that rustc's run-time checks turn into a panic (`precondition-checks/`, `mir/alignment/`, `mir/null/`, `mir/enum/*_break`): MiniRust reports the UB itself | 77 |
+| MiniRust reports UB the native binary does not show: 47 of them spec gap S1 (formatting a value, `docs/UPSTREAM-BUGS.md`) | 49 |
+| `minirun` crashes on int2ptr (`predict` is not implemented) | 10 |
+| a different result: all but one (`statics/const_generics.opt`) are tests of run-time checks that flags switch on or off (`*-overflow-ndebug`, `precondition-checks/`), and the translated program has other checks than the native one | 9 |
+| `minirun` times out (300 s) | 7 |
+| program not well-formed (`minimize` bugs, spec gap S2) | 4 |
+| `main` returning a value (Termination trait, unsupported by `minimize`) | 2 |
+
+**`interp` = `minirun` on 2362/2379**, 0 disagree, 14 `no-reference` (`minirun` crashes or times
+out; `interp` = native binary on 10, the other 4 are rustc precondition checks that MiniRust
+reports as UB, as their `.null` siblings), 3 `out-of-fuel` (`minirun` times out on them too):
+`iterators/iter-count-overflow-ndebug` and `iter-position-overflow-ndebug` loop `usize::MAX` times
+(the native compiler removes the loop), `generics/issue-94923` runs 256,000 iterations. The
+slowest tests need `--timeout 600` on a busy machine (`for-loop-while/long-while`: 10⁶
+iterations, 30 to 80 s).

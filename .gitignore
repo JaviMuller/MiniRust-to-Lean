@@ -6,6 +6,12 @@
 # Local build outputs (minimize/minirun builds, sysroots, scratch outputs)
 /build/
 
+# Exported programs of the suites over 50 MB (tests/README.md, "Programs that are not in git")
+/tests/miri/json/
+/tests/rustc-ui/json/
+/tests/rustc-mir-opt/json/
+/tests/miri-test-libstd/json/
+
 # Python
 __pycache__/
 *.pyc

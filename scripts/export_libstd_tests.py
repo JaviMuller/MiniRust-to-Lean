@@ -199,11 +199,17 @@ fn main() {{ __MinirustTestResult::__minirust_check(crate::{path}()); }}
 """
 
 
-def collect(lister: list[str], env: dict[str, str], flt: str | None) -> tuple[list[dict], dict[str, str]]:
-    """Every test and the crate root (source text) of each. Modules without tests are helpers
-    (e.g. alloctests' `testing`) and stay in every crate root. Listing is cheap: every module
-    is listed, the filter applies per test."""
-    cases, roots = [], {}
+def root_file(c: dict) -> str:
+    """The name of a test's crate root in the adapted copy's `tests/`."""
+    return "__minirust_" + re.sub(r"\W", "_", c["test_path"]) + ".rs"
+
+
+def collect(lister: list[str], env: dict[str, str], flt: str | None) -> list[dict]:
+    """Every test. Modules without tests are helpers (e.g. alloctests' `testing`) and stay in
+    every crate root. Listing is cheap: every module is listed, the filter applies per test. The
+    crate root of every test is written into the copy, the ones the filter leaves out included:
+    `prepare` made a new copy, and the census (`feature_filter.py`) reads all of them."""
+    cases = []
     for crate in CRATES:
         dst, root, decls = prepare(crate)
         first = {m: list_tests(dst, crate_root(root, decls, [], m), m, lister, env) for m in decls}
@@ -222,9 +228,11 @@ def collect(lister: list[str], env: dict[str, str], flt: str | None) -> tuple[li
                 continue
             for t in tests:
                 tid = f"{crate}/" + t["path"].replace("::", "/")
+                if not (t["ignore"] or t["bench"]):
+                    (dst / root_file({"test_path": t["path"]})).write_text(
+                        src + MAIN.format(path=t["path"]))
                 if flt and flt not in tid:
                     continue
-                roots[tid] = src
                 c = {"id": tid, "suite": crate, "source": source, "test_path": t["path"],
                      "should_panic": t["should_panic"], "rustc_flags": BASE_FLAGS,
                      "machine_flags": [], "adapted": True, "reason": ADAPTATION,
@@ -237,22 +245,20 @@ def collect(lister: list[str], env: dict[str, str], flt: str | None) -> tuple[li
                     c["skipped"] = True
                     c["reason"] = BENCH_REASON
                 cases.append(c)
-    return cases, roots
+    return cases
 
 
-def export_one(c: dict, roots: dict[str, str], dep_flags: list[str], minimize: Path,
-               env: dict[str, str], timeout: float, memory_gib: float) -> dict:
+def export_one(c: dict, dep_flags: list[str], minimize: Path, env: dict[str, str],
+               timeout: float, memory_gib: float) -> dict:
     if c.get("skipped"):
         c["translation"] = "skipped"
         c["json"] = None
         return c
     dst = WORK / c["suite"] / "tests"
-    name = "__minirust_" + re.sub(r"\W", "_", c["test_path"]) + ".rs"
-    (dst / name).write_text(roots[c["id"]] + MAIN.format(path=c["test_path"]))
     tmp = BUILD / "minimize-out" / "libstd" / c["id"]
     tmp.mkdir(parents=True, exist_ok=True)
     cmd = [str(minimize), "--minimize-dump=json", *BASE_FLAGS, *dep_flags, "--out-dir", str(tmp),
-           name]
+           root_file(c)]
     return xl.translate(c, cmd, dst, env, OUT / "json" / (c["id"] + ".json"), OUT,
                         timeout, memory_gib)
 
@@ -337,17 +343,18 @@ def main() -> None:
         xl.summary(manifest["tests"], "libtest")
         return
 
+    xl.check_memory(args.jobs, args.minimize_memory)
     if not args.resume and not args.filter and (OUT / "json").exists():
         shutil.rmtree(OUT / "json")
     dep_flags = build_deps(minimize, env)
-    cases, roots = collect([str(minimize), *BASE_FLAGS, *dep_flags], env, args.filter)
+    cases = collect([str(minimize), *BASE_FLAGS, *dep_flags], env, args.filter)
     ckpt = xl.Checkpoint(BUILD / "libstd-export-checkpoint.jsonl", OUT, args.resume,
                          ("source", "test_path", "rustc_flags", "skipped"),
                          keep=bool(args.filter) and not args.resume)
     print(f"exporting {len(cases)} cases ({sum(1 for c in cases if c.get('skipped'))} skipped)",
           file=sys.stderr)
     entries = xl.run_parallel(cases, args.jobs, lambda c: export_one(
-        c, roots, dep_flags, minimize, env, args.minimize_timeout, args.minimize_memory), ckpt)
+        c, dep_flags, minimize, env, args.minimize_timeout, args.minimize_memory), ckpt)
     xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout, args.reference_runs,
                       compare, mismatch_class)
     write_manifest(entries, args, args.jobs)

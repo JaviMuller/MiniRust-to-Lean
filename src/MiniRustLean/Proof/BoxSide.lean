@@ -30,6 +30,17 @@ macro_rules
       | (apply BoxTarget.of_lookup
          · minirust_call_side
          · assumption
-         · rfl))
+         · first | rfl | assumption))
+
+/-- `minirust_call`'s discharger for the lookup of an allocation that an earlier call changed, in the caller's memory with those
+changes: `(pre.set i X).set j Y ++ L` at `i`, `j` or another allocation of `pre`. -/
+macro_rules
+  | `(tactic| minirust_call_side_ext) => `(tactic| (
+      rw [List.getElem?_append_left (by (try simp only [List.length_set]); assumption)]
+      repeat rw [List.getElem?_set_ne (by first | assumption | exact Ne.symm (by assumption))]
+      first
+        | assumption
+        | (rw [List.getElem?_set_self (by (try simp only [List.length_set]); assumption)]; done)
+        | (rw [List.getElem?_set_self (by (try simp only [List.length_set]); assumption)]; rfl)))
 
 end MiniRust
