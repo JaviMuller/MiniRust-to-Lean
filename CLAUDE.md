@@ -118,6 +118,7 @@ python3 -I scripts/parallel_build.py [--dry-run]   # full rebuild: stale modules
                                   # machine's memory (budget = RAM - 4 GB, or MINIRUST_BUILD_BUDGET_GB),
                                   # longest chain first; time + peak memory per module recorded in
                                   # docs/perf/build-costs.json; echo N > build/rebuild/budget-gb lowers it live
+python3 -I scripts/rebuild_impact.py [--modules M..]   # what a change makes stale (modules, build hours), and whether the test suites are needed
 python3 -I scripts/take_build.py SRC_TREE    # after a merge: copy the build of every module with identical source from another built worktree
 lake exe minirust-lean test tests/minirust/manifest.json [--jobs N --timeout S]  # run a suite, compare with minirun
 python3 -I scripts/feature_filter.py [--suite S] [--build]     # census every test (tools/mir-census), write docs/FEATURES.md
@@ -224,8 +225,10 @@ reason in `docs/DECISIONS.md`. Whatever you choose, the pipeline must provide:
    but `minimize` rejects, or the reverse, is a problem in one of the two tools: investigate it
    and fix the catalog, the census, or log the `minimize` bug.
 
-Keep running the runner after every change, on every suite, and treat a drop in agreement as a
-regression.
+Run the runner on every suite after every change of the interpreter, its runner, a suite or the build
+setup, and treat a drop in agreement as a regression. Changes of the proof layer or `Library/` cannot
+change a result, so they need no suite run (Javier, 2026-12-23): `scripts/rebuild_impact.py` says
+whether the suites are needed.
 
 Further rules for the suites:
 
@@ -246,7 +249,7 @@ Further rules for the suites:
   "Definition of done".
 - Keep `docs/PROGRESS.md` current: the step you're on, pass rates, what's next, blockers. Update
   it at the end of every work session, so a fresh session can resume from it plus this file.
-- Once the harness exists (step 3), measure every change by its pass rate on `tests/minirust`.
+- Once the harness exists (step 3), measure every change of the interpreter by its pass rate on `tests/minirust`.
   A regression is a bug.
 - When the brief marks something **Recommended** and you deviate, write the reason in
   `docs/DECISIONS.md`. For questions the brief does not cover, ask Javier. If you can't ask, take

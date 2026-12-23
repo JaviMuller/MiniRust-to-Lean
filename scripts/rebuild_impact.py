@@ -4,11 +4,13 @@
   python3 -I scripts/rebuild_impact.py [--base REV]          # the .lean files of src/ that differ from REV (default: main), uncommitted ones included
   python3 -I scripts/rebuild_impact.py --modules M1 [M2 ...]  # as if these modules changed, e.g. MiniRustLean.Proof.Unfold
 
-Times come from docs/perf/build-costs.json (serial; a module without a measurement is listed as unmeasured). Builds nothing."""
+Also says whether the test suites have to run: they run the interpreter only (src/Harness/Main.lean and what it imports), so a change that does
+not reach it cannot change a result. Times come from docs/perf/build-costs.json (serial; a module without a measurement is listed as unmeasured). Builds nothing."""
 import argparse, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
+RUNNER = "Harness.Main"
 IMPORT = re.compile(r"^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([\w.]+)", re.M)
 
 
@@ -60,6 +62,11 @@ def main() -> int:
                 seen.add(x)
                 todo += users.get(x, ())
         print(f"  {m}: {len(seen - new)} modules, {sum(secs.get(x, 0) for x in seen - new) / 3600:.1f} h")
+    other = [] if a.modules else [f for f in git("diff", "--name-only", base, "--", "lakefile.toml", "lake-manifest.json", "lean-toolchain", "tests")]
+    if RUNNER in stale or other:
+        print("test suites: RUN them,", "the interpreter or its runner changed" if RUNNER in stale else f"changed: {other[:5]}")
+    else:
+        print("test suites: not needed, nothing the interpreter or its runner consists of changed")
     rest = sorted(m for m in stale - new if m not in costs)
     if rest:
         print("unmeasured:", " ".join(rest))

@@ -45,8 +45,10 @@ How to work here, beyond `CLAUDE.md`:
 - A proof is developed in a copy (a probe) under `build/`, checked with
   `MEM=10G SECS=3600 scripts/capped.sh lake env lean <file>`, finished parts as `sorry`; `src/` on
   `main` never holds a `sorry`.
-- Before calling a step done: `lake build`, `scripts/check_trusted.sh` (over 10 min),
-  `scripts/check_constructs.sh`, `tests/minirust` (141/141 agree).
+- Before calling a step done: `lake build`, `scripts/check_trusted.sh` (over 10 min) and
+  `scripts/check_constructs.sh`. The test suites (`tests/minirust` 141/141 agree, and the others) run only when the
+  interpreter, its runner or a suite changed: they do not reach the proof layer or `Library/`, and
+  `scripts/rebuild_impact.py` says whether they are needed.
 
 ## Current state
 
@@ -111,14 +113,16 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     `&[T]` (`Slices.lean`), `slice::Iter::next` (`SliceIterNext.lean`), for every element type and any part of an
     allocation (`SliceRef`, `Proof/SliceRef.lean`); `&s[lo..hi]`, `&s[..hi]`, `&s[lo..]` and their `&mut` forms on a
     slice, in bounds (`SliceIndexRange.lean`, `SliceIndexRangeTo.lean`, `SliceIndexRangeFrom.lean`); `swap` (`SliceSwap.lean`);
-    `get(i)` in and out of bounds (`SliceGet.lean`); `into_iter` of `Range` (`usize`/`u64`, `i64`, `i32`), `RangeInclusive`
+    `get(i)` in and out of bounds (`SliceGet.lean`); `split_at_mut` (`SliceSplitAtMut.lean`) and `reverse`
+    (`SliceReverse.lean`, its loop in `SliceRevSwap.lean`, `mem::swap` within one allocation in `MemSwapIn.lean`); `into_iter` of `Range` (`usize`/`u64`, `i64`, `i32`), `RangeInclusive`
     and `slice::Iter`, and `RangeInclusive::new` (`RangeIntoIter.lean`); `Range::next` for `i64`, `u64`, `i32`
     (`RangeNextInt.lean`) and `RangeInclusive::next` for `usize`, `u64` (`RangeInclusiveNext.lean`);
   - iterator adaptors (bundles in `BundlesIter.lean`, from `Library/rust/iter.rs`; the closure is a hypothesis per call, `ClosureTo`
     in `Proof/ClosureCall.lean`, for an environment of any size anywhere in the caller's memory): `Iterator::map` and `Map::size_hint` (`MapAdaptor.lean`),
     `Range::fold` (`RangeFold.lean`), `Map::for_each` into a new `Vec` (`MapForEach.lean`), `Vec::extend_trusted` and `collect::<Vec<U>>` for any iterator
     of exact length (`ExtendTrusted.lean`, `MapCollect.lean`), and together `(s..e).map(f).collect::<Vec<U>>()` (`CollectRange.lean`: `collectRange_summary`,
-    `collectRange_zero_summary`). Closures that change the memory outside their environment are not covered;
+    `collectRange_zero_summary`), and `s.iter().map(f).collect::<Vec<U>>()` (`CollectSlice.lean`: `collectSlice_summary`, `collectSlice_zero_summary`;
+    `slice::Iter::fold` in `SliceFold.lean`, `size_hint` in `SliceSizeHint.lean`). Closures that change the memory outside their environment are not covered;
   - integers and `Option`s of them (bundles in `BundlesInt.lean`, from `Library/rust/int3.rs`; one summary per
     instance, `usize` being `u64` in MiniRust): `max`, `min`, `cmp`, `==`, and `<`, `<=`, `==` through references, `clone`,
     `default` (`IntCmp.lean`); `+`, `+=`, `%` with references, `div_euclid`, `div_ceil` (`IntArith.lean`); `u8` to `char`

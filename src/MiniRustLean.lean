@@ -180,6 +180,14 @@ import MiniRustLean.Library.IntPow
 import MiniRustLean.Library.BoxTry
 import MiniRustLean.Library.StrContains
 import MiniRustLean.Library.SliceGet
+import MiniRustLean.Library.SliceSplitAtMutBundle
+import MiniRustLean.Library.SliceSplitAtMutZero
+import MiniRustLean.Library.SliceSplitAtMut
+import MiniRustLean.Library.MemSwapIn
+import MiniRustLean.Library.SliceRevSwapLoop
+import MiniRustLean.Library.SliceRevSwap
+import MiniRustLean.Library.SliceReverseParts
+import MiniRustLean.Library.SliceReverse
 import MiniRustLean.Library.MemSwap
 import MiniRustLean.Library.BundlesIter
 import MiniRustLean.Library.MapFoldCall
@@ -189,3 +197,7 @@ import MiniRustLean.Library.MapForEach
 import MiniRustLean.Library.ExtendTrusted
 import MiniRustLean.Library.MapCollect
 import MiniRustLean.Library.CollectRange
+import MiniRustLean.Library.SliceFoldLoop
+import MiniRustLean.Library.SliceFold
+import MiniRustLean.Library.SliceSizeHint
+import MiniRustLean.Library.CollectSlice
