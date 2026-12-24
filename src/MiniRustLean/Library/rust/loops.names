@@ -1,0 +1,83 @@
+0	main
+1	rev_u64
+2	rev_usize
+3	rev_i64
+4	step_usize
+5	step_u64
+6	<std::ops::Range<u64> as std::iter::Iterator>::rev
+7	<std::iter::Rev<std::ops::Range<u64>> as std::iter::IntoIterator>::into_iter
+8	<std::iter::Rev<std::ops::Range<u64>> as std::iter::Iterator>::next
+9	<std::ops::Range<usize> as std::iter::Iterator>::rev
+10	<std::iter::Rev<std::ops::Range<usize>> as std::iter::IntoIterator>::into_iter
+11	<std::iter::Rev<std::ops::Range<usize>> as std::iter::Iterator>::next
+12	<std::ops::Range<i64> as std::iter::Iterator>::rev
+13	<std::iter::Rev<std::ops::Range<i64>> as std::iter::IntoIterator>::into_iter
+14	<std::iter::Rev<std::ops::Range<i64>> as std::iter::Iterator>::next
+15	<std::ops::Range<usize> as std::iter::Iterator>::step_by
+16	<std::iter::StepBy<std::ops::Range<usize>> as std::iter::IntoIterator>::into_iter
+17	<std::iter::StepBy<std::ops::Range<usize>> as std::iter::Iterator>::next
+18	<std::ops::Range<u64> as std::iter::Iterator>::step_by
+19	<std::iter::StepBy<std::ops::Range<u64>> as std::iter::IntoIterator>::into_iter
+20	<std::iter::StepBy<std::ops::Range<u64>> as std::iter::Iterator>::next
+21	std::iter::Rev::<std::ops::Range<u64>>::new
+22	std::iter::range::<impl std::iter::DoubleEndedIterator for std::ops::Range<u64>>::next_back
+23	std::iter::Rev::<std::ops::Range<usize>>::new
+24	std::iter::range::<impl std::iter::DoubleEndedIterator for std::ops::Range<usize>>::next_back
+25	std::iter::Rev::<std::ops::Range<i64>>::new
+26	std::iter::range::<impl std::iter::DoubleEndedIterator for std::ops::Range<i64>>::next_back
+27	std::iter::StepBy::<std::ops::Range<usize>>::new
+28	<std::iter::StepBy<std::ops::Range<usize>> as std::iter::adapters::step_by::StepByImpl<std::ops::Range<usize>>>::spec_next
+29	std::iter::StepBy::<std::ops::Range<u64>>::new
+30	<std::iter::StepBy<std::ops::Range<u64>> as std::iter::adapters::step_by::StepByImpl<std::ops::Range<u64>>>::spec_next
+31	<std::ops::Range<u64> as std::iter::range::RangeIteratorImpl>::spec_next_back
+32	<std::ops::Range<usize> as std::iter::range::RangeIteratorImpl>::spec_next_back
+33	<std::ops::Range<i64> as std::iter::range::RangeIteratorImpl>::spec_next_back
+34	<std::ops::Range<usize> as std::iter::adapters::step_by::SpecRangeSetup<std::ops::Range<usize>>>::setup
+35	std::iter::StepBy::<std::ops::Range<usize>>::original_step
+36	std::num::NonZero::<usize>::get
+37	<usize as std::convert::TryFrom<usize>>::try_from
+38	std::result::Result::<usize, std::convert::Infallible>::unwrap_or
+39	core::num::<impl usize>::wrapping_add
+40	<std::ops::Range<u64> as std::iter::adapters::step_by::SpecRangeSetup<std::ops::Range<u64>>>::setup
+41	std::iter::StepBy::<std::ops::Range<u64>>::original_step
+42	std::convert::num::ptr_try_from_impls::<impl std::convert::TryFrom<usize> for u64>::try_from
+43	std::result::Result::<u64, std::num::TryFromIntError>::unwrap_or
+44	core::num::<impl u64>::wrapping_add
+45	std::cmp::impls::<impl std::cmp::PartialOrd for u64>::lt
+46	<u64 as std::iter::Step>::backward_unchecked
+47	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+48	<usize as std::iter::Step>::backward_unchecked
+49	std::cmp::impls::<impl std::cmp::PartialOrd for i64>::lt
+50	<i64 as std::iter::Step>::backward_unchecked
+51	std::iter::range::<impl std::iter::Iterator for std::ops::Range<usize>>::size_hint
+52	core::num::<impl usize>::div_ceil
+53	std::num::NonZero::<usize>::new_unchecked
+54	<usize as std::convert::Into<usize>>::into
+55	std::iter::range::<impl std::iter::Iterator for std::ops::Range<u64>>::size_hint
+56	core::num::<impl u64>::unchecked_sub
+57	core::num::<impl usize>::unchecked_sub
+58	core::num::<impl i64>::checked_sub_unsigned
+59	std::option::Option::<i64>::unwrap_unchecked
+60	<usize as std::iter::Step>::steps_between
+61	std::num::NonZero::<usize>::new
+62	core::ub_checks::check_language_ub
+63	std::num::NonZero::<T>::new_unchecked::precondition_check
+64	<usize as std::convert::From<usize>>::from
+65	<u64 as std::iter::Step>::steps_between
+66	core::num::<impl u64>::unchecked_sub::precondition_check
+67	core::num::<impl usize>::unchecked_sub::precondition_check
+68	core::num::<impl i64>::overflowing_sub_unsigned
+69	std::intrinsics::unlikely
+70	std::hint::unreachable_unchecked
+71	core::ub_checks::check_language_ub::runtime
+72	std::fmt::Arguments::<'_>::from_str
+73	core::num::<impl u64>::overflowing_sub
+74	core::num::<impl usize>::overflowing_sub
+75	core::num::<impl i64>::overflowing_sub
+76	std::hint::unreachable_unchecked::precondition_check
+77	core::str::<impl str>::as_ptr
+78	core::str::<impl str>::len
+79	core::str::<impl str>::as_bytes
+80	core::slice::<impl [u8]>::len
+81	std::ptr::metadata::<[u8]>
+82	start

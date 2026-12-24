@@ -35,7 +35,7 @@ theorem reallocNonnull_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : ReallocNonnull.Names) (hb : ReallocNonnull.Body prog ns) (hp : ReallocNonnull.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (kh : Nat) (ah : Int) (d : Bytes) (nsz : Int)
-    (hd0 : 0 < d.length) (hdn : d.length < nsz) (hn : nsz < 4611686018427387904) :
+    (hd0 : 0 < d.length) (hdn : d.length < nsz) (hn : nsz ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -98,7 +98,7 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : GrowImplRuntime.Names) (hb : GrowImplRuntime.Body prog ns) (hp : GrowImplRuntime.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (kh : Nat) (ah : Int) (d : Bytes) (nsz : Int)
-    (hd0 : 0 < d.length) (hdn : d.length < nsz) (hn : nsz < 4611686018427387904) :
+    (hd0 : 0 < d.length) (hdn : d.length < nsz) (hn : nsz ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 x4 x5 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -175,7 +175,7 @@ theorem globalGrow_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : GlobalGrow.Names) (hb : GlobalGrow.Body prog ns) (hp : GlobalGrow.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (kh : Nat) (ah : Int) (d : Bytes) (nsz : Int)
-    (hd0 : 0 < d.length) (hdn : d.length < nsz) (hn : nsz < 4611686018427387904) :
+    (hd0 : 0 < d.length) (hdn : d.length < nsz) (hn : nsz ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 x4 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)

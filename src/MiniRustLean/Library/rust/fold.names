@@ -1,0 +1,292 @@
+0	main
+1	fold_none
+2	fold_three
+3	fold_one
+4	max_i64
+5	max_u16
+6	min_i64
+7	min_u16
+8	map_max
+9	map_max_one
+10	map_sum
+11	map_sum_one
+12	count_none
+13	count_one
+14	sum_range
+15	map_sum_range
+16	sum_range_usize
+17	map_sum_range_usize
+18	position_none
+19	std::option::Option::<usize>::unwrap
+20	position_one
+21	core::slice::<impl [i64]>::iter
+22	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<i64, {closure@fold.rs:8:22: 8:29}>
+23	core::slice::<impl [std::option::Option<i64>]>::iter
+24	<std::slice::Iter<'_, std::option::Option<i64>> as std::iter::Iterator>::fold::<i64, {closure@fold.rs:16:22: 16:29}>
+25	core::slice::<impl [u16]>::iter
+26	<std::slice::Iter<'_, u16> as std::iter::Iterator>::fold::<usize, {closure@fold.rs:12:22: 12:29}>
+27	<std::slice::Iter<'_, i64> as std::iter::Iterator>::max
+28	std::option::Option::<&i64>::unwrap
+29	<std::slice::Iter<'_, u16> as std::iter::Iterator>::max
+30	std::option::Option::<&u16>::unwrap
+31	<std::slice::Iter<'_, i64> as std::iter::Iterator>::min
+32	<std::slice::Iter<'_, u16> as std::iter::Iterator>::min
+33	<std::slice::Iter<'_, i64> as std::iter::Iterator>::map::<i64, {closure@fold.rs:36:18: 36:22}>
+34	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:36:18: 36:22}> as std::iter::Iterator>::max
+35	std::option::Option::<i64>::unwrap
+36	<std::slice::Iter<'_, u16> as std::iter::Iterator>::map::<i64, {closure@fold.rs:40:18: 40:22}>
+37	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:40:18: 40:22}> as std::iter::Iterator>::max
+38	<std::slice::Iter<'_, i64> as std::iter::Iterator>::map::<i64, {closure@fold.rs:44:18: 44:21}>
+39	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}> as std::iter::Iterator>::sum::<i64>
+40	<std::slice::Iter<'_, u16> as std::iter::Iterator>::map::<usize, {closure@fold.rs:48:18: 48:22}>
+41	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}> as std::iter::Iterator>::sum::<usize>
+42	<std::slice::Iter<'_, i64> as std::iter::Iterator>::filter::<{closure@fold.rs:52:21: 52:26}>
+43	<std::iter::Filter<std::slice::Iter<'_, i64>, {closure@fold.rs:52:21: 52:26}> as std::iter::Iterator>::count
+44	<std::slice::Iter<'_, u16> as std::iter::Iterator>::filter::<{closure@fold.rs:56:21: 56:26}>
+45	<std::iter::Filter<std::slice::Iter<'_, u16>, {closure@fold.rs:56:21: 56:26}> as std::iter::Iterator>::count
+46	<std::ops::Range<u64> as std::iter::Iterator>::sum::<u64>
+47	<std::ops::Range<u64> as std::iter::Iterator>::map::<u64, {closure@fold.rs:68:20: 68:23}>
+48	<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}> as std::iter::Iterator>::sum::<u64>
+49	<std::ops::Range<usize> as std::iter::Iterator>::sum::<usize>
+50	<std::ops::Range<usize> as std::iter::Iterator>::map::<usize, {closure@fold.rs:72:20: 72:23}>
+51	<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}> as std::iter::Iterator>::sum::<usize>
+52	<std::slice::Iter<'_, u16> as std::iter::Iterator>::position::<{closure@fold.rs:76:23: 76:27}>
+53	std::option::unwrap_failed
+54	<std::slice::Iter<'_, i64> as std::iter::Iterator>::position::<{closure@fold.rs:80:23: 80:27}>
+55	std::slice::Iter::<'_, i64>::new
+56	std::ptr::const_ptr::<impl *const i64>::addr
+57	<std::ptr::NonNull<i64> as std::cmp::PartialEq>::eq
+58	std::ptr::NonNull::<i64>::offset_from_unsigned
+59	std::ptr::NonNull::<i64>::add
+60	std::ptr::NonNull::<i64>::as_ptr
+61	fold_none::{closure#0}
+62	core::num::<impl usize>::unchecked_add
+63	std::slice::Iter::<'_, std::option::Option<i64>>::new
+64	std::ptr::const_ptr::<impl *const std::option::Option<i64>>::addr
+65	<std::ptr::NonNull<std::option::Option<i64>> as std::cmp::PartialEq>::eq
+66	std::ptr::NonNull::<std::option::Option<i64>>::offset_from_unsigned
+67	std::ptr::NonNull::<std::option::Option<i64>>::add
+68	std::ptr::NonNull::<std::option::Option<i64>>::as_ptr
+69	fold_three::{closure#0}
+70	std::slice::Iter::<'_, u16>::new
+71	std::ptr::const_ptr::<impl *const u16>::addr
+72	<std::ptr::NonNull<u16> as std::cmp::PartialEq>::eq
+73	std::ptr::NonNull::<u16>::offset_from_unsigned
+74	std::ptr::NonNull::<u16>::add
+75	std::ptr::NonNull::<u16>::as_ptr
+76	fold_one::{closure#0}
+77	<std::slice::Iter<'_, i64> as std::iter::Iterator>::max_by::<for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>
+78	<std::slice::Iter<'_, u16> as std::iter::Iterator>::max_by::<for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>
+79	<std::slice::Iter<'_, i64> as std::iter::Iterator>::min_by::<for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>
+80	<std::slice::Iter<'_, u16> as std::iter::Iterator>::min_by::<for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>
+81	std::iter::Map::<std::slice::Iter<'_, i64>, {closure@fold.rs:36:18: 36:22}>::new
+82	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:36:18: 36:22}> as std::iter::Iterator>::max_by::<for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+83	std::iter::Map::<std::slice::Iter<'_, u16>, {closure@fold.rs:40:18: 40:22}>::new
+84	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:40:18: 40:22}> as std::iter::Iterator>::max_by::<for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+85	std::iter::Map::<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}>::new
+86	<i64 as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}>>
+87	std::iter::Map::<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}>::new
+88	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}>>
+89	std::iter::Filter::<std::slice::Iter<'_, i64>, {closure@fold.rs:52:21: 52:26}>::new
+90	<std::slice::Iter<'_, i64> as std::iter::Iterator>::size_hint
+91	std::option::Option::<usize>::unwrap_or
+92	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&i64, {closure@fold.rs:52:21: 52:26}>
+93	<std::slice::Iter<'_, i64> as std::iter::Iterator>::map::<usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>
+94	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}> as std::iter::Iterator>::sum::<usize>
+95	<std::slice::Iter<'_, i64> as std::iter::adapters::filter::SpecAssumeCount>::assume_count_le_upper_bound
+96	std::iter::Filter::<std::slice::Iter<'_, u16>, {closure@fold.rs:56:21: 56:26}>::new
+97	<std::slice::Iter<'_, u16> as std::iter::Iterator>::size_hint
+98	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u16, {closure@fold.rs:56:21: 56:26}>
+99	<std::slice::Iter<'_, u16> as std::iter::Iterator>::map::<usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>
+100	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}> as std::iter::Iterator>::sum::<usize>
+101	<std::slice::Iter<'_, u16> as std::iter::adapters::filter::SpecAssumeCount>::assume_count_le_upper_bound
+102	<u64 as std::iter::Sum>::sum::<std::ops::Range<u64>>
+103	std::iter::Map::<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}>::new
+104	<u64 as std::iter::Sum>::sum::<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}>>
+105	<usize as std::iter::Sum>::sum::<std::ops::Range<usize>>
+106	std::iter::Map::<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}>::new
+107	<usize as std::iter::Sum>::sum::<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}>>
+108	<std::slice::Iter<'_, u16> as std::iter::Iterator>::next
+109	position_none::{closure#0}
+110	std::hint::assert_unchecked
+111	<std::slice::Iter<'_, i64> as std::iter::Iterator>::next
+112	position_one::{closure#0}
+113	core::slice::<impl [i64]>::len
+114	std::ptr::NonNull::<[i64]>::from_ref
+115	std::ptr::NonNull::<[i64]>::cast::<i64>
+116	std::ptr::without_provenance::<i64>
+117	std::ptr::mut_ptr::<impl *mut i64>::add
+118	std::ptr::const_ptr::<impl *const i64>::cast::<()>
+119	std::ptr::mut_ptr::<impl *mut i64>::offset_from_unsigned
+120	core::ub_checks::check_language_ub
+121	core::num::<impl usize>::unchecked_add::precondition_check
+122	core::slice::<impl [std::option::Option<i64>]>::len
+123	std::ptr::NonNull::<[std::option::Option<i64>]>::from_ref
+124	std::ptr::NonNull::<[std::option::Option<i64>]>::cast::<std::option::Option<i64>>
+125	std::ptr::without_provenance::<std::option::Option<i64>>
+126	std::ptr::mut_ptr::<impl *mut std::option::Option<i64>>::add
+127	std::ptr::const_ptr::<impl *const std::option::Option<i64>>::cast::<()>
+128	std::ptr::mut_ptr::<impl *mut std::option::Option<i64>>::offset_from_unsigned
+129	<std::option::Option<i64> as std::cmp::PartialEq>::eq
+130	core::slice::<impl [u16]>::len
+131	std::ptr::NonNull::<[u16]>::from_ref
+132	std::ptr::NonNull::<[u16]>::cast::<u16>
+133	std::ptr::without_provenance::<u16>
+134	std::ptr::mut_ptr::<impl *mut u16>::add
+135	std::ptr::const_ptr::<impl *const u16>::cast::<()>
+136	std::ptr::mut_ptr::<impl *mut u16>::offset_from_unsigned
+137	std::iter::Iterator::max_by::fold::<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>
+138	<std::slice::Iter<'_, i64> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::max_by::fold<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+139	std::iter::Iterator::max_by::fold::<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>
+140	<std::slice::Iter<'_, u16> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::max_by::fold<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>::{closure#0}}>
+141	std::iter::Iterator::min_by::fold::<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>
+142	<std::slice::Iter<'_, i64> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::min_by::fold<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+143	std::iter::Iterator::min_by::fold::<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>
+144	<std::slice::Iter<'_, u16> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::min_by::fold<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>::{closure#0}}>
+145	std::iter::Iterator::max_by::fold::<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+146	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:36:18: 36:22}> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+147	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:40:18: 40:22}> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+148	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}> as std::iter::Iterator>::fold::<i64, {closure@<i64 as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}>>::{closure#0}}>
+149	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}>>::{closure#0}}>
+150	std::iter::Map::<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>::new
+151	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>>
+152	std::iter::Map::<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>::new
+153	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>>
+154	<std::ops::Range<u64> as std::iter::Iterator>::fold::<u64, {closure@<u64 as std::iter::Sum>::sum<std::ops::Range<u64>>::{closure#0}}>
+155	<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}> as std::iter::Iterator>::fold::<u64, {closure@<u64 as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}>>::{closure#0}}>
+156	<std::ops::Range<usize> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::ops::Range<usize>>::{closure#0}}>
+157	<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}>>::{closure#0}}>
+158	core::num::<impl usize>::unchecked_sub
+159	std::ptr::without_provenance_mut::<u16>
+160	std::ptr::NonNull::<u16>::as_ref::<'_>
+161	std::hint::assert_unchecked::precondition_check
+162	std::ptr::without_provenance_mut::<i64>
+163	std::ptr::NonNull::<i64>::as_ref::<'_>
+164	std::ptr::metadata::<[i64]>
+165	std::ptr::NonNull::<[i64]>::as_ptr
+166	std::ptr::const_ptr::<impl *const i64>::offset_from_unsigned
+167	core::ub_checks::check_language_ub::runtime
+168	core::num::<impl usize>::overflowing_add
+169	std::fmt::Arguments::<'_>::from_str
+170	std::ptr::metadata::<[std::option::Option<i64>]>
+171	std::ptr::NonNull::<[std::option::Option<i64>]>::as_ptr
+172	std::ptr::without_provenance_mut::<std::option::Option<i64>>
+173	std::ptr::const_ptr::<impl *const std::option::Option<i64>>::offset_from_unsigned
+174	std::cmp::impls::<impl std::cmp::PartialEq for i64>::eq
+175	std::ptr::metadata::<[u16]>
+176	std::ptr::NonNull::<[u16]>::as_ptr
+177	std::ptr::const_ptr::<impl *const u16>::offset_from_unsigned
+178	<std::option::Option<&i64> as std::ops::Try>::branch
+179	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<&i64, {closure@std::iter::Iterator::max_by::fold<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+180	<std::option::Option<&i64> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+181	<std::option::Option<&u16> as std::ops::Try>::branch
+182	<std::slice::Iter<'_, u16> as std::iter::Iterator>::fold::<&u16, {closure@std::iter::Iterator::max_by::fold<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>::{closure#0}}>
+183	<std::option::Option<&u16> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+184	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<&i64, {closure@std::iter::Iterator::min_by::fold<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+185	<std::slice::Iter<'_, u16> as std::iter::Iterator>::fold::<&u16, {closure@std::iter::Iterator::min_by::fold<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>::{closure#0}}>
+186	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:36:18: 36:22}> as std::iter::Iterator>::next
+187	<std::option::Option<i64> as std::ops::Try>::branch
+188	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:36:18: 36:22}> as std::iter::Iterator>::fold::<i64, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+189	<std::option::Option<i64> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+190	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:40:18: 40:22}> as std::iter::Iterator>::next
+191	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:40:18: 40:22}> as std::iter::Iterator>::fold::<i64, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+192	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@fold.rs:44:18: 44:21}, {closure@<i64 as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}>>::{closure#0}}>
+193	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<i64, {closure@std::iter::adapters::map::map_fold<&i64, i64, i64, {closure@fold.rs:44:18: 44:21}, {closure@<i64 as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}>>::{closure#0}}>::{closure#0}}>
+194	std::iter::adapters::map::map_fold::<&u16, usize, usize, {closure@fold.rs:48:18: 48:22}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}>>::{closure#0}}>
+195	<std::slice::Iter<'_, u16> as std::iter::Iterator>::fold::<usize, {closure@std::iter::adapters::map::map_fold<&u16, usize, usize, {closure@fold.rs:48:18: 48:22}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}>>::{closure#0}}>::{closure#0}}>
+196	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>>::{closure#0}}>
+197	<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>>::{closure#0}}>
+198	std::iter::range::<impl std::iter::Iterator for std::ops::Range<u64>>::next
+199	<u64 as std::iter::Sum>::sum::<std::ops::Range<u64>>::{closure#0}
+200	std::iter::adapters::map::map_fold::<u64, u64, u64, {closure@fold.rs:68:20: 68:23}, {closure@<u64 as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}>>::{closure#0}}>
+201	<std::ops::Range<u64> as std::iter::Iterator>::fold::<u64, {closure@std::iter::adapters::map::map_fold<u64, u64, u64, {closure@fold.rs:68:20: 68:23}, {closure@<u64 as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}>>::{closure#0}}>::{closure#0}}>
+202	std::iter::range::<impl std::iter::Iterator for std::ops::Range<usize>>::next
+203	<usize as std::iter::Sum>::sum::<std::ops::Range<usize>>::{closure#0}
+204	std::iter::adapters::map::map_fold::<usize, usize, usize, {closure@fold.rs:72:20: 72:23}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}>>::{closure#0}}>
+205	<std::ops::Range<usize> as std::iter::Iterator>::fold::<usize, {closure@std::iter::adapters::map::map_fold<usize, usize, usize, {closure@fold.rs:72:20: 72:23}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}>>::{closure#0}}>::{closure#0}}>
+206	core::num::<impl usize>::unchecked_sub::precondition_check
+207	std::ptr::mut_ptr::<impl *mut u16>::cast_const
+208	std::ptr::mut_ptr::<impl *mut i64>::cast_const
+209	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::precondition_check
+210	std::mem::size_of::<i64>
+211	core::str::<impl str>::as_ptr
+212	core::str::<impl str>::len
+213	std::mem::size_of::<std::option::Option<i64>>
+214	std::mem::size_of::<u16>
+215	std::iter::Iterator::max_by::fold::<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>::{closure#0}
+216	std::iter::Iterator::max_by::fold::<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>::{closure#0}
+217	std::iter::Iterator::min_by::fold::<&i64, for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>::{closure#0}
+218	std::iter::Iterator::min_by::fold::<&u16, for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>::{closure#0}
+219	std::option::Option::<&i64>::map::<i64, &mut {closure@fold.rs:36:18: 36:22}>
+220	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@fold.rs:36:18: 36:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+221	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<i64, {closure@std::iter::adapters::map::map_fold<&i64, i64, i64, {closure@fold.rs:36:18: 36:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}}>
+222	std::option::Option::<&u16>::map::<i64, &mut {closure@fold.rs:40:18: 40:22}>
+223	std::iter::adapters::map::map_fold::<&u16, i64, i64, {closure@fold.rs:40:18: 40:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+224	<std::slice::Iter<'_, u16> as std::iter::Iterator>::fold::<i64, {closure@std::iter::adapters::map::map_fold<&u16, i64, i64, {closure@fold.rs:40:18: 40:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}}>
+225	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@fold.rs:44:18: 44:21}, {closure@<i64 as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}>>::{closure#0}}>::{closure#0}
+226	std::iter::adapters::map::map_fold::<&u16, usize, usize, {closure@fold.rs:48:18: 48:22}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}>>::{closure#0}}>::{closure#0}
+227	std::iter::adapters::map::map_fold::<&i64, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>>::{closure#0}}>
+228	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<usize, {closure@std::iter::adapters::map::map_fold<&i64, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>>::{closure#0}}>::{closure#0}}>
+229	std::iter::adapters::map::map_fold::<&u16, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>>::{closure#0}}>
+230	<std::slice::Iter<'_, u16> as std::iter::Iterator>::fold::<usize, {closure@std::iter::adapters::map::map_fold<&u16, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>>::{closure#0}}>::{closure#0}}>
+231	<std::ops::Range<u64> as std::iter::range::RangeIteratorImpl>::spec_next
+232	std::iter::adapters::map::map_fold::<u64, u64, u64, {closure@fold.rs:68:20: 68:23}, {closure@<u64 as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}>>::{closure#0}}>::{closure#0}
+233	<std::ops::Range<usize> as std::iter::range::RangeIteratorImpl>::spec_next
+234	std::iter::adapters::map::map_fold::<usize, usize, usize, {closure@fold.rs:72:20: 72:23}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}>>::{closure#0}}>::{closure#0}
+235	core::num::<impl usize>::overflowing_sub
+236	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge
+237	core::str::<impl str>::as_bytes
+238	core::slice::<impl [u8]>::len
+239	std::cmp::max_by::<&i64, &mut for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>
+240	std::cmp::max_by::<&u16, &mut for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>
+241	std::cmp::min_by::<&i64, &mut for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>
+242	std::cmp::min_by::<&u16, &mut for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>
+243	std::ops::function::impls::<impl std::ops::FnOnce<(&i64,)> for &mut {closure@fold.rs:36:18: 36:22}>::call_once
+244	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@fold.rs:36:18: 36:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}
+245	std::ops::function::impls::<impl std::ops::FnOnce<(&u16,)> for &mut {closure@fold.rs:40:18: 40:22}>::call_once
+246	std::iter::adapters::map::map_fold::<&u16, i64, i64, {closure@fold.rs:40:18: 40:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}
+247	map_sum::{closure#0}
+248	<i64 as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, i64>, {closure@fold.rs:44:18: 44:21}>>::{closure#0}
+249	map_sum_one::{closure#0}
+250	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u16>, {closure@fold.rs:48:18: 48:22}>>::{closure#0}
+251	std::iter::adapters::map::map_fold::<&i64, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>>::{closure#0}}>::{closure#0}
+252	std::iter::adapters::map::map_fold::<&u16, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>>::{closure#0}}>::{closure#0}
+253	std::cmp::impls::<impl std::cmp::PartialOrd for u64>::lt
+254	<u64 as std::iter::Step>::forward_unchecked
+255	map_sum_range::{closure#0}
+256	<u64 as std::iter::Sum>::sum::<std::iter::Map<std::ops::Range<u64>, {closure@fold.rs:68:20: 68:23}>>::{closure#0}
+257	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+258	<usize as std::iter::Step>::forward_unchecked
+259	map_sum_range_usize::{closure#0}
+260	<usize as std::iter::Sum>::sum::<std::iter::Map<std::ops::Range<usize>, {closure@fold.rs:72:20: 72:23}>>::{closure#0}
+261	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge::runtime
+262	std::ptr::metadata::<[u8]>
+263	std::ops::function::impls::<impl std::ops::FnOnce<(&&i64, &&i64)> for &mut for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp}>::call_once
+264	std::cmp::Ordering::is_gt
+265	std::ops::function::impls::<impl std::ops::FnOnce<(&&u16, &&u16)> for &mut for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp}>::call_once
+266	std::cmp::Ordering::is_le
+267	map_max::{closure#0}
+268	std::iter::Iterator::max_by::fold::<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}
+269	map_max_one::{closure#0}
+270	core::num::<impl i64>::abs
+271	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}
+272	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, i64>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&i64, {closure@fold.rs:52:21: 52:26}>::{closure#0}}>>::{closure#0}
+273	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}
+274	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u16>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u16, {closure@fold.rs:56:21: 56:26}>::{closure#0}}>>::{closure#0}
+275	core::num::<impl u64>::unchecked_add
+276	<for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp} as std::ops::FnMut<(&&i64, &&i64)>>::call_mut - shim(for<'a, 'b> fn(&'a &i64, &'b &i64) -> std::cmp::Ordering {<&i64 as std::cmp::Ord>::cmp})
+277	std::cmp::Ordering::as_raw
+278	<for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp} as std::ops::FnMut<(&&u16, &&u16)>>::call_mut - shim(for<'a, 'b> fn(&'a &u16, &'b &u16) -> std::cmp::Ordering {<&u16 as std::cmp::Ord>::cmp})
+279	std::cmp::max_by::<i64, &mut for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+280	core::num::<impl i64>::is_negative
+281	count_none::{closure#0}
+282	count_one::{closure#0}
+283	core::num::<impl u64>::unchecked_add::precondition_check
+284	std::cmp::impls::<impl std::cmp::Ord for &i64>::cmp
+285	std::cmp::impls::<impl std::cmp::Ord for &u16>::cmp
+286	std::ops::function::impls::<impl std::ops::FnOnce<(&i64, &i64)> for &mut for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::call_once
+287	core::num::<impl u64>::overflowing_add
+288	std::cmp::impls::<impl std::cmp::Ord for i64>::cmp
+289	std::cmp::impls::<impl std::cmp::Ord for u16>::cmp
+290	<for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp} as std::ops::FnMut<(&i64, &i64)>>::call_mut - shim(for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp})
+291	start

@@ -1,0 +1,57 @@
+0	main
+1	entry
+2	std::hint::black_box::<fn(std::option::Option<std::boxed::Box<translation::Node>>, i64)>
+3	translation::splay
+4	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<translation::Node>>> - shim(Some(std::option::Option<std::boxed::Box<translation::Node>>))
+5	std::option::Option::<std::boxed::Box<translation::Node>>::is_none
+6	std::option::Option::<std::boxed::Box<translation::Node>>::as_ref
+7	std::option::Option::<&std::boxed::Box<translation::Node>>::unwrap
+8	std::option::Option::<std::boxed::Box<translation::Node>>::as_mut
+9	std::option::Option::<&mut std::boxed::Box<translation::Node>>::unwrap
+10	std::option::Option::<std::boxed::Box<translation::Node>>::take
+11	translation::rotate_right
+12	std::option::Option::<std::boxed::Box<translation::Node>>::is_some
+13	std::option::Option::<std::boxed::Box<translation::Node>>::unwrap
+14	translation::rotate_left
+15	<std::boxed::Box<translation::Node> as std::ops::Drop>::drop
+16	std::ptr::drop_in_place::<std::boxed::Box<translation::Node>> - shim(Some(std::boxed::Box<translation::Node>))
+17	std::option::unwrap_failed
+18	std::mem::replace::<std::option::Option<std::boxed::Box<translation::Node>>>
+19	std::ptr::Unique::<translation::Node>::as_ptr
+20	std::alloc::Layout::for_value_raw::<translation::Node>
+21	std::alloc::Layout::size
+22	std::ptr::Unique::<translation::Node>::cast::<u8>
+23	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+24	<std::alloc::Global as std::alloc::Allocator>::deallocate
+25	std::ptr::drop_in_place::<translation::Node> - shim(Some(translation::Node))
+26	std::ptr::NonNull::<translation::Node>::as_ptr
+27	std::mem::size_of_val_raw::<translation::Node>
+28	std::mem::Alignment::of_val_raw::<translation::Node>
+29	std::alloc::Layout::from_size_alignment_unchecked
+30	std::ptr::NonNull::<translation::Node>::cast::<u8>
+31	std::ptr::Unique::<u8>::as_non_null_ptr
+32	std::alloc::Global::deallocate_impl
+33	std::mem::align_of_val_raw::<translation::Node>
+34	std::mem::Alignment::new_unchecked
+35	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+36	std::alloc::Global::deallocate_impl_runtime
+37	core::ub_checks::check_language_ub
+38	std::mem::Alignment::new_unchecked::precondition_check
+39	std::alloc::Layout::is_size_alignment_valid
+40	std::fmt::Arguments::<'_>::from_str
+41	alloc::alloc::dealloc_nonnull
+42	core::ub_checks::check_language_ub::runtime
+43	core::num::<impl usize>::is_power_of_two
+44	std::alloc::Layout::max_size_for_alignment
+45	core::str::<impl str>::as_ptr
+46	core::str::<impl str>::len
+47	std::alloc::Layout::alignment
+48	alloc::alloc::__rust_dealloc
+49	core::num::<impl usize>::count_ones
+50	std::mem::Alignment::as_usize
+51	core::str::<impl str>::as_bytes
+52	core::slice::<impl [u8]>::len
+53	std::mem::Alignment::as_nonzero_usize
+54	std::num::NonZero::<usize>::get
+55	std::ptr::metadata::<[u8]>
+56	start

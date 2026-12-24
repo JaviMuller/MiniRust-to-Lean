@@ -42,7 +42,7 @@ theorem rustAllocZeroedAl_loop_step (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : RustAllocZeroed.Names) (hb : RustAllocZeroed.Body prog ns)
-    (hp : RustAllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (sz : Int) (hsz : 0 < sz) (hsz' : sz < 4611686018427387904)
+    (hp : RustAllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (sz : Int) (hsz : 0 < sz) (hsz' : sz ≤ 9223372036854775800)
     (pre : List Allocation) (x0 x1 x2 an a3 : Int)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
@@ -72,7 +72,7 @@ theorem rustAllocZeroedAl_loop_exit (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : RustAllocZeroed.Names) (hb : RustAllocZeroed.Body prog ns)
-    (hp : RustAllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (sz : Int) (hsz : 0 < sz) (hsz' : sz < 4611686018427387904)
+    (hp : RustAllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (sz : Int) (hsz : 0 < sz) (hsz' : sz ≤ 9223372036854775800)
     (pre : List Allocation) (x0 x1 x2 an a3 : Int)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
@@ -109,13 +109,13 @@ theorem rustAllocZeroedAl_loop_exit (o : Oracle) (prog : Program)
     minirust_lookup
 
 /-- **`__rust_alloc_zeroed(size, 8)`** (patch 11: allocate, then zero every byte) with
-`0 < size < 2^62`: returns a pointer to a new live heap allocation `k + 3` of `size` zeros. -/
+`0 < size ≤ 2^63 - 8`: returns a pointer to a new live heap allocation `k + 3` of `size` zeros. -/
 theorem rustAllocZeroedAl_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : RustAllocZeroed.Names) (hb : RustAllocZeroed.Body prog ns)
-    (hp : RustAllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (sz : Int) (hsz : 0 < sz) (hsz' : sz < 4611686018427387904) :
+    (hp : RustAllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (sz : Int) (hsz : 0 < sz) (hsz' : sz ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),

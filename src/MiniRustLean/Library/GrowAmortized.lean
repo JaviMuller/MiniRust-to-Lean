@@ -126,7 +126,7 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
       VecBuf sz al pre cap p d →
       cap < len + add →
       len + add < 9223372036854775808 →
-      sz * growCap sz cap (len + add) < 4611686018427387904 →
+      sz * growCap sz cap (len + add) ≤ 9223372036854775800 →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % al = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (len + add) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (len + add))) ∧
           CallExitH prog gp fp vp ((vecFree pre al p d).set kx ⟨(dl ++ (u64Bytes (growCap sz cap (len + add))).toList ++ ptrBytes kn an ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 8 ((u64Bytes 18446744073709551615).toList ++ List.replicate 8 (AbstractByte.Uninit : AbstractByte BasicProvenance)).toArray [kn]

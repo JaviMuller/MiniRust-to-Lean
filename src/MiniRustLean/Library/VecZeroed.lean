@@ -28,7 +28,7 @@ theorem tryAllocateInZ_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : TryAllocateInZ.Names) (hb : TryAllocateInZ.Body prog ns) (hp : TryAllocateInZ.Ptrs fp ns) (sz al : Nat) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807)
-    (hal : ElemAlign al) (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) :
+    (hal : ElemAlign al) (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 x4 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -77,7 +77,7 @@ theorem tryAllocateInZ_summary (o : Oracle) (prog : Program)
   minirust_call2 (layoutArray_summary o prog gp fp vp ns.LayoutArray h_LayoutArray p_LayoutArray sz al (by omega) hal n (by omega) (by omega) n0 (by omega)) entering 3
   simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [GlobalAllocateZ.Global_allocate_zeroed]
-  minirust_call_h (globalAllocateZAl_summary o prog gp fp vp ns.GlobalAllocateZ h_GlobalAllocateZ p_GlobalAllocateZ al hal (sz * n) (by omega) hn) entering 3
+  minirust_call_h (globalAllocateZAl_summary o prog gp fp vp ns.GlobalAllocateZ h_GlobalAllocateZ p_GlobalAllocateZ al hal (sz * n) (by omega) (by omega)) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
   simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
@@ -145,7 +145,7 @@ theorem withCapacityZeroedInner_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : WithCapacityZeroedInner.Names) (hb : WithCapacityZeroedInner.Body prog ns) (hp : WithCapacityZeroedInner.Ptrs fp ns) (sz al : Nat) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807)
-    (hal : ElemAlign al) (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) :
+    (hal : ElemAlign al) (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),

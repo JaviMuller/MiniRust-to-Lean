@@ -1,0 +1,39 @@
+import SV0004.Mid5
+
+/-! SV-0004: `insert_before` between two nodes, part 6 of 13. -/
+
+namespace MiniRust.VGTest.SV0004
+open MiniRust MiniRust.Library
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+/-- Stage 6 of `ins_mid`. -/
+noncomputable def mid6 {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer BasicProvenance)}
+    {fp : Map FnName (ThinPointer BasicProvenance)} {vp : Map VTableName (ThinPointer BasicProvenance)} {ns : Ins.Names}
+    {nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT} (lib : Lib prog fp ns nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT)
+    (hb : Ins.Body prog ns) (hp : Ins.Ptrs fp ns) (G : RcGlue o prog gp fp vp links 48 ns.ptr_drop_in_place_26 ns.ptr_drop_in_place ns.ptr_drop_in_place_18)
+    (hg : ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < 18446744073709551616)
+    {ls : Map LocalName Ty} {bl : Map BbName BasicBlock} {st : Nat} (f8 : FnIn prog ns.ptr_drop_in_place (glueFn ls bl st)) (q8 : ∃ p, FnAt fp ns.ptr_drop_in_place p)
+    {ls' ls'' : Map LocalName Ty} {bl' bl'' : Map BbName BasicBlock} {st' st'' : Nat} (f26 : FnIn prog ns.ptr_drop_in_place_26 (glueFn ls' bl' st')) (q26 : ∃ p, FnAt fp ns.ptr_drop_in_place_26 p)
+    (f18 : FnIn prog ns.ptr_drop_in_place_18 (glueFn ls'' bl'' st'')) (q18 : ∃ p, FnAt fp ns.ptr_drop_in_place_18 p)
+    {kx kl kc kp kz : Nat} {ax al ac ap az v d e : Int} {t w s q : Nat} {nx pv tl : Option (Nat × Int)} {pre : List Allocation} (hv : -9223372036854775808 ≤ v ∧ v < 9223372036854775808)
+    (hX : pre[kx]? = some (cursor kl al (some (kc, ac)) ax)) (bx : LocalAddr ax 8 16)
+    (hL : pre[kl]? = some (list (some (kz, az)) tl al)) (bL : LocalAddr al 8 16) (hxl : kx ≠ kl)
+    (hC : pre[kc]? = some (node (t + 1) w 0 d nx (some (kp, ap)) ac)) (bc : BoxAddr ac 48) (ht : 1 ≤ t) (ht' : t < 1000) (hw : 1 ≤ w) (hw' : w < 1000)
+    (hP : pre[kp]? = some (node s q 0 e (some (kc, ac)) pv ap)) (bp : BoxAddr ap 48) (hs : 1 ≤ s) (hs' : s < 1000) (hq : 2 ≤ q) (hq' : q < 1000)
+    (hcp : kc ≠ kp) (hz : BoxAddr az 48) (haz : ac ≠ az) :
+    Stage ((mid5 lib hb hp G hg f8 q8 f26 q26 f18 q18 hv hX bx hL bL hxl hC bc ht ht' hw hw' hP bp hs hs' hq hq' hcp hz haz).1) := by
+  stage =>
+    stage_intro mid5
+    walk_call [MiniRust.glueFn] dX entering 2
+    tidy_mem
+    norm_sets
+    norm_links
+    clear dX
+    walk_call [OptWeakUnwrap.Option_unwrap] sH entering 2
+    tidy_mem
+    norm_sets
+    norm_links
+    clear sH
+
+end MiniRust.VGTest.SV0004

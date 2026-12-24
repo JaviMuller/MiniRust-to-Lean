@@ -46,7 +46,7 @@ theorem reserveInner_grow_summary (o : Oracle) (prog : Program)
       VecBuf sz al pre cap p d →
       cap < len + add →
       len ≤ cap →
-      sz * growCap sz cap (len + add) < 4611686018427387904 →
+      sz * growCap sz cap (len + add) ≤ 9223372036854775800 →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % al = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (len + add) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (len + add))) ∧
           CallExitH prog gp fp vp ((vecFree pre al p d).set kx ⟨(dl ++ (u64Bytes (growCap sz cap (len + add))).toList ++ ptrBytes kn an ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 1 #[] [kn]
@@ -74,7 +74,7 @@ theorem reserveInner_grow_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   have hcap : sz * cap ≤ 9223372036854775807 := hB.le
   have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
-  have hc3 : len + add < 4611686018427387904 := by
+  have hc3 : len + add < 9223372036854775808 := by
     have h1 : len + add ≤ growCap sz cap (len + add) := le_growCap ..
     have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (len + add) by omega)
     omega
@@ -165,7 +165,7 @@ theorem vecReserve_grow_summary (o : Oracle) (prog : Program)
       VecBuf sz al pre cap p d →
       cap < len + add →
       len ≤ cap →
-      sz * growCap sz cap (len + add) < 4611686018427387904 →
+      sz * growCap sz cap (len + add) ≤ 9223372036854775800 →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % al = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (len + add) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (len + add))) ∧
           CallExitH prog gp fp vp ((vecFree pre al p d).set kx ⟨(dl ++ (u64Bytes (growCap sz cap (len + add))).toList ++ ptrBytes kn an ++ ((u64Bytes len).toList ++ dr)).toArray, ax, 8, kd, true, ()⟩) r raddr 1 #[] [kn]
@@ -191,7 +191,7 @@ theorem vecReserve_grow_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   have hcap : sz * cap ≤ 9223372036854775807 := hB.le
   have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
-  have hc3 : len + add < 4611686018427387904 := by
+  have hc3 : len + add < 9223372036854775808 := by
     have h1 : len + add ≤ growCap sz cap (len + add) := le_growCap ..
     have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (len + add) by omega)
     omega

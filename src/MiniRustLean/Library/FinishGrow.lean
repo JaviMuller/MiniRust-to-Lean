@@ -29,7 +29,7 @@ theorem finishGrow_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : FinishGrow.Names) (hb : FinishGrow.Body prog ns) (hp : FinishGrow.Ptrs fp ns) (sz al : Nat) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807)
-    (hal : ElemAlign al) (n : Int) (hn : sz * n < 4611686018427387904) :
+    (hal : ElemAlign al) (n : Int) (hn : sz * n ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)

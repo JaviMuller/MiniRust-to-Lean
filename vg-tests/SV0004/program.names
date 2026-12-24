@@ -1,0 +1,413 @@
+0	main
+1	entry
+2	std::hint::black_box::<for<'a, 'b> fn(&'a mut translation::Cursor<'b, i64>, i64)>
+3	translation::Cursor::<'_, i64>::insert_before
+4	std::option::Option::<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>>::is_none
+5	std::cell::RefCell::<translation::Node<i64>>::new
+6	std::rc::Rc::<std::cell::RefCell<translation::Node<i64>>>::new
+7	<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>> as std::clone::Clone>::clone
+8	std::ptr::drop_in_place::<std::option::Option<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>>> - shim(Some(std::option::Option<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>>))
+9	<std::option::Option<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>> as std::clone::Clone>::clone
+10	std::option::Option::<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>>::unwrap
+11	std::option::Option::<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>>::as_ref
+12	std::option::Option::<&std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>>::unwrap
+13	std::rc::Rc::<std::cell::RefCell<translation::Node<i64>>>::ptr_eq
+14	std::rc::Rc::<std::cell::RefCell<translation::Node<i64>>>::downgrade
+15	<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>> as std::ops::Deref>::deref
+16	std::cell::RefCell::<translation::Node<i64>>::borrow_mut
+17	<std::cell::RefMut<'_, translation::Node<i64>> as std::ops::DerefMut>::deref_mut
+18	std::ptr::drop_in_place::<std::option::Option<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>>>> - shim(Some(std::option::Option<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>>>))
+19	std::ptr::drop_in_place::<std::cell::RefMut<'_, translation::Node<i64>>> - shim(Some(std::cell::RefMut<'_, translation::Node<i64>>))
+20	std::cell::RefCell::<translation::Node<i64>>::borrow
+21	<std::cell::Ref<'_, translation::Node<i64>> as std::ops::Deref>::deref
+22	<std::option::Option<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>>> as std::clone::Clone>::clone
+23	std::ptr::drop_in_place::<std::cell::Ref<'_, translation::Node<i64>>> - shim(Some(std::cell::Ref<'_, translation::Node<i64>>))
+24	std::option::Option::<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>>>::unwrap
+25	std::rc::Weak::<std::cell::RefCell<translation::Node<i64>>>::upgrade
+26	std::ptr::drop_in_place::<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>> - shim(Some(std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>))
+27	std::ptr::drop_in_place::<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>>> - shim(Some(std::rc::Weak<std::cell::RefCell<translation::Node<i64>>>))
+28	std::option::Option::<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>>::is_some
+29	std::cell::UnsafeCell::<translation::Node<i64>>::new
+30	std::cell::Cell::<isize>::new
+31	std::ptr::drop_in_place::<std::cell::UnsafeCell<translation::Node<i64>>> - shim(Some(std::cell::UnsafeCell<translation::Node<i64>>))
+32	std::cell::Cell::<usize>::new
+33	std::boxed::Box::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::new
+34	std::boxed::Box::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::leak::<'_>
+35	<&mut std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::convert::Into<std::ptr::NonNull<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>>>::into
+36	std::rc::Rc::<std::cell::RefCell<translation::Node<i64>>>::from_inner
+37	std::ptr::drop_in_place::<std::cell::RefCell<translation::Node<i64>>> - shim(Some(std::cell::RefCell<translation::Node<i64>>))
+38	std::rc::Rc::<std::cell::RefCell<translation::Node<i64>>>::inner
+39	<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::rc::RcInnerPtr>::inc_strong
+40	<std::alloc::Global as std::clone::Clone>::clone
+41	std::rc::Rc::<std::cell::RefCell<translation::Node<i64>>>::from_inner_in
+42	std::option::unwrap_failed
+43	std::ptr::NonNull::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::as_ptr
+44	std::ptr::addr_eq::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>, std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>
+45	<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::rc::RcInnerPtr>::inc_weak
+46	std::rc::is_dangling::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>
+47	std::cell::RefCell::<translation::Node<i64>>::try_borrow_mut
+48	std::cell::panic_already_borrowed
+49	std::ptr::NonNull::<translation::Node<i64>>::as_mut::<'_>
+50	std::ptr::drop_in_place::<std::cell::BorrowRefMut<'_>> - shim(Some(std::cell::BorrowRefMut<'_>))
+51	std::cell::RefCell::<translation::Node<i64>>::try_borrow
+52	std::cell::panic_already_mutably_borrowed
+53	std::ptr::NonNull::<translation::Node<i64>>::as_ref::<'_>
+54	<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>> as std::clone::Clone>::clone
+55	std::ptr::drop_in_place::<std::cell::BorrowRef<'_>> - shim(Some(std::cell::BorrowRef<'_>))
+56	std::rc::Weak::<std::cell::RefCell<translation::Node<i64>>>::inner
+57	<std::option::Option<std::rc::WeakInner<'_>> as std::ops::Try>::branch
+58	<std::rc::WeakInner<'_> as std::rc::RcInnerPtr>::strong
+59	<std::option::Option<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>>> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+60	<std::rc::WeakInner<'_> as std::rc::RcInnerPtr>::inc_strong
+61	<std::rc::Rc<std::cell::RefCell<translation::Node<i64>>> as std::ops::Drop>::drop
+62	<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>> as std::ops::Drop>::drop
+63	std::cell::UnsafeCell::<isize>::new
+64	std::ptr::drop_in_place::<translation::Node<i64>> - shim(Some(translation::Node<i64>))
+65	std::cell::UnsafeCell::<usize>::new
+66	std::boxed::box_new_uninit
+67	std::ptr::drop_in_place::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>> - shim(Some(std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>))
+68	std::boxed::Box::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::into_raw_with_allocator
+69	std::mem::forget::<std::alloc::Global>
+70	<std::ptr::NonNull<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>> as std::convert::From<&mut std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>>::from
+71	std::ptr::NonNull::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::as_ref::<'_>
+72	<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::rc::RcInnerPtr>::strong
+73	std::hint::assert_unchecked
+74	core::num::<impl usize>::wrapping_add
+75	<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::rc::RcInnerPtr>::strong_ref
+76	std::cell::Cell::<usize>::set
+77	std::intrinsics::unlikely
+78	<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::rc::RcInnerPtr>::weak
+79	<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::rc::RcInnerPtr>::weak_ref
+80	std::ptr::const_ptr::<impl *const std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::cast::<()>
+81	std::ptr::const_ptr::<impl *const ()>::addr
+82	std::cell::BorrowRefMut::<'_>::new
+83	std::cell::UnsafeCell::<translation::Node<i64>>::get
+84	std::ptr::NonNull::<translation::Node<i64>>::new_unchecked
+85	std::cell::panic_already_borrowed::do_panic
+86	std::ptr::NonNull::<translation::Node<i64>>::as_ptr
+87	<std::cell::BorrowRefMut<'_> as std::ops::Drop>::drop
+88	std::cell::BorrowRef::<'_>::new
+89	std::cell::panic_already_mutably_borrowed::do_panic
+90	std::ptr::mut_ptr::<impl *mut translation::Node<i64>>::cast_const
+91	<std::rc::WeakInner<'_> as std::rc::RcInnerPtr>::inc_weak
+92	<std::cell::BorrowRef<'_> as std::ops::Drop>::drop
+93	<std::rc::WeakInner<'_> as std::rc::RcInnerPtr>::strong_ref
+94	std::cell::Cell::<usize>::get
+95	<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>> as std::rc::RcInnerPtr>::dec_strong
+96	std::rc::Rc::<std::cell::RefCell<translation::Node<i64>>>::drop_slow
+97	<std::rc::WeakInner<'_> as std::rc::RcInnerPtr>::dec_weak
+98	<std::rc::WeakInner<'_> as std::rc::RcInnerPtr>::weak
+99	std::ptr::NonNull::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::cast::<u8>
+100	std::alloc::Layout::for_value_raw::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>
+101	<std::alloc::Global as std::alloc::Allocator>::deallocate
+102	<std::alloc::Global as std::alloc::Allocator>::allocate
+103	std::alloc::handle_alloc_error
+104	std::ptr::NonNull::<[u8]>::as_mut_ptr
+105	std::mem::ManuallyDrop::<std::boxed::Box<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>>::new
+106	<std::mem::ManuallyDrop<std::boxed::Box<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>> as std::ops::DerefMut>::deref_mut
+107	<std::mem::ManuallyDrop<std::boxed::Box<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>> as std::ops::Deref>::deref
+108	std::ptr::read::<std::alloc::Global>
+109	std::mem::ManuallyDrop::<std::alloc::Global>::new
+110	std::ptr::NonNull::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::from_mut
+111	std::ptr::mut_ptr::<impl *mut std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>::cast_const
+112	core::ub_checks::check_language_ub
+113	std::hint::assert_unchecked::precondition_check
+114	std::cell::Cell::<usize>::replace
+115	std::ptr::const_ptr::<impl *const ()>::cast::<()>
+116	std::cell::Cell::<isize>::get
+117	std::cell::Cell::<isize>::replace
+118	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+119	std::cell::panic_already_borrowed::do_panic::runtime
+120	std::cell::is_writing
+121	core::num::<impl isize>::wrapping_add
+122	std::cell::is_reading
+123	std::cell::panic_already_mutably_borrowed::do_panic::runtime
+124	<std::rc::WeakInner<'_> as std::rc::RcInnerPtr>::weak_ref
+125	std::cell::UnsafeCell::<usize>::get
+126	std::ptr::drop_in_place::<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>, &std::alloc::Global>> - shim(Some(std::rc::Weak<std::cell::RefCell<translation::Node<i64>>, &std::alloc::Global>))
+127	std::mem::size_of_val_raw::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>
+128	std::mem::Alignment::of_val_raw::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>
+129	std::alloc::Layout::from_size_alignment_unchecked
+130	std::alloc::Global::deallocate_impl
+131	std::alloc::Global::alloc_impl
+132	std::alloc::handle_alloc_error::rt_error
+133	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+134	std::ptr::NonNull::<u8>::as_ptr
+135	std::mem::MaybeDangling::<std::boxed::Box<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>>::new
+136	std::mem::MaybeDangling::<std::boxed::Box<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>>::as_mut
+137	std::mem::MaybeDangling::<std::boxed::Box<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>>::as_ref
+138	std::mem::MaybeDangling::<std::alloc::Global>::new
+139	core::ub_checks::check_language_ub::runtime
+140	std::fmt::Arguments::<'_>::from_str
+141	std::mem::replace::<usize>
+142	std::cell::UnsafeCell::<isize>::get
+143	std::mem::replace::<isize>
+144	std::ptr::mut_ptr::<impl *mut ()>::is_null
+145	core::fmt::rt::Argument::<'_>::new_display::<std::cell::BorrowMutError>
+146	std::fmt::Arguments::<'_>::new::<2, 1>
+147	core::fmt::rt::Argument::<'_>::new_display::<std::cell::BorrowError>
+148	<std::rc::Weak<std::cell::RefCell<translation::Node<i64>>, &std::alloc::Global> as std::ops::Drop>::drop
+149	std::mem::align_of_val_raw::<std::rc::RcInner<std::cell::RefCell<translation::Node<i64>>>>
+150	std::mem::Alignment::new_unchecked
+151	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+152	std::alloc::Global::deallocate_impl_runtime
+153	std::alloc::Global::alloc_impl_runtime
+154	std::alloc::Layout::size
+155	std::alloc::Layout::align
+156	std::ptr::NonNull::<[u8]>::cast::<u8>
+157	core::str::<impl str>::as_ptr
+158	core::str::<impl str>::len
+159	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+160	std::ptr::const_ptr::<impl *const ()>::is_null
+161	std::ptr::NonNull::<std::cell::BorrowMutError>::from_ref
+162	std::ptr::NonNull::<std::cell::BorrowMutError>::cast::<()>
+163	<std::cell::BorrowMutError as std::fmt::Display>::fmt
+164	std::ptr::NonNull::<std::cell::BorrowError>::from_ref
+165	std::ptr::NonNull::<std::cell::BorrowError>::cast::<()>
+166	<std::cell::BorrowError as std::fmt::Display>::fmt
+167	std::rc::Weak::<std::cell::RefCell<translation::Node<i64>>, &std::alloc::Global>::inner
+168	<&std::alloc::Global as std::alloc::Allocator>::deallocate
+169	std::mem::Alignment::new_unchecked::precondition_check
+170	std::alloc::Layout::is_size_alignment_valid
+171	alloc::alloc::dealloc_nonnull
+172	std::alloc::Layout::dangling_ptr
+173	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+174	std::alloc::alloc_zeroed
+175	std::alloc::alloc
+176	std::ptr::NonNull::<u8>::new
+177	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+178	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+179	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+180	std::mem::Alignment::as_usize
+181	std::ptr::NonNull::<[u8]>::as_ptr
+182	core::str::<impl str>::as_bytes
+183	core::slice::<impl [u8]>::len
+184	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+185	std::ptr::NonNull::<std::cell::BorrowMutError>::as_ptr
+186	<str as std::fmt::Display>::fmt
+187	std::ptr::NonNull::<std::cell::BorrowError>::as_ptr
+188	core::num::<impl usize>::is_power_of_two
+189	std::alloc::Layout::max_size_for_alignment
+190	std::alloc::Layout::alignment
+191	alloc::alloc::__rust_dealloc
+192	std::mem::Alignment::as_nonzero_usize
+193	std::ptr::NonNull::<u8>::without_provenance
+194	std::ptr::slice_from_raw_parts_mut::<u8>
+195	std::ptr::NonNull::<[u8]>::new_unchecked
+196	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+197	alloc::alloc::__rust_alloc_zeroed
+198	alloc::alloc::__rust_alloc
+199	std::ptr::mut_ptr::<impl *mut u8>::is_null
+200	std::ptr::NonNull::<u8>::new_unchecked
+201	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+202	std::num::NonZero::<usize>::get
+203	std::ptr::metadata::<[u8]>
+204	std::ptr::const_ptr::<impl *const u8>::addr
+205	std::fmt::Formatter::<'_>::pad
+206	core::num::<impl usize>::count_ones
+207	std::ptr::from_raw_parts_mut::<[u8], u8>
+208	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+209	std::ptr::const_ptr::<impl *const u8>::is_null
+210	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+211	std::fmt::FormattingOptions::get_precision
+212	core::str::<impl str>::char_indices
+213	std::convert::num::<impl std::convert::From<u16> for usize>::from
+214	<std::str::CharIndices<'_> as std::iter::Iterator>::advance_by
+215	std::str::CharIndices::<'_>::offset
+216	core::str::<impl str>::get_unchecked::<std::ops::RangeTo<usize>>
+217	core::str::<impl str>::chars
+218	<std::str::Chars<'_> as std::iter::Iterator>::count
+219	std::fmt::Formatter::<'_>::padding
+220	<std::result::Result<core::fmt::PostPadding, std::fmt::Error> as std::ops::Try>::branch
+221	<std::result::Result<(), std::fmt::Error> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::fmt::Error>>>::from_residual
+222	<std::result::Result<(), std::fmt::Error> as std::ops::Try>::branch
+223	core::fmt::PostPadding::write
+224	<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by
+225	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::RangeTo<usize>>::get_unchecked
+226	core::slice::<impl [u8]>::iter
+227	std::str::Chars::<'_>::as_str
+228	core::str::count::count_chars
+229	std::fmt::FormattingOptions::get_align
+230	std::option::Option::<std::fmt::Alignment>::unwrap_or
+231	std::fmt::FormattingOptions::get_fill
+232	<std::ops::Range<u16> as std::iter::IntoIterator>::into_iter
+233	std::iter::range::<impl std::iter::Iterator for std::ops::Range<u16>>::next
+234	core::fmt::PostPadding::new
+235	<std::result::Result<core::fmt::PostPadding, std::fmt::Error> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::fmt::Error>>>::from_residual
+236	<std::fmt::Error as std::convert::From<std::fmt::Error>>::from
+237	std::num::NonZero::<usize>::new
+238	<std::str::CharIndices<'_> as std::iter::Iterator>::try_fold::<std::num::NonZero<usize>, {closure@<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by::{closure#0}}, std::option::Option<std::num::NonZero<usize>>>
+239	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::Range<usize>>::get_unchecked
+240	std::slice::Iter::<'_, u8>::new
+241	std::slice::Iter::<'_, u8>::as_slice
+242	std::str::from_utf8_unchecked
+243	core::str::count::char_count_general_case
+244	core::str::count::do_count_chars
+245	std::char::methods::<impl char>::from_u32_unchecked
+246	<std::ops::Range<u16> as std::iter::range::RangeIteratorImpl>::spec_next
+247	<std::str::CharIndices<'_> as std::iter::Iterator>::next
+248	<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by::{closure#0}
+249	<std::option::Option<std::num::NonZero<usize>> as std::ops::Try>::branch
+250	<std::option::Option<std::num::NonZero<usize>> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+251	<std::option::Option<std::num::NonZero<usize>> as std::ops::Try>::from_output
+252	std::ptr::const_ptr::<impl *const [u8]>::len
+253	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::Range<usize>>::get_unchecked::precondition_check
+254	std::ptr::const_ptr::<impl *const [u8]>::as_ptr
+255	std::ptr::const_ptr::<impl *const u8>::add
+256	std::ptr::slice_from_raw_parts::<u8>
+257	std::ptr::NonNull::<[u8]>::from_ref
+258	std::ptr::without_provenance::<u8>
+259	std::ptr::mut_ptr::<impl *mut u8>::add
+260	std::slice::Iter::<'_, u8>::make_slice
+261	<std::slice::Iter<'_, u8> as std::iter::Iterator>::filter::<{closure@core::str::count::char_count_general_case::{closure#0}}>
+262	<std::iter::Filter<std::slice::Iter<'_, u8>, {closure@core::str::count::char_count_general_case::{closure#0}}> as std::iter::Iterator>::count
+263	core::slice::<impl [u8]>::align_to::<usize>
+264	core::slice::<impl [usize]>::is_empty
+265	core::slice::<impl [usize]>::chunks
+266	<std::slice::Chunks<'_, usize> as std::iter::IntoIterator>::into_iter
+267	<std::slice::Chunks<'_, usize> as std::iter::Iterator>::next
+268	core::slice::<impl [usize]>::as_chunks::<4>
+269	core::slice::iter::<impl std::iter::IntoIterator for &[[usize; 4]]>::into_iter
+270	<std::slice::Iter<'_, [usize; 4]> as std::iter::Iterator>::next
+271	std::array::<impl std::iter::IntoIterator for &[usize; 4]>::into_iter
+272	core::str::count::sum_bytes_in_usize
+273	<std::slice::Iter<'_, usize> as std::iter::Iterator>::next
+274	core::str::count::contains_non_continuation_byte
+275	core::slice::iter::<impl std::iter::IntoIterator for &[usize]>::into_iter
+276	std::char::convert::from_u32_unchecked
+277	std::cmp::impls::<impl std::cmp::PartialOrd for u16>::lt
+278	<u16 as std::iter::Step>::forward_unchecked
+279	<std::slice::Iter<'_, u8> as std::iter::ExactSizeIterator>::len
+280	<std::str::Chars<'_> as std::iter::Iterator>::next
+281	std::ptr::from_raw_parts::<[u8], u8>
+282	std::ptr::without_provenance_mut::<u8>
+283	std::ptr::NonNull::<u8>::offset_from_unsigned
+284	std::slice::from_raw_parts::<'_, u8>
+285	std::iter::Filter::<std::slice::Iter<'_, u8>, {closure@core::str::count::char_count_general_case::{closure#0}}>::new
+286	<std::slice::Iter<'_, u8> as std::iter::Iterator>::size_hint
+287	std::option::Option::<usize>::unwrap_or
+288	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>
+289	<std::slice::Iter<'_, u8> as std::iter::Iterator>::map::<usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>
+290	<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}> as std::iter::Iterator>::sum::<usize>
+291	<std::slice::Iter<'_, u8> as std::iter::adapters::filter::SpecAssumeCount>::assume_count_le_upper_bound
+292	core::slice::<impl [u8]>::as_ptr
+293	std::mem::align_of::<usize>
+294	std::ptr::align_offset::<u8>
+295	core::slice::<impl [u8]>::split_at
+296	core::slice::<impl [u8]>::align_to_offsets::<usize>
+297	std::intrinsics::miri_promise_symbolic_alignment
+298	std::slice::from_raw_parts::<'_, usize>
+299	core::slice::<impl [usize]>::len
+300	std::slice::Chunks::<'_, usize>::new
+301	std::cmp::min::<usize>
+302	core::slice::<impl [usize]>::split_at
+303	core::slice::<impl [usize]>::split_at_unchecked
+304	core::slice::<impl [usize]>::as_chunks_unchecked::<4>
+305	core::slice::<impl [[usize; 4]]>::iter
+306	std::ptr::const_ptr::<impl *const [usize; 4]>::addr
+307	core::num::<impl usize>::unchecked_sub
+308	std::ptr::without_provenance_mut::<[usize; 4]>
+309	<std::ptr::NonNull<[usize; 4]> as std::cmp::PartialEq>::eq
+310	std::ptr::NonNull::<[usize; 4]>::add
+311	std::ptr::NonNull::<[usize; 4]>::as_ref::<'_>
+312	core::slice::<impl [usize]>::iter
+313	core::num::<impl usize>::wrapping_mul
+314	std::ptr::const_ptr::<impl *const usize>::addr
+315	std::ptr::without_provenance_mut::<usize>
+316	<std::ptr::NonNull<usize> as std::cmp::PartialEq>::eq
+317	std::ptr::NonNull::<usize>::add
+318	std::ptr::NonNull::<usize>::as_ref::<'_>
+319	std::char::convert::from_u32_unchecked::precondition_check
+320	core::num::<impl u16>::unchecked_add
+321	core::str::validations::next_code_point::<'_, std::slice::Iter<'_, u8>>
+322	std::option::Option::<u32>::map::<char, {closure@<std::str::Chars<'_> as std::iter::Iterator>::next::{closure#0}}>
+323	std::ptr::mut_ptr::<impl *mut u8>::offset_from_unsigned
+324	std::mem::size_of::<u8>
+325	std::mem::align_of::<u8>
+326	std::slice::from_raw_parts::precondition_check
+327	std::iter::Map::<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>::new
+328	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>
+329	shim Cttz { ty: usize, nonzero: true }
+330	std::ptr::align_offset::mod_inv
+331	core::slice::<impl [u8]>::split_at_checked
+332	std::mem::size_of::<usize>
+333	std::intrinsics::miri_promise_symbolic_alignment::runtime
+334	std::ptr::slice_from_raw_parts::<usize>
+335	std::ptr::metadata::<[usize]>
+336	<usize as std::cmp::Ord>::min
+337	core::slice::<impl [usize]>::split_at_checked
+338	core::slice::<impl [usize]>::as_ptr
+339	core::slice::<impl [T]>::split_at_unchecked::precondition_check
+340	std::ptr::const_ptr::<impl *const usize>::add
+341	core::slice::<impl [T]>::as_chunks_unchecked::precondition_check
+342	std::ptr::const_ptr::<impl *const usize>::cast::<[usize; 4]>
+343	std::slice::from_raw_parts::<'_, [usize; 4]>
+344	std::slice::Iter::<'_, [usize; 4]>::new
+345	std::ptr::const_ptr::<impl *const [usize; 4]>::cast::<()>
+346	core::num::<impl usize>::unchecked_sub::precondition_check
+347	std::ptr::NonNull::<[usize; 4]>::as_ptr
+348	std::ptr::mut_ptr::<impl *mut [usize; 4]>::cast_const
+349	std::slice::Iter::<'_, usize>::new
+350	std::ptr::const_ptr::<impl *const usize>::cast::<()>
+351	std::ptr::NonNull::<usize>::as_ptr
+352	std::ptr::mut_ptr::<impl *mut usize>::cast_const
+353	std::char::convert::char_try_from_u32
+354	std::result::Result::<char, std::char::CharTryFromError>::is_ok
+355	core::num::<impl u16>::unchecked_add::precondition_check
+356	<std::slice::Iter<'_, u8> as std::iter::Iterator>::next
+357	<std::option::Option<&u8> as std::ops::Try>::branch
+358	<std::option::Option<u32> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+359	core::str::validations::utf8_first_byte
+360	std::option::Option::<&u8>::unwrap_unchecked
+361	core::str::validations::utf8_acc_cont_byte
+362	<std::str::Chars<'_> as std::iter::Iterator>::next::{closure#0}
+363	std::ptr::const_ptr::<impl *const u8>::offset_from_unsigned
+364	core::ub_checks::maybe_is_aligned_and_not_null
+365	core::ub_checks::is_valid_allocation_size
+366	<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>
+367	core::slice::<impl [u8]>::split_at_unchecked
+368	std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment
+369	std::ptr::from_raw_parts::<[usize], usize>
+370	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+371	core::num::<impl usize>::is_multiple_of
+372	std::mem::size_of::<[usize; 4]>
+373	std::mem::align_of::<[usize; 4]>
+374	std::ptr::slice_from_raw_parts::<[usize; 4]>
+375	core::slice::<impl [[usize; 4]]>::len
+376	std::ptr::NonNull::<[[usize; 4]]>::from_ref
+377	std::ptr::NonNull::<[[usize; 4]]>::cast::<[usize; 4]>
+378	std::ptr::without_provenance::<[usize; 4]>
+379	std::ptr::mut_ptr::<impl *mut [usize; 4]>::add
+380	core::num::<impl usize>::overflowing_sub
+381	std::ptr::NonNull::<[usize]>::from_ref
+382	std::ptr::NonNull::<[usize]>::cast::<usize>
+383	std::ptr::without_provenance::<usize>
+384	std::ptr::mut_ptr::<impl *mut usize>::add
+385	core::num::<impl u32>::wrapping_sub
+386	core::num::<impl u16>::overflowing_add
+387	<std::ptr::NonNull<u8> as std::cmp::PartialEq>::eq
+388	std::ptr::NonNull::<u8>::add
+389	std::ptr::NonNull::<u8>::as_ref::<'_>
+390	std::hint::unreachable_unchecked
+391	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::precondition_check
+392	core::ub_checks::maybe_is_aligned
+393	std::iter::adapters::map::map_fold::<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>
+394	<std::slice::Iter<'_, u8> as std::iter::Iterator>::fold::<usize, {closure@std::iter::adapters::map::map_fold<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>::{closure#0}}>
+395	std::ptr::from_raw_parts::<[[usize; 4]], [usize; 4]>
+396	std::ptr::metadata::<[[usize; 4]]>
+397	std::ptr::NonNull::<[[usize; 4]]>::as_ptr
+398	std::ptr::NonNull::<[usize]>::as_ptr
+399	std::hint::unreachable_unchecked::precondition_check
+400	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge
+401	core::ub_checks::maybe_is_aligned::runtime
+402	std::iter::adapters::map::map_fold::<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>::{closure#0}
+403	core::num::<impl usize>::unchecked_add
+404	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge::runtime
+405	std::ptr::const_ptr::<impl *const ()>::is_aligned_to
+406	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}
+407	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}
+408	core::num::<impl usize>::unchecked_add::precondition_check
+409	core::str::count::char_count_general_case::{closure#0}
+410	core::num::<impl usize>::overflowing_add
+411	core::str::validations::utf8_is_cont_byte
+412	start

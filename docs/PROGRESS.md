@@ -108,13 +108,18 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
     (`VecInsert.lean`) and with growth (`VecInsertGrow.lean`), `remove` in bounds (`VecTryRemove.lean`, `VecRemove.lean`) and `pop` (`VecPop.lean`), for any layout of `Option<T>`, a tag or a niche at offset 0.
     `insert` and `remove` have further bundles for elements of alignment 1 (`…1.lean`, as `ptr::copy`: `PtrCopyMem1.lean`) and for
     elements that own memory (`…D.lean`); `push` and `vec![a, ..]` of elements that own memory are `VecPushD.lean` and
-    `VecFromBoxD.lean`. The clone of a `Vec` whose elements own memory is not covered;
+    `VecFromBoxD.lean`. The clone of a `Vec` whose elements own memory is not covered. `extend_from_slice` (`VecExtendFromSlice.lean`) and
+    `extend` by a `Vec` (`VecExtend.lean`; its `into_iter` in `IntoIterOwned.lean`), for elements that own nothing: empty source, spare capacity and
+    growth (`append_elements` in `VecAppend.lean`, `VecAppendGrow.lean`, `VecAppendRun.lean`; bundles in `BundlesExtend.lean`);
   - slices and iterators (bundles in `BundlesSlice.lean`): `<[T]>::{len, is_empty, iter}` and `into_iter` of
     `&[T]` (`Slices.lean`), `slice::Iter::next` (`SliceIterNext.lean`), for every element type and any part of an
     allocation (`SliceRef`, `Proof/SliceRef.lean`); `&s[lo..hi]`, `&s[..hi]`, `&s[lo..]` and their `&mut` forms on a
     slice, in bounds (`SliceIndexRange.lean`, `SliceIndexRangeTo.lean`, `SliceIndexRangeFrom.lean`); `swap` (`SliceSwap.lean`);
     `get(i)` in and out of bounds (`SliceGet.lean`); `split_at_mut` (`SliceSplitAtMut.lean`) and `reverse`
-    (`SliceReverse.lean`, its loop in `SliceRevSwap.lean`, `mem::swap` within one allocation in `MemSwapIn.lean`); `into_iter` of `Range` (`usize`/`u64`, `i64`, `i32`), `RangeInclusive`
+    (`SliceReverse.lean`, its loop in `SliceRevSwap.lean`, `mem::swap` within one allocation in `MemSwapIn.lean`); `split_first` and the `unwrap` of its
+    result (`SliceSplitFirst.lean`); `==` of two slices of integers or `char`s (`SliceEq.lean`, its byte loop in
+    `CompareBytes.lean`); `iter().position(p)` for every element type and every closure, over the elements of a slice
+    (`SlicePosition.lean`, its loop in `SlicePositionLoop.lean`) and over none (`SlicePositionNil.lean`); `into_iter` of `Range` (`usize`/`u64`, `i64`, `i32`), `RangeInclusive`
     and `slice::Iter`, and `RangeInclusive::new` (`RangeIntoIter.lean`); `Range::next` for `i64`, `u64`, `i32`
     (`RangeNextInt.lean`) and `RangeInclusive::next` for `usize`, `u64` (`RangeInclusiveNext.lean`);
   - iterator adaptors (bundles in `BundlesIter.lean`, from `Library/rust/iter.rs`; the closure is a hypothesis per call, `ClosureTo`
@@ -296,11 +301,11 @@ On `main`. Heavy commands run through `scripts/capped.sh` (memory cap and time l
   lemma. Check from the adapter's folder of `~/GitHub/c6/verification-gym` with `MEM=18G SECS=8000 scripts/capped.sh
   lake env lean …/vg-tests/HS0070/Proof.lean`: 68 min.
 - **Next proof-layer batch (candidates):**
-  - `except_bind_ok`, `except_bind_error`, `except_map_ok`, `except_map_error` (`Proof/Unfold.lean`) not proved by `rfl`
-    (e.g. `(Eq.refl (f a)).trans rfl`): as `rfl` lemmas they send the kernel into a deep recursion in VE0045, whose proof uses a
-    local copy meanwhile. Check the `simp only [except_bind_ok]` of `Proof/Step.lean` and measure the cost;
-  - the size bound `< 2^62` of the allocation path, `AllocAl` to `VecResize`, widened to `<= 9223372036854775800` (AV0055
-    needs it; its proof is developed against the widened modules on Draco and lands with the batch);
+  - done on branch `proof-batch`, waiting for the rebuild: `except_bind_ok`, `except_bind_error`, `except_map_ok` and
+    `except_map_error` (`Proof/Unfold.lean`) are not proved by `rfl`, which sent the kernel into a deep recursion in VE0045;
+  - done on the same branch: every operation of `Vec` and every collect takes a size up to `2^63 - 8`
+    (`<= 9223372036854775800`, was `< 2^62`; AV0055 needs it). The modules about a single object keep `< 2^62`, there the size
+    of one type;
   - `is_zero` and `clone` of `vec![x; n]` take a reference to a constant of the program: `RefCallTo` (`Proof/RefCall.lean`)
     states them for a local of the caller only (the address bounds of the globals are in `GlobalsAt`);
   - `refDrop_summary` and `refMutDrop_summary` replaced by the `Z` forms (in `RcRef.lean`);

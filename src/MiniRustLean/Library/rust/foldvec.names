@@ -1,0 +1,295 @@
+0	main
+1	none
+2	std::vec::Vec::<i64>::len
+3	one
+4	std::vec::Vec::<usize>::len
+5	three
+6	std::vec::Vec::<u16>::len
+7	std::ptr::drop_in_place::<std::vec::Vec<u16>> - shim(Some(std::vec::Vec<u16>))
+8	std::ptr::drop_in_place::<std::vec::Vec<usize>> - shim(Some(std::vec::Vec<usize>))
+9	std::ptr::drop_in_place::<std::vec::Vec<i64>> - shim(Some(std::vec::Vec<i64>))
+10	core::slice::<impl [i64]>::iter
+11	std::vec::Vec::<i64>::new
+12	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<std::vec::Vec<i64>, {closure@foldvec.rs:8:31: 8:44}>
+13	core::slice::<impl [u16]>::iter
+14	std::vec::Vec::<usize>::new
+15	<std::slice::Iter<'_, u16> as std::iter::Iterator>::fold::<std::vec::Vec<usize>, {closure@foldvec.rs:17:31: 17:44}>
+16	core::slice::<impl [std::option::Option<i64>]>::iter
+17	std::vec::Vec::<u16>::new
+18	<std::slice::Iter<'_, std::option::Option<i64>> as std::iter::Iterator>::fold::<std::vec::Vec<u16>, {closure@foldvec.rs:24:31: 24:44}>
+19	<std::vec::Vec<u16> as std::ops::Drop>::drop
+20	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<u16>> - shim(Some(alloc::raw_vec::RawVec<u16>))
+21	<std::vec::Vec<usize> as std::ops::Drop>::drop
+22	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<usize>> - shim(Some(alloc::raw_vec::RawVec<usize>))
+23	<std::vec::Vec<i64> as std::ops::Drop>::drop
+24	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<i64>> - shim(Some(alloc::raw_vec::RawVec<i64>))
+25	std::slice::Iter::<'_, i64>::new
+26	alloc::raw_vec::RawVec::<i64>::new
+27	std::ptr::const_ptr::<impl *const i64>::addr
+28	<std::ptr::NonNull<i64> as std::cmp::PartialEq>::eq
+29	std::ptr::NonNull::<i64>::offset_from_unsigned
+30	std::ptr::NonNull::<i64>::add
+31	std::ptr::NonNull::<i64>::as_ptr
+32	none::{closure#0}
+33	core::num::<impl usize>::unchecked_add
+34	std::slice::Iter::<'_, u16>::new
+35	alloc::raw_vec::RawVec::<usize>::new
+36	std::ptr::const_ptr::<impl *const u16>::addr
+37	<std::ptr::NonNull<u16> as std::cmp::PartialEq>::eq
+38	std::ptr::NonNull::<u16>::offset_from_unsigned
+39	std::ptr::NonNull::<u16>::add
+40	std::ptr::NonNull::<u16>::as_ptr
+41	one::{closure#0}
+42	std::slice::Iter::<'_, std::option::Option<i64>>::new
+43	alloc::raw_vec::RawVec::<u16>::new
+44	std::ptr::const_ptr::<impl *const std::option::Option<i64>>::addr
+45	<std::ptr::NonNull<std::option::Option<i64>> as std::cmp::PartialEq>::eq
+46	std::ptr::NonNull::<std::option::Option<i64>>::offset_from_unsigned
+47	std::ptr::NonNull::<std::option::Option<i64>>::add
+48	std::ptr::NonNull::<std::option::Option<i64>>::as_ptr
+49	three::{closure#0}
+50	std::vec::Vec::<u16>::as_mut_ptr
+51	std::ptr::slice_from_raw_parts_mut::<u16>
+52	std::ptr::drop_in_place::<[u16]> - shim(None)
+53	<alloc::raw_vec::RawVec<u16> as std::ops::Drop>::drop
+54	std::vec::Vec::<usize>::as_mut_ptr
+55	std::ptr::slice_from_raw_parts_mut::<usize>
+56	std::ptr::drop_in_place::<[usize]> - shim(None)
+57	<alloc::raw_vec::RawVec<usize> as std::ops::Drop>::drop
+58	std::vec::Vec::<i64>::as_mut_ptr
+59	std::ptr::slice_from_raw_parts_mut::<i64>
+60	std::ptr::drop_in_place::<[i64]> - shim(None)
+61	<alloc::raw_vec::RawVec<i64> as std::ops::Drop>::drop
+62	core::slice::<impl [i64]>::len
+63	std::ptr::NonNull::<[i64]>::from_ref
+64	std::ptr::NonNull::<[i64]>::cast::<i64>
+65	std::ptr::without_provenance::<i64>
+66	std::ptr::mut_ptr::<impl *mut i64>::add
+67	alloc::raw_vec::RawVec::<i64>::new_in
+68	std::ptr::const_ptr::<impl *const i64>::cast::<()>
+69	std::ptr::mut_ptr::<impl *mut i64>::offset_from_unsigned
+70	std::vec::Vec::<i64>::push
+71	core::ub_checks::check_language_ub
+72	core::num::<impl usize>::unchecked_add::precondition_check
+73	core::slice::<impl [u16]>::len
+74	std::ptr::NonNull::<[u16]>::from_ref
+75	std::ptr::NonNull::<[u16]>::cast::<u16>
+76	std::ptr::without_provenance::<u16>
+77	std::ptr::mut_ptr::<impl *mut u16>::add
+78	alloc::raw_vec::RawVec::<usize>::new_in
+79	std::ptr::const_ptr::<impl *const u16>::cast::<()>
+80	std::ptr::mut_ptr::<impl *mut u16>::offset_from_unsigned
+81	std::vec::Vec::<usize>::push
+82	core::slice::<impl [std::option::Option<i64>]>::len
+83	std::ptr::NonNull::<[std::option::Option<i64>]>::from_ref
+84	std::ptr::NonNull::<[std::option::Option<i64>]>::cast::<std::option::Option<i64>>
+85	std::ptr::without_provenance::<std::option::Option<i64>>
+86	std::ptr::mut_ptr::<impl *mut std::option::Option<i64>>::add
+87	alloc::raw_vec::RawVec::<u16>::new_in
+88	std::ptr::const_ptr::<impl *const std::option::Option<i64>>::cast::<()>
+89	std::ptr::mut_ptr::<impl *mut std::option::Option<i64>>::offset_from_unsigned
+90	<std::option::Option<i64> as std::cmp::PartialEq>::eq
+91	std::vec::Vec::<u16>::push
+92	alloc::raw_vec::RawVec::<u16>::ptr
+93	std::ptr::from_raw_parts_mut::<[u16], u16>
+94	alloc::raw_vec::RawVecInner::deallocate
+95	alloc::raw_vec::RawVec::<usize>::ptr
+96	std::ptr::from_raw_parts_mut::<[usize], usize>
+97	alloc::raw_vec::RawVec::<i64>::ptr
+98	std::ptr::from_raw_parts_mut::<[i64], i64>
+99	std::ptr::metadata::<[i64]>
+100	std::ptr::NonNull::<[i64]>::as_ptr
+101	std::ptr::without_provenance_mut::<i64>
+102	std::mem::Alignment::of::<i64>
+103	alloc::raw_vec::RawVecInner::new_in
+104	std::ptr::const_ptr::<impl *const i64>::offset_from_unsigned
+105	std::vec::Vec::<i64>::push_mut
+106	core::ub_checks::check_language_ub::runtime
+107	core::num::<impl usize>::overflowing_add
+108	std::fmt::Arguments::<'_>::from_str
+109	std::ptr::metadata::<[u16]>
+110	std::ptr::NonNull::<[u16]>::as_ptr
+111	std::ptr::without_provenance_mut::<u16>
+112	std::mem::Alignment::of::<usize>
+113	std::ptr::const_ptr::<impl *const u16>::offset_from_unsigned
+114	std::vec::Vec::<usize>::push_mut
+115	std::ptr::metadata::<[std::option::Option<i64>]>
+116	std::ptr::NonNull::<[std::option::Option<i64>]>::as_ptr
+117	std::ptr::without_provenance_mut::<std::option::Option<i64>>
+118	std::mem::Alignment::of::<u16>
+119	std::ptr::const_ptr::<impl *const std::option::Option<i64>>::offset_from_unsigned
+120	std::cmp::impls::<impl std::cmp::PartialEq for i64>::eq
+121	std::vec::Vec::<u16>::push_mut
+122	alloc::raw_vec::RawVecInner::ptr::<u16>
+123	alloc::raw_vec::RawVecInner::current_memory
+124	<std::alloc::Global as std::alloc::Allocator>::deallocate
+125	alloc::raw_vec::RawVecInner::ptr::<usize>
+126	alloc::raw_vec::RawVecInner::ptr::<i64>
+127	std::mem::Alignment::as_nonzero_usize
+128	std::ptr::NonNull::<u8>::without_provenance
+129	std::ptr::Unique::<u8>::from_non_null
+130	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::precondition_check
+131	std::mem::size_of::<i64>
+132	alloc::raw_vec::RawVec::<i64>::capacity
+133	alloc::raw_vec::RawVec::<i64>::grow_one
+134	std::ptr::write::<i64>
+135	core::str::<impl str>::as_ptr
+136	core::str::<impl str>::len
+137	std::mem::size_of::<u16>
+138	alloc::raw_vec::RawVec::<usize>::capacity
+139	alloc::raw_vec::RawVec::<usize>::grow_one
+140	std::ptr::mut_ptr::<impl *mut usize>::add
+141	std::ptr::write::<usize>
+142	std::mem::size_of::<std::option::Option<i64>>
+143	alloc::raw_vec::RawVec::<u16>::capacity
+144	alloc::raw_vec::RawVec::<u16>::grow_one
+145	std::ptr::write::<u16>
+146	alloc::raw_vec::RawVecInner::non_null::<u16>
+147	std::alloc::Layout::size
+148	core::num::niche_types::UsizeNoHighBit::as_inner
+149	core::num::<impl usize>::unchecked_mul
+150	std::alloc::Layout::align
+151	std::alloc::Layout::from_size_align_unchecked
+152	<std::ptr::Unique<u8> as std::convert::Into<std::ptr::NonNull<u8>>>::into
+153	std::alloc::Global::deallocate_impl
+154	alloc::raw_vec::RawVecInner::non_null::<usize>
+155	std::ptr::NonNull::<usize>::as_ptr
+156	alloc::raw_vec::RawVecInner::non_null::<i64>
+157	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge
+158	alloc::raw_vec::RawVecInner::capacity
+159	alloc::raw_vec::RawVecInner::grow_one
+160	core::str::<impl str>::as_bytes
+161	core::slice::<impl [u8]>::len
+162	std::mem::size_of::<usize>
+163	std::ptr::Unique::<u8>::cast::<u16>
+164	std::ptr::Unique::<u16>::as_non_null_ptr
+165	core::num::<impl usize>::unchecked_mul::precondition_check
+166	std::mem::Alignment::as_usize
+167	std::alloc::Layout::from_size_align_unchecked::precondition_check
+168	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+169	std::alloc::Global::deallocate_impl_runtime
+170	std::ptr::Unique::<u8>::cast::<usize>
+171	std::ptr::Unique::<usize>::as_non_null_ptr
+172	std::ptr::Unique::<u8>::cast::<i64>
+173	std::ptr::Unique::<i64>::as_non_null_ptr
+174	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge::runtime
+175	alloc::raw_vec::RawVecInner::grow_amortized
+176	alloc::raw_vec::handle_error
+177	std::ptr::metadata::<[u8]>
+178	std::ptr::NonNull::<u8>::cast::<u16>
+179	core::num::<impl usize>::overflowing_mul
+180	std::num::NonZero::<usize>::get
+181	std::alloc::Layout::is_size_align_valid
+182	std::ptr::Unique::<u8>::as_non_null_ptr
+183	alloc::alloc::dealloc_nonnull
+184	std::ptr::NonNull::<u8>::cast::<usize>
+185	std::ptr::NonNull::<u8>::cast::<i64>
+186	<std::collections::TryReserveErrorKind as std::convert::Into<std::collections::TryReserveError>>::into
+187	core::num::<impl usize>::checked_add
+188	std::option::Option::<usize>::ok_or::<std::collections::TryReserveErrorKind>
+189	<std::result::Result<usize, std::collections::TryReserveErrorKind> as std::ops::Try>::branch
+190	<std::result::Result<(), std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveErrorKind>>>::from_residual
+191	std::cmp::max::<usize>
+192	alloc::raw_vec::min_non_zero_cap
+193	alloc::raw_vec::RawVecInner::finish_grow
+194	<std::result::Result<std::ptr::NonNull<[u8]>, std::collections::TryReserveError> as std::ops::Try>::branch
+195	alloc::raw_vec::RawVecInner::set_ptr_and_cap
+196	<std::result::Result<(), std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveError>>>::from_residual
+197	std::collections::TryReserveError::kind
+198	std::alloc::handle_alloc_error
+199	alloc::raw_vec::capacity_overflow
+200	std::ptr::NonNull::<u8>::as_ptr
+201	std::mem::Alignment::new
+202	std::alloc::Layout::is_size_alignment_valid
+203	std::alloc::Layout::alignment
+204	alloc::alloc::__rust_dealloc
+205	<std::collections::TryReserveError as std::convert::From<std::collections::TryReserveErrorKind>>::from
+206	std::intrinsics::unlikely
+207	<usize as std::cmp::Ord>::max
+208	alloc::raw_vec::layout_array
+209	<std::result::Result<std::alloc::Layout, std::collections::TryReserveError> as std::ops::Try>::branch
+210	<std::result::Result<std::ptr::NonNull<[u8]>, std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveError>>>::from_residual
+211	std::hint::assert_unchecked
+212	<std::alloc::Global as std::alloc::Allocator>::grow
+213	<std::alloc::Global as std::alloc::Allocator>::allocate
+214	std::ptr::NonNull::<[u8]>::cast::<u8>
+215	<std::ptr::Unique<u8> as std::convert::From<std::ptr::NonNull<u8>>>::from
+216	core::num::niche_types::UsizeNoHighBit::new_unchecked
+217	<std::collections::TryReserveError as std::convert::From<std::collections::TryReserveError>>::from
+218	<std::collections::TryReserveErrorKind as std::clone::Clone>::clone
+219	std::alloc::handle_alloc_error::rt_error
+220	core::num::<impl usize>::is_power_of_two
+221	std::mem::Alignment::new_unchecked
+222	std::alloc::Layout::max_size_for_alignment
+223	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+224	std::alloc::Layout::pad_to_align
+225	std::alloc::Layout::repeat_packed
+226	std::hint::assert_unchecked::precondition_check
+227	std::alloc::Global::grow_impl
+228	std::alloc::Global::alloc_impl
+229	std::ptr::NonNull::<[u8]>::as_ptr
+230	core::num::<impl usize>::count_ones
+231	std::mem::Alignment::new_unchecked::precondition_check
+232	std::alloc::Layout::size_rounded_up_to_custom_alignment
+233	std::alloc::Layout::from_size_alignment_unchecked
+234	core::num::<impl usize>::checked_mul
+235	std::alloc::Layout::from_size_alignment
+236	std::alloc::Global::grow_impl_runtime
+237	std::alloc::Global::alloc_impl_runtime
+238	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+239	alloc::alloc::realloc_nonnull
+240	std::ptr::NonNull::<u8>::new
+241	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+242	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+243	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+244	std::ptr::mut_ptr::<impl *mut u8>::add
+245	std::ptr::mut_ptr::<impl *mut u8>::write_bytes
+246	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+247	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::Try>::branch
+248	std::ptr::NonNull::<[u8]>::as_mut_ptr
+249	std::ptr::copy_nonoverlapping::<u8>
+250	std::alloc::Layout::dangling_ptr
+251	std::alloc::alloc_zeroed
+252	std::alloc::alloc
+253	alloc::alloc::__rust_realloc
+254	std::ptr::mut_ptr::<impl *mut u8>::is_null
+255	std::ptr::NonNull::<u8>::new_unchecked
+256	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+257	std::ptr::write_bytes::<u8>
+258	std::ptr::slice_from_raw_parts_mut::<u8>
+259	std::ptr::NonNull::<[u8]>::new_unchecked
+260	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+261	std::mem::size_of::<u8>
+262	std::mem::align_of::<u8>
+263	std::ptr::copy_nonoverlapping::precondition_check
+264	shim CopyNonOverlapping(u8)
+265	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+266	alloc::alloc::__rust_alloc_zeroed
+267	alloc::alloc::__rust_alloc
+268	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+269	std::ptr::const_ptr::<impl *const u8>::is_null
+270	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+271	std::ptr::write_bytes::precondition_check
+272	shim WriteBytes(u8)
+273	std::ptr::from_raw_parts_mut::<[u8], u8>
+274	core::ub_checks::maybe_is_aligned_and_not_null
+275	core::ub_checks::maybe_is_nonoverlapping
+276	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+277	std::ptr::mut_ptr::<impl *mut ()>::is_null
+278	core::ub_checks::maybe_is_aligned
+279	std::ptr::const_ptr::<impl *const ()>::is_null
+280	core::ub_checks::maybe_is_nonoverlapping::runtime
+281	std::ptr::const_ptr::<impl *const u8>::addr
+282	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+283	core::ub_checks::maybe_is_aligned::runtime
+284	std::ptr::const_ptr::<impl *const ()>::addr
+285	core::num::<impl usize>::abs_diff
+286	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+287	std::ptr::const_ptr::<impl *const ()>::is_aligned_to
+288	std::ptr::const_ptr::<impl *const ()>::cast::<()>
+289	core::num::<impl i32>::wrapping_sub
+290	core::num::<impl i32>::unsigned_abs
+291	core::num::<impl i32>::wrapping_abs
+292	core::num::<impl i32>::is_negative
+293	core::num::<impl i32>::wrapping_neg
+294	start

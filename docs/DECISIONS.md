@@ -1229,3 +1229,12 @@ proved.
   function bodies; one bundle for all cases would need a body with a variable number of blocks.
 - Consequences: a user picks the case by `T`. A `T` with an `UnsafeCell` (`RefCell`) matches `VecRemoveD` but not
   `VecInsertD`, whose `&mut T` result type says that `T` is `Freeze`; no VerificationGym translation inserts such a `T`.
+
+## 2026-12-24: `minirust_program_defs` for large programs
+- Context: `minirust_program` on a program of 600 functions needs over 8 GB (AV0002: 25.6 GB): the equations of the fields for
+  `minirust_unfold`, compiled code, and one kernel evaluation of `check_wf` for the whole program.
+- Decision: a second command, `minirust_program_defs name from "f.json"` (`Proof/ProgramDefs.lean`), defines the same constants
+  without the equations and the compiled code, and proves `name.check_wf_eq` function by function.
+- Why: a program that is only matched against bundles needs nothing else. AV0055's 625 functions take 206 s and 2.9 GB.
+- Consequences: a program that is stepped through directly still needs `minirust_program`. Everything is checked by the kernel
+  (`addDecl`), so the trusted base is unchanged.

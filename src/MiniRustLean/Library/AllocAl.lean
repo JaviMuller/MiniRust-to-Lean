@@ -23,7 +23,7 @@ theorem allocAl_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : AllocAlloc.Names) (hb : AllocAlloc.Body prog ns) (hp : AllocAlloc.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s < 4611686018427387904) :
+    (ns : AllocAlloc.Names) (hb : AllocAlloc.Body prog ns) (hp : AllocAlloc.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -68,7 +68,7 @@ theorem allocZeroedAl_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : AllocZeroed.Names) (hb : AllocZeroed.Body prog ns) (hp : AllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s < 4611686018427387904) :
+    (ns : AllocZeroed.Names) (hb : AllocZeroed.Body prog ns) (hp : AllocZeroed.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -118,7 +118,7 @@ theorem allocImplAl_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : AllocImplRuntime.Names) (hb : AllocImplRuntime.Body prog ns) (hp : AllocImplRuntime.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s < 4611686018427387904)
+    (ns : AllocImplRuntime.Names) (hb : AllocImplRuntime.Body prog ns) (hp : AllocImplRuntime.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s ≤ 9223372036854775800)
     (zeroed : Bool) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
@@ -184,7 +184,7 @@ theorem globalAllocateAl_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : GlobalAllocate.Names) (hb : GlobalAllocate.Body prog ns) (hp : GlobalAllocate.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s < 4611686018427387904) :
+    (ns : GlobalAllocate.Names) (hb : GlobalAllocate.Body prog ns) (hp : GlobalAllocate.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -241,7 +241,7 @@ theorem globalAllocateZAl_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : GlobalAllocateZ.Names) (hb : GlobalAllocateZ.Body prog ns) (hp : GlobalAllocateZ.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s < 4611686018427387904) :
+    (ns : GlobalAllocateZ.Names) (hb : GlobalAllocateZ.Body prog ns) (hp : GlobalAllocateZ.Ptrs fp ns) (al : Nat) (hal : ElemAlign al) (s : Int) (hs : 0 < s) (hs2 : s ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)

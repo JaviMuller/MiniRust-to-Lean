@@ -34,7 +34,7 @@ theorem fromElem_zeroed_summary (o : Oracle) (prog : Program)
     (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al) (hpt : pt.layout T = .Sized sz al)
     (hsa : sz % al = 0) (v : Val BasicMemory) (pl : Bytes) (hl : pl.length = sz) (hT : TypedBytes pt v pl)
     (hz : RefCallTo o prog gp fp vp ns.usize_is_zero sz al .Bool 1 1 pl [.Init 1 none])
-    (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) :
+    (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -188,7 +188,7 @@ theorem fromElem_summary (o : Oracle) (prog : Program)
     (hsa : sz % al = 0) (v : Val BasicMemory) (pl : Bytes) (hl : pl.length = sz) (hT : TypedBytes pt v pl)
     (hz : RefCallTo o prog gp fp vp ns.usize_is_zero sz al .Bool 1 1 pl [.Init 0 none])
     (hcl : RefCallTo o prog gp fp vp ns.ExtendWith.impls_clone sz al pt sz al pl pl) (hM : 0 ≤ M)
-    (n : Nat) (hn0 : 0 < n) (hn : (sz : Int) * n < 4611686018427387904) :
+    (n : Nat) (hn0 : 0 < n) (hn : (sz : Int) * n ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -244,7 +244,7 @@ theorem fromElem_summary (o : Oracle) (prog : Program)
   simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   rename List Allocation => jk
   minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
-  minirust_call_h (vecWithCapacityIn_summary o prog gp fp vp ns.VecWithCapacityIn pl.length al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn n (by omega) hn) entering 3
+  minirust_call_h (vecWithCapacityIn_summary o prog gp fp vp ns.VecWithCapacityIn pl.length al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn n (by omega) (by omega)) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
   have hsplit := CallJunk.split hcj (by simp) hpost (by simpa using hkn)

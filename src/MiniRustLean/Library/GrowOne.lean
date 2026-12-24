@@ -50,7 +50,7 @@ theorem growOneInner_summary (o : Oracle) (prog : Program)
       kx ≠ r →
       (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
       VecBuf sz al pre cap p d →
-      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      sz * growCap sz cap (cap + 1) ≤ 9223372036854775800 →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % al = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (cap + 1) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (cap + 1))) ∧
           CallExitH prog gp fp vp ((vecFree pre al p d).set kx ⟨(dl ++ (u64Bytes (growCap sz cap (cap + 1))).toList ++ ptrBytes kn an ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 1 #[] [kn]
@@ -76,7 +76,7 @@ theorem growOneInner_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   have hcap : sz * cap ≤ 9223372036854775807 := hB.le
   have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
-  have hc3 : (cap : Int) + 1 < 4611686018427387904 := by
+  have hc3 : (cap : Int) + 1 < 9223372036854775808 := by
     have h1 : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
     have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (cap + 1) by omega)
     omega
@@ -85,7 +85,7 @@ theorem growOneInner_summary (o : Oracle) (prog : Program)
   minirust_facts
   simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [GrowAmortized.RawVecInner_grow_amortized]
-  have hC := fun pre k r raddr x0 x1 x2 x3 x4 acc cf callers nb ub c out a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 => growAmortized_summary o prog gp fp vp ns.GrowAmortized h_GrowAmortized p_GrowAmortized sz al hsz hsz2 hal cap 1 (by omega) (by omega) pre k r raddr x0 x1 x2 x3 x4 acc cf callers nb ub c out kx ax kd dl dr p cap d a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 (by omega) (by omega) hsg
+  have hC := fun pre k r raddr x0 x1 x2 x3 x4 acc cf callers nb ub c out a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 => growAmortized_summary o prog gp fp vp ns.GrowAmortized h_GrowAmortized p_GrowAmortized sz al hsz hsz2 hal cap 1 (by omega) (by omega) pre k r raddr x0 x1 x2 x3 x4 acc cf callers nb ub c out kx ax kd dl dr p cap d a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 (by omega) (by omega) (by omega)
   minirust_call_h hC entering 5
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
@@ -149,7 +149,7 @@ theorem rawVecGrowOne_summary (o : Oracle) (prog : Program)
       kx ≠ r →
       (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
       VecBuf sz al pre cap p d →
-      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      sz * growCap sz cap (cap + 1) ≤ 9223372036854775800 →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % al = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (cap + 1) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (cap + 1))) ∧
           CallExitH prog gp fp vp ((vecFree pre al p d).set kx ⟨(dl ++ (u64Bytes (growCap sz cap (cap + 1))).toList ++ ptrBytes kn an ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 1 #[] [kn]
@@ -171,7 +171,7 @@ theorem rawVecGrowOne_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   have hcap : sz * cap ≤ 9223372036854775807 := hB.le
   have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
-  have hc3 : (cap : Int) + 1 < 4611686018427387904 := by
+  have hc3 : (cap : Int) + 1 < 9223372036854775808 := by
     have h1 : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
     have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (cap + 1) by omega)
     omega

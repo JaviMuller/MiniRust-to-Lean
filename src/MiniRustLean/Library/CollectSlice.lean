@@ -165,7 +165,7 @@ theorem collectSlice_summary (o : Oracle) (prog : Program)
       (vecPtrAt ea q (es * (i : Nat))) pre (res i) (env (i + 1)) pre)
     (mb : Bytes) (hm : MapLayout sliceIterF fl fs fa mf sz (vecPtr ea q ++ vecPtrAt ea q (es * (n : Nat))) (env 0) mb)
     (vf : Val BasicMemory) (hF : TypedAt pre (.Tuple fl ⟨fs, fa, none⟩ none) vf (env 0))
-    (hn : 0 < n) (hcs : (rs : Int) * (n : Nat) < 4611686018427387904) :
+    (hn : 0 < n) (hcs : (rs : Int) * (n : Nat) ≤ 9223372036854775800) :
     ∀ (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),

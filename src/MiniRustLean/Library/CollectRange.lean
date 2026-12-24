@@ -92,7 +92,7 @@ theorem collectRange_summary (o : Oracle) (prog : Program)
       pre (res i) (env (i + 1)) pre)
     (mb : Bytes) (hm : MapLayout rangeF fl fs fa mf sz ((u64Bytes s).toList ++ (u64Bytes e).toList) (env 0) mb)
     (vf : Val BasicMemory) (hF : TypedAt pre (.Tuple fl ⟨fs, fa, none⟩ none) vf (env 0))
-    (hse : s < e) (hcs : (rs : Int) * (e - s : Nat) < 4611686018427387904) :
+    (hse : s < e) (hcs : (rs : Int) * (e - s : Nat) ≤ 9223372036854775800) :
     ∀ (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),

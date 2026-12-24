@@ -61,7 +61,7 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
       VecBuf sz al pre cap p d →
       len ≤ cap →
       cap < len + n →
-      sz * growCap sz cap (len + n) < 4611686018427387904 →
+      sz * growCap sz cap (len + n) ≤ 9223372036854775800 →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % al = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (len + n) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (len + n))) ∧
           CallExitH prog gp fp vp ((vecFree pre al p d).set kx ⟨(dl ++ vecHdr (growCap sz cap (len + n)) (ptrBytes kn an) (len + n) ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 1 #[] [kn]
@@ -95,12 +95,12 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
   have hgs : sz * len + n * sz ≤ sz * nc := by
     have := Nat.mul_le_mul_left sz hgc
     rwa [Nat.mul_add, Nat.mul_comm sz n] at this
-  have hsN : sz * nc < 4611686018427387904 := by rw [← hnc] at hsg; exact_mod_cast hsg
+  have hsN : sz * nc ≤ 9223372036854775800 := by rw [← hnc] at hsg; exact_mod_cast hsg
   have hncN : ((sz : Int) * growCap sz cap (len + n)).toNat = sz * nc := by rw [← hnc]; exact_mod_cast Int.toNat_natCast (sz * nc)
   have hgd : d.length ≤ sz * nc := by
     have h : (cap : Int) ≤ growCap sz cap (len + n) := by omega
     rw [hdl']; exact Nat.mul_le_mul_left sz (by omega)
-  have hln : len + n < 4611686018427387904 := by have := Nat.le_mul_of_pos_left nc hsz; omega
+  have hln : len + n < 9223372036854775808 := by have := Nat.le_mul_of_pos_left nc hsz; omega
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
   have hXs : Unit → _ := fun _ => hX
   obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, hq⟩ : ∃ q0 q1 q2 q3 q4 q5 q6 q7, vecPtr al p = [q0, q1, q2, q3, q4, q5, q6, q7] := by
@@ -117,8 +117,8 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
   minirust_facts
   minirust_int_var nI hnI : (n : Int)
   have hn0 : 0 < nI := by have := hnI (); omega
-  have hn1 : (len : Int) + nI < 4611686018427387904 := by have := hnI (); omega
-  have hsgs : Unit → pl.length * growCap pl.length cap (len + nI) < 4611686018427387904 := fun _ => by rw [hnI ()]; exact hsg
+  have hn1 : (len : Int) + nI < 9223372036854775808 := by have := hnI (); omega
+  have hsgs : Unit → pl.length * growCap pl.length cap (len + nI) ≤ 9223372036854775800 := fun _ => by rw [hnI ()]; exact hsg
   have hlts : Unit → (cap : Int) < len + nI := fun _ => by have := hnI (); omega
   clear hsg
   simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢

@@ -257,7 +257,7 @@ theorem vecResize_grow_summary (o : Oracle) (prog : Program)
       VecBuf sz al pre cap p d →
       len ≤ cap →
       cap < len + n →
-      sz * growCap sz cap (len + n) < 4611686018427387904 →
+      sz * growCap sz cap (len + n) ≤ 9223372036854775800 →
       Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
           (an % al = 0 ∧ 0 < an ∧ an + sz * growCap sz cap (len + n) < 18446744073709551616 ∧ Fresh pre an (sz * growCap sz cap (len + n))) ∧
           CallExitH prog gp fp vp ((vecFree pre al p d).set kx ⟨(dl ++ vecHdr (growCap sz cap (len + n)) (ptrBytes kn an) (len + n) ++ dr).toArray, ax, 8, kd, true, ()⟩) r raddr 1 #[] [kn]
@@ -278,11 +278,11 @@ theorem vecResize_grow_summary (o : Oracle) (prog : Program)
   subst hk
   minirust_open hb hp
   obtain ⟨hrl, hR⟩ := hslot.elim0
-  have hcs : (len : Int) + n < 4611686018427387904 := by
+  have hcs : (len : Int) + n < 9223372036854775808 := by
     have h1 : (len : Int) + n ≤ growCap sz cap (len + n) := le_growCap ..
     have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (len + n) by omega)
     omega
-  have hgg : Unit → sz * growCap sz cap (len + n) < 4611686018427387904 := fun _ => hsg
+  have hgg : Unit → sz * growCap sz cap (len + n) ≤ 9223372036854775800 := fun _ => hsg
   clear hsg
   have e0 : (0 : Int) < al := by exact_mod_cast hal.pos
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le

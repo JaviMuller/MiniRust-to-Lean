@@ -364,17 +364,22 @@ section ExceptLemmas
 variable {α β : Type}
 
 @[minirust_unfold] theorem except_pure (a : α) : (pure a : Result α) = .ok a := rfl
+
+/-! `bind` and `map` on a known result are not proved by `rfl`: `simp` leaves no trace of an `rfl` lemma in the proof term, so the
+kernel has to find the reduction on its own when it compares the two sides, and on a wide pointer (the tail of a slice) it runs out of
+stack ("deep recursion detected"). Proved this way, the lemma is a step of the proof term. -/
+
 @[minirust_unfold] theorem except_bind_ok (a : α) (f : α → Result β) :
-    (Except.ok a >>= f) = f a := rfl
+    (Except.ok a >>= f) = f a := (Eq.refl (f a)).trans rfl
 @[minirust_unfold] theorem except_bind_error (e : Outcome) (f : α → Result β) :
-    (Except.error e >>= f : Result β) = .error e := rfl
+    (Except.error e >>= f : Result β) = .error e := (Eq.refl (Except.error e : Result β)).trans rfl
 @[minirust_unfold] theorem except_throwThe (e : Outcome) :
     (throwThe Outcome e : Result α) = .error e := rfl
 @[minirust_unfold] theorem except_throw (e : Outcome) : (throw e : Result α) = .error e := rfl
 @[minirust_unfold] theorem except_map_ok (a : α) (f : α → β) :
-    (f <$> (Except.ok a : Result α)) = .ok (f a) := rfl
+    (f <$> (Except.ok a : Result α)) = .ok (f a) := (Eq.refl (Except.ok (f a) : Result β)).trans rfl
 @[minirust_unfold] theorem except_map_error (e : Outcome) (f : α → β) :
-    (f <$> (Except.error e : Result α)) = .error e := rfl
+    (f <$> (Except.error e : Result α)) = .error e := (Eq.refl (Except.error e : Result β)).trans rfl
 @[minirust_unfold] theorem except_bind_ite (c : Prop) [Decidable c] (x y : Result α)
     (f : α → Result β) : ((if c then x else y) >>= f) = if c then x >>= f else y >>= f := by
   split <;> rfl

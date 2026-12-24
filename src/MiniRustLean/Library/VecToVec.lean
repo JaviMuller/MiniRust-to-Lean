@@ -223,7 +223,7 @@ theorem vecWithCapacityIn_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : VecWithCapacityIn.Names) (sz al : Nat) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)  (hb : VecWithCapacityIn.Body prog ns sz al) (hp : VecWithCapacityIn.Ptrs fp ns) (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) :
+    (ns : VecWithCapacityIn.Names) (sz al : Nat) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)  (hb : VecWithCapacityIn.Body prog ns sz al) (hp : VecWithCapacityIn.Ptrs fp ns) (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -370,7 +370,7 @@ theorem convertToVec_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : ConvertToVec.Names) (pt : Ty) (sz al : Nat) (M : Int)  (hb : ConvertToVec.Body prog ns pt sz al sz al M) (hp : ConvertToVec.Ptrs fp ns) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
-    (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) (hM : n ≤ M) :
+    (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) (hM : n ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -423,7 +423,7 @@ theorem convertToVec_summary (o : Oracle) (prog : Program)
   minirust_facts
   simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
-  minirust_call_h (vecWithCapacityIn_summary o prog gp fp vp ns.VecWithCapacityIn sz al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn n hn0 hn) entering 3
+  minirust_call_h (vecWithCapacityIn_summary o prog gp fp vp ns.VecWithCapacityIn sz al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn n hn0 (by omega)) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
   have hsplit := CallJunk.split hcj (by simp) hpost (by simpa using hkn)
@@ -532,7 +532,7 @@ theorem toVecIn_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : ToVecIn.Names) (pt : Ty) (sz al : Nat) (M : Int)  (hb : ToVecIn.Body prog ns pt sz al sz al M) (hp : ToVecIn.Ptrs fp ns) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
-    (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) (hM : n ≤ M) :
+    (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) (hM : n ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -606,7 +606,7 @@ theorem sliceToVec_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : SliceToVec.Names) (pt : Ty) (sz al : Nat) (M : Int)  (hb : SliceToVec.Body prog ns pt sz al sz al M) (hp : SliceToVec.Ptrs fp ns) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
-    (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) (hM : n ≤ M) :
+    (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) (hM : n ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -676,7 +676,7 @@ theorem vecClone_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : VecClone.Names) (pt : Ty) (sz al : Nat) (M : Int)  (hb : VecClone.Body prog ns pt sz al sz al M) (hp : VecClone.Ptrs fp ns) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al) (hpt : pt.layout T = .Sized sz al) (hsa : sz % al = 0)
-    (n : Int) (hn0 : 0 < n) (hn : sz * n < 4611686018427387904) (hM : n ≤ M) :
+    (n : Int) (hn0 : 0 < n) (hn : sz * n ≤ 9223372036854775800) (hM : n ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)

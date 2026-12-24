@@ -1,0 +1,120 @@
+0	main
+1	std::hint::black_box::<i64>
+2	std::hint::black_box::<usize>
+3	std::hint::black_box::<u16>
+4	core::slice::<impl [i64]>::iter
+5	<std::slice::Iter<'_, i64> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:9:41: 9:44}>
+6	std::hint::black_box::<std::option::Option<usize>>
+7	core::slice::<impl [u16]>::iter
+8	<std::slice::Iter<'_, u16> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:10:41: 10:44}>
+9	core::slice::<impl [std::option::Option<usize>]>::iter
+10	<std::slice::Iter<'_, std::option::Option<usize>> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:11:52: 11:55}>
+11	core::slice::<impl [u32]>::iter
+12	<std::slice::Iter<'_, u32> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:12:41: 12:49}>
+13	std::slice::Iter::<'_, i64>::new
+14	std::ptr::const_ptr::<impl *const i64>::addr
+15	std::ptr::NonNull::<i64>::offset_from_unsigned
+16	<std::slice::Iter<'_, i64> as std::iter::Iterator>::next
+17	main::{closure#0}
+18	std::hint::assert_unchecked
+19	std::slice::Iter::<'_, u16>::new
+20	std::ptr::const_ptr::<impl *const u16>::addr
+21	std::ptr::NonNull::<u16>::offset_from_unsigned
+22	<std::slice::Iter<'_, u16> as std::iter::Iterator>::next
+23	main::{closure#1}
+24	std::slice::Iter::<'_, std::option::Option<usize>>::new
+25	std::ptr::const_ptr::<impl *const std::option::Option<usize>>::addr
+26	std::ptr::NonNull::<std::option::Option<usize>>::offset_from_unsigned
+27	<std::slice::Iter<'_, std::option::Option<usize>> as std::iter::Iterator>::next
+28	main::{closure#2}
+29	std::slice::Iter::<'_, u32>::new
+30	std::ptr::const_ptr::<impl *const u32>::addr
+31	std::ptr::NonNull::<u32>::offset_from_unsigned
+32	<std::slice::Iter<'_, u32> as std::iter::Iterator>::next
+33	main::{closure#3}
+34	core::slice::<impl [i64]>::len
+35	std::ptr::NonNull::<[i64]>::from_ref
+36	std::ptr::NonNull::<[i64]>::cast::<i64>
+37	std::ptr::without_provenance::<i64>
+38	std::ptr::NonNull::<i64>::as_ptr
+39	std::ptr::mut_ptr::<impl *mut i64>::add
+40	std::ptr::const_ptr::<impl *const i64>::cast::<()>
+41	std::ptr::mut_ptr::<impl *mut i64>::offset_from_unsigned
+42	core::num::<impl usize>::unchecked_sub
+43	std::ptr::without_provenance_mut::<i64>
+44	<std::ptr::NonNull<i64> as std::cmp::PartialEq>::eq
+45	std::ptr::NonNull::<i64>::add
+46	std::ptr::NonNull::<i64>::as_ref::<'_>
+47	core::ub_checks::check_language_ub
+48	std::hint::assert_unchecked::precondition_check
+49	core::slice::<impl [u16]>::len
+50	std::ptr::NonNull::<[u16]>::from_ref
+51	std::ptr::NonNull::<[u16]>::cast::<u16>
+52	std::ptr::without_provenance::<u16>
+53	std::ptr::NonNull::<u16>::as_ptr
+54	std::ptr::mut_ptr::<impl *mut u16>::add
+55	std::ptr::const_ptr::<impl *const u16>::cast::<()>
+56	std::ptr::mut_ptr::<impl *mut u16>::offset_from_unsigned
+57	std::ptr::without_provenance_mut::<u16>
+58	<std::ptr::NonNull<u16> as std::cmp::PartialEq>::eq
+59	std::ptr::NonNull::<u16>::add
+60	std::ptr::NonNull::<u16>::as_ref::<'_>
+61	core::slice::<impl [std::option::Option<usize>]>::len
+62	std::ptr::NonNull::<[std::option::Option<usize>]>::from_ref
+63	std::ptr::NonNull::<[std::option::Option<usize>]>::cast::<std::option::Option<usize>>
+64	std::ptr::without_provenance::<std::option::Option<usize>>
+65	std::ptr::NonNull::<std::option::Option<usize>>::as_ptr
+66	std::ptr::mut_ptr::<impl *mut std::option::Option<usize>>::add
+67	std::ptr::const_ptr::<impl *const std::option::Option<usize>>::cast::<()>
+68	std::ptr::mut_ptr::<impl *mut std::option::Option<usize>>::offset_from_unsigned
+69	std::ptr::without_provenance_mut::<std::option::Option<usize>>
+70	<std::ptr::NonNull<std::option::Option<usize>> as std::cmp::PartialEq>::eq
+71	std::ptr::NonNull::<std::option::Option<usize>>::add
+72	std::ptr::NonNull::<std::option::Option<usize>>::as_ref::<'_>
+73	<std::option::Option<usize> as std::cmp::PartialEq>::eq
+74	core::slice::<impl [u32]>::len
+75	std::ptr::NonNull::<[u32]>::from_ref
+76	std::ptr::NonNull::<[u32]>::cast::<u32>
+77	std::ptr::without_provenance::<u32>
+78	std::ptr::NonNull::<u32>::as_ptr
+79	std::ptr::mut_ptr::<impl *mut u32>::add
+80	std::ptr::const_ptr::<impl *const u32>::cast::<()>
+81	std::ptr::mut_ptr::<impl *mut u32>::offset_from_unsigned
+82	std::ptr::without_provenance_mut::<u32>
+83	<std::ptr::NonNull<u32> as std::cmp::PartialEq>::eq
+84	std::ptr::NonNull::<u32>::add
+85	std::ptr::NonNull::<u32>::as_ref::<'_>
+86	std::ptr::metadata::<[i64]>
+87	std::ptr::NonNull::<[i64]>::as_ptr
+88	std::ptr::const_ptr::<impl *const i64>::offset_from_unsigned
+89	core::num::<impl usize>::unchecked_sub::precondition_check
+90	std::ptr::mut_ptr::<impl *mut i64>::cast_const
+91	core::ub_checks::check_language_ub::runtime
+92	std::fmt::Arguments::<'_>::from_str
+93	std::ptr::metadata::<[u16]>
+94	std::ptr::NonNull::<[u16]>::as_ptr
+95	std::ptr::const_ptr::<impl *const u16>::offset_from_unsigned
+96	std::ptr::mut_ptr::<impl *mut u16>::cast_const
+97	std::ptr::metadata::<[std::option::Option<usize>]>
+98	std::ptr::NonNull::<[std::option::Option<usize>]>::as_ptr
+99	std::ptr::const_ptr::<impl *const std::option::Option<usize>>::offset_from_unsigned
+100	std::ptr::mut_ptr::<impl *mut std::option::Option<usize>>::cast_const
+101	std::cmp::impls::<impl std::cmp::PartialEq for usize>::eq
+102	std::ptr::metadata::<[u32]>
+103	std::ptr::NonNull::<[u32]>::as_ptr
+104	std::ptr::const_ptr::<impl *const u32>::offset_from_unsigned
+105	std::ptr::mut_ptr::<impl *mut u32>::cast_const
+106	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::precondition_check
+107	std::mem::size_of::<i64>
+108	core::num::<impl usize>::overflowing_sub
+109	core::str::<impl str>::as_ptr
+110	core::str::<impl str>::len
+111	std::mem::size_of::<u16>
+112	std::mem::size_of::<std::option::Option<usize>>
+113	std::mem::size_of::<u32>
+114	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge
+115	core::str::<impl str>::as_bytes
+116	core::slice::<impl [u8]>::len
+117	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge::runtime
+118	std::ptr::metadata::<[u8]>
+119	start

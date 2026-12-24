@@ -88,7 +88,7 @@ theorem vecInsertMut_grow_summary (o : Oracle) (prog : Program)
       kx ≠ r →
       (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
       VecBuf sz al pre cap p d →
-      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      sz * growCap sz cap (cap + 1) ≤ 9223372036854775800 →
       i ≤ cap →
       (cap : Int) ≤ M →
       (cap : Int) ≤ M2 →
@@ -119,7 +119,7 @@ theorem vecInsertMut_grow_summary (o : Oracle) (prog : Program)
   have hcap : sz * cap ≤ 9223372036854775807 := hB.le
   have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
   have hT := hTB.self
-  have hc3 : (cap : Int) + 1 < 4611686018427387904 := by
+  have hc3 : (cap : Int) + 1 < 9223372036854775808 := by
     have h1 : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
     have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (cap + 1) by omega)
     omega
@@ -156,7 +156,7 @@ theorem vecInsertMut_grow_summary (o : Oracle) (prog : Program)
   have hT0 := hT
   subst hl
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
-  have hgg : Unit → pl.length * growCap pl.length cap (cap + 1) < 4611686018427387904 := fun _ => hsg
+  have hgg : Unit → pl.length * growCap pl.length cap (cap + 1) ≤ 9223372036854775800 := fun _ => hsg
   have hgs' : Unit → (pl.length : Int) * cap + pl.length ≤ pl.length * growCap pl.length cap (cap + 1) := fun _ => hgs
   -- the header in the two shapes of the callees, out of the executor's way
   have hXs : Unit → _ := fun _ => hX
@@ -361,7 +361,7 @@ theorem vecInsertMut_grow_at (o : Oracle) (prog : Program)
       kx ≠ r →
       (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
       VecBuf sz al pre cap p d →
-      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      sz * growCap sz cap (cap + 1) ≤ 9223372036854775800 →
       i ≤ cap →
       (cap : Int) ≤ M →
       (cap : Int) ≤ M2 →
@@ -414,7 +414,7 @@ theorem vecInsert_grow_summary (o : Oracle) (prog : Program)
       kx ≠ r →
       (∀ kb ab, p = some (kb, ab) → kx ≠ kb) →
       VecBuf sz al pre cap p d →
-      sz * growCap sz cap (cap + 1) < 4611686018427387904 →
+      sz * growCap sz cap (cap + 1) ≤ 9223372036854775800 →
       i ≤ cap →
       (cap : Int) ≤ M →
       (cap : Int) ≤ M2 →
@@ -451,7 +451,7 @@ theorem vecInsert_grow_summary (o : Oracle) (prog : Program)
   have hcap : sz * cap ≤ 9223372036854775807 := hB.le
   have hc2 : (cap : Int) ≤ 9223372036854775807 := by exact_mod_cast Nat.le_trans (Nat.le_mul_of_pos_left cap hsz) hcap
   have hT := hTB.self
-  have hc3 : (cap : Int) + 1 < 4611686018427387904 := by
+  have hc3 : (cap : Int) + 1 < 9223372036854775808 := by
     have h1 : (cap : Int) + 1 ≤ growCap sz cap (cap + 1) := le_growCap ..
     have h2 := Int.mul_le_mul_of_nonneg_right (show (1 : Int) ≤ sz by omega) (show (0 : Int) ≤ growCap sz cap (cap + 1) by omega)
     omega
@@ -479,7 +479,7 @@ theorem vecInsert_grow_summary (o : Oracle) (prog : Program)
   subst hl
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
   have hgs' : Unit → (pl.length : Int) * cap + pl.length ≤ pl.length * growCap pl.length cap (cap + 1) := fun _ => hgs
-  have hgg : Unit → pl.length * growCap pl.length cap (cap + 1) < 4611686018427387904 := fun _ => hsg
+  have hgg : Unit → pl.length * growCap pl.length cap (cap + 1) ≤ 9223372036854775800 := fun _ => hsg
   have hXs : Unit → _ := fun _ => hX
   clear hX2 hsg hgs
   minirust_facts
