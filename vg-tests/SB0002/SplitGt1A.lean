@@ -1,8 +1,8 @@
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.ClosureCall
+import MiniRustTools.Types.BoxSide
+import MiniRustTools.Closures.Closure
 import SB0002.SplitBase
 import SB0002.SplitTactic
-import SB0002.Stage
+import MiniRustTools.Speed.Stage
 
 /-! SB-0002: two children, `i` above the weight. -/
 

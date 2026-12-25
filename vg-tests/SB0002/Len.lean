@@ -1,4 +1,4 @@
-import MiniRustLean.Proof.BoxSide
+import MiniRustTools.Types.BoxSide
 import SB0002.Base
 
 /-! SB-0002: `Rope::str_len`. -/

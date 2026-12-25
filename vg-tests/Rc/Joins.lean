@@ -5,7 +5,7 @@ import MiniRustLean.Frontend.TypesElab
 
 /-! Test of the entry lemma on two parameters joined in one circular list, HS-0061 (`count_rest(rest, h:
 &Option<Rc<RefCell<Node>>>) -> i64`, the nodes from `rest` up to `h`). `total` is the problem's `Impl.Total` from a summary of
-`count_rest`, `entry` what that function gets, both in the predicate `RcJoined` (`Proof/LayoutRcJoined.lean`). -/
+`count_rest`, `entry` what that function gets, both in the predicate `RcJoined` (`MiniRustEntry/Layout/RcJoined.lean`). -/
 
 open VG VG.Rust QShield
 open MiniRust (Rep BasicMemory RcJoined)

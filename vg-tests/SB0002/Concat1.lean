@@ -1,6 +1,6 @@
-import MiniRustLean.Library.Memory.BoxNew
-import MiniRustLean.Proof.CallHeapSplit
-import MiniRustLean.Proof.ClosureCall
+import MiniRustStd.Memory.BoxNew
+import MiniRustTools.Calls.HeapSplit
+import MiniRustTools.Closures.Closure
 import SB0002.Base
 import SB0002.Len
 import SB0002.Values

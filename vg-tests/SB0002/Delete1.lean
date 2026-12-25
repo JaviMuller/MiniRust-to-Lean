@@ -1,5 +1,5 @@
 import SB0002.Glue
-import SB0002.Stage
+import MiniRustTools.Speed.Stage
 
 /-! SB-0002: `Rope::delete`, up to its return. -/
 

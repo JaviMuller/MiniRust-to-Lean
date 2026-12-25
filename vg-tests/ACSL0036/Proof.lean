@@ -1,24 +1,23 @@
 import Problems.ACSL0036.Problem
 import Problems.ACSL0036.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Proof.EntryCall
+import MiniRustEntry.Call
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Proof.IntRange
-import MiniRustLean.Library.Bundles.Box
-import MiniRustLean.Library.Rc.WeakCounts
-import MiniRustLean.Library.Slice.Basic
-import MiniRustLean.Library.Iter.RangeIntoIter
-import MiniRustLean.Library.Iter.RangeNextInt
-import MiniRustLean.Library.Iter.RangeNext
-import MiniRustLean.Library.Slice.IndexRangeTo
-import MiniRustLean.Library.Slice.IndexRangeFrom
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Frontend.Elab
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Proof.VecLayout
-import MiniRustLean.Proof.SliceRef
-import MiniRustLean.Proof.SliceI32
+import MiniRustCore.Values.IntRange
+import MiniRustStd.Bundles.Box
+import MiniRustStd.Rc.WeakCounts
+import MiniRustStd.Slice.Basic
+import MiniRustStd.Iter.RangeIntoIter
+import MiniRustStd.Iter.RangeNextInt
+import MiniRustStd.Iter.RangeNext
+import MiniRustStd.Slice.IndexRangeTo
+import MiniRustStd.Slice.IndexRangeFrom
+import MiniRustTools.Calls.Basic
+import MiniRustCore.Start.Program
+import MiniRustTools.Calls.Walk
+import MiniRustTools.Types.VecLayout
+import MiniRustTools.Types.SliceRef
+import MiniRustTools.Types.SliceI32
 
 /-! ACSL-0036's `Impl.Correct` for `rust/rotate.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `rotate(a, p)` on `a: &mut [i32]` by three reversals. `swap`, `reverse` (its loop from the state `revHead`: a round, the
 exit, the induction) and `rotate` have summaries for any program with their bodies; on lists, `rotL_get` says where each element goes. -/

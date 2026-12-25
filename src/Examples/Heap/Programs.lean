@@ -1,4 +1,4 @@
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 
 /-!
 # Example programs over heap structures

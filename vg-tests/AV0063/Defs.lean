@@ -1,16 +1,15 @@
 import Problems.AV0063.Problem
 import Problems.AV0063.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.Option.Box
-import MiniRustLean.Library.Rc.WeakCounts
-import MiniRustLean.Proof.LayoutBoxTree
-import MiniRustLean.Proof.EntryCall
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.Recursive
+import MiniRustStd.Option.Box
+import MiniRustStd.Rc.WeakCounts
+import MiniRustEntry.Layout.BoxTree
+import MiniRustEntry.Call
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustTools.Types.BoxSide
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 import Mathlib.Tactic.Tauto
 
 /-! AV-0063, first part: the algorithm on trees, the specification, trees in memory (`TreeAt`, `Moved`), the tactics for calls that rebuild a

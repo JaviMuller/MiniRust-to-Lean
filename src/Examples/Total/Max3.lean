@@ -1,11 +1,12 @@
-import MiniRustLean.Proof.Tactic
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
 import Examples.Triples.Max3
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Values.IntRange
 
 /-!
 # `max3_total`: total correctness of `max_3` (no loop)
 
-The program of `Examples.Triples.Max3`, stated for total correctness (`Proof/Total.lean`): for
+The program of `Examples.Triples.Max3`, stated for total correctness (`MiniRustCore/Logic/Total.lean`): for
 every oracle, the run ends (within some fuel, and then with every larger fuel) and prints the
 greatest of `a`, `b`, `c`. Straight-line code: the same symbolic execution as `max3_spec`, with
 `Reaches` goals instead of `Leads` goals.

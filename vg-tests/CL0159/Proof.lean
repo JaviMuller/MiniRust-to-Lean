@@ -1,10 +1,10 @@
 import Problems.CL0159.Problem
 import Problems.CL0159.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.Int.Ops
-import MiniRustLean.Proof.CallHeap
+import MiniRustStd.Int.Ops
+import MiniRustTools.Calls.Basic
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.IntervalCases
 

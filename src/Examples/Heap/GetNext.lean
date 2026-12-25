@@ -1,6 +1,7 @@
 import Examples.Heap.Programs
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.Heap
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustEntry.Layout.ListTree
 
 /-!
 # `getNext_summary`: HS-0108 `get_next` on a linked list of any length
@@ -15,7 +16,7 @@ pub fn get_next(x: &mut Node) -> Option<Box<Node>> { x.next.take() }
 with a `main` that builds a list on the heap, calls `get_next` and prints both lists (the run
 that `minirun` and `interp` agree on). The theorem is about `get_next` itself (fn 6, which calls
 `Option::take`, fn 63, which calls `mem::replace`, fn 81), called from **any** caller, on **any**
-list in memory: a summary (`Proof/Call.lean`) whose caller context is symbolic.
+list in memory: a summary (`MiniRustCore/Logic/Call.lean`) whose caller context is symbolic.
 
 HS-0108's specification (`Problems/HS0108/Spec.lean`, over QShield's `Obj`):
 `pre x := x.asList = some (_ :: _)` and

@@ -5,7 +5,7 @@ import MiniRustLean.Mem.Pointer
 
 Port of `upstream/minirust/spec/mem/intptrcast.md`. `int2ptr` uses the spec's angelic
 `predict`, answered by the oracle's `predict` stream (`Oracle`); its angelic meaning is stated in
-`MiniRustLean.Proof.Angelic`.
+`MiniRustCore.Logic.Angelic`.
 -/
 
 namespace MiniRust

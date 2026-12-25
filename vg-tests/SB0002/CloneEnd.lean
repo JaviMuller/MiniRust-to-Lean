@@ -1,8 +1,8 @@
-import MiniRustLean.Library.Memory.BoxNew
-import MiniRustLean.Library.Vec.ToVec1
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.CallHeapSplit
-import MiniRustLean.Proof.TypedAppend
+import MiniRustStd.Memory.BoxNew
+import MiniRustStd.Vec.ToVec1
+import MiniRustTools.Types.BoxSide
+import MiniRustTools.Calls.HeapSplit
+import MiniRustTools.Types.Append
 import SB0002.Base
 import SB0002.Values
 

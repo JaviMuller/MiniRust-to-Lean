@@ -1,4 +1,4 @@
-import MiniRustLean.Frontend.Elab
+import MiniRustLean.Frontend.Program
 import MiniRustLean.Frontend.Types
 
 /-!

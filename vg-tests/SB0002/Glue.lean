@@ -1,6 +1,6 @@
-import MiniRustLean.Library.Drop.BoxGlue
-import MiniRustLean.Library.Option.Box
-import MiniRustLean.Proof.ClosureCall
+import MiniRustStd.Drop.BoxGlue
+import MiniRustStd.Option.Box
+import MiniRustTools.Closures.Closure
 import SB0002.Base
 import SB0002.Values
 
@@ -13,7 +13,7 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 /-- A fact about the numbers of a layout. -/
-local macro "num" : tactic => `(tactic| first | decide | (dsimp only <;> decide) | (simp only [ElemAlign]; decide))
+local macro "minirust_num" : tactic => `(tactic| first | decide | (dsimp only <;> decide) | (simp only [ElemAlign]; decide))
 
 minirust_program program from "program.json"
 minirust_generic_library_in program from "program.json" fn 4 is DropFields3
@@ -27,9 +27,9 @@ theorem ropeGlue {o : Oracle} {gp : Map GlobalName (ThinPointer BasicProvenance)
     {vp : Map VTableName (ThinPointer BasicProvenance)} (hfn : ∀ x ∈ program.functions, ∃ q, FnAt fp x.1 q) :
     RopeGlue o program gp fp vp ⟨4⟩ ⟨8⟩ ⟨19⟩ ⟨9⟩ := by
   have hv : ∀ v, DropsV o program gp fp vp ⟨9⟩ 24 (vecR v) := fun v =>
-    DropsV.vec program.DropVec_body (DropVec.ptrs_of_fns program.DropVec_body hfn) (by num) (by num) (by num)
-      (DropsSliceV.nop program.DropSliceNop_body (DropSliceNop.ptrs_of_fns program.DropSliceNop_body hfn) rfl (by num)
-        (by num) (by num) fun _ _ => noIds_int)
+    DropsV.vec program.DropVec_body (DropVec.ptrs_of_fns program.DropVec_body hfn) (by minirust_num) (by minirust_num) (by minirust_num)
+      (DropsSliceV.nop program.DropSliceNop_body (DropSliceNop.ptrs_of_fns program.DropSliceNop_body hfn) rfl (by minirust_num)
+        (by minirust_num) (by minirust_num) fun _ _ => noIds_int)
   have key : ∀ t : T, DropsV o program gp fp vp ⟨8⟩ 8 (optR t) ∧ DropsV o program gp fp vp ⟨4⟩ 48 (ropeR t) ∧
       (t.isNil = false → DropsV o program gp fp vp ⟨19⟩ 8 (optR t)) := by
     intro t
@@ -45,17 +45,17 @@ theorem ropeGlue {o : Oracle} {gp : Map GlobalName (ThinPointer BasicProvenance)
             ⟨⟨40, u64Ty, fun _ ids bs => ids = [] ∧ bs = (u64Bytes w).toList⟩, none⟩])
           (glue_fields3 program.DropFields3_body (DropFields3.ptrs_of_fns program.DropFields3_body hfn)
             ⟨by decide, by decide, _, rfl⟩ ⟨by decide, by decide, _, rfl⟩ ⟨by decide, by decide, _, rfl⟩
-            (by num) (by num) (by num) (by num) (by num)) ?_
+            (by minirust_num) (by minirust_num) (by minirust_num) (by minirust_num) (by minirust_num)) ?_
         simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
-        exact ⟨⟨(optR_good l).local_, hl.1, by num, by num⟩, ⟨(optR_good r).local_, hr.1, by num, by num⟩,
-          ⟨(vecR_good v).local_, hv v, by num, by num⟩, ⟨(weight_good w).local_, fun _ _ _ h => h.1⟩⟩
+        exact ⟨⟨(optR_good l).local_, hl.1, by minirust_num, by minirust_num⟩, ⟨(optR_good r).local_, hr.1, by minirust_num, by minirust_num⟩,
+          ⟨(vecR_good v).local_, hv v, by minirust_num, by minirust_num⟩, ⟨(weight_good w).local_, fun _ _ _ h => h.1⟩⟩
       have hb : DropsV o program gp fp vp ⟨19⟩ 8 (optR (.node l r v w)) := by
         rw [ropeR] at hn
         rw [optR]
-        exact DropsV.box program.DropBox_body (DropBox.ptrs_of_fns program.DropBox_body hfn) rfl (by num) (by num) hn
+        exact DropsV.box program.DropBox_body (DropBox.ptrs_of_fns program.DropBox_body hfn) rfl (by minirust_num) (by minirust_num) hn
       refine ⟨?_, hn, fun _ => hb⟩
       rw [optR] at hb ⊢
-      exact DropsV.optBox_some program.DropOptBox_body (DropOptBox.ptrs_of_fns program.DropOptBox_body hfn) (by num) hb
+      exact DropsV.optBox_some program.DropOptBox_body (DropOptBox.ptrs_of_fns program.DropOptBox_body hfn) (by minirust_num) hb
   exact ⟨hv, fun t => (key t).1, fun t => (key t).2.1, fun t => (key t).2.2⟩
 
 

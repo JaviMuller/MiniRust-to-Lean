@@ -1,18 +1,17 @@
 import Problems.SB0027.Problem
 import Problems.SB0027.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.Int.Ops2
-import MiniRustLean.Proof.EntryCall
-import MiniRustLean.Proof.EntryVec
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
+import MiniRustStd.Int.Ops2
+import MiniRustEntry.Call
+import MiniRustEntry.Values.Vec
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 
 /-! SB-0027's `Impl.Correct` for `rust/divide_modulo_int.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): Isabelle/HOL's `div` and `mod` on
 integers, by their defining formulas. The result is the pair `(k.fdiv l, k.fmod l)`; the `std` calls
-are summaries of `Library/Int/Ops2.lean`, and the program's own helpers (`nat_div`, `nat_mod`, `dvd`)
+are summaries of `MiniRustStd/Int/Ops2.lean`, and the program's own helpers (`nat_div`, `nat_mod`, `dvd`)
 have summaries here. -/
 
 namespace MiniRust.VGTest.SB0027

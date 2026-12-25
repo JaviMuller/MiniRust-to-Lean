@@ -1,4 +1,4 @@
-import MiniRustLean.Proof.Tactic
+import MiniRustCore.Step.Run
 import Examples.Programs
 
 namespace MiniRust.Examples

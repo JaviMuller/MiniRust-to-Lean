@@ -1,20 +1,21 @@
+import MiniRustTools.Speed.Stage
 import Problems.HS0070.Problem
 import Problems.HS0070.rust.Impl
 import VGRustAdapterEntry.RcUse
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Bundles.RcDrop
-import MiniRustLean.Library.Rc.Drop
-import MiniRustLean.Proof.LayoutRc
-import MiniRustLean.Library.Bundles.RcWeak
-import MiniRustLean.Library.Bundles.Rc
-import MiniRustLean.Library.Rc.Ref
-import MiniRustLean.Library.Rc.Clone
-import MiniRustLean.Library.Rc.Downgrade
-import MiniRustLean.Library.Rc.Option
-import MiniRustLean.Library.Rc.MemDrop
-import MiniRustLean.Proof.CallHeap
-import MiniRustLean.Proof.DropGlue
-import MiniRustLean.Frontend.Elab
+import MiniRustStd.Bundles.RcDrop
+import MiniRustStd.Rc.Drop
+import MiniRustEntry.Layout.Rc
+import MiniRustStd.Bundles.RcWeak
+import MiniRustStd.Bundles.Rc
+import MiniRustStd.Rc.Ref
+import MiniRustStd.Rc.Clone
+import MiniRustStd.Rc.Downgrade
+import MiniRustStd.Rc.Option
+import MiniRustStd.Rc.MemDrop
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Drop.Glue
+import MiniRustCore.Start.Program
 
 /-! A test of the VerificationGym entry lemma and of the `Rc` library summaries, not part of VerificationGym: HS-0070's
 `Impl.Correct` for `rust/delete.rs` (node `a` of a doubly linked list of `Rc<RefCell<Node2>>` with `Weak` back links is
@@ -159,40 +160,6 @@ macro_rules
       repeat (apply getElem?_set_of_ne_some (by omega))
       assumption))
 
-open Lean Elab Tactic Meta in
-/-- Clear what a long execution no longer needs: the hypotheses an earlier one already states, the freshness facts of
-the allocations made so far (`noOverlap`), and the facts about the addresses of allocations that are dead or that only
-a callee's frame had (integer variables the goal mentions as a dead allocation's address, or not at all). -/
-elab "minirust_prune" : tactic => liftMetaTactic fun g => g.withContext do
-  let t ← instantiateMVars (← g.getType)
-  let dead ← IO.mkRef (∅ : FVarIdSet)
-  let live ← IO.mkRef (∅ : FVarIdSet)
-  Meta.forEachExpr' t fun e => do
-    if e.isAppOfArity ``MiniRust.Allocation.mk 8 then
-      let a := e.getAppArgs
-      if a[3]!.isFVar then
-        if a[6]!.isConstOf ``Bool.false then dead.modify (·.insert a[3]!.fvarId!) else live.modify (·.insert a[3]!.fvarId!)
-    return true
-  let dead ← dead.get
-  let live ← live.get
-  let used := (collectFVars {} t).fvarSet
-  let mut gone : FVarIdSet := ∅
-  for d in ← getLCtx do
-    if (← whnfR d.type).isConstOf ``Int && !live.contains d.fvarId && (dead.contains d.fvarId || !used.contains d.fvarId) then
-      gone := gone.insert d.fvarId
-  let mut seen : Std.HashSet Expr := {}
-  let mut drop := #[]
-  for d in ← getLCtx do
-    if d.isImplementationDetail then continue
-    let ty ← instantiateMVars d.type
-    if gone.contains d.fvarId then drop := drop.push d.fvarId; continue
-    if !(← isProp ty) then continue
-    let fs := (collectFVars {} ty).fvarIds
-    if (!ty.isForall && seen.contains ty) || (ty.find? fun e => e.isConst && e.constName!.getString! == "noOverlap").isSome || (!fs.isEmpty && fs.all gone.contains) then
-      drop := drop.push d.fvarId
-    else seen := seen.insert ty
-  return [← g.tryClearMany drop]
-
 /-- A node borrowed and released around a change of another node. -/
 theorem set_back {m : List Allocation} {i j : Nat} {X X' N : Allocation} (hX : m[i]? = some X) (h : i ≠ j) :
     ((m.set i X').set j N).set i X = m.set j N := by
@@ -266,28 +233,6 @@ macro_rules
       (try rfl)
       done))
 
-open Lean Elab Tactic Meta in
-/-- `minirust_split => tacs`: prove the main goal by `tacs` as an auxiliary theorem over the local context, so that its
-proof term is instantiated and checked by the kernel apart from the rest of the proof (the memory of a long symbolic
-execution peaks when its whole term is instantiated at the end); the metavariables of `tacs` are dropped afterwards. -/
-elab "minirust_split" " => " tacs:tacticSeq : tactic => do
-  let g ← getMainGoal
-  let mctx ← getMCtx
-  let saved ← getGoals
-  let c ← g.withContext do
-    let ty ← instantiateMVars (← g.getType)
-    if ty.hasExprMVar then throwError "minirust_split: the goal has metavariables"
-    let m ← mkFreshExprSyntheticOpaqueMVar ty
-    setGoals [m.mvarId!]
-    evalTactic tacs
-    let left ← getUnsolvedGoals
-    unless left.isEmpty do throwError "minirust_split: {left.length} goals left"
-    let pf ← instantiateMVars m
-    mkAuxTheorem ty pf
-  setMCtx mctx
-  setGoals saved
-  g.assign c
-  replaceMainGoal []
 /-! ## The three drops of `delete` -/
 
 section
@@ -1118,7 +1063,7 @@ theorem delete_list {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPoin
 
 /-! ## The list as the entry lemma gives it -/
 
-/-- `Node2`'s layout in the predicates of `Proof/LayoutRc.lean`. -/
+/-- `Node2`'s layout in the predicates of `MiniRustEntry/Layout/Rc.lean`. -/
 abbrev cfg : RcCfg := ⟨48, 24, 8, 40, some 32⟩
 
 theorem at8_split {d : Bytes} (h : d.length = 48) :

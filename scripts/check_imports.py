@@ -9,6 +9,7 @@ can break unnoticed. This script follows the imports from the roots and reports,
     not in the build: A.B (src/A/B.lean)      a file unreachable from every root
     missing module: X.Y (imported by src/..)  an import of our roots whose file does not exist
     missing module: X (root in lakefile.toml) a root module whose file does not exist
+    wrong layer: A.B imports C.D (src/A/B.lean)  a library imports one above it (`LAYERS`)
 
 Only the header of a file counts: the scan stops at the first line that is not blank, not a
 comment, not `module`/`prelude` and not an import; an import line is, at the start of the line,
@@ -37,6 +38,27 @@ from pathlib import Path
 
 IMPORT_RE = re.compile(r"^\s*(?:public\s+|meta\s+)*import\s+(?:all\s+)?([A-Za-z_][\w.]*)")
 WORD_RE = re.compile(r"\s*(\w+)")
+
+
+# What each library may import, itself included: README.md, "Layout". The examples show that the essential
+# libraries suffice, so they import nothing optional but `MiniRustTools.Speed`, which can be used without the rest of its library.
+LAYERS = {
+    "MiniRustLean": {"MiniRustLean"},
+    "MiniRustCore": {"MiniRustLean", "MiniRustCore"},
+    "MiniRustEntry": {"MiniRustLean", "MiniRustCore", "MiniRustEntry"},
+    "MiniRustTools.Speed": {"MiniRustLean", "MiniRustCore", "MiniRustTools.Speed"},
+    "MiniRustTools": {"MiniRustLean", "MiniRustCore", "MiniRustEntry", "MiniRustTools", "MiniRustTools.Speed"},
+    "MiniRustStd": {"MiniRustLean", "MiniRustCore", "MiniRustEntry", "MiniRustTools", "MiniRustTools.Speed", "MiniRustStd"},
+    "Examples": {"MiniRustLean", "MiniRustCore", "MiniRustEntry", "MiniRustTools.Speed", "Examples"},
+    "Harness": {"MiniRustLean", "Harness"},
+}
+
+
+def wrong_layer(files: dict[str, Path]) -> list[tuple[str, str]]:
+    """The imports (module, imported module) that go against `LAYERS`."""
+    lib = lambda m: next((k for k in LAYERS if m.startswith(k + ".")), m.split(".")[0])  # noqa: E731  (a part before its library)
+    return [(m, i) for m, f in sorted(files.items()) if lib(m) in LAYERS
+            for i in header_imports(f) if lib(i) in LAYERS and lib(i) not in LAYERS[lib(m)]]
 
 
 def roots_and_files(root: Path) -> tuple[list[str], dict[str, Path]]:
@@ -226,6 +248,11 @@ def self_test() -> None:
         # A root whose file does not exist is an error; its subtree is unreachable.
         r = _make(d / "t9", lib, [("src/A/B.lean", "def b := 0\n")])
         assert check(r)[0] == [("A.B", r / "src/A/B.lean")] and check(r)[2] == ["A"]
+        # The core may import the semantics, not the optional tools.
+        r = _make(d / "t10", '[[lean_lib]]\nname = "MiniRustCore"\nsrcDir = "src"\n', [
+            ("src/MiniRustCore.lean", "import MiniRustLean.Interp\nimport MiniRustTools.Calls.Steps\n"),
+        ])
+        assert wrong_layer(check(r)[3]) == [("MiniRustCore", "MiniRustTools.Calls.Steps")]
 
 
 def main() -> None:
@@ -246,7 +273,10 @@ def main() -> None:
         print(f"missing module: {module} (imported by {f.relative_to(root)})", file=sys.stderr)
     for module in missing_roots:
         print(f"missing module: {module} (root in lakefile.toml)", file=sys.stderr)
-    if unreachable or missing or missing_roots:
+    layer = wrong_layer(files)
+    for module, imported in layer:
+        print(f"wrong layer: {module} imports {imported} ({files[module].relative_to(root)})", file=sys.stderr)
+    if unreachable or missing or missing_roots or layer:
         sys.exit(1)
     print(f"import check ok ({len(files)} modules)")
 

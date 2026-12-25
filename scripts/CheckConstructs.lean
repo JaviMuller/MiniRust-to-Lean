@@ -1,5 +1,5 @@
 import Lean
-import MiniRustLean
+import MiniRustCore
 
 /-!
 Spec-lemma audit (`docs/BRIEF.md`, Definition of done: "every spec construct has a spec lemma";

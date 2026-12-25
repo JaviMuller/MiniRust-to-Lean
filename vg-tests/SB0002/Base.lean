@@ -1,25 +1,24 @@
-import MiniRustLean.Frontend.Elab
-import MiniRustLean.Library.Drop.BoxGlue
-import MiniRustLean.Library.Memory.BoxNew
-import MiniRustLean.Library.Drop.Owned
-import MiniRustLean.Library.Option.Box
-import MiniRustLean.Library.Iter.RangeIntoIter
-import MiniRustLean.Library.Iter.RangeNext
-import MiniRustLean.Library.Vec.Basic
-import MiniRustLean.Library.Vec.Index
-import MiniRustLean.Library.Vec.Push
-import MiniRustLean.Library.Vec.ToVec
-import MiniRustLean.Proof.BoxPayload
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.CallHeapSplit
-import MiniRustLean.Proof.DecodeFields
-import MiniRustLean.Proof.EntryBox
-import MiniRustLean.Proof.EntryLayout
-import MiniRustLean.Proof.Recursive
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Proof.TypedAppend
-import SB0002.Stage
+import MiniRustCore.Start.Program
+import MiniRustStd.Drop.BoxGlue
+import MiniRustStd.Memory.BoxNew
+import MiniRustStd.Drop.Owned
+import MiniRustStd.Option.Box
+import MiniRustStd.Iter.RangeIntoIter
+import MiniRustStd.Iter.RangeNext
+import MiniRustStd.Vec.Basic
+import MiniRustStd.Vec.Index
+import MiniRustStd.Vec.Push
+import MiniRustStd.Vec.ToVec
+import MiniRustTools.Types.TypedAt
+import MiniRustTools.Types.BoxSide
+import MiniRustTools.Calls.HeapSplit
+import MiniRustTools.Types.DecodeFields
+import MiniRustEntry.Values.Box
+import MiniRustEntry.Values.Layout
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustTools.Types.Append
+import MiniRustTools.Speed.Stage
 
 /-! SB-0002: ropes in memory, and owned heap values between calls (`Own`). -/
 
@@ -1103,9 +1102,6 @@ set_option maxRecDepth 100000
 
 variable {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer BasicProvenance)}
   {fp : Map FnName (ThinPointer BasicProvenance)} {vp : Map VTableName (ThinPointer BasicProvenance)}
-
-/-- A fact about the numbers of a layout. -/
-local macro "num" : tactic => `(tactic| first | decide | (dsimp only <;> decide) | (simp only [ElemAlign]; decide))
 
 /-- The drop glue of the program for ropes: `nD` for a `Rope`, `nO` for an `Option<Box<Rope>>`, `nB` for a `Box<Rope>`, `nV` for a `Vec<u8>`. -/
 structure RopeGlue (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))

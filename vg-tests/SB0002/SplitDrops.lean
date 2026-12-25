@@ -1,6 +1,6 @@
-import MiniRustLean.Library.Drop.Owned
-import MiniRustLean.Proof.ClosureCall
-import MiniRustLean.Proof.Drop
+import MiniRustStd.Drop.Owned
+import MiniRustTools.Closures.Closure
+import MiniRustTools.Calls.Basic
 import SB0002.SplitBase
 
 /-! SB-0002: the drops at the end. -/

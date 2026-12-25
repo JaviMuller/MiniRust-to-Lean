@@ -1,5 +1,6 @@
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.Bytes
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Values.Bytes
 import Examples.Programs
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Tactic.Ring
@@ -23,7 +24,7 @@ The proof has three parts:
   postcondition (when `j = n`);
 * the loop rule `Exec.of_cycle`, which turns `fact_loop` into a statement about all runs.
 
-The invariant states the bytes of `r`, `i` and `n` with `u64Bytes` (`MiniRustLean.Proof.Bytes`),
+The invariant states the bytes of `r`, `i` and `n` with `u64Bytes` (`MiniRustCore.Values.Bytes`),
 as side conditions on existentially quantified byte arrays, so that the back edge unifies with
 whatever form symbolic execution produces and the byte equalities are separate goals.
 -/

@@ -1,26 +1,25 @@
-import MiniRustLean.Frontend.Elab
-import MiniRustLean.Library.Bundles.Rc
-import MiniRustLean.Library.Bundles.RcDrop
-import MiniRustLean.Library.Bundles.RcWeak
-import MiniRustLean.Library.Rc.Drop
-import MiniRustLean.Library.Rc.Clone
-import MiniRustLean.Library.Rc.Downgrade
-import MiniRustLean.Library.Rc.DropChain
-import MiniRustLean.Library.Rc.MemDrop
-import MiniRustLean.Library.Rc.New
-import MiniRustLean.Library.Rc.Option
-import MiniRustLean.Library.Rc.Ref
-import MiniRustLean.Library.Rc.Upgrade
-import MiniRustLean.Library.Rc.WeakClone
-import MiniRustLean.Library.Rc.WeakDropOwned
-import MiniRustLean.Library.Rc.RefCellNew
-import MiniRustLean.Proof.CallHeap
-import MiniRustLean.Proof.CallHeapSplit
-import MiniRustLean.Proof.DropGlue
-import MiniRustLean.Proof.LayoutRc
-import MiniRustLean.Proof.PayloadLayouts
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
+import MiniRustCore.Start.Program
+import MiniRustStd.Bundles.Rc
+import MiniRustStd.Bundles.RcDrop
+import MiniRustStd.Bundles.RcWeak
+import MiniRustStd.Rc.Drop
+import MiniRustStd.Rc.Clone
+import MiniRustStd.Rc.Downgrade
+import MiniRustStd.Rc.DropChain
+import MiniRustStd.Rc.MemDrop
+import MiniRustStd.Rc.New
+import MiniRustStd.Rc.Option
+import MiniRustStd.Rc.Ref
+import MiniRustStd.Rc.Upgrade
+import MiniRustStd.Rc.WeakClone
+import MiniRustStd.Rc.WeakDropOwned
+import MiniRustStd.Rc.RefCellNew
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.HeapSplit
+import MiniRustTools.Drop.Glue
+import MiniRustEntry.Layout.Rc
+import MiniRustStd.Rc.PayloadLayouts
+import MiniRustTools.Calls.Walk
 
 /-! SV-0004: the bytes of a node, the library's functions that `insert_before` calls (`Lib`), and lists of nodes in memory (`Dll`). -/
 
@@ -292,9 +291,9 @@ theorem cell_new (nC : RefCellNew.Names) (bC : RefCellNew.Body prog nC nodeFs 24
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
       pre.length = k → RetSlot pre r raddr 32 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 32 < U64_MOD →
-      x0 % 8 = 0 → 0 < x0 → x0 + 32 < U64_MOD →
-      x1 % 8 = 0 → 0 < x1 → x1 + 24 < U64_MOD →
+      LocalAddr raddr 8 32 →
+      LocalAddr x0 8 32 →
+      LocalAddr x1 8 24 →
       Reaches o (CallExit prog gp fp vp pre r raddr 8 (i64Bytes 0 ++ (i64Bytes v ++ (lnk nx ++ lnk pv))).toArray cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
@@ -313,9 +312,9 @@ theorem node_new (nN : RcNew.Names) (bN : RcNew.Body prog nN nodeFs 24 32 48 48)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
       pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < U64_MOD →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < U64_MOD →
-      x1 % 8 = 0 → 0 < x1 → x1 + 32 < U64_MOD →
+      LocalAddr raddr 8 8 →
+      LocalAddr x0 8 8 →
+      LocalAddr x1 8 32 →
       Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (BoxAddr ah 48 ∧ Fresh pre ah 48) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? = some (node 1 1 0 v nx pv ah)) cf callers nb out m)
@@ -413,7 +412,7 @@ theorem Dll.insert {A B : List Allocation} {ns : List (Nat × Int)} {xs : List I
           simp [h1, h2, show ¬ i + 1 < p by omega, show i + 1 ≠ p by omega, show i - 1 ≠ 0 by omega, show i ≠ 0 by omega, show ¬ i - 1 < p by omega, show i - 1 ≠ p by omega,
             show i - 1 + 1 = i by omega, show i - 1 + 1 < ns.length ↔ i + 1 < ns.length + 1 by omega, List.getD_eq_getElem?_getD]
 
-/-! ## In the predicates of `Proof/LayoutRc.lean` -/
+/-! ## In the predicates of `MiniRustEntry/Layout/Rc.lean` -/
 
 abbrev cfg : RcCfg := ⟨48, 24, 8, 32, some 40⟩
 

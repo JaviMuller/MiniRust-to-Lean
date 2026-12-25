@@ -8,15 +8,14 @@ case "${1:-}" in -h | --help) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit ;; es
 cd "$(dirname "$0")/.."
 [ -n "${CAPPED_SCOPE:-}" ] || MEM=${MEM:-10G} SECS=${SECS:-3600} exec scripts/capped.sh "scripts/$(basename "$0")" "$@"
 python3 -I scripts/check_imports.py
-lake build MiniRustLean Examples >/dev/null
-# Textual check of the trusted sources (the frontend and the harness are not trusted: they may use
-# `partial`, see docs/DECISIONS.md). `Proof/Tactic.lean` is tactic code (metaprograms): it builds
-# proof terms that the kernel checks, so it may use `partial` too; `sorry`/`native_decide` are
-# still forbidden there. The same holds for a `partial def` elsewhere whose type is a
-# metaprogram monad (`TacticM`, `MetaM`, …: e.g. `stepsTo` in `Proof/CallHeap.lean`).
+lake build >/dev/null
+# Textual check of the sources of `interp` and of every theorem. Not trusted, and not checked for `partial`: the import of programs
+# (`MiniRustLean/Frontend`), the harness, and tactic code (metaprograms: they build proof terms that the kernel checks), i.e. the stepping
+# tactics of `MiniRustCore/Step`, the command `minirust_library` and any `partial def` whose type is a metaprogram monad (`TacticM`, `MetaM`, …). `sorry` and
+# `native_decide` are forbidden in tactic code too.
 # A signature may wrap over several lines: each `partial def` is joined up to its `:=` (or `|`).
-trusted_src=$(find src/MiniRustLean/{Prelude,Mem,Lang,Library} src/MiniRustLean/Interp.lean src/Examples \
-  src/MiniRustLean/Proof -name '*.lean' ! -path 'src/MiniRustLean/Proof/Tactic.lean')
+trusted_src=$(find src/MiniRustLean src/MiniRustCore src/MiniRustEntry src/MiniRustTools src/MiniRustStd src/Examples -name '*.lean' \
+  ! -path 'src/MiniRustLean/Frontend/*' ! -path 'src/MiniRustCore/Step/*' ! -path 'src/MiniRustTools/Bundles/Command.lean')
 partial_defs() {
   awk 'FNR == 1 { if (d != "") print d; d = "" }
        d == "" && /^[[:space:]]*(private |protected )?partial def/ { d = FILENAME ":" FNR ":" $0; n = 1
@@ -28,7 +27,8 @@ partial_defs() {
 if grep -nE '\bsorry\b|native_decide|^\s*axiom ' $trusted_src \
   || partial_defs \
     | grep -vE 'partial def [^:]*(\([^)]*\) *)*: *[^:]*\b(TacticM|MetaM|TermElabM|CommandElabM|CoreM)\b' \
-  || grep -nE '\bsorry\b|native_decide|^\s*axiom ' src/MiniRustLean/Proof/Tactic.lean; then
+  || grep -nE '\bsorry\b|native_decide|^\s*axiom ' src/MiniRustCore/Step/*.lean \
+    src/MiniRustTools/Bundles/Command.lean; then
   echo "trusted-base check FAILED: forbidden construct in a trusted source" >&2
   exit 1
 fi

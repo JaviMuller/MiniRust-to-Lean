@@ -89,7 +89,7 @@ theorem ins_empty {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointe
     rw [List.getElem?_set_ne (Ne.symm hrx), List.getElem?_set_ne (Ne.symm hrl')]; exact hR
   first | refine Leads.here (M := BasicMemory) ⟨K, ah, by omega, bH, ?_⟩ | refine Reaches.here (M := BasicMemory) ⟨K, ah, by omega, bH, ?_⟩
   unfold CallExitH
-  rw [List.set_eq_self_of_getElem? hu]
+  rw [List.set_of_getElem?_eq hu]
   subst hK
   refine ⟨_, _, _, ?_, ?_, rfl⟩
   · minirust_junk_split

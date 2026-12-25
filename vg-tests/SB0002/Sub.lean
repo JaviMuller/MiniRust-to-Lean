@@ -1,8 +1,8 @@
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.CallHeapSplit
-import MiniRustLean.Proof.TypedAppend
+import MiniRustTools.Types.BoxSide
+import MiniRustTools.Calls.HeapSplit
+import MiniRustTools.Types.Append
 import SB0002.Base
-import SB0002.Stage
+import MiniRustTools.Speed.Stage
 import SB0002.Values
 
 /-! SB-0002: `vec_subrange`, a round with room in the buffer. -/

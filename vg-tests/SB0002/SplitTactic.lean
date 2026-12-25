@@ -1,4 +1,4 @@
-import MiniRustLean.Proof.ClosureCall
+import MiniRustTools.Closures.Closure
 import SB0002.SplitBase
 
 /-! SB-0002: tactics for owned values with many locals. -/

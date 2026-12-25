@@ -1,5 +1,5 @@
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.ClosureCall
+import MiniRustTools.Types.BoxSide
+import MiniRustTools.Closures.Closure
 import SB0002.SplitBase
 import SB0002.SplitGt1A
 import SB0002.SplitTactic

@@ -1,5 +1,6 @@
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.TreeBorrows
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Equations.TreeBorrows
 import Examples.Programs
 
 namespace MiniRust.Examples

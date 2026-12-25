@@ -1,4 +1,5 @@
-import MiniRustLean.Proof.Call
+import MiniRustCore.Step.Call
+import MiniRustTools.Speed.Engine
 import Examples.Triples.SumTo
 
 /-!

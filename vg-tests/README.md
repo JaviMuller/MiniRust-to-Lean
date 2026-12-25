@@ -37,6 +37,7 @@ Times are the sum over the modules on one machine, for orientation. An empty cel
 | Folder | What it tests |
 | --- | --- |
 | `BoxArgs`, `Owned`, `Rc`, `HS0015` | the entry lemma, one example per layout of arguments and results, on the type tables of real problems; the summary of the entry function is a hypothesis |
+| `Concat` | the code that `concat`'s summary asks for is the code of a real translation (`&[i64]` and `Vec<i64>`) |
 | `Drop` | the drop of the input types of five problems; `prune.py` cuts the drop glue out of a translation |
 
 ## Checking a proof

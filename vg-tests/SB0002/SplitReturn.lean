@@ -1,8 +1,8 @@
-import MiniRustLean.Library.Drop.Owned
-import MiniRustLean.Proof.Drop
+import MiniRustStd.Drop.Owned
+import MiniRustTools.Calls.Basic
 import SB0002.Base
 import SB0002.SplitBase
-import SB0002.Stage
+import MiniRustTools.Speed.Stage
 
 /-! SB-0002: the return. -/
 

@@ -6,7 +6,7 @@ import Examples.Total.Factorial
 /-!
 # Total-correctness examples (`docs/PLAN-VG-SUPPORT.md`, part B)
 
-Each theorem is a `TotallyCorrect` statement (`MiniRustLean.Proof.Total`): for every oracle, the
+Each theorem is a `TotallyCorrect` statement (`MiniRustCore.Logic.Total`): for every oracle, the
 run ends within some fuel (and every larger fuel) with an outcome accepted by the postcondition,
 or the oracle answered outside the spec (`noBehavior`, vacuous). The proofs are the same symbolic
 execution as the partial-correctness ones, on `Reaches` goals:

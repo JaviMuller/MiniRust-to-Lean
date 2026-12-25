@@ -1,16 +1,15 @@
 import Problems.SV0001.Problem
 import Problems.SV0001.rust.Impl
 import VGRustAdapterEntry.OwnedUse
-import MiniRustLean.Library.Bundles.Box
-import MiniRustLean.Library.Rc.WeakCounts
-import MiniRustLean.Proof.BoxPayload
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.EntryCall
+import MiniRustStd.Bundles.Box
+import MiniRustStd.Rc.WeakCounts
+import MiniRustTools.Types.TypedAt
+import MiniRustTools.Calls.Basic
+import MiniRustEntry.Call
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Frontend.Elab
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Proof.BoxSide
+import MiniRustCore.Start.Program
+import MiniRustTools.Calls.Walk
+import MiniRustTools.Types.BoxSide
 
 /-! SV-0001's `Impl.Correct` for `rust/rotate_left.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `Node::rotate_left` relinks two nodes of a
 tree of boxes. `rotate_summary` says which bytes it writes; the entry half places two trees with the
@@ -42,16 +41,6 @@ theorem optPtrBytes_eight (p : Option (Nat × Int)) : ∃ b0 b1 b2 b3 b4 b5 b6 b
 theorem list_seven {α : Type} {l : List α} (h : l.length = 7) : ∃ b0 b1 b2 b3 b4 b5 b6, l = [b0, b1, b2, b3, b4, b5, b6] := by
   match l, h with
   | [b0, b1, b2, b3, b4, b5, b6], _ => exact ⟨_, _, _, _, _, _, _, rfl⟩
-
-/-- The return of `()` after calls: the exit's allocations are the caller's as the execution left them. The return place is looked up
-through the writes to other allocations (`r ≠ k` in the context). -/
-macro "minirust_return_zst" : tactic => `(tactic| (
-  first | refine Leads.here (M := BasicMemory) ?_ | refine Reaches.here (M := BasicMemory) ?_
-  refine CallExit.unit ?_ ?_
-  · repeat (first | assumption | rw [List.getElem?_set_ne (by first | assumption | exact Ne.symm (by assumption))])
-  · unfold CallExitZ
-    refine ⟨_, _, _, ?_, rfl⟩
-    first | minirust_junk_parts | minirust_junk_dead))
 
 /-- **Summary of `rotate_left(root, z)`**: `root` (the box at `ko`) owns the node `x` at `kx`, without a right
 child, and `z` is the node at `kz`. Afterwards the box holds `z`, whose left child is `x` and whose former

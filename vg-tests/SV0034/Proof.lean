@@ -1,22 +1,21 @@
 import Problems.SV0034.Problem
 import Problems.SV0034.rust.Impl
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Bundles.Rc
-import MiniRustLean.Library.Bundles.RcDrop
-import MiniRustLean.Library.Bundles.RcWeak
-import MiniRustLean.Library.Rc.Drop
-import MiniRustLean.Library.Rc.Clone
-import MiniRustLean.Library.Rc.DropChain
-import MiniRustLean.Library.Rc.MemDrop
-import MiniRustLean.Library.Rc.Option
-import MiniRustLean.Library.Rc.Ref
-import MiniRustLean.Proof.CallHeap
-import MiniRustLean.Proof.DropGlue
-import MiniRustLean.Proof.EntryCall
-import MiniRustLean.Proof.LayoutRc
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
+import MiniRustStd.Bundles.Rc
+import MiniRustStd.Bundles.RcDrop
+import MiniRustStd.Bundles.RcWeak
+import MiniRustStd.Rc.Drop
+import MiniRustStd.Rc.Clone
+import MiniRustStd.Rc.DropChain
+import MiniRustStd.Rc.MemDrop
+import MiniRustStd.Rc.Option
+import MiniRustStd.Rc.Ref
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Drop.Glue
+import MiniRustEntry.Call
+import MiniRustEntry.Layout.Rc
+import MiniRustTools.Calls.Walk
 import VGRustAdapterEntry.RcUse
 
 /-! SV-0034's `Impl.Correct` for `rust/pop_queue.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): the first element of a queue `Queue { front, back }` of `Option<Rc<RefCell<QueueCell>>>` links is taken out.
@@ -588,7 +587,7 @@ theorem pop_more {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer
 
 /-! ## The queue as the entry lemma gives it -/
 
-/-- `QueueCell`'s layout in the predicates of `Proof/LayoutRc.lean`. -/
+/-- `QueueCell`'s layout in the predicates of `MiniRustEntry/Layout/Rc.lean`. -/
 abbrev cfg : RcCfg := ⟨40, 32, 4, 24, none⟩
 abbrev intR : Rep Int := Rep.int ⟨.Signed, 4⟩
 

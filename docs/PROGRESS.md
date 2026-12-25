@@ -9,9 +9,11 @@ _The state of the work. A fresh session starts from `CLAUDE.md` and this file. H
   programs (`docs/COVERAGE.md`). 170 of them end in the UB of spec gap S1 in both (`docs/UPSTREAM-BUGS.md`).
 - **Proof layer:** partial and total correctness, loops, recursion, data of any size on the heap, function summaries that hold in every
   program. Trusted base: `scripts/check_trusted.sh` (axioms `propext`, `Quot.sound`, `Classical.choice`; no `sorry`).
+- **Five libraries, by what a proof needs** (`docs/SETUPS.md`): interpreter, essential proof layer, arguments and results in memory; optional tools
+  and `std` summaries.
 - **Library of `std` summaries:** `docs/LIBRARY.md`, with what is missing.
 - **VerificationGym's interface:** the entry lemma covers all 307 translations. Its MiniRust half is here (`Entry.lean`,
-  `Proof/Init.lean`, `Proof/Entry*.lean`, `Proof/Layout*.lean`), the other half is VerificationGym's branch `c6-entry`
+  `MiniRustCore/Start/`, `MiniRustEntry/`), the other half is VerificationGym's branch `c6-entry`
   (`adapters/rust/minirust/`), not merged there before the delivery. How a proof uses it: its `docs/PROVING-RUST.md`.
 - **Whole problems proved:** 18 (`vg-tests/README.md`). Of the 18 of the optimisation sample (plan, A8), W30979 is left.
 
@@ -38,6 +40,9 @@ Beyond `CLAUDE.md`:
 - **Develop a proof in a copy** under `build/`, with the finished parts as `sorry`, checked with
   `MEM=10G SECS=3600 scripts/capped.sh lake env lean <file>`. `src/` never holds a `sorry`. Not through the editor's live server: it runs
   out of memory on long proofs.
+- **After a change of a shared module, find what broke before the long build:** in a scratch worktree, `debug.proofAsSorry = true` in the `leanOptions` of
+  `MiniRustStd` builds all statements in minutes. Each module's real proof can then be checked alone, in any order and in parallel, with `lake env lean <file>`,
+  which does not read that option. Never merge that worktree's `lakefile.toml`.
 - **Before calling a step done:** the build, `scripts/check_trusted.sh` and `scripts/check_constructs.sh`; the suites if
   `rebuild_impact.py` asks for them.
 
@@ -45,18 +50,19 @@ Beyond `CLAUDE.md`:
 
 Changes of shared modules, to be made together:
 
-- `is_zero` and `clone` of `vec![x; n]` take a reference to a constant of the program: `RefCallTo` (`Proof/RefCall.lean`) states them for a
+- `minirust_generic_library_in … is B as C` (`MiniRustTools/Bundles/Instance.lean`) belongs into `Bundles/Command.lean`: one syntax with an
+  optional `as`, also for `minirust_library_in`, and one function behind both; `Instance.lean` goes away. `Command.lean` makes 342
+  modules stale (36 h of builds one after the other), so it waits for this batch (Javier, 2026-12-25).
+- **All warnings of the build are corrected in this batch (Javier, 2026-12-25)**, not switched off: unused `simp` arguments (about nine in
+  ten of them), unused variables, unused and unreachable tactics, deprecated names. Collected from the logs of the last full build and of
+  the server builds, fixed together, then one rebuild that has to end without warnings.
+- `Iter/FilterFoldStep.lean` keeps `linter.unusedSectionVars` on; this check alone takes more than an hour there (Javier, 2026-12-25: the time
+  is affordable, no check of our own).
+- `is_zero` and `clone` of `vec![x; n]` take a reference to a constant of the program: `RefCallTo` (`MiniRustTools/Closures/RefCall.lean`) states them for a
   local of the caller only (the address bounds of the globals are in `GlobalsAt`).
 - `minirust_facts` unfolds `u64Bytes` also inside a fact `(m.set k a)[j]? = …`, where the machine has it folded, so the fact does not
   match (workaround in `Rc/Drop.lean`: `revert` the fact, or name the memory, before it).
-- Shared tactics from `vg-tests/HS0070/Proof.lean`: `minirust_split => tacs` (the rest of a long execution as an auxiliary theorem;
-  without it the end of `delete_some` needs more than 18 GB); `hs_walk` (a lookup whose index the stepper wrote in another order than the
-  list of allocations); a stepper that normalises `Int.toNat (a + c - a)` itself (`set_next`, `set_prev` do it by hand).
-- The side-condition rule of `Rc/WeakClone.lean` (a caller's local allocated after a callee's junk, its bytes literal) among the rules of
-  `minirust_call_side_ext`.
-- The allocation chain for alignment 8 (`alloc_summary`, `allocImplRuntime_summary`, `globalAllocate_summary`, `boxNewUninit_summary`,
-  `globalDeallocate_summary`; used by `Box::new`, `Rc::new` and the drops of boxes and weak references) is the case `a = 8` of the
-  `…Al` summaries, which hold for every alignment.
+- A stepper that normalises `Int.toNat (a + c - a)` itself (`set_next` and `set_prev` in `vg-tests/HS0070/Proof.lean` do it by hand).
 - About 20 older library proofs open their function by hand where newer ones use `minirust_open` and `minirust_facts`
   (`docs/PROOF-TACTICS.md`). It changes no statement.
 

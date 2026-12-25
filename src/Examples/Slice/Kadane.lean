@@ -754,7 +754,7 @@ open Lean Meta Elab Tactic in
 /-- Fails once the goal is small (the program has stopped: only the postcondition is left). -/
 elab (name := kadStillRunning) "kad_still_running" : tactic => do
   let t ← instantiateMVars (← getMainTarget)
-  if MiniRust.Tactic.dagSize t < 200 then throwError "stopped"
+  if MiniRust.Simprocs.dagSize t < 200 then throwError "stopped"
 
 /-- Fails once the frame of `max` (fn 2) is in the goal: `repeat (kad_not_in_max; minirust_step)`
 steps up to the call of `max`. A tactic, not `run_tac`: `run_tac` compiles its code at every use. -/

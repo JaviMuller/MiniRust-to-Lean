@@ -1,6 +1,6 @@
-import MiniRustLean.Library.Drop.BoxGlue
-import MiniRustLean.Library.Option.Box
-import MiniRustLean.Proof.ClosureCall
+import MiniRustStd.Drop.BoxGlue
+import MiniRustStd.Option.Box
+import MiniRustTools.Closures.Closure
 import SB0002.Base
 import SB0002.Glue
 import SB0002.Values

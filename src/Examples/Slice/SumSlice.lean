@@ -1,7 +1,8 @@
 import Examples.Programs
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.Slice
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Values.Slice
+import MiniRustCore.Values.IntRange
 
 /-!
 # `sumSlice_total`: a loop over a slice of any length
@@ -14,7 +15,7 @@ constant (`docs/PLAN-VG-SUPPORT.md`, part C).
 * Initialisation: `check_wf` holds by `rfl` with `xs` symbolic; storing the elements' global
   (`foldl_setIfInBounds_range`) gives `(xs.flatMap i64LE)` as bytes.
 * Loads of `v[i]` read `i64LE xs[i]` (`flatMap_i64LE_load`) and decode in one rewrite
-  (`Proof/SignedDecode.lean`).
+  (`MiniRustCore/Equations/SignedDecode.lean`).
 * Loop: the invariant `SumInv … j` (generated from the machine at the loop header) says that
   `s` holds the wrapping sum of the first `j` elements and `i` holds `j`; the variant is
   `xs.length - j` (`Ends.cycleEx`).

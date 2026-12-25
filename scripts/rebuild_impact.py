@@ -2,7 +2,7 @@
 """What a change makes stale: the modules that import the changed ones, directly or not, and their measured build time.
 
   python3 -I scripts/rebuild_impact.py [--base REV]          # the .lean files of src/ that differ from REV (default: main), uncommitted ones included
-  python3 -I scripts/rebuild_impact.py --modules M1 [M2 ...]  # as if these modules changed, e.g. MiniRustLean.Proof.Unfold
+  python3 -I scripts/rebuild_impact.py --modules M1 [M2 ...]  # as if these modules changed, e.g. MiniRustCore.Equations.Unfold
 
 Also says whether the test suites have to run: they run the interpreter only (src/Harness/Main.lean and what it imports) on the files of
 tests/, so a change that reaches neither cannot change a result (nor can the README of a suite). Times come from docs/perf/build-costs.json

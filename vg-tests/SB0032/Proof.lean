@@ -1,16 +1,15 @@
 import Problems.SB0032.Problem
 import Problems.SB0032.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.Int.Ops2
-import MiniRustLean.Proof.EntryCall
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Return
+import MiniRustStd.Int.Ops2
+import MiniRustEntry.Call
+import MiniRustTools.Calls.Basic
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 
 /-! SB-0032's `Impl.Correct` for `rust/ceil_div.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `(b + a).saturating_sub(1)
 .checked_div(a).unwrap_or(0)` is Lean's `(b + a - 1) / a` on naturals. The three `std` calls are
-summaries of `Library/Int/Ops2.lean`; the overflow check of `b + a` is the binding's restriction. -/
+summaries of `MiniRustStd/Int/Ops2.lean`; the overflow check of `b + a` is the binding's restriction. -/
 
 namespace MiniRust.VGTest.SB0032
 open MiniRust MiniRust.Entry MiniRust.Library Problems.SB0032 Problems.SB0032.rust

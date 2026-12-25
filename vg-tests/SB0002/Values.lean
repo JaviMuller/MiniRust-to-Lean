@@ -1,8 +1,8 @@
-import MiniRustLean.Library.Drop.Owned
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.CallHeapSplit
-import MiniRustLean.Proof.Drop
-import MiniRustLean.Proof.TypedAppend
+import MiniRustStd.Drop.Owned
+import MiniRustTools.Types.BoxSide
+import MiniRustTools.Calls.HeapSplit
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Types.Append
 import SB0002.Base
 
 /-! SB-0002: typed values as a whole, and the tactics for owned values at calls, drops and returns. -/

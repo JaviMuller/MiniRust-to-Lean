@@ -1,25 +1,23 @@
 import Problems.W30263.Problem
 import Problems.W30263.rust.Impl
 import VGRustAdapterEntry.OwnedUse
-import MiniRustLean.Proof.EntryCall
+import MiniRustEntry.Call
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Vec.Basic
-import MiniRustLean.Library.Memory.PtrCopyMem
-import MiniRustLean.Library.Vec.Push
-import MiniRustLean.Library.Vec.TryRemove
-import MiniRustLean.Library.Vec.Remove
-import MiniRustLean.Library.Memory.PtrCopyMem1
-import MiniRustLean.Library.Rc.WeakCounts
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Recursive
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Frontend.Elab
-import MiniRustLean.Library.Vec.Remove1
+import MiniRustStd.Vec.Basic
+import MiniRustStd.Memory.PtrCopyMem
+import MiniRustStd.Vec.Push
+import MiniRustStd.Vec.TryRemove
+import MiniRustStd.Vec.Remove
+import MiniRustStd.Memory.PtrCopyMem1
+import MiniRustStd.Rc.WeakCounts
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustCore.Start.Program
+import MiniRustStd.Vec.Remove1
 
 /-! W3-0263's `Impl.Correct` for `rust/astate1.rs` (a test of the proof tools, checked as `vg-tests/README.md` says; 5 min, 26 GB): two mutually recursive functions that consume a `&mut Vec<Char>` with `remove(0)`.
 
-* `charRemove_summary`: `Vec::<Char>::remove(xs, 0)`, the general function (`Library/Vec/Remove1.lean`) at an element type whose
+* `charRemove_summary`: `Vec::<Char>::remove(xs, 0)`, the general function (`MiniRustStd/Vec/Remove1.lean`) at an element type whose
   `Option` keeps `None` in the third value of the tag.
 * `get`: `Some` of the first letter, which is then gone, or `None`.
 * `astate1` and `astate2` together, by induction on the letters left: the result is `run`, and the `Vec` is empty.
@@ -70,7 +68,7 @@ section
 variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance))
 
-/-- `Vec::<Char>::remove`: the general function (`Library/Vec/Remove1.lean`) at `Char`, whose `Option` keeps `None` in the tag's third value. -/
+/-- `Vec::<Char>::remove`: the general function (`MiniRustStd/Vec/Remove1.lean`) at `Char`, whose `Option` keeps `None` in the tag's third value. -/
 abbrev removeF (ns : VecRemove1.Names) (M M2 : Int) : Function :=
   VecRemove1.Vec_remove ns charTy 1 2 [(0, charTy)] [] (.Known 1) 3 [((3, 256), .Invalid)] M 1 M2
 abbrev RemoveBody (prog : Program) (ns : VecRemove1.Names) (M M2 : Int) : Prop :=

@@ -1,7 +1,7 @@
 import Problems.AV0055.Problem
 import Problems.AV0055.rust.Impl
 import VGRustAdapterEntry.OwnedUse
-import MiniRustLean.Proof.EntryCall
+import MiniRustEntry.Call
 import MiniRustLean.Frontend.TypesElab
 import AV0055.Program
 import AV0055.Dequeue

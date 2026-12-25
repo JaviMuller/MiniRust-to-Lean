@@ -2,7 +2,7 @@ import Problems.SB0002.Problem
 import Problems.SB0002.Spec
 import Problems.SB0002.rust.Impl
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Proof.EntryCall
+import MiniRustEntry.Call
 import VGRustAdapterEntry.OwnedUse
 import SB0002.Base
 

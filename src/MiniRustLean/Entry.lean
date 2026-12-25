@@ -6,7 +6,7 @@ import MiniRustLean.Interp
 `Entry.call` runs one function of a program on arguments placed in memory, and stops when that
 function returns: VerificationGym's Rust adapter (`docs/PLAN-VG-SUPPORT.md`, "C6") is built on it.
 The adapter states a problem's theorem over this call. A proof of it is a summary of the entry
-function: from the machine right after its `Call` to its return (`Proof/Call.lean`).
+function: from the machine right after its `Call` to its return (`MiniRustCore/Logic/Call.lean`).
 
 **The call**, for an entry function `f` and an `Image` (what to place, and the arguments):
 1. `Machine.init` (spec/lang/machine.md, `Machine::new`): the globals, the function and vtable

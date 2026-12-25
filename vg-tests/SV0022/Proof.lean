@@ -5,14 +5,12 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Data.Nat.Totient
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import MiniRustLean.Proof.EntryCall
+import MiniRustEntry.Call
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Int.Ops2
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Recursive
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Frontend.Elab
+import MiniRustStd.Int.Ops2
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustCore.Start.Program
 
 /-! SV-0022's `Impl.Correct` for `rust/order_compute.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): the multiplicative order of `n` modulo `m` in `u64` arithmetic, eight functions of which five are recursive. One theorem per
 path of each function (`gcd_l0` … `order_y`), with what its inner calls return as hypotheses; inductions put them together
@@ -34,7 +32,7 @@ theorem rem_facts (x y : Int) (h0 : 0 ≤ x) (h1 : x < U64_MOD) (hy : 0 < y) :
   refine ⟨Int.tmod_eq_emod_of_nonneg h0, Int.tdiv_nonneg h0 (by omega), ?_, Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ hy⟩
   rw [Int.tdiv_eq_ediv_of_nonneg h0]; have := Int.ediv_le_self y h0; omega
 
-/-- A call of `f` (entry block `b`) with the `u64` arguments `a1` returns the `u64` `v` (`Proof/Call.lean`'s call form). -/
+/-- A call of `f` (entry block `b`) with the `u64` arguments `a1` returns the `u64` `v` (`MiniRustCore/Logic/Call.lean`'s call form). -/
 def Ret1 (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (f : Function) (b : Nat) (a1 v : Int) : Prop :=
   ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access) (cf : StackFrame BasicMemory)
@@ -49,7 +47,7 @@ def Ret1 (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
                stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
                next_block := ⟨b⟩, next_stmt := 0, extra := () } :: cf :: callers) out c)
 
-/-- A call of `f` (entry block `b`) with the `u64` arguments `a1`, `a2` returns the `u64` `v` (`Proof/Call.lean`'s call form). -/
+/-- A call of `f` (entry block `b`) with the `u64` arguments `a1`, `a2` returns the `u64` `v` (`MiniRustCore/Logic/Call.lean`'s call form). -/
 def Ret2 (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (f : Function) (b : Nat) (a1 a2 v : Int) : Prop :=
   ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access) (cf : StackFrame BasicMemory)
@@ -65,7 +63,7 @@ def Ret2 (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
                stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
                next_block := ⟨b⟩, next_stmt := 0, extra := () } :: cf :: callers) out c)
 
-/-- A call of `f` (entry block `b`) with the `u64` arguments `a1`, `a2`, `a3` returns the `u64` `v` (`Proof/Call.lean`'s call form). -/
+/-- A call of `f` (entry block `b`) with the `u64` arguments `a1`, `a2`, `a3` returns the `u64` `v` (`MiniRustCore/Logic/Call.lean`'s call form). -/
 def Ret3 (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (f : Function) (b : Nat) (a1 a2 a3 v : Int) : Prop :=
   ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 : Int) (acc : List Access) (cf : StackFrame BasicMemory)
@@ -82,7 +80,7 @@ def Ret3 (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
                stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
                next_block := ⟨b⟩, next_stmt := 0, extra := () } :: cf :: callers) out c)
 
-/-- A call of `f` (entry block `b`) with the `u64` arguments `a1`, `a2`, `a3`, `a4` returns the `u64` `v` (`Proof/Call.lean`'s call form). -/
+/-- A call of `f` (entry block `b`) with the `u64` arguments `a1`, `a2`, `a3`, `a4` returns the `u64` `v` (`MiniRustCore/Logic/Call.lean`'s call form). -/
 def Ret4 (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (f : Function) (b : Nat) (a1 a2 a3 a4 v : Int) : Prop :=
   ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 x3 x4 : Int) (acc : List Access) (cf : StackFrame BasicMemory)

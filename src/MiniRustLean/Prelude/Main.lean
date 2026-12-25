@@ -404,7 +404,7 @@ Quantifying over all `pick` answers therefore covers exactly the executions the 
 `n`-th choice of the execution picks one of `count` candidates by its index (an answer
 `≥ count` ends the run with `Outcome.noBehavior`). The spec takes a prediction that avoids UB
 whenever one exists, so theorems do not quantify over `predict` like over `pick`: the angelic
-meaning is stated on top of `interp` (`MiniRustLean.Proof.Angelic`), and the test harness
+meaning is stated on top of `interp` (`MiniRustCore.Logic.Angelic`), and the test harness
 searches the predictions. `pick` and `predict` share the counter `n`. -/
 structure Oracle where
   pick : (n : Nat) → IntDistribution → (hint : Int) → (Int → Bool) → Int

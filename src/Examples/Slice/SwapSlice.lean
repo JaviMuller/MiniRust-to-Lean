@@ -1,7 +1,8 @@
 import Examples.Programs
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.Slice
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Values.Slice
+import MiniRustCore.Values.IntRange
 
 /-!
 # `swapSlice_total`: VE-0185 `swap` over a slice of any length

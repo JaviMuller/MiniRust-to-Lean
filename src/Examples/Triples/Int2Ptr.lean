@@ -1,7 +1,8 @@
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.Angelic
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Logic.Angelic
 import Examples.Programs
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Values.IntRange
 
 /-!
 # `int2ptr_spec`: an integer-to-pointer cast, with the spec's angelic `predict`
@@ -12,7 +13,7 @@ to a pointer (`with_exposed_provenance`, the `int2ptr` of `spec/mem/intptrcast.m
 libspecr's `predict` is not implemented.)
 
 `int2ptr` guesses the provenance of the new pointer among `none` and the exposed provenances;
-the guess is angelic (`MiniRustLean.Proof.Angelic`). The proof has the two parts of
+the guess is angelic (`MiniRustCore.Logic.Angelic`). The proof has the two parts of
 `AngelicPartialCorrect.of_witness`:
 * `int2ptr_all`: for every oracle, so every prediction, the run is UB or prints `v`. Symbolic
   execution splits on the prediction (`minirust_step`): `none` reads without provenance (UB),

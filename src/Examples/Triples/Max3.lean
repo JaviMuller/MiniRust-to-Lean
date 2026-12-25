@@ -1,6 +1,7 @@
-import MiniRustLean.Proof.Tactic
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
 import Examples.Programs
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Values.IntRange
 
 /-!
 # `max3_spec`: the largest of three numbers

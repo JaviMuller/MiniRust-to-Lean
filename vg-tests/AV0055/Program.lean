@@ -1,4 +1,4 @@
-import MiniRustLean.Proof.ProgramDefs
+import MiniRustTools.Speed.ProgramDefs
 import AV0055.Bundle
 
 /-! AV-0055: the translation as `minimize` produced it, and the bundles in it. -/

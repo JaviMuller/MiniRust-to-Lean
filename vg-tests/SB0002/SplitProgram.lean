@@ -1,5 +1,5 @@
-import MiniRustLean.Library.Drop.BoxGlue
-import MiniRustLean.Library.Option.Box
+import MiniRustStd.Drop.BoxGlue
+import MiniRustStd.Option.Box
 import SB0002.Split
 import SB0002.SplitSub
 

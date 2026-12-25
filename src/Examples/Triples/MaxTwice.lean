@@ -1,7 +1,8 @@
-import MiniRustLean.Proof.Call
-import MiniRustLean.Proof.Bytes
+import MiniRustCore.Step.Call
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Values.Bytes
 import Examples.Programs
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Values.IntRange
 
 /-!
 # `maxTwice_spec`: one function summary, used at two calls

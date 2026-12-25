@@ -1,14 +1,13 @@
 import Problems.AV0009.Problem
 import Problems.AV0009.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.Option.BoxDeref
-import MiniRustLean.Library.Rc.WeakCounts
-import MiniRustLean.Proof.LayoutBoxTree
-import MiniRustLean.Proof.EntryCall
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Recursive
+import MiniRustStd.Option.BoxDeref
+import MiniRustStd.Rc.WeakCounts
+import MiniRustEntry.Layout.BoxTree
+import MiniRustEntry.Call
+import MiniRustTools.Calls.Basic
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 
 /-! AV-0009's `Impl.Correct` for `rust/search.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `search` on a binary search tree of any
 shape, borrowed as `Option<&Node>`. `search_summary` is by induction on the tree in memory

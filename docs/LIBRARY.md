@@ -1,15 +1,25 @@
 # The proved standard library
 
-`src/MiniRustLean/Library/` holds theorems about the functions of `std` that VerificationGym's translations call. A theorem here is a
+`src/MiniRustStd/` holds theorems about the functions of `std` that VerificationGym's translations call. A theorem here is a
 **summary**: from the machine right after a call of the function, every run reaches the machine after its return, which the summary
 describes. A proof uses a summary at the call (`minirust_call`) instead of stepping through the function's body.
 
 A summary holds in every program that contains the function's body, for any caller and any order of the program's functions. The bodies
-it needs are a **bundle** (`Library/Bundles/`): the function with everything it calls, cut out of a small Rust program in
-[`Library/rust/`](../src/MiniRustLean/Library/rust/README.md).
+it needs are a **bundle** (`MiniRustStd/Bundles/`): the function with everything it calls, cut out of a small Rust program in
+[`MiniRustStd/rust/`](../src/MiniRustStd/rust/README.md).
 The kernel compares a bundle with a program's own functions when a proof uses it (`minirust_generic_library_in`).
+A program can contain the same generic function twice, for two types or two closures: `… is IterFilter as IterFilter2`
+(`MiniRustTools/Bundles/Instance.lean`) names the second match.
 
-The modules are in one folder per topic: the tables name them from `Library/`, and `import MiniRustLean.Library.Vec` brings all of `Vec/`.
+To see which functions of a program the library covers, compare it with every bundle:
+
+```lean
+import MiniRustStd
+import MiniRustTools.Bundles.Find
+#minirust_find_bundles "program.json"   -- fn 7  <std::iter::Filter<…> as Iterator>::count  FilterCount
+```
+
+The modules are in one folder per topic: the tables name them from `MiniRustStd/`, and `import MiniRustStd.Vec` brings all of `Vec/`.
 Theorems are named `<function>_summary`, with the case before the suffix where a function has several (`vecPush_grow_summary`,
 `rangeNext_none_summary`). How to use one: [`PROOF-TACTICS.md`](PROOF-TACTICS.md).
 
@@ -17,16 +27,16 @@ What the names mean in the statements:
 
 | Name | Meaning | Defined in |
 | --- | --- | --- |
-| `CallExit`, `CallExitZ`, `CallExitH` | the machine after the return: with a return slot, with a zero-sized dangling one (drop glue), with new heap allocations | `Proof/Call.lean`, `Proof/Drop.lean`, `Proof/CallHeap.lean` |
-| `LocalAddr a al n`, `BoxAddr a n` | `a` is a valid address of a local, of a heap block: aligned, not null, in range | `Proof/Compose.lean`, `Proof/Heap.lean` |
-| `U64_MOD`, `I64_MAX`, `OBJECT_BYTES_SUP`, … | names of the literals `2^64`, `2^63 - 1`, `2^62`, … | `Proof/Constants.lean` |
-| `Fresh pre ah size` | a new block overlaps no live allocation of the caller | `Proof/CallHeap.lean` |
-| `vecHdr`, `VecBuf` | a `Vec` in memory: its three words, its buffer | `Proof/Layout.lean`, `Proof/VecLayout.lean` |
-| `SliceRef` | a slice: any part of an allocation | `Proof/SliceRef.lean` |
-| `Rep.…` | how a value lies in memory (`Rep.otree`: lists and trees of boxes; `Rep.rcChain`, `Rep.rcTree`: shared nodes) | `Proof/Layout*.lean` |
-| `TypedAt`, `TypedBytes` | bytes that are a valid value of a type | `Proof/BoxPayload.lean`, `Proof/TypedCopy.lean` |
-| `DropsTo`, `DropsV` | what a drop does to the memory, for a pointer and for an owned value | `Proof/DropGlue.lean`, `Library/Drop/Owned.lean` |
-| `ClosureTo`, `RefCallTo` | what one call of a closure, or of a function of the element type (`clone`, `is_zero`), does: a hypothesis of the summary | `Proof/ClosureCall.lean`, `Proof/RefCall.lean` |
+| `CallExit`, `CallExitZ`, `CallExitH` | the machine after the return: with a return slot, with a zero-sized dangling one (drop glue), with new heap allocations | `MiniRustCore/Logic/Call.lean`, `MiniRustTools/Calls/Frames.lean`, `MiniRustTools/Calls/Heap.lean` |
+| `LocalAddr a al n`, `BoxAddr a n` | `a` is a valid address of a local, of a heap block: aligned, not null, in range | `MiniRustTools/Calls/Side.lean`, `MiniRustEntry/Layout/ListTree.lean` |
+| `U64_MOD`, `I64_MAX`, `OBJECT_BYTES_SUP`, … | names of the literals `2^64`, `2^63 - 1`, `2^62`, … | `MiniRustCore/Values/Constants.lean` |
+| `Fresh pre ah size` | a new block overlaps no live allocation of the caller | `MiniRustTools/Calls/Heap.lean` |
+| `vecHdr`, `VecBuf` | a `Vec` in memory: its three words, its buffer | `MiniRustEntry/Layout/Basic.lean`, `MiniRustTools/Types/VecLayout.lean` |
+| `SliceRef` | a slice: any part of an allocation | `MiniRustTools/Types/SliceRef.lean` |
+| `Rep.…` | how a value lies in memory (`Rep.otree`: lists and trees of boxes; `Rep.rcChain`, `Rep.rcTree`: shared nodes) | `MiniRustEntry/Layout/` |
+| `TypedAt`, `TypedBytes` | bytes that are a valid value of a type | `MiniRustTools/Types/TypedAt.lean`, `MiniRustTools/Types/TypedBytes.lean` |
+| `DropsTo`, `DropsV` | what a drop does to the memory, for a pointer and for an owned value | `MiniRustTools/Drop/Glue.lean`, `MiniRustStd/Drop/Owned.lean` |
+| `ClosureTo`, `RefCallTo` | what one call of a closure, or of a function of the element type (`clone`, `is_zero`), does: a hypothesis of the summary | `MiniRustTools/Closures/Closure.lean`, `MiniRustTools/Closures/RefCall.lean` |
 
 "Every `T`" below means every sized type of alignment 1, 2, 4 or 8, given by its size and alignment. A capacity or length in bytes goes
 up to `2^63 - 8`; the size of a single object stays below `2^62`. Where a function has a variant for elements of alignment 1 (`…1`) or
@@ -36,8 +46,8 @@ elements that own memory (`…D`), the function's body differs for them.
 
 | Rust | Modules | Conditions |
 | --- | --- | --- |
-| allocation path: `alloc`, `Global::allocate(_zeroed)`, `box_new_uninit`, `NonNull::new`, `slice_from_raw_parts` | `Memory/Alloc`, `Memory/AllocImpl`, `Memory/GlobalAlloc`, `Memory/BoxNewUninit`, `Memory/NonNull`; any alignment: `Memory/AllocAl`, `Memory/AllocZeroed`, `Memory/AllocZeroedAl`, `Memory/BoxNewUninitAl` | |
-| `Global::deallocate`, `Global::grow`, `__rust_realloc` | `Memory/GlobalDealloc`, `Memory/GlobalDeallocAl`, `Memory/GrowImpl`, `Memory/Realloc` | |
+| allocation path: `alloc`, `Global::allocate(_zeroed)`, `box_new_uninit`, `NonNull::new`, `slice_from_raw_parts` | `Memory/Alloc`, `Memory/AllocZeroed`, `Memory/BoxNewUninit`, `Memory/NonNull` | |
+| `Global::deallocate`, `Global::grow`, `__rust_realloc` | `Memory/GlobalDealloc`, `Memory/GrowImpl`, `Memory/Realloc` | |
 | `Layout` computations | `Memory/LayoutArray`, `Memory/UncheckedLayout`, `Memory/GrowHelpers` | |
 | `ptr::copy_nonoverlapping`, `copy_to_nonoverlapping` | `Memory/CopyShim`, `Vec/CopyTo`, `Vec/Copy`, `Memory/CopyShim1` | |
 | `ptr::copy` | `Memory/PtrCopyMem`, `Memory/PtrCopyMem1` | within one allocation |
@@ -47,6 +57,7 @@ elements that own memory (`…D`), the function's body differs for them.
 | `Box::new` | `Memory/BoxNew` | payload aligned to 8 |
 | `Option<Box<T>>`: `take`, `is_some`, `is_none`, `as_ref`, `as_mut`, `unwrap`, `as_deref`, `as_deref_mut` | `Option/Box`, `Option/BoxDeref` | |
 | `?` on `Option<Box<T>>`, `is_some_and` | `Option/BoxTry` | the closure captures nothing |
+| `Option::map(f)` for any two payload types | `Option/Map` | what `f` does is a hypothesis (`Fn2ToH`); it may allocate, free and write |
 
 ## Drops
 
@@ -71,7 +82,7 @@ elements that own memory (`…D`), the function's body differs for them.
 | `truncate`, `resize`, `extend_with` | `Vec/Truncate`, `Vec/Resize`, `Vec/ExtendLoop`, `Vec/ExtendWith`, `Vec/ExtendGrow` | elements that own nothing |
 | `extend_from_slice`, `extend` by a `Vec` | `Vec/ExtendFromSlice`, `Vec/Extend`, `Vec/Append`, `Vec/AppendGrow`, `Vec/AppendRun` | elements that own nothing |
 | `to_vec`, `clone` | `Vec/ToVec`, `Vec/ToVecZero`, `Vec/ToVec1` | `T: Copy` |
-| `to_vec`, `clone` of elements that own memory | `Vec/CloneD`, `Vec/ConvertToVecD` and its parts | alignment 8; the clone of one element is a hypothesis (`RefCloneTo`, `Proof/RefClone.lean`), and the theorem has the same form, for recursive types |
+| `to_vec`, `clone` of elements that own memory | `Vec/CloneD`, `Vec/ConvertToVecD` and its parts | alignment 8; the clone of one element is a hypothesis (`RefCloneTo`, `MiniRustTools/Closures/RefClone.lean`), and the theorem has the same form, for recursive types |
 | `into_iter` of `&Vec` and of `Vec` | `Vec/Iter`, `Vec/IntoIterOwned`, `Vec/IntoIterParts`, `Vec/IntoIterSlice`, `Vec/IntoIterForget` | |
 
 ## Slices
@@ -89,6 +100,7 @@ For every `T`, on any part of an allocation.
 | `copy_from_slice` | `Slice/CopyFromSlice`, `Slice/CopyFromSliceZero` | equal lengths |
 | `==` | `Slice/Eq`, `Slice/CompareBytes` | integers and `char` |
 | `contains` | `Slice/Contains`, `Slice/ContainsAny`, `Slice/ContainsChunks`, `Slice/ContainsEmpty` | `i64` |
+| `[a, b].concat()` of slices or `Vec`s | `Concat/Concat` and the other modules of `Concat/` | elements that are copied byte by byte |
 | `iter().position(p)` | `Slice/Position`, `Slice/PositionLoop`, `Slice/PositionNil`, `Slice/PositionNilZero` | any closure |
 
 ## Ranges and iterator adaptors
@@ -101,7 +113,11 @@ The closure is a hypothesis (`ClosureTo`) for each of its calls. It may change i
 | `Range::next` | `Iter/RangeNext`, `Iter/RangeNextInt` | `usize`, `u64`, `i64`, `i32` |
 | `RangeInclusive::next` | `Iter/RangeInclusiveNext` | `usize`, `u64` |
 | `(a..b).map(f).collect::<Vec<_>>()`, `s.iter().map(f).collect::<Vec<_>>()` | `Iter/CollectRange`, `Iter/CollectSlice`, `Iter/MapAdaptor`, `Iter/MapCollect`, `Iter/MapForEach`, `Iter/MapFoldCall`, `Iter/ExtendTrusted`, `Iter/RangeFold`, `Iter/SliceFold`, `Iter/SliceFoldLoop` | |
-| `collect::<Vec<i64>>()` of an iterator without an exact length | `Iter/CollectNext`, `Iter/ExtendNext`, `Iter/NextRow` | what `next` does is a hypothesis |
+| `collect::<Vec<i64>>()` of an iterator without an exact length | `Iter/CollectNext`, `Iter/ExtendNext`, `Iter/NextRow`; with growth of the buffer: `Iter/CollectGrow` and its parts `Iter/FromIterGrow*`, `Iter/ExtendGrow*`, `Iter/GrowRow` | what `next` (and `size_hint`) does is a hypothesis |
+| `s.iter().copied().filter(p).collect::<Vec<i64>>()` | `Iter/FilterCollect`, `Iter/FilterNext`, `Iter/FilterFold`, `Iter/FilterFoldStep`, `Iter/FilterFoldDefs` | the predicate is a hypothesis (`RefPredTo`) |
+| `(a..b).rev()`, its `into_iter` and `next` | `Iter/RangeRev`, `Iter/RangeRevNext`, `Iter/RangeStepByU` | `usize`, `u64`, `i64` |
+| `(a..b).step_by(k)`, its `into_iter` and `next` | `Iter/RangeStepByU`, `Iter/RangeStepNext` | `usize`, `u64` |
+| `(a..b).step_by(k).collect::<Vec<i64>>()`, `(a..=b).rev().step_by(k).collect::<Vec<i64>>()` | `Iter/CollectStep`, `Iter/StepBySizeHint`, `Iter/StepByFold`, `Iter/RangeNthI64`; `Iter/CollectRevStep`, `Iter/RevStepNext*`, `Iter/RevStepSizeHint` | |
 | `fold` of a range, a slice, or a `map` over them | `Iter/RangeFoldVal`, `Iter/SliceFoldVal`, `Iter/SliceFoldValLoop`, `Iter/SliceFoldValEmpty`, `Iter/SliceFoldValEnv`, `Iter/MapFoldVal` | an accumulator of 8 bytes |
 | `sum` | `Iter/RangeSum`, `Iter/MapSum`, `Iter/SumCall` | `u64` ranges; `map` over a range or a slice |
 | `s.iter().map(f).max()` | `Iter/MapSliceMax`, `Iter/MapSliceNext`, `Iter/MaxByValCall`, `Iter/SliceMaxRow` | `i64`, a slice with elements |
@@ -122,13 +138,13 @@ One theorem per instance; `usize` is `u64` in MiniRust.
 | `u64::pow`, `i64::pow` | `Int/Pow` | the power is in range |
 | `u8` to `char` and `u16`, `u8::try_from(i64)`, `u32::try_from(u64)`, `unwrap` of the results | `Int/Conv` | |
 | `Option::{unwrap, is_some, is_none}`, `==`, `!=` | `Option/Int`, `Option/IntEq` | |
-| `str::contains::<char>` | `Str/Contains` | an ASCII character, a string of fewer than 16 bytes |
+| `str::contains::<char>` | `Str/Contains` (ASCII); above ASCII: `Str/ContainsWide`, `Str/EncodeUtf8*`, `Str/InStr*`, `Str/SimdContains*`, `Str/Windows*` | a string of fewer than 16 bytes |
 | `str::chars`, `Chars::{next, size_hint}` | `Str/Chars`, `Str/CharsNext`, `Str/CharsSizeHint` | `next`: ASCII characters |
 | `s.chars().collect::<Vec<char>>()` | `Iter/CollectChars`, `Iter/FromIterChars`, `Iter/ExtendChars` | ASCII strings, the empty one included |
 
 ## `Rc<RefCell<T>>` and `Weak`
 
-For every payload `T` whose layout is given (`Proof/PayloadLayouts.lean`).
+For every payload `T` whose layout is given (`MiniRustStd/Rc/PayloadLayouts.lean`).
 
 | Rust | Modules | Conditions |
 | --- | --- | --- |
@@ -139,10 +155,7 @@ For every payload `T` whose layout is given (`Proof/PayloadLayouts.lean`).
 
 ## Not covered
 
-- `for` loops over `(a..b).rev()` and `(a..b).step_by(k)`, `filter` collected into a `Vec`, `step_by(k).collect()`: there are bundles
-  (`Bundles/Loops`, `Bundles/Filter`, `Bundles/Step`), no summaries of the whole call.
 - The drop of a struct with more than three fields that need one (AV0058), and of enums that drop other combinations of fields.
-- `str::contains` of a character above ASCII, or in a string of 16 bytes or more. CL-0123 and CL-0160 need the first: their
-  specifications range over every `String`.
-- Closures that change memory outside their environment.
+- `str::contains` in a string of 16 bytes or more.
+- Closures that change memory outside their environment, except in `Option::map`.
 - Panics: a summary's conditions exclude them (an index out of bounds, `unwrap` of `None`, an overflow).

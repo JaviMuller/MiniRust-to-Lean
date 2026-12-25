@@ -1,4 +1,4 @@
-import MiniRustLean.Library.Drop.Enum
+import MiniRustStd.Drop.Enum
 
 /-! The drop of a whole `enum Tree { E(Color), Node(Color, Box<Tree>, i64, Box<Tree>) }` of SB-0006. `SB0006.json` has the drop glue's functions of the problem's translation (`prune.py`). -/
 
@@ -9,7 +9,7 @@ set_option maxRecDepth 100000
 namespace DropTest
 
 /-- A fact about the numbers of a layout. -/
-local macro "num" : tactic => `(tactic| first | decide | (dsimp only <;> decide) | (simp only [ElemAlign]; decide))
+local macro "minirust_num" : tactic => `(tactic| first | decide | (dsimp only <;> decide) | (simp only [ElemAlign]; decide))
 
 minirust_program SB0006 from "SB0006.json"
 minirust_generic_library_in SB0006 from "SB0006.json" fn 4 is DropEnum02
@@ -47,19 +47,19 @@ variable (o : Oracle) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : 
 theorem tree_drop (hfn : ∀ x ∈ SB0006.functions, ∃ q, FnAt fp x.1 q) :
     ∀ t : Tree, DropsV o SB0006 gp fp vp ⟨4⟩ 32 (treeR t)
   | .e c => DropsV.variant (t := 0) (xs := [⟨⟨1, colTy, intR _ c⟩, none⟩])
-      (glue_enum02_none SB0006.DropEnum02_body (DropEnum02.ptrs_of_fns SB0006.DropEnum02_body hfn) (by num) (by num) (by num) (by num)) rfl rfl rfl
+      (glue_enum02_none SB0006.DropEnum02_body (DropEnum02.ptrs_of_fns SB0006.DropEnum02_body hfn) (by minirust_num) (by minirust_num) (by minirust_num) (by minirust_num)) rfl rfl rfl
       (by simp only [List.mem_singleton, forall_eq]; exact ⟨(intR_good _ c).local_, noIds_int⟩)
   | .node c l v r => by
     have hb := fun t => DropsV.box (o := o) (gp := gp) (vp := vp) (r := treeR t)
-      SB0006.DropBox_body (DropBox.ptrs_of_fns SB0006.DropBox_body hfn) rfl (by num) (by num)
+      SB0006.DropBox_body (DropBox.ptrs_of_fns SB0006.DropBox_body hfn) rfl (by minirust_num) (by minirust_num)
     refine DropsV.variant (t := 1) (xs := [⟨⟨1, colTy, intR _ c⟩, none⟩, ⟨⟨16, kidTy, boxOf (treeR l)⟩, some ⟨7⟩⟩,
         ⟨⟨8, i64Ty, intR _ v⟩, none⟩, ⟨⟨24, kidTy, boxOf (treeR r)⟩, some ⟨7⟩⟩])
-      (glue_enum02_some SB0006.DropEnum02_body (DropEnum02.ptrs_of_fns SB0006.DropEnum02_body hfn) ⟨by decide, by decide, _, rfl⟩ ⟨by decide, by decide, _, rfl⟩ (by num) (by num) (by num) (by num) (by num) (by num)) rfl rfl rfl ?_
+      (glue_enum02_some SB0006.DropEnum02_body (DropEnum02.ptrs_of_fns SB0006.DropEnum02_body hfn) ⟨by decide, by decide, _, rfl⟩ ⟨by decide, by decide, _, rfl⟩ (by minirust_num) (by minirust_num) (by minirust_num) (by minirust_num) (by minirust_num) (by minirust_num)) rfl rfl rfl ?_
     simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
     exact ⟨⟨(intR_good _ c).local_, noIds_int⟩,
-      ⟨(GoodV.box (treeR_good l)).local_, hb l (tree_drop hfn l), by num, by num⟩,
+      ⟨(GoodV.box (treeR_good l)).local_, hb l (tree_drop hfn l), by minirust_num, by minirust_num⟩,
       ⟨(intR_good _ v).local_, noIds_int⟩,
-      ⟨(GoodV.box (treeR_good r)).local_, hb r (tree_drop hfn r), by num, by num⟩⟩
+      ⟨(GoodV.box (treeR_good r)).local_, hb r (tree_drop hfn r), by minirust_num, by minirust_num⟩⟩
 
 end DropTest
 #print axioms DropTest.tree_drop

@@ -1,14 +1,13 @@
-import MiniRustLean.Library.Iter.CollectRange
-import MiniRustLean.Library.Vec.Resize
-import MiniRustLean.Library.Vec.ScalarFns
-import MiniRustLean.Library.Int.Cmp
-import MiniRustLean.Library.Vec.Index
-import MiniRustLean.Library.Vec.DropAny
-import MiniRustLean.Library.Drop.SliceNop
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Frontend.Elab
+import MiniRustStd.Iter.CollectRange
+import MiniRustStd.Vec.Resize
+import MiniRustStd.Vec.ScalarFns
+import MiniRustStd.Int.Cmp
+import MiniRustStd.Vec.Index
+import MiniRustStd.Vec.DropAny
+import MiniRustStd.Drop.SliceNop
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustCore.Start.Program
 
 /-! AV-0055: the ring's bytes, facts on sums and on the memory of `i64`s used by every part. -/
 

@@ -5,7 +5,7 @@ import MiniRustLean.Frontend.TypesElab
 
 /-! Test of the entry lemma on a parameter that names a node of another, SV-0031 (`unlink_node(&mut self, node:
 Rc<RefCell<Node<i64>>>)`, `LinkedList { head, tail, len }` over nodes with `Weak` back links). `total` is the problem's `Impl.Total`
-from a summary of `unlink_node`, `entry` what that function gets, in the predicates of `Proof/LayoutRc.lean` (`RcNodeAt`). -/
+from a summary of `unlink_node`, `entry` what that function gets, in the predicates of `MiniRustEntry/Layout/Rc.lean` (`RcNodeAt`). -/
 
 open VG VG.Rust
 open MiniRust (Rep BasicMemory)

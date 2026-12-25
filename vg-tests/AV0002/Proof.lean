@@ -1,5 +1,5 @@
 import AV0002.Args
-import MiniRustLean.Library.Iter.CollectSlice
+import MiniRustStd.Iter.CollectSlice
 
 /-! AV-0002's `Impl.Correct` for `rust/bellman_ford.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): shortest paths over a
 slice of adjacency lists, with the distances in a `Vec<i64>`. That no sum overflows is the binding's restriction (`fit_of_bound`).

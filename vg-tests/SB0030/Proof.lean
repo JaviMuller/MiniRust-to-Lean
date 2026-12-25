@@ -1,15 +1,14 @@
 import Problems.SB0030.Problem
 import Problems.SB0030.rust.Impl
 import VGRustAdapterEntry.OwnedUse
-import MiniRustLean.Proof.EntryCall
+import MiniRustEntry.Call
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Slice.Swap
-import MiniRustLean.Library.Vec.Index
-import MiniRustLean.Library.Vec.Deref
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Frontend.Elab
+import MiniRustStd.Slice.Swap
+import MiniRustStd.Vec.Index
+import MiniRustStd.Vec.Deref
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustCore.Start.Program
 
 /-! SB-0030's `Impl.Correct` for `rust/sort_three.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): three elements of a `Vec<i64>` in the order of their indices' arguments, by three calls of a function that exchanges two of
 them with `slice::swap`. No loop; the `Vec` goes through the calls by value, its buffer stays where it is. -/

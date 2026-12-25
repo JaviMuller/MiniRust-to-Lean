@@ -1,4 +1,4 @@
-import MiniRustLean.Frontend.Elab
+import MiniRustCore.Start.Program
 
 /-!
 # Example programs
@@ -44,17 +44,17 @@ minirust_program heapProg from "rust/heap.json" abstracting 1001 as v
 -- `rust/frozen_write.rs` (Tree Borrows): a write through a raw pointer made from `&x`.
 minirust_program frozenWrite from "rust/frozen_write.json"
 
--- Function summaries (`MiniRustLean.Proof.Call`).
+-- Function summaries (`MiniRustCore.Logic.Call`).
 -- `rust/sum_to.rs`: `print(sum_to(n))`, `sum_to` recursive (`n + sum_to(n - 1)`).
 minirust_program sumToProg from "rust/sum_to.json" abstracting 100 as n
 -- `rust/max_twice.rs`: `print(max(max(a, b), c))`, `max` not inlined.
 minirust_program maxTwiceProg from "rust/max_twice.json" abstracting 1001 as a, 1002 as b, 1003 as c
 
--- Integer-to-pointer casts (`MiniRustLean.Proof.Angelic`).
+-- Integer-to-pointer casts (`MiniRustCore.Logic.Angelic`).
 -- `rust/int2ptr.rs`: exposes `&x`, casts the address back to a pointer, prints `*p`.
 minirust_program int2ptrProg from "rust/int2ptr.json" abstracting 1001 as v
 
--- Inputs of any size (`docs/PLAN-VG-SUPPORT.md`, part C; `MiniRustLean.Proof.Slice`).
+-- Inputs of any size (`docs/PLAN-VG-SUPPORT.md`, part C; `MiniRustCore.Values.Slice`).
 -- `rust/sum_slice.rs`: the wrapping sum of `static INPUT: &[i64]` with an index loop.
 -- `Examples.Slice.SumSlice` replaces its two globals (the slice reference and the elements) by
 -- those of any list `xs`.

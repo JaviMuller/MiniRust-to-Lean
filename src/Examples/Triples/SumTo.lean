@@ -1,5 +1,6 @@
-import MiniRustLean.Proof.Call
-import MiniRustLean.Proof.Bytes
+import MiniRustCore.Step.Call
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Values.Bytes
 import Mathlib.Tactic.Ring
 import Examples.Programs
 
@@ -9,7 +10,7 @@ import Examples.Programs
 `rust/sum_to.rs`: `fn sum_to(n: u64) -> u64 { if n == 0 { 0 } else { n + sum_to(n - 1) } }`,
 and `main` prints `sum_to(n)`. `sumToProg n` is that program with `n` abstracted.
 
-`sumTo_summary` is the function summary of `sum_to` (`MiniRustLean.Proof.Call`): called with `v`
+`sumTo_summary` is the function summary of `sum_to` (`MiniRustCore.Logic.Call`): called with `v`
 from any caller in any context, it returns `0 + 1 + … + v`. It is proved by induction on `v`:
 symbolic execution of the body up to the recursive call `sum_to(v - 1)`, the induction
 hypothesis there (`minirust_call`: the hypothesis is the summary of the inner call, whose caller

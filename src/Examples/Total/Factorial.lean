@@ -1,5 +1,6 @@
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.Bytes
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Values.Bytes
 import Examples.Triples.Factorial
 
 /-!

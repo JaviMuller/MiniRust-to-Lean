@@ -22,12 +22,12 @@ Each theorem is stated for every fuel and every oracle (the oracle resolves allo
 and thread choices): the run either has no result (`outOfFuel`, or `noBehavior` for an invalid
 oracle answer) or satisfies the postcondition.
 
-The proofs go through the program logic of `MiniRustLean.Proof.Exec`, never through the fuel:
+The proofs go through the program logic of `MiniRustCore.Logic.Exec`, never through the fuel:
 `partialCorrect_of_init` runs `Machine.init`, then `minirust_step` takes one `Machine.step` at a
 time (`Leads.step`), with every oracle answer generalised to a variable `a_k` whose validity
 condition (range, alignment, no overlap) is a hypothesis.
 
-`SumTo` and `MaxTwice` use function summaries (`MiniRustLean.Proof.Call`): a callee proved once
+`SumTo` and `MaxTwice` use function summaries (`MiniRustCore.Logic.Call`): a callee proved once
 (`sumTo_summary` by induction, `max_summary`) and applied at each call by `minirust_call`.
 -/
 

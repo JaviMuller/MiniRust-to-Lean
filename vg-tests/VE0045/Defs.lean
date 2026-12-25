@@ -1,27 +1,26 @@
-import MiniRustLean.Proof.EntryCall
+import MiniRustEntry.Call
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Vec.Basic
-import MiniRustLean.Library.Int.Arith
-import MiniRustLean.Library.Vec.FromBox
-import MiniRustLean.Library.Memory.BoxNewUninitAl
-import MiniRustLean.Library.Vec.Insert
-import MiniRustLean.Proof.Room
-import MiniRustLean.Library.Memory.PtrCopyMem
-import MiniRustLean.Library.Vec.Push
-import MiniRustLean.Library.Rc.WeakCounts
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Recursive
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.SliceRef
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Frontend.Elab
-import MiniRustLean.Library.Memory.PtrCopyMem1
-import MiniRustLean.Library.Memory.MutPtrAddAt
-import MiniRustLean.Library.Vec.ToVec
-import MiniRustLean.Library.Vec.ScalarFns
-import MiniRustLean.Library.Vec.ReserveGrow
-import MiniRustLean.Library.Vec.InsertGrow1
-import MiniRustLean.Proof.CallHeapSplit
+import MiniRustStd.Vec.Basic
+import MiniRustStd.Int.Arith
+import MiniRustStd.Vec.FromBox
+import MiniRustStd.Memory.BoxNewUninit
+import MiniRustStd.Vec.Insert
+import MiniRustStd.Vec.Insert1
+import MiniRustTools.Calls.Room
+import MiniRustStd.Memory.PtrCopyMem
+import MiniRustStd.Vec.Push
+import MiniRustStd.Rc.WeakCounts
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Types.SliceRef
+import MiniRustTools.Calls.Walk
+import MiniRustCore.Start.Program
+import MiniRustStd.Memory.PtrCopyMem1
+import MiniRustStd.Memory.MutPtrAddAt
+import MiniRustStd.Vec.ToVec
+import MiniRustStd.Vec.ScalarFns
+import MiniRustStd.Vec.ReserveGrow
+import MiniRustStd.Vec.InsertGrow1
+import MiniRustTools.Calls.HeapSplit
 
 /-! VE-0045, first part: `add_aux` on lists, slices of digits and the returned `Vec` in memory (`SliceOf`, `BufIn`), the statement of
 `add_aux`'s summary (`AddSpec`), `insert(0, x)`, and what the cases of `add_aux` have in common. -/
@@ -166,7 +165,7 @@ theorem dig_typed (x : Nat) (h : x < 10) : TypedBytes (.Int ⟨.Unsigned, 1⟩) 
 theorem set_slot {A : List Allocation} {r : Nat} {raddr : Int} (h : RetSlot A r raddr 0 1) : A.set r ⟨#[], raddr, 1, .Stack, true, ()⟩ = A := by
   obtain ⟨data, h0, -, hR⟩ := h.elim
   obtain rfl : data = #[] := Array.eq_empty_of_size_eq_zero h0
-  exact List.set_eq_self_of_getElem? hR
+  exact List.set_of_getElem?_eq hR
 
 /-- **`Vec::<u8>::insert(&mut v, 0, x)`** of a digit, with spare capacity or into a full buffer. -/
 theorem insert0_summary (ns : VecInsert1.Names) (M M2 : Int) (hb : VecInsert1.Body prog ns (.Int ⟨.Unsigned, 1⟩) 1 1 1 M M2) (hp : VecInsert1.Ptrs fp ns)

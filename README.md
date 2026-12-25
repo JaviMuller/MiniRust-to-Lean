@@ -24,7 +24,11 @@ Where the work stands and what comes next: [`docs/PROGRESS.md`](docs/PROGRESS.md
 
 | Path | What |
 | --- | --- |
-| [`src/MiniRustLean/`](src/MiniRustLean) | the port of the spec, `interp`, the JSON importer, the proof layer (`Proof/`), the library of `std` summaries (`Library/`) |
+| [`src/MiniRustLean/`](src/MiniRustLean/README.md) | the port of the spec, `interp`, the JSON importer. The trusted part |
+| [`src/MiniRustCore/`](src/MiniRustCore/README.md) | the program logic and symbolic execution: what every proof needs |
+| [`src/MiniRustEntry/`](src/MiniRustEntry/README.md) | how a function's arguments and result lie in memory: what a VerificationGym statement needs |
+| [`src/MiniRustTools/`](src/MiniRustTools/README.md) | optional: faster execution, shared tactics and lemmas |
+| [`src/MiniRustStd/`](src/MiniRustStd/README.md) | optional: proved summaries of `std` |
 | [`src/Examples/`](src/Examples), [`src/Harness/`](src/Harness) | example programs with their proofs; the test runner `lake exe minirust-lean` |
 | [`vg-tests/`](vg-tests/README.md) | proofs of whole VerificationGym problems, as tests of the proof layer |
 | [`tests/`](tests/README.md) | the test suites: upstream sources, exported MiniRust programs, expected results |
@@ -39,6 +43,7 @@ Documents:
 | Document | What |
 | --- | --- |
 | [`docs/UPSTREAM-AND-OURS.md`](docs/UPSTREAM-AND-OURS.md) | what comes from MiniRust and what is ours, what each tool supports, the patches and their upstream status |
+| [`docs/SETUPS.md`](docs/SETUPS.md) | which libraries a proof needs and which only help; the setups to compare in VerificationGym |
 | [`docs/PROOF-TACTICS.md`](docs/PROOF-TACTICS.md) | how to write a proof: which tactic when |
 | [`docs/LIBRARY.md`](docs/LIBRARY.md) | the functions of `std` with a proved summary |
 | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md), `docs/perf/` | how to write proofs that check fast, how to measure; the log of measurements |
@@ -105,7 +110,7 @@ Every script has `--help`.
 | --- | --- |
 | `capped.sh` | run a command with a memory cap and a time limit |
 | `parallel_build.py`, `rebuild_impact.py`, `take_build.py` | build what is stale in parallel; what a change makes stale; copy the build of identical modules from another worktree |
-| `check_trusted.sh`, `check_constructs.sh`, `check_imports.py` | no `sorry`, no extra axioms; an equation for every construct; every module in the build |
+| `check_trusted.sh`, `check_constructs.sh`, `check_imports.py` | no `sorry`, no extra axioms; an equation for every construct; every module in the build, no import against the layers |
 | `setup_toolchain.py`, `vendor_upstream.py` | the pinned nightly; the vendored sources |
 | `minimize.sh` | the patched `minimize` on any file |
 | `export_*_tests.py`, `exportlib.py` | one exporter per suite, and what they share |
@@ -142,22 +147,12 @@ Outside the spec:
 
 | Module | What |
 | --- | --- |
-| `Frontend/Json.lean`, `Frontend/Elab.lean` | JSON importer (mirrors `miniutil`'s serde format); `minirust_program s from "f.json"` |
-| `Frontend/Function.lean`, `Frontend/Types*.lean` | Bundles of functions (`minirust_library`, `minirust_generic_library`); type tables (`minirust_types`) |
-| `Proof/Monad.lean`, `Proof/Unfold.lean`, `Proof/SimpSet.lean`, `Proof/Bytes.lean` | `run'` equations, the `minirust_unfold` set (one equation per construct, checked by `scripts/check_constructs.sh`), the curated `minirust_simps` |
-| `Proof/Exec.lean`, `Proof/Triple.lean`, `Proof/Step.lean`, `Proof/Tactic.lean` | Step logic (`Exec`, `Leads`, loop rule `Exec.of_cycle`), per-step lemmas, symbolic-execution tactics |
-| `Proof/WP.lean` | The `Std.WP` instance of the interpreter's monad, proved adequate; `Leads.of_triple` |
-| `Proof/Total.lean`, `Proof/Recursive.lean` | Total correctness (`Reaches`, `TotallyCorrect`), loops with a variant, recursion |
-| `Proof/Call*.lean`, `Proof/Compose.lean` | Function summaries (`minirust_call`, `minirust_return`), with new heap allocations (`CallExitH`) |
-| `Proof/Layout*.lean`, `Proof/Heap.lean`, `Proof/Slice.lean` | How slices, `Vec`s, lists, trees and shared nodes of any size lie in memory |
-| `Proof/Drop*.lean` | What drops do to the memory |
-| `Entry.lean`, `Proof/Init.lean`, `Proof/Entry*.lean` | `Entry.call`, which runs one function on given arguments, and the lemma that derives a statement about it from the function's summary |
-| `Proof/Constants.lean` | Names of the integer bounds in statements (`U64_MOD`, `I64_MAX`, …) |
-| `Library/<Topic>/` | Summaries of the functions of `std` ([`docs/LIBRARY.md`](docs/LIBRARY.md)); `Library/<Topic>.lean` imports a whole topic |
-| `Proof.lean`, `Library.lean` | Import the whole proof layer, the whole library |
-| `Proof/Fuel.lean`, `Proof/Angelic.lean`, `Proof/TreeBorrows.lean` | Fuel monotonicity; the angelic meaning of `predict`; Tree Borrows equations |
-| `src/Examples/` | Example programs (`rust/*.rs` and JSON) and their proofs: `Triples/` (partial correctness), `Total/`, `Slice/`, `Heap/` |
-| `src/Harness/Main.lean` | `lake exe minirust-lean` (run one program, or a suite against its manifest) |
+| `MiniRustLean/Frontend/` | the importer (mirrors `miniutil`'s serde format); `minirust_program_term s from "f.json"`, `minirust_types` |
+| `MiniRustLean/Entry.lean` | `Entry.call`, which runs one function on given arguments |
+| `src/Harness/Main.lean` | `lake exe minirust-lean`: run one program, or a suite against its manifest |
+
+The proof libraries are described in their own READMEs (table under [Layout](#layout)). A library imports only those above it in that table;
+`scripts/check_imports.py` checks it.
 
 Every deviation from the spec is listed in [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md).
 

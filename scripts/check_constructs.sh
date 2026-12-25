@@ -7,7 +7,7 @@ set -euo pipefail
 case "${1:-}" in -h | --help) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit ;; esac
 cd "$(dirname "$0")/.."
 [ -n "${CAPPED_SCOPE:-}" ] || MEM=${MEM:-10G} SECS=${SECS:-3600} exec scripts/capped.sh "scripts/$(basename "$0")" "$@"
-lake build MiniRustLean >/dev/null
+lake build MiniRustCore >/dev/null
 # `|| true`: a failing check must still print its errors (`set -e` would exit silently here).
 out=$(lake env lean scripts/CheckConstructs.lean 2>&1) || true
 echo "$out"

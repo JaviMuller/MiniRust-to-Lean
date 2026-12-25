@@ -1,23 +1,22 @@
-import MiniRustLean.Library.Iter.RangeNext
-import MiniRustLean.Library.Iter.RangeIntoIter
-import MiniRustLean.Library.Slice.IterNext
-import MiniRustLean.Library.Vec.Index
-import MiniRustLean.Library.Vec.Iter
-import MiniRustLean.Library.Vec.Deref
-import MiniRustLean.Library.Slice.Basic
-import MiniRustLean.Library.Vec.ScalarFns
-import MiniRustLean.Library.Drop.Owned
-import MiniRustLean.Library.Vec.FromElem
-import MiniRustLean.Library.Vec.DropAny
-import MiniRustLean.Proof.Compose
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Proof.TypedAppend
-import MiniRustLean.Proof.TypedTuple
-import MiniRustLean.Proof.SliceRef
-import MiniRustLean.Library.Iter.MapForEach
-import MiniRustLean.Library.Iter.CollectRange
-import MiniRustLean.Frontend.Elab
+import MiniRustStd.Iter.RangeNext
+import MiniRustStd.Iter.RangeIntoIter
+import MiniRustStd.Slice.IterNext
+import MiniRustStd.Vec.Index
+import MiniRustStd.Vec.Iter
+import MiniRustStd.Vec.Deref
+import MiniRustStd.Slice.Basic
+import MiniRustStd.Vec.ScalarFns
+import MiniRustStd.Drop.Owned
+import MiniRustStd.Vec.FromElem
+import MiniRustStd.Vec.DropAny
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustTools.Types.Append
+import MiniRustTools.Types.Tuple
+import MiniRustTools.Types.SliceRef
+import MiniRustStd.Iter.MapForEach
+import MiniRustStd.Iter.CollectRange
+import MiniRustCore.Start.Program
 
 /-! AV-0002: `bellman_ford` and what it calls, and the closure of its `map`, for any program that holds them. -/
 

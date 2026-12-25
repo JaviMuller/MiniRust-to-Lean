@@ -5,7 +5,7 @@ import MiniRustLean.Frontend.TypesElab
 
 /-! Test of the entry lemma on trees of shared nodes, LS-0009 (`avl_insert(x: Option<Rc<RefCell<AVLNode>>>, k) ->
 Rc<RefCell<AVLNode>>`, with strong parent links). `total` is the problem's `Impl.Total` from a summary of `avl_insert`, stated with
-`Rep.rcTree` (`Proof/LayoutRcTree.lean`). -/
+`Rep.rcTree` (`MiniRustEntry/Layout/RcTree.lean`). -/
 
 open VG VG.Rust
 open MiniRust (Rep BasicMemory KTree)

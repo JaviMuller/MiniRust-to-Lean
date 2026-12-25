@@ -9,11 +9,11 @@ import Mathlib.Tactic.ByContra
 
 The proof is in modules, so that a check of one part does not repeat the others; `check.sh` beside this file checks them in order.
 
-* `Defs`, `insert0_summary`: `Vec::<u8>::insert(v, 0, x)`, with spare capacity (`Library/Vec/Insert1.lean`) or into a full buffer
-  (`Library/Vec/InsertGrow1.lean`).
+* `Defs`, `insert0_summary`: `Vec::<u8>::insert(v, 0, x)`, with spare capacity (`MiniRustStd/Vec/Insert1.lean`) or into a full buffer
+  (`MiniRustStd/Vec/InsertGrow1.lean`).
 * `Nil`, `ConsCons`, `ConsNil`, `NilCons`: the four cases of `add_aux`, each from the summary of the recursive call; `Add`,
   `addAux_summary`: all of them, by induction on the two slices. The length of the result stays below the bound of `insert`
-  because every open call holds a local of 32 bytes, and the live allocations fit the address space (`Proof/Room.lean`).
+  because every open call holds a local of 32 bytes, and the live allocations fit the address space (`MiniRustTools/Calls/Room.lean`).
 * `Add`, `addTwo_summary`; and in this file the specification half, the entry function on the adapter's arguments, and `correct`. -/
 
 namespace MiniRust.VGTest.VE0045

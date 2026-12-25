@@ -1252,7 +1252,7 @@ proved.
   were written out in statements, and two misspelt or unbound names had become implicit variables without a message.
 - Decision:
   - `Library/` has one folder per topic (`Memory`, `Option`, `Drop`, `Vec`, `Slice`, `Iter`, `Int`, `Str`, `Rc`, `Bundles`). `Library/<Topic>.lean`
-    imports a whole topic, `MiniRustLean.Library` everything, `MiniRustLean.Proof` the proof layer. The dumps stay in `Library/rust/`.
+    imports a whole topic. The dumps stay in `Library/rust/`. (The entry below makes it the library `MiniRustStd`.)
   - The bounds are notations (`Proof/Constants.lean`: `U64_MOD`, `I64_MAX`, `VEC_BYTES_MAX`, …), not definitions.
   - The three facts about a local's address are one hypothesis, `LocalAddr x size align`, in every statement.
   - `f_summary` is the theorem to use for the function `f`; a variant has a suffix that says what differs.
@@ -1261,3 +1261,37 @@ proved.
   definition would have needed that in every arithmetic side goal.
 - Consequences: a proof written against the old layout needs new imports, the renamed theorems, and one `LocalAddr` where it gave three facts.
   `lake env lean <file>` does not read the options in `lakefile.toml`: a missing binder shows only in `lake build`.
+
+## 2026-12-25: Five libraries, by what a proof needs
+- Context: VerificationGym shall compare how much agents solve with the bare minimum and how much with library summaries and other help (Javier).
+  The proof layer was one folder in which rules, conveniences and optimisations were mixed, some within one tactic.
+- Decision:
+  - Five Lake libraries: `MiniRustLean` (interpreter), `MiniRustCore` (logic, symbolic execution), `MiniRustEntry` (arguments and results in memory),
+    `MiniRustTools` (optional: `Speed/`, shared tactics and lemmas), `MiniRustStd` (optional: summaries of `std`). Each imports only those before it;
+    `scripts/check_imports.py` checks that. `docs/SETUPS.md` has the setups to compare; the bare one includes `MiniRustEntry`, and the optimisations of
+    `Speed/` are a setup of their own.
+  - An optimisation of a tactic plugs in through `hooks` (`MiniRustCore/Step/Hooks.lean`), a record of what may be replaced, which `Speed.Engine` fills when it
+    is imported. The proof text is the same with and without it.
+  - A rule of `minirust_call_side_ext` that fits one kind of proof is `scoped` and opened where it is used.
+- Why: a module either is in a setup or is not, so what an agent has is decided by files, not by instructions. `macro_rules` were rejected for the
+  plug-in: a fast version that fails would silently fall through to the slow one and hide its error.
+- Consequences: a proof written against the old layout needs new imports. The examples import `Speed.Engine`, because the build would take days
+  without it; `Examples/Triples/Print42.lean` runs without it.
+
+## 2026-12-25: Bundles apart from proofs, one allocation chain
+- Context: a bundle (the functions of a program that a summary is about) stood next to its first proof, so using a bundle imported that proof, and a
+  change of the proof made every user of the bundle stale. `Vec`'s growth existed twice, for alignment 8 and for the other alignments.
+- Decision: every bundle is in `MiniRustStd/Bundles/<Topic>.lean`, which imports no proof. A module imports what it uses, not a topic's index. Growth, allocation
+  and deallocation are proved once, for every alignment (`ElemAlign`). Facts about the bytes of integers, pointers and slots are in
+  `MiniRustTools/Types/Literals.lean`, small definitions that several topics share in `MiniRustStd/Common.lean`.
+- Why: the build graph gets shorter and wider, and a change of one proof rebuilds few modules.
+- Consequences: a new `std` function gets its bundle in `Bundles/` and its proof in the topic's folder.
+
+## 2026-12-25: Collecting with growth is one theorem over a row of calls
+- Context: `filter(..).collect()` starts with a small buffer that grows on the way. The older `collect` theorems need a capacity that
+  suffices from the start.
+- Decision: `collectGrow_summary` (`MiniRustStd/Iter/CollectGrow.lean`) takes a `GrowRow`: the calls of `next` and `size_hint` with their results, for any
+  iterator of `i64`. Its postcondition `CollectPost` names the elements and leaves the buffer's address, capacity and the freed buffers open.
+- Why: the iterator is a hypothesis, so a new adapter (`filter`, `take_while`, …) needs its row only, not another proof of growth.
+- Consequences: the elements are limited so that doubling the capacity stays within `isize::MAX` bytes (`16 * n + 32 ≤ VEC_BYTES_MAX`); beyond that the
+  real program can end in a capacity overflow.

@@ -1,6 +1,6 @@
 name = "MiniRustLean"
 version = "0.1.0"
-defaultTargets = ["MiniRustLean", "Examples", "minirust-lean"]
+defaultTargets = ["MiniRustLean", "MiniRustCore", "MiniRustEntry", "MiniRustTools", "MiniRustStd", "Examples", "minirust-lean"]
 # Our files are not module-system files (`module` header) while Mathlib's are: Lake would warn on
 # every Mathlib import. The module system changes visibility and unfolding, which every proof here
 # relies on, so we keep classic files and say so (Lake's opt-out for that warning).
@@ -19,8 +19,30 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.36.0"
 
 # All Lean sources live in src/ (docs/DECISIONS.md, 2026-11-28).
+# One library per layer; each imports only those above it (scripts/check_imports.py).
+# 1. The semantics: the interpreter (trusted).
 [[lean_lib]]
 name = "MiniRustLean"
+srcDir = "src"
+
+# 2. The essential proof layer.
+[[lean_lib]]
+name = "MiniRustCore"
+srcDir = "src"
+
+# 3. Arguments and results in memory.
+[[lean_lib]]
+name = "MiniRustEntry"
+srcDir = "src"
+
+# 4. Optional: faster execution, shared tactics and lemmas.
+[[lean_lib]]
+name = "MiniRustTools"
+srcDir = "src"
+
+# 5. Optional: summaries of the standard library.
+[[lean_lib]]
+name = "MiniRustStd"
 srcDir = "src"
 
 [[lean_lib]]

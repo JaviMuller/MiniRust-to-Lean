@@ -1,12 +1,32 @@
-import MiniRustLean.Interp
 import MiniRustLean.Entry
-import MiniRustLean.Mem.TreeBorrows.Memory
 import MiniRustLean.Frontend.Json
-import MiniRustLean.Frontend.Elab
-import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Frontend.Function
+import MiniRustLean.Frontend.Program
 import MiniRustLean.Frontend.Types
-import MiniRustLean.Proof
-import MiniRustLean.Library
+import MiniRustLean.Frontend.TypesElab
+import MiniRustLean.Interp
+import MiniRustLean.Lang.Machine
+import MiniRustLean.Lang.Representation
+import MiniRustLean.Lang.Run
+import MiniRustLean.Lang.Step.Expressions
+import MiniRustLean.Lang.Step.Intrinsics
+import MiniRustLean.Lang.Step.Operators
+import MiniRustLean.Lang.Step.Statements
+import MiniRustLean.Lang.Step.Terminators
+import MiniRustLean.Lang.Syntax
+import MiniRustLean.Lang.Types
+import MiniRustLean.Lang.Values
+import MiniRustLean.Lang.WellFormed
+import MiniRustLean.Mem.Basic
+import MiniRustLean.Mem.Concurrent
+import MiniRustLean.Mem.IntPtrCast
+import MiniRustLean.Mem.Interface
+import MiniRustLean.Mem.Memory
+import MiniRustLean.Mem.Pointer
+import MiniRustLean.Mem.TreeBorrows.Memory
+import MiniRustLean.Mem.TreeBorrows.ReborrowSettings
+import MiniRustLean.Mem.TreeBorrows.StateMachine
+import MiniRustLean.Mem.TreeBorrows.Tree
+import MiniRustLean.Prelude.Main
+import MiniRustLean.Prelude.Target
 
-/-! The whole package: the interpreter, the importers, the proof layer and the summaries of `std`. -/
+/-! The semantics: the interpreter and the import of programs and types from JSON. -/

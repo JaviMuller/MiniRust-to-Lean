@@ -1,8 +1,9 @@
 import Examples.Programs
-import MiniRustLean.Proof.Tactic
-import MiniRustLean.Proof.Slice
-import MiniRustLean.Proof.Call
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
+import MiniRustCore.Values.Slice
+import MiniRustCore.Step.Call
+import MiniRustCore.Values.IntRange
 
 /-!
 # Kadane's algorithm (AV-0046): the program and the summary of `max`

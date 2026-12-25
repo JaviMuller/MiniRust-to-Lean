@@ -1,6 +1,6 @@
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Proof.CallHeapSplit
-import MiniRustLean.Proof.TypedAppend
+import MiniRustTools.Types.BoxSide
+import MiniRustTools.Calls.HeapSplit
+import MiniRustTools.Types.Append
 import SB0002.Base
 import SB0002.Sub
 

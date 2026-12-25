@@ -1,6 +1,7 @@
-import MiniRustLean.Proof.Tactic
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
 import Examples.Programs
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Values.IntRange
 
 /-!
 # `swap_spec`: swapping through `&mut` references (step-4 benchmark: pointers)

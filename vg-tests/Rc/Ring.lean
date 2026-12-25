@@ -5,7 +5,7 @@ import MiniRustLean.Frontend.TypesElab
 
 /-! Test of the entry lemma on a ring, SV-0023 (`overewrite(x: i64, b: &mut Buffer<i64>)`, `Buffer { active, inactive, len,
 capacity }` over a circular chain of `capacity` nodes; the problem's `capacity` goes `into` the buffer). `total` is the problem's
-`Impl.Total` from a summary of `overewrite`, `entry` what that function gets, in the predicates of `Proof/LayoutRc.lean`. -/
+`Impl.Total` from a summary of `overewrite`, `entry` what that function gets, in the predicates of `MiniRustEntry/Layout/Rc.lean`. -/
 
 open VG VG.Rust
 open MiniRust (Rep BasicMemory)

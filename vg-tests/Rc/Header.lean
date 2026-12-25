@@ -5,7 +5,7 @@ import MiniRustLean.Frontend.TypesElab
 
 /-! Test of the entry lemma on a list header over shared nodes, SV-0024 (`insert_r_list(l: &mut DList, x: i64)`, `DList
 { first, last }` over `Rc<RefCell<Node>>` with `Weak` back links). `total` is the problem's `Impl.Total` from a summary of
-`insert_r_list`, `entry` what that function gets, in the predicates of `Proof/LayoutRc.lean`. -/
+`insert_r_list`, `entry` what that function gets, in the predicates of `MiniRustEntry/Layout/Rc.lean`. -/
 
 open VG VG.Rust
 open MiniRust (Rep BasicMemory)

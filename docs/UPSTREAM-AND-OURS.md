@@ -7,7 +7,7 @@
 | Running a MiniRust program outside Lean | `minirun`, the oracle that `interp` is compared with | nothing |
 | The compiler and `std` | the pinned nightly and its `rust-src` | nothing: programs use the real `std` |
 | Tests | the six suites' sources (`tests/*/upstream`) | the exporters, manifests and the runner |
-| Proofs | | the proof layer (`Proof/`), the library of `std` summaries (`Library/`), the example proofs and `vg-tests/` |
+| Proofs | | the proof layer (`Proof/`), the library of `std` summaries (`MiniRustStd/`), the example proofs and `vg-tests/` |
 
 `upstream/` and `tests/*/upstream/` are byte-exact copies at the commits of `PINS.toml`. Changes are patches, applied to a copy under
 `build/`.

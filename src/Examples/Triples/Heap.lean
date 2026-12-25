@@ -1,6 +1,7 @@
-import MiniRustLean.Proof.Tactic
+import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Engine
 import Examples.Programs
-import MiniRustLean.Proof.IntRange
+import MiniRustCore.Values.IntRange
 
 /-!
 # `heap_spec`: a heap allocation (step-4 benchmark: heap)

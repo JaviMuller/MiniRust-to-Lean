@@ -14,15 +14,15 @@ date), the interpreter's run time at scale in [`perf/RUNTIME.md`](perf/RUNTIME.m
    `unfold` or `decide` on a machine. `minirust_run` rather than `repeat' minirust_step`: it does the same steps with a checkpoint (a
    separate theorem) every 24, which keeps a long proof linear.
 3. **Never start a problem's proof at `Machine.init`.** Its cost grows faster than the number of functions, and a program that uses `std`
-   has hundreds. The entry lemma (`Proof/EntrySummary.lean`) covers the start for every program.
+   has hundreds. The entry lemma (`MiniRustCore/Start/Summary.lean`) covers the start for every program.
 4. **Split a proof** into theorems: a loop into the part up to its head, one iteration and the exit; a function with several paths into
    one theorem per path; a big proof into modules. Each part is checked alone, and the kernel sees smaller terms.
 5. **Write loop invariants as named `def`s**, so that `simp` does not rewrite them, and split on the loop's condition (`by_cases`) before
    the body.
 6. **Give missing arithmetic facts as hypotheses**: the `omega` simprocs use them. Drop hypotheses that the proof never uses: they slow
-   down every step. A `simp` lemma that is missing belongs in the shared set (`Proof/SimpSet.lean`), not in one proof.
+   down every step. A `simp` lemma that is missing belongs in the shared set (`MiniRustCore/Equations/SimpSet.lean`), not in one proof.
 7. **Do not turn a large program into a Lean term with its field equations** when it is only matched against bundles:
-   `minirust_program_defs` instead of `minirust_program` (`Proof/ProgramDefs.lean`).
+   `minirust_program_defs` instead of `minirust_program` (`MiniRustTools/Speed/ProgramDefs.lean`).
 
 ## Rules for a change
 
@@ -43,26 +43,34 @@ date), the interpreter's run time at scale in [`perf/RUNTIME.md`](perf/RUNTIME.m
 An **optimisation** makes a proof faster and does not change what can be proved. A **proof enabler** makes a class of proofs possible
 that does not finish, or cannot be stated, without it.
 
+The optimisations are in `MiniRustTools/Speed/`, where a setup can leave them out ([`SETUPS.md`](SETUPS.md) has the measured difference), except those
+that are part of a simp set or that shape the term of a step.
+
 | Optimisations | Where |
 | --- | --- |
-| curated simp set instead of Mathlib's default one (about 4 times faster per step) | `Proof/SimpSet.lean` |
-| one lemma for the fixed part of a step, one per storage statement, statement and terminator | `Proof/Step.lean` |
-| lazy evaluation: the code after a step's first computation is simplified only once that has a result (`lazyRun'`, `lazyBindK`, `lazyCatchK`) | `Proof/Triple.lean` |
-| `omega` gets only facts that share variables with the question, and remembers answers across steps | `Proof/Unfold.lean` (`omegaMemo`) |
-| list lookups, updates and lengths by `dsimproc`s | `Proof/Unfold.lean` |
+| lazy evaluation: the code after a step's first computation is simplified only once that has a result (`lazyRun'`, `lazyBindK`, `lazyCatchK`) | `MiniRustTools/Speed/Lazy.lean` |
+| one lemma for the fixed part of a step, one per storage statement, statement and terminator | `MiniRustTools/Speed/Step.lean` |
+| `omega`'s answers remembered across steps | `MiniRustTools/Speed/OmegaMemo.lean` |
+| long executions and finished proofs in parts; large programs without field equations | `MiniRustTools/Speed/{Stage,Seal,ProgramDefs}.lean` |
+| facts that no later step can use are cleared | `MiniRustTools/Calls/Walk.lean` |
+| curated simp set instead of Mathlib's default one (about 4 times faster per step) | `MiniRustCore/Equations/SimpSet.lean` |
+| `omega` gets only facts that share variables with the question | `MiniRustCore/Step/Omega.lean` |
+| list lookups, updates and lengths by `dsimproc`s | `MiniRustCore/Equations/Literals.lean` |
 
 | Proof enablers | Where |
 | --- | --- |
-| function summaries, calls by summary | `Proof/Call.lean`, `CallHeap.lean`, `Compose.lean` |
-| loop rule, induction on recursion | `Proof/Exec.lean`, `Total.lean`, `Recursive.lean` |
-| checkpoints of `minirust_run` | `Proof/Tactic.lean` |
-| memory of any size: stores of variable length, lookups past unknown parts | `Proof/Slice.lean`, `Lookup.lean`, `Unfold.lean` (`storeBytes`) |
-| decoding a signed integer in one rewrite (a load of an `i64` took over 100 s and exhausted memory in a loop) | `Proof/SignedDecode.lean` |
-| oracle answers as variables before `omega` sees them (`Machine.init` of 24 functions did not finish) | `Proof/Unfold.lean` (`proveByOmegaShape`) |
-| values of a type that is a parameter | `Proof/TypedCopy.lean`, `TypedTuple.lean`, `ElemAlign.lean`, `DecodeFields.lean` |
-| a callee's new heap blocks as the caller's own allocations | `Proof/CallHeapSplit.lean` |
-| closures and element functions as hypotheses | `Proof/ClosureCall.lean`, `RefCall.lean` |
-| large programs as terms | `Proof/ProgramDefs.lean` |
+| function summaries, calls by summary | `MiniRustCore/Logic/Call.lean`, `MiniRustCore/Step/Call.lean`; with new heap blocks: `MiniRustTools/Calls/Heap.lean` |
+| loop rule, induction on recursion | `MiniRustCore/Logic/Exec.lean`, `Total.lean` |
+| checkpoints of `minirust_run` | `MiniRustCore/Step/Run.lean` |
+| memory of any size: stores of variable length, lookups past unknown parts | `MiniRustCore/Values/Slice.lean`, `MiniRustCore/Equations/Unfold.lean` (`storeBytes`), `MiniRustTools/Calls/Lookup.lean` |
+| decoding a signed integer in one rewrite (a load of an `i64` took over 100 s and exhausted memory in a loop) | `MiniRustCore/Equations/SignedDecode.lean` |
+| oracle answers as variables before `omega` sees them (`Machine.init` of 24 functions did not finish) | `MiniRustCore/Step/Omega.lean` (`proveByOmegaShape`) |
+| values of a type that is a parameter | `MiniRustTools/Types/{TypedBytes,Tuple,ElemAlign,DecodeFields}.lean` |
+| a callee's new heap blocks as the caller's own allocations | `MiniRustTools/Calls/HeapSplit.lean` |
+| closures and element functions as hypotheses | `MiniRustTools/Closures/{Closure,RefCall}.lean` |
+
+`Speed/Stage`, `Speed/Seal` and `Speed/ProgramDefs` count as optimisations because nothing depends on them in principle; in practice the largest proofs
+exceed the memory of the machine without them.
 
 ## The interpreter
 

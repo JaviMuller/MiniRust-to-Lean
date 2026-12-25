@@ -1,14 +1,14 @@
 import Problems.SV0005.Problem
 import Problems.SV0005.rust.Impl
-import MiniRustLean.Library.Option.Box
-import MiniRustLean.Library.Memory.Replace
-import MiniRustLean.Library.Rc.WeakCounts
-import MiniRustLean.Proof.EntryCall
-import MiniRustLean.Proof.EntryOwned
-import MiniRustLean.Proof.Return
-import MiniRustLean.Proof.Tidy
-import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Library.Memory.MemSwap
+import MiniRustStd.Option.Box
+import MiniRustStd.Memory.Replace
+import MiniRustStd.Rc.WeakCounts
+import MiniRustEntry.Call
+import MiniRustEntry.Values.Owned
+import MiniRustTools.Calls.Basic
+import MiniRustTools.Calls.Walk
+import MiniRustTools.Types.BoxSide
+import MiniRustStd.Memory.MemSwap
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Frontend.TypesElab
 import Mathlib.Tactic.Tauto
@@ -262,16 +262,6 @@ theorem optPtrBytes_eight (p : Option (Nat × Int)) : ∃ b0 b1 b2 b3 b4 b5 b6 b
 theorem seven {l : Bytes} (h : l.length = 7) : ∃ d0 d1 d2 d3 d4 d5 d6, l = [d0, d1, d2, d3, d4, d5, d6] := by
   match l, h with
   | [_, _, _, _, _, _, _], _ => exact ⟨_, _, _, _, _, _, _, rfl⟩
-
-/-- The return of `()` after calls: the exit's allocations are the caller's as the execution left them. The return place is looked up
-through the writes to other allocations (`r ≠ k` in the context). -/
-macro "minirust_return_zst" : tactic => `(tactic| (
-  first | refine Leads.here (M := BasicMemory) ?_ | refine Reaches.here (M := BasicMemory) ?_
-  refine CallExit.unit ?_ ?_
-  · repeat (first | assumption | rw [List.getElem?_set_ne (by first | assumption | exact Ne.symm (by assumption))])
-  · unfold CallExitZ
-    refine ⟨_, _, _, ?_, rfl⟩
-    first | minirust_junk_parts | minirust_junk_dead))
 
 /-- The bytes of nodes as literals; `es`: the bytes of the links that are not taken apart. -/
 macro "node_bytes " "[" es:term,* "]" " at " hs:(ppSpace colGt Lean.Parser.Tactic.locationHyp) : tactic => `(tactic|
@@ -907,7 +897,7 @@ theorem Inv.step {pre M M₁ A J : List Allocation} {kx : Nat} {ids ids' : List 
       exact hJ a (List.mem_of_getElem? h')
 
 theorem set_same {M : List Allocation} {i j : Nat} {a b : Allocation} (h1 : M[i]? = some a) (h2 : M[j]? = some b) : M = (M.set i a).set j b := by
-  rw [List.set_eq_self_of_getElem? h1, List.set_eq_self_of_getElem? h2]
+  rw [List.set_of_getElem?_eq h1, List.set_of_getElem?_eq h2]
 
 section
 variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
