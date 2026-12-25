@@ -1,26 +1,26 @@
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Vec
-import MiniRustLean.Library.IntArith
-import MiniRustLean.Library.VecFromBox
-import MiniRustLean.Library.BoxNewUninitAl
-import MiniRustLean.Library.VecInsert
+import MiniRustLean.Library.Vec.Basic
+import MiniRustLean.Library.Int.Arith
+import MiniRustLean.Library.Vec.FromBox
+import MiniRustLean.Library.Memory.BoxNewUninitAl
+import MiniRustLean.Library.Vec.Insert
 import MiniRustLean.Proof.Room
-import MiniRustLean.Library.PtrCopyMem
-import MiniRustLean.Library.VecPush
-import MiniRustLean.Library.RcWeakCounts
+import MiniRustLean.Library.Memory.PtrCopyMem
+import MiniRustLean.Library.Vec.Push
+import MiniRustLean.Library.Rc.WeakCounts
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Recursive
 import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.SliceRef
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Frontend.Elab
-import MiniRustLean.Library.PtrCopyMem1
-import MiniRustLean.Library.MutPtrAddAt
-import MiniRustLean.Library.VecToVec
-import MiniRustLean.Library.ScalarFns
-import MiniRustLean.Library.VecReserveGrow
-import MiniRustLean.Library.VecInsertGrow1
+import MiniRustLean.Library.Memory.PtrCopyMem1
+import MiniRustLean.Library.Memory.MutPtrAddAt
+import MiniRustLean.Library.Vec.ToVec
+import MiniRustLean.Library.Vec.ScalarFns
+import MiniRustLean.Library.Vec.ReserveGrow
+import MiniRustLean.Library.Vec.InsertGrow1
 import MiniRustLean.Proof.CallHeapSplit
 
 /-! VE-0045, first part: `add_aux` on lists, slices of digits and the returned `Vec` in memory (`SliceOf`, `BufIn`), the statement of
@@ -46,7 +46,7 @@ def dig (n : Nat) : AbstractByte BasicProvenance := byteOf (n : Int)
 
 /-- **The slice `l` behind the pointer `q`**: its digits lie in one live allocation; an empty slice may point anywhere. -/
 def SliceOf (A : List Allocation) (l : List Nat) (q : Nat × Int) : Prop :=
-  0 < q.2 ∧ q.2 + l.length < 18446744073709551616 ∧ l.length ≤ 9223372036854775807 ∧
+  0 < q.2 ∧ q.2 + l.length < U64_MOD ∧ l.length ≤ I64_MAX ∧
     (l ≠ [] → ∃ (sa : Int) (als : Align) (kd : AllocationKind) (dl dr : Bytes),
       A[q.1]? = some ⟨(dl ++ l.map dig ++ dr).toArray, sa, als, kd, true, ()⟩ ∧ q.2 = sa + dl.length ∧ LocalAddr sa 1 (dl.length + l.length + dr.length))
 
@@ -68,7 +68,7 @@ theorem SliceOf.append {A : List Allocation} {l : List Nat} {q : Nat × Int} (h 
 /-- **The buffer `p` of a `Vec` of `u8`s is the only live allocation of `junk`**, allocations that a call left behind the caller's `n`. -/
 def BufIn (n : Nat) (junk : List Allocation) (cap : Nat) : Option (Nat × Int) → Bytes → Prop
   | none, d => cap = 0 ∧ d = [] ∧ ∀ a ∈ junk, a.live = false
-  | some (k, a), d => 0 < cap ∧ cap ≤ 9223372036854775807 ∧ d.length = cap ∧ LocalAddr a 1 cap ∧
+  | some (k, a), d => 0 < cap ∧ cap ≤ I64_MAX ∧ d.length = cap ∧ LocalAddr a 1 cap ∧
       ∃ j, k = n + j ∧ junk[j]? = some ⟨d.toArray, a, 1, .Heap, true, ()⟩ ∧ ∀ i x, junk[i]? = some x → i ≠ j → x.live = false
 
 theorem BufIn.dead {n cap : Nat} {junk : List Allocation} : ∀ {p : Option (Nat × Int)} {d : Bytes}, BufIn n junk cap p d →
@@ -93,7 +93,7 @@ theorem BufIn.vecBuf {cap : Nat} {A junk : List Allocation} : ∀ {p : Option (N
 
 /-- The pointer to a global without bytes. -/
 def GlobOk (gp : Map GlobalName (ThinPointer BasicProvenance)) (g : GlobalName) : Prop :=
-  ∃ (a : Int) (k : Nat), List.lookup g gp = some ⟨a, some (⟨k⟩, ())⟩ ∧ 0 < a ∧ a < 18446744073709551616
+  ∃ (a : Int) (k : Nat), List.lookup g gp = some ⟨a, some (⟨k⟩, ())⟩ ∧ 0 < a ∧ a < U64_MOD
 
 minirust_generic_library AddAux from "program.json" fn 5 uses U8RefAdd, U8RefAddRef, VecNew, BoxNewUninitT, BoxIntoVec, VecInsert1 leaving 4
 
@@ -106,7 +106,7 @@ variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
 the length of `R`, at 32 bytes of the stack a digit, fits what the address space has left beside the caller's `s` bytes. -/
 def AddExit (pre : List Allocation) (r : Nat) (raddr : Int) (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (out : String)
     (R : List Nat) (s : Nat) (m : Machine BasicMemory) : Prop :=
-  32 * R.length + s ≤ 18446744073709551616 ∧ ∃ (p : Option (Nat × Int)) (cap : Nat) (d : Bytes) (junk : List Allocation) (accs : List Access) (chs : Nat),
+  32 * R.length + s ≤ U64_MOD ∧ ∃ (p : Option (Nat × Int)) (cap : Nat) (d : Bytes) (junk : List Allocation) (accs : List Access) (chs : Nat),
     R.length ≤ cap ∧ d.take R.length = R.map dig ∧ BufIn pre.length junk cap p d ∧
     m = soloMachine prog gp fp vp (pre.set r ⟨(vecHdr cap (vecPtr 1 p) R.length).toArray, raddr, 8, .Stack, true, ()⟩ ++ junk) accs
       ({ cf with next_block := nb, next_stmt := 0 } :: callers) out chs
@@ -141,7 +141,7 @@ def setB (A : List Allocation) (p : Option (Nat × Int)) (X : Allocation) : List
 def InsExit (pre : List Allocation) (kx : Nat) (ax : Int) (kd : AllocationKind) (p : Option (Nat × Int)) (d : Bytes) (n x : Nat)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (out : String) (m : Machine BasicMemory) : Prop :=
   ∃ (X : Allocation) (junk : List Allocation) (kb : Nat) (ab : Int) (cap : Nat) (d' : Bytes) (accs : List Access) (chs : Nat),
-    n + 1 ≤ cap ∧ cap ≤ 9223372036854775807 ∧ d'.length = cap ∧ LocalAddr ab 1 cap ∧ d'.take (n + 1) = dig x :: d.take n ∧
+    n + 1 ≤ cap ∧ cap ≤ I64_MAX ∧ d'.length = cap ∧ LocalAddr ab 1 cap ∧ d'.take (n + 1) = dig x :: d.take n ∧
     ((p = some (kb, ab) ∧ X = ⟨d'.toArray, ab, 1, .Heap, true, ()⟩ ∧ ∀ a ∈ junk, a.live = false) ∨
       (X.live = false ∧ BufIn pre.length junk cap (some (kb, ab)) d')) ∧
     m = soloMachine prog gp fp vp ((setB pre p X).set kx ⟨(vecHdr cap (ptrBytes kb ab) (n + 1 : Nat)).toArray, ax, 8, kd, true, ()⟩ ++ junk) accs
@@ -208,7 +208,7 @@ theorem insert0_summary (ns : VecInsert1.Names) (M M2 : Int) (hb : VecInsert1.Bo
     rw [set_slot (by unfold RetSlot at hslot ⊢; rwa [List.getElem?_set_ne hrk, List.getElem?_set_ne hrb.symm])]
     simp [setB, vecPtr]
   · obtain rfl : n = cap := by omega
-    have hg : (1 : Int) * growCap 1 n (n + 1) < 4611686018427387904 ∧ growCap 1 n (n + 1) ≤ 9223372036854775807 ∧ (n : Int) + 1 ≤ growCap 1 n (n + 1) := by
+    have hg : (1 : Int) * growCap 1 n (n + 1) < OBJECT_BYTES_SUP ∧ growCap 1 n (n + 1) ≤ I64_MAX ∧ (n : Int) + 1 ≤ growCap 1 n (n + 1) := by
       unfold growCap minCap; simp only [ite_true]; omega
     have h := vecInsert1_grow_summary o prog gp fp vp ns (.Int ⟨.Unsigned, 1⟩) 1 M M2 hb hp rfl (by decide) (by decide) (.Int (x : Int)) [dig x] rfl rfl
       pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd [] [] p n d 0 0 hk hslot hr h0 h1 h2 h3 rfl hT hX' rfl hax' hrk
@@ -271,7 +271,7 @@ theorem BufIn.vecBuf' {n cap : Nat} {A junk L : List Allocation} {p : Option (Na
 /-- **What `insert(0, x)` leaves of the allocations that the call before it made**: `junk` with the buffer replaced, `K`; the buffer of the longer
 `Vec` is the only live one of `K`, or of the allocations `J` of `insert` itself. -/
 theorem ins_junk {n cap cap' kb : Nat} {ab : Int} {A junk L J : List Allocation} {X : Allocation} {p : Option (Nat × Int)} {d d' : Bytes}
-    (h : BufIn n junk cap p d) (hA : A.length = n) (hc : 0 < cap') (hc' : cap' ≤ 9223372036854775807) (hd' : d'.length = cap') (hab : LocalAddr ab 1 cap')
+    (h : BufIn n junk cap p d) (hA : A.length = n) (hc : 0 < cap') (hc' : cap' ≤ I64_MAX) (hd' : d'.length = cap') (hab : LocalAddr ab 1 cap')
     (hX : (p = some (kb, ab) ∧ X = ⟨d'.toArray, ab, 1, .Heap, true, ()⟩ ∧ ∀ a ∈ J, a.live = false) ∨
       (X.live = false ∧ BufIn (A ++ (junk ++ L)).length J cap' (some (kb, ab)) d')) :
     ∃ K : List Allocation, K.length = junk.length ∧ setB (A ++ (junk ++ L)) p X = A ++ (K ++ L) ∧
@@ -320,7 +320,7 @@ theorem addAux_nil_cons (b cy : Nat) (l2 : List Nat) : addAux [] (b :: l2) cy = 
 
 theorem dig_zero : dig 0 = .Init 0 none := rfl
 
-theorem BufIn.cap_le {n cap : Nat} {junk : List Allocation} : ∀ {p : Option (Nat × Int)} {d : Bytes}, BufIn n junk cap p d → cap ≤ 9223372036854775807
+theorem BufIn.cap_le {n cap : Nat} {junk : List Allocation} : ∀ {p : Option (Nat × Int)} {d : Bytes}, BufIn n junk cap p d → cap ≤ I64_MAX
   | none, _, ⟨h, _⟩ => by omega
   | some _, _, ⟨_, h, _⟩ => h
 
@@ -337,7 +337,7 @@ theorem BufIn.cons {n cap : Nat} {x : Allocation} {junk : List Allocation} {p : 
   BufIn.left (L := [x]) (fun a ha => by rw [List.mem_singleton.mp ha]; exact hx) h
 
 /-- The buffer at the head, only dead allocations behind it. -/
-theorem BufIn.here {n cap k : Nat} {a : Int} {d : Bytes} {junk : List Allocation} (hk : k = n) (h0 : 0 < cap) (h1 : cap ≤ 9223372036854775807)
+theorem BufIn.here {n cap k : Nat} {a : Int} {d : Bytes} {junk : List Allocation} (hk : k = n) (h0 : 0 < cap) (h1 : cap ≤ I64_MAX)
     (h2 : d.length = cap) (h3 : LocalAddr a 1 cap) (h4 : ∀ x ∈ junk, x.live = false) : BufIn n (⟨d.toArray, a, 1, .Heap, true, ()⟩ :: junk) cap (some (k, a)) d := by
   refine ⟨h0, h1, h2, h3, 0, hk, rfl, fun i x hi hne => ?_⟩
   obtain ⟨i, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
@@ -352,7 +352,7 @@ macro "buf_strip" : tactic => `(tactic| repeat first
   | refine BufIn.left (fun a ha => ((by assumption : ∀ a ∈ _, a.live = false ∧ a.kind = AllocationKind.Stack) a ha).1) ?_)
 
 /-- The buffer of a `Vec` among a caller's allocations, as `VecBuf`. -/
-theorem vecBuf_of {P : List Allocation} {cap kb : Nat} {ab : Int} {d : Bytes} (h0 : 0 < cap) (h1 : cap ≤ 9223372036854775807) (h2 : d.length = cap)
+theorem vecBuf_of {P : List Allocation} {cap kb : Nat} {ab : Int} {d : Bytes} (h0 : 0 < cap) (h1 : cap ≤ I64_MAX) (h2 : d.length = cap)
     (h3 : LocalAddr ab 1 cap) (h4 : P[kb]? = some ⟨d.toArray, ab, 1, .Heap, true, ()⟩) : VecBuf 1 1 P cap (some (kb, ab)) d :=
   ⟨h0, by omega, h4, by rw [h2]; exact h3, by omega⟩
 
@@ -370,7 +370,7 @@ macro_rules
 /-- What `insert(0, x)` leaves of the allocations `J` of the call before it, which held the buffer at `j` (`InsExit`). -/
 theorem ins_some {N M cap' kb kb' j : Nat} {ab ab' : Int} {J J2 : List Allocation} {X x : Allocation} {d' : Bytes}
     (hj : J[j]? = some x) (hoth : ∀ i y, J[i]? = some y → i ≠ j → y.live = false) (hkb : kb = N + j)
-    (hc : 0 < cap') (hc' : cap' ≤ 9223372036854775807) (hd' : d'.length = cap') (hab : LocalAddr ab' 1 cap')
+    (hc : 0 < cap') (hc' : cap' ≤ I64_MAX) (hd' : d'.length = cap') (hab : LocalAddr ab' 1 cap')
     (hX : (some (kb, ab) = some (kb', ab') ∧ X = ⟨d'.toArray, ab', 1, .Heap, true, ()⟩ ∧ ∀ a ∈ J2, a.live = false) ∨
       (X.live = false ∧ BufIn M J2 cap' (some (kb', ab')) d')) :
     (BufIn N (J.set j X) cap' (some (kb', ab')) d' ∧ ∀ a ∈ J2, a.live = false) ∨
@@ -403,7 +403,7 @@ macro "all_dead" : tactic => `(tactic| repeat' first
 /-- The allocations behind a slice that is not empty, with its first digit and the bytes of the others named: `omega` and the executor read
 lengths, not the digits. -/
 theorem SliceOf.cons {A : List Allocation} {a : Nat} {l : List Nat} {j : Nat} {q : Int} (h : SliceOf A (a :: l) (j, q)) :
-    ∃ (sa : Int) (als : Align) (kd : AllocationKind) (dl D dr : Bytes), q = sa + dl.length ∧ D.length = l.length ∧ l.length < 9223372036854775807 ∧
+    ∃ (sa : Int) (als : Align) (kd : AllocationKind) (dl D dr : Bytes), q = sa + dl.length ∧ D.length = l.length ∧ l.length < I64_MAX ∧
       LocalAddr sa 1 (dl.length + 1 + (D ++ dr).length) ∧ A[j]? = some ⟨(dl ++ [byteOf a] ++ (D ++ dr)).toArray, sa, als, kd, true, ()⟩ := by
   obtain ⟨-, -, h3, h4⟩ := h
   obtain ⟨sa, als, kd, dl, dr, e1, e2, e3⟩ := h4 (by simp)
@@ -416,7 +416,7 @@ theorem SliceOf.cons {A : List Allocation} {a : Nat} {l : List Nat} {j : Nat} {q
 /-- `AddExit` from the bytes of the returned header. -/
 theorem AddExit.of_bytes {pre : List Allocation} {r : Nat} {raddr : Int} {cf : StackFrame BasicMemory} {callers : List (StackFrame BasicMemory)} {nb : BbName}
     {out : String} {R : List Nat} {s : Nat} {m : Machine BasicMemory} {p : Option (Nat × Int)} {cap : Nat} {d : Bytes} {junk : List Allocation}
-    {accs : List Access} {chs : Nat} {bs : Array (AbstractByte BasicProvenance)} (hs : 32 * R.length + s ≤ 18446744073709551616)
+    {accs : List Access} {chs : Nat} {bs : Array (AbstractByte BasicProvenance)} (hs : 32 * R.length + s ≤ U64_MOD)
     (h1 : R.length ≤ cap) (h2 : d.take R.length = R.map dig) (h3 : BufIn pre.length junk cap p d)
     (hm : m = soloMachine prog gp fp vp (pre.set r ⟨bs, raddr, 8, .Stack, true, ()⟩ ++ junk) accs ({ cf with next_block := nb, next_stmt := 0 } :: callers) out chs)
     (hbs : bs = (vecHdr cap (vecPtr 1 p) R.length).toArray) : AddExit prog gp fp vp pre r raddr cf callers nb out R s m :=

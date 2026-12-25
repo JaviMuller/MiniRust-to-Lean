@@ -132,11 +132,11 @@ theorem kadane_correct (xs : List Int) (h : 0 < xs.length) :
 def rangeArr (i n : Nat) : Array (AbstractByte BasicProvenance) :=
   #[.Init (UInt8.ofNat (i % 256)) none, .Init (UInt8.ofNat (i / 256 % 256)) none,
     .Init (UInt8.ofNat (i / 65536 % 256)) none, .Init (UInt8.ofNat (i / 16777216 % 256)) none,
-    .Init (UInt8.ofNat (i / 4294967296 % 256)) none, .Init (UInt8.ofNat (i / 1099511627776 % 256)) none,
+    .Init (UInt8.ofNat (i / U32_MOD % 256)) none, .Init (UInt8.ofNat (i / 1099511627776 % 256)) none,
     .Init (UInt8.ofNat (i / 281474976710656 % 256)) none, .Init (UInt8.ofNat (i / 72057594037927936)) none,
     .Init (UInt8.ofNat (n % 256)) none, .Init (UInt8.ofNat (n / 256 % 256)) none,
     .Init (UInt8.ofNat (n / 65536 % 256)) none, .Init (UInt8.ofNat (n / 16777216 % 256)) none,
-    .Init (UInt8.ofNat (n / 4294967296 % 256)) none, .Init (UInt8.ofNat (n / 1099511627776 % 256)) none,
+    .Init (UInt8.ofNat (n / U32_MOD % 256)) none, .Init (UInt8.ofNat (n / 1099511627776 % 256)) none,
     .Init (UInt8.ofNat (n / 281474976710656 % 256)) none, .Init (UInt8.ofNat (n / 72057594037927936)) none]
 
 /-- Loop invariant of `max_subarray_sum` at its loop header (fn 1, block 5, statement 0), with the
@@ -168,7 +168,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                             (some { provenance := ({ id := 2 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 5 }),
@@ -180,7 +180,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -319,7 +319,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                             (some { provenance := ({ id := 2 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 5 }),
@@ -331,7 +331,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -359,7 +359,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                             (some { provenance := ({ id := 0 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_0.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 0 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_0.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_0.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 0 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_0.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 0 }, ()), position := 5 }),
@@ -383,7 +383,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                             (some { provenance := ({ id := 2 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 5 }),
@@ -395,7 +395,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -406,7 +406,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -419,7 +419,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -450,7 +450,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -468,7 +468,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -483,7 +483,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                             (some { provenance := ({ id := 2 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 5 }),
@@ -495,7 +495,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -513,7 +513,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -528,7 +528,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                             (some { provenance := ({ id := 2 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 5 }),
@@ -540,7 +540,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -555,7 +555,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                             (some { provenance := ({ id := 2 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_2.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_2.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 2 }, ()), position := 5 }),
@@ -567,7 +567,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -600,7 +600,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -618,7 +618,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -632,7 +632,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -646,7 +646,7 @@ def KadLoopInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_1
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -770,10 +770,10 @@ local allow_unused_tactic kadNotAtHeader kadStillRunning kadNotInMax
 ends, printing `best`. The hypotheses are the facts of the context at the loop header
 (`kadane_run`) that the proof uses. -/
 theorem kad_loop_exit (xs : List ℤ)
-    (hxs : 8 * List.length xs < 9223372036854775808)
+    (hxs : 8 * List.length xs < TWO_POW_63)
     (hsum :
     ∀ (i j : ℕ),
-      i < j → j ≤ List.length xs → -9223372036854775808 ≤ spec_sum xs i j ∧ spec_sum xs i j < 9223372036854775808)
+      i < j → j ≤ List.length xs → I64_MIN ≤ spec_sum xs i j ∧ spec_sum xs i j < TWO_POW_63)
     (hf : Program.functions (kadaneProg xs) = Program.functions kadane0)
     (hlen0 : 0 < List.length xs)
     (x0 : ℤ)
@@ -849,9 +849,9 @@ theorem kad_loop_exit (xs : List ℤ)
     (a_134 : ℤ)
     (a_143 : ℤ)
     (a_530 : 1 ≤ a_143)
-    (a_531 : a_143 < 18446744073709551616)
+    (a_531 : a_143 < U64_MOD)
     (a_532 : a_143 % 8 = 0)
-    (a_536 : a_143 + 16 < 18446744073709551616)
+    (a_536 : a_143 + 16 < U64_MOD)
     (i : ℕ)
     (m : Machine BasicMemory)
     (hm :
@@ -877,14 +877,14 @@ theorem kad_loop_exit (xs : List ℤ)
       L.length = n → m = n → List.foldl (fun d i => d.setIfInBounds i (L[i]?.getD default))
         (Array.replicate n x) (List.range m) = L.toArray :=
     fun L x n m h1 h2 => h2 ▸ foldl_setIfInBounds_range L x n h1
-  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % 18446744073709551616).toNat % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 256 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 65536 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 16777216 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 4294967296 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 1099511627776 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 281474976710656 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 72057594037927936)] := fun _ => rfl
+  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % U64_MOD).toNat % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 256 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 65536 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 16777216 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / U32_MOD % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 1099511627776 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 281474976710656 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 72057594037927936)] := fun _ => rfl
   obtain ⟨cb, bb, ib, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31, q32, q33, q34, q35, q36, q37, q38, q39, q40, q41, tail, c, hi1, hin, rfl, rfl, rfl, htail, rfl⟩ := hm
   have hx0' : xs[0]?.getD 0 = x0 := by rw [List.getElem?_eq_getElem hlen0, Option.getD_some, hx0v]
   rw [hx0']
@@ -912,11 +912,11 @@ theorem kad_loop_exit (xs : List ℤ)
 through `kadMax_summary`) reaches the header again with `KadLoopInv … (i + 1)`; at
 `i = xs.length` the run ends (`kad_loop_exit`). -/
 theorem kad_loop_step (xs : List ℤ)
-    (hxs : 8 * List.length xs < 9223372036854775808)
-    (hb : ∀ (x : ℤ), x ∈ xs → -9223372036854775808 ≤ x ∧ x < 9223372036854775808)
+    (hxs : 8 * List.length xs < TWO_POW_63)
+    (hb : ∀ (x : ℤ), x ∈ xs → I64_MIN ≤ x ∧ x < TWO_POW_63)
     (hsum :
     ∀ (i j : ℕ),
-      i < j → j ≤ List.length xs → -9223372036854775808 ≤ spec_sum xs i j ∧ spec_sum xs i j < 9223372036854775808)
+      i < j → j ≤ List.length xs → I64_MIN ≤ spec_sum xs i j ∧ spec_sum xs i j < TWO_POW_63)
     (hf : Program.functions (kadaneProg xs) = Program.functions kadane0)
     (hfl : List.length (List.flatMap i64LE xs) = 8 * List.length xs)
     (hlen0 : 0 < List.length xs)
@@ -927,10 +927,10 @@ theorem kad_loop_step (xs : List ℤ)
     (a_1 : ℤ)
     (a_2 : ℤ)
     (a_52 : 1 ≤ a_2)
-    (a_54 : a_2 < 18446744073709551616)
+    (a_54 : a_2 < U64_MOD)
     (a_56 : a_2 % 8 = 0)
     (a_62 : 0 ≤ a_2 + ↑(List.length (List.flatMap i64LE xs)))
-    (a_64 : a_2 + ↑(List.length (List.flatMap i64LE xs)) < 18446744073709551616)
+    (a_64 : a_2 + ↑(List.length (List.flatMap i64LE xs)) < U64_MOD)
     (a_3 : ℤ)
     (a_4 : ℤ)
     (a_5 : ℤ)
@@ -979,9 +979,9 @@ theorem kad_loop_step (xs : List ℤ)
     (a_69 : ℤ)
     (a_71 : ℤ)
     (a_377 : 1 ≤ a_71)
-    (a_378 : a_71 < 18446744073709551616)
+    (a_378 : a_71 < U64_MOD)
     (a_379 : a_71 % 8 = 0)
-    (a_383 : a_71 + 16 < 18446744073709551616)
+    (a_383 : a_71 + 16 < U64_MOD)
     (a_75 : ℤ)
     (a_77 : ℤ)
     (a_80 : ℤ)
@@ -1002,9 +1002,9 @@ theorem kad_loop_step (xs : List ℤ)
     (a_134 : ℤ)
     (a_143 : ℤ)
     (a_530 : 1 ≤ a_143)
-    (a_531 : a_143 < 18446744073709551616)
+    (a_531 : a_143 < U64_MOD)
     (a_532 : a_143 % 8 = 0)
-    (a_536 : a_143 + 16 < 18446744073709551616)
+    (a_536 : a_143 + 16 < U64_MOD)
     (i : ℕ)
     (m : Machine BasicMemory)
     (hm :
@@ -1032,14 +1032,14 @@ theorem kad_loop_step (xs : List ℤ)
       L.length = n → m = n → List.foldl (fun d i => d.setIfInBounds i (L[i]?.getD default))
         (Array.replicate n x) (List.range m) = L.toArray :=
     fun L x n m h1 h2 => h2 ▸ foldl_setIfInBounds_range L x n h1
-  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % 18446744073709551616).toNat % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 256 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 65536 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 16777216 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 4294967296 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 1099511627776 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 281474976710656 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 72057594037927936)] := fun _ => rfl
+  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % U64_MOD).toNat % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 256 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 65536 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 16777216 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / U32_MOD % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 1099511627776 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 281474976710656 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 72057594037927936)] := fun _ => rfl
   obtain ⟨cb, bb, ib, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20, q21, q22, q23, q24, q25, q26, q27, q28, q29, q30, q31, q32, q33, q34, q35, q36, q37, q38, q39, q40, q41, tail, c, hi1, hin, rfl, rfl, rfl, htail, rfl⟩ := hm
   have hx0' : xs[0]?.getD 0 = x0 := by rw [List.getElem?_eq_getElem hlen0, Option.getD_some, hx0v]
   rw [hx0']
@@ -1083,18 +1083,18 @@ theorem kad_loop_step (xs : List ℤ)
     simp only [soloMachine, kadFnPtrs, kadGlobalPtrs, i64Arr, i64LE, List.map_cons, List.map_nil]
     -- bounds of the returned `max` (an atom for the `omega` simprocs): the load of the result
     -- decodes it back to `max x (cur + x)`
-    have hmx0 : -9223372036854775808 ≤ max x (cur + x) := by
+    have hmx0 : I64_MIN ≤ max x (cur + x) := by
       omega
-    have hmx1 : max x (cur + x) < 9223372036854775808 := by
+    have hmx1 : max x (cur + x) < TWO_POW_63 := by
       omega
     repeat (kad_not_in_max; minirust_step)
     minirust_call (kadMax_summary o xs a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20 a_21 a_22 a_23 a_24 a_25 a_26 best (max x (cur + x))
         (by simp only [I64_iff]; omega) (by simp only [I64_iff]; omega)) entering 3 as junk2 hjunk2
     have hnoheap2 := CallExit.junk_noHeap hjunk2
     simp only [soloMachine, kadFnPtrs, kadGlobalPtrs, i64Arr, i64LE, List.map_cons, List.map_nil]
-    have hmb0 : -9223372036854775808 ≤ max best (max x (cur + x)) := by
+    have hmb0 : I64_MIN ≤ max best (max x (cur + x)) := by
       omega
-    have hmb1 : max best (max x (cur + x)) < 9223372036854775808 := by
+    have hmb1 : max best (max x (cur + x)) < TWO_POW_63 := by
       omega
     repeat (kad_not_at_header; minirust_step)
     refine Reaches.here ⟨i + 1, ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩, by omega⟩
@@ -1110,10 +1110,10 @@ theorem kad_loop_step (xs : List ℤ)
   · exact absurd hil0 hil
 
 /-- Every run of `kadane.rs` on `xs` ends and prints Kadane's `best` over `xs` (`kad`). -/
-theorem kadane_run (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808) (hne : xs ≠ [])
-    (hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808)
+theorem kadane_run (xs : List Int) (hxs : 8 * xs.length < TWO_POW_63) (hne : xs ≠ [])
+    (hb : ∀ x ∈ xs, I64_MIN ≤ x ∧ x < TWO_POW_63)
     (hsum : ∀ i j, i < j → j ≤ xs.length →
-      -9223372036854775808 ≤ spec_sum xs i j ∧ spec_sum xs i j < 9223372036854775808) :
+      I64_MIN ≤ spec_sum xs i j ∧ spec_sum xs i j < TWO_POW_63) :
     TotallyCorrect BasicMemory () (kadaneProg xs) (fun r m => r = .term .MachineStop ∧
       m.stdout = s!"{(kad (xs.drop 1) (xs[0]?.getD 0)).2}\n") := by
   have hwf : (kadaneProg xs).check_wf = .ok () := by rfl
@@ -1133,14 +1133,14 @@ theorem kadane_run (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808) (
         (Array.replicate n x) (List.range m) = L.toArray :=
     fun L x n m h1 h2 => h2 ▸ foldl_setIfInBounds_range L x n h1
   have hflne : (xs.flatMap i64LE = []) = False := propext ⟨fun h => hne ((flatMap_i64LE_eq_nil xs).mp h), False.elim⟩
-  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % 18446744073709551616).toNat % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 256 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 65536 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 16777216 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 4294967296 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 1099511627776 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 281474976710656 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 72057594037927936)] := fun _ => rfl
+  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % U64_MOD).toNat % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 256 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 65536 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 16777216 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / U32_MOD % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 1099511627776 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 281474976710656 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 72057594037927936)] := fun _ => rfl
   have hlen0 : 0 < xs.length := List.length_pos_iff.mpr hne
   have hext0 := flatMap_i64LE_load (β := AbstractByte BasicProvenance) xs 0 hlen0
   have hext0' : ∀ f : Option UInt8 → AbstractByte BasicProvenance,
@@ -1178,10 +1178,10 @@ theorem kadane_run (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808) (
 whose slice fits in memory, every run of `kadane.rs` with `INPUT = xs` ends and prints a value
 `res` that satisfies AV-0046's postcondition: no non-empty contiguous subarray has a larger sum,
 and one has exactly `res`. -/
-theorem kadane_total (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808) (hne : xs ≠ [])
-    (hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808)
+theorem kadane_total (xs : List Int) (hxs : 8 * xs.length < TWO_POW_63) (hne : xs ≠ [])
+    (hb : ∀ x ∈ xs, I64_MIN ≤ x ∧ x < TWO_POW_63)
     (hsum : ∀ i j, i < j → j ≤ xs.length →
-      -9223372036854775808 ≤ spec_sum xs i j ∧ spec_sum xs i j < 9223372036854775808) :
+      I64_MIN ≤ spec_sum xs i j ∧ spec_sum xs i j < TWO_POW_63) :
     TotallyCorrect BasicMemory () (kadaneProg xs) (fun r m => r = .term .MachineStop ∧
       ∃ res : Int, m.stdout = s!"{res}\n" ∧
         (∀ i j, i < j → j ≤ xs.length → spec_sum xs i j ≤ res) ∧

@@ -19,7 +19,7 @@ which Lean deprecated in 2026-08/09; `docs/DECISIONS.md`.)
   `Std.WP` triple about `Machine.step`.
 
 Programs are proved with the step logic of `MiniRustLean.Proof.Exec` (`Exec`, `Leads`, the loop
-rule), which is proved sound against `interp`; `vcgen` is not used (Javier, 2026-12-04): it does
+rule), which is proved sound against `interp`; `vcgen` is not used: it does
 the monadic glue of a step but not the execution of a concrete program (`docs/DECISIONS.md`).
 -/
 

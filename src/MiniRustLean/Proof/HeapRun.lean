@@ -7,7 +7,7 @@ import MiniRustLean.Proof.ClosureCall
 `HeapRun` says of a function `f(&mut _, _)` without a result: called in the memory `pre`, it leaves the memory `E i` and the new heap
 allocations `N i`, for some `i` with `G i` (the index is the new allocations' ids and addresses, which the callee chooses). A function that only
 prepares the arguments of another one is proved once from `HeapRun` of the callee, whatever the callee does to the memory
-(`Library/VecExtend.lean`: with spare capacity, with a new buffer, with no elements).
+(`Library/Vec/Extend.lean`: with spare capacity, with a new buffer, with no elements).
 -/
 
 namespace MiniRust

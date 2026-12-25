@@ -1,4 +1,4 @@
-// `mem::drop::<T>` of a value by its type `T`, for the generic bundle of `Library/MemDrop.lean`: two payloads of
+// `mem::drop::<T>` of a value by its type `T`, for the generic bundle of `Library/Drop/MemDrop.lean`: two payloads of
 // different shapes (a struct as in SV-0037, and an `Option<Box<_>>`), so that the whole type is a parameter.
 // `main` only has to reach every function.
 extern crate intrinsics;

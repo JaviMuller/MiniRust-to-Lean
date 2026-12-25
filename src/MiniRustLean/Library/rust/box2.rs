@@ -1,5 +1,5 @@
 // `Box<T>` and `Option<Box<T>>` at payloads that `lib.rs` lacks, for the generic bundles of
-// `Library/BundlesBox.lean`: every function that VerificationGym's translations call on them, for a
+// `Library/Bundles/Box.lean`: every function that VerificationGym's translations call on them, for a
 // 32-byte node with two children (HS-0015), a 40-byte one with three (AV-0067) and an enum (SB-0006),
 // so that the payload's type is a parameter of the bundles as a whole; and the drop glue of structs
 // with one, two and three fields that need a drop, of different types, so that each field's drop

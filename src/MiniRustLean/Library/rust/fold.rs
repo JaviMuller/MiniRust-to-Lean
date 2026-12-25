@@ -1,4 +1,4 @@
-//! Folds over slices and ranges, for the bundles of `src/MiniRustLean/Library/BundlesFold.lean`: `fold`, `max`, `min`, `sum`,
+//! Folds over slices and ranges, for the bundles of `src/MiniRustLean/Library/Bundles/Fold.lean`: `fold`, `max`, `min`, `sum`,
 //! `filter().count()` and `position`, for closures that capture nothing, one reference and three, and elements of different kinds,
 //! sizes and alignments. `main` only has to reach every function; what it computes does not matter.
 extern crate intrinsics;

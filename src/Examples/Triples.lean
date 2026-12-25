@@ -16,7 +16,7 @@ import Examples.Triples.MaxTwice
 import Examples.Triples.Int2Ptr
 
 /-!
-# Example triples (plan steps 1–2)
+# Example triples
 
 Each theorem is stated for every fuel and every oracle (the oracle resolves allocation addresses
 and thread choices): the run either has no result (`outOfFuel`, or `noBehavior` for an invalid

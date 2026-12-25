@@ -379,10 +379,10 @@ theorem fnLoop_spec (l : List (FnName × Function)) (addrs : List Int) (m : Mach
 
 
 /-- A pointer encodes when its address is in bounds, into `PTR_SIZE` bytes. -/
-theorem encode_ptr_ok (p : ThinPointer BasicProvenance) (h0 : 0 ≤ p.addr) (h1 : p.addr < 18446744073709551616) :
+theorem encode_ptr_ok (p : ThinPointer BasicProvenance) (h0 : 0 ≤ p.addr) (h1 : p.addr < U64_MOD) :
     ∃ l, encode_ptr p = .ok l ∧ l.length = 8 := by
   have h0' : @LE.le Int _ 0 p.addr := h0
-  have h1' : @LT.lt Int _ p.addr 18446744073709551616 := h1
+  have h1' : @LT.lt Int _ p.addr U64_MOD := h1
   have hb : Int.inBounds p.addr .Unsigned T.PTR_SIZE = true := by
     rw [Int.inBounds_eq_fast]
     simp only [Int.inBoundsFast, Size.pow2Bits_eq, T, x86_64, Size.bits]
@@ -395,7 +395,7 @@ theorem encode_ptr_ok (p : ThinPointer BasicProvenance) (h0 : 0 ≤ p.addr) (h1 
 
 /-- `bringInBounds` lands in bounds. -/
 theorem bringInBounds_bounds (x : Int) :
-    0 ≤ Int.bringInBounds x .Unsigned T.PTR_SIZE ∧ Int.bringInBounds x .Unsigned T.PTR_SIZE < 18446744073709551616 := by
+    0 ≤ Int.bringInBounds x .Unsigned T.PTR_SIZE ∧ Int.bringInBounds x .Unsigned T.PTR_SIZE < U64_MOD := by
   simp only [Int.bringInBounds, T, x86_64, Size.bits, Nat.reduceMul]
   omega
 

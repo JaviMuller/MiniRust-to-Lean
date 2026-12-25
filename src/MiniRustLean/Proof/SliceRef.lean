@@ -18,7 +18,7 @@ def SliceRef (sz al : Nat) (A : List Allocation) (n : Nat) : Option (Nat × Int)
   | none => n = 0
   | some (k, a) => ∃ (sa : Int) (als : Nat) (kd : AllocationKind) (sl S sr : Bytes),
       A[k]? = some ⟨(sl ++ S ++ sr).toArray, sa, als, kd, true, ()⟩ ∧ S.length = sz * n ∧ a = sa + sl.length ∧
-      a % al = 0 ∧ LocalAddr sa 1 (sl.length + S.length + sr.length) ∧ sz * n ≤ 9223372036854775807
+      a % al = 0 ∧ LocalAddr sa 1 (sl.length + S.length + sr.length) ∧ sz * n ≤ I64_MAX
 
 theorem SliceRef.append {sz al : Nat} {A : List Allocation} {n : Nat} (L : List Allocation) :
     ∀ {q : Option (Nat × Int)}, SliceRef sz al A n q → SliceRef sz al (A ++ L) n q

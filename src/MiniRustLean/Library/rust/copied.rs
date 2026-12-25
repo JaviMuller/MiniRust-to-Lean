@@ -1,5 +1,5 @@
 //! `s.iter().copied().filter(f).collect::<Vec<i64>>()`, for closures that capture nothing, one reference and three; for the
-//! bundles of `src/MiniRustLean/Library/BundlesFilter.lean`. `main` only has to reach every function; what it computes does
+//! bundles of `src/MiniRustLean/Library/Bundles/Filter.lean`. `main` only has to reach every function; what it computes does
 //! not matter.
 extern crate intrinsics;
 use intrinsics::*;

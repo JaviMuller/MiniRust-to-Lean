@@ -10,7 +10,6 @@ the rest is as in `E`. `CallPost.callExit` turns it into the exit of a summary (
 caller's memory, `CallPost.callExitH` into one with a new heap allocation (`CallExitH`) when it does not.
 -/
 
-set_option autoImplicit false
 
 namespace MiniRust
 

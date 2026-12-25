@@ -49,8 +49,8 @@ theorem placedAt_tuple_perm {fs gs : List (Nat × PPart)} {lo : Nat} (hp : fs.Pe
 
 /-- **A cell with an `RcInner<RefCell<N>>`**, filled with the counts `s` and `w` and the node struct `v`. -/
 theorem rcInner_placed {τ : Ty} {m : Nat} (h8 : m % 8 = 0) (hz : Szd τ) (hm : τ.sizeN = m) (ha : AddrsOk ss addrs) {c : Nat}
-    {f : List TP → Val BasicMemory} (hc : ss[c]? = some (.any .Heap (rcInnerTy τ m) f)) {s w : Nat} (hs : s < 18446744073709551616)
-    (hw : w < 18446744073709551616) {v : Val BasicMemory} {lo sz : Nat} {r : RepV} (hf : f (cellPtrs n addrs) = rcInnerVal s w 0 v)
+    {f : List TP → Val BasicMemory} (hc : ss[c]? = some (.any .Heap (rcInnerTy τ m) f)) {s w : Nat} (hs : s < U64_MOD)
+    (hw : w < U64_MOD) {v : Val BasicMemory} {lo sz : Nat} {r : RepV} (hf : f (cellPtrs n addrs) = rcInnerVal s w 0 v)
     (h : PlacedAt ss n addrs τ v lo sz r) {A : List Allocation} (hA : CellsHere ss n addrs A) :
     ∃ (d : Bytes) (ids : List Nat), A[n + c]? = some ⟨d.toArray, addrs.getD c 0, 8, .Heap, true, ()⟩ ∧ BoxAddr (addrs.getD c 0) (24 + m) ∧
       d.length = 24 + m ∧ at8 d 0 = (u64Bytes s).toList ∧ at8 d 8 = (u64Bytes w).toList ∧ at8 d 16 = i64Bytes 0 ∧ r A ids (d.drop 24) ∧

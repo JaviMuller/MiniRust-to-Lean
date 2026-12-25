@@ -1,5 +1,5 @@
 //! `vec![x; n]` for scalar elements and `Option<usize>`, for the bundles of
-//! `src/MiniRustLean/Library/BundlesFromElem.lean`: the functions of the element type that `from_elem` calls,
+//! `src/MiniRustLean/Library/Vec/ScalarFns.lean`: the functions of the element type that `from_elem` calls,
 //! `<T as IsZero>::is_zero` and `<T as Clone>::clone`. `main` only has to reach every function.
 extern crate intrinsics;
 use intrinsics::*;

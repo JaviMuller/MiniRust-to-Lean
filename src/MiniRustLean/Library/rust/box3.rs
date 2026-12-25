@@ -1,5 +1,5 @@
 // The `?` operator on `Option<Box<T>>` (AV-0007, AV-0067) and `Option::<&Box<T>>::is_some_and` with a
-// closure (SB-0021), for the generic bundles of `Library/BundlesBoxTry.lean`: two payloads of different
+// closure (SB-0021), for the generic bundles of `Library/Option/BoxTry.lean`: two payloads of different
 // sizes. `main` only has to reach every function.
 extern crate intrinsics;
 use intrinsics::*;

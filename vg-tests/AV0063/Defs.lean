@@ -1,8 +1,8 @@
 import Problems.AV0063.Problem
 import Problems.AV0063.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.Option
-import MiniRustLean.Library.RcWeakCounts
+import MiniRustLean.Library.Option.Box
+import MiniRustLean.Library.Rc.WeakCounts
 import MiniRustLean.Proof.LayoutBoxTree
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Proof.Return

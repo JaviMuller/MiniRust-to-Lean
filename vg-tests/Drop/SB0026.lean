@@ -1,4 +1,4 @@
-import MiniRustLean.Library.DropEnum
+import MiniRustLean.Library.Drop.Enum
 
 /-! The drop of a whole `Tree23<i64>` of SB-0026, `enum { Leaf, Node2(Box, i64, Box), Node3(Box, i64, Box, i64, Box) }`,
 and of its `UpD`, `enum { Eq(Tree23), Uf(Tree23) }`: the drop glue

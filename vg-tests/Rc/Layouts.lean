@@ -16,7 +16,7 @@ import Problems.SV0037.rust.Impl
 import VGRustAdapterEntry.RcSentinel
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the layouts over a chain of shared nodes (plan C6), on the type table of every problem that has one: the layout placed
+/-! Test of the layouts over a chain of shared nodes, on the type table of every problem that has one: the layout placed
 (`encs`) and decoded (`decs`) in the predicates of `Proof/LayoutRc.lean`, and each such parameter's `Matches`. -/
 
 open VG VG.Rust

@@ -53,7 +53,7 @@ theorem decode_alignTy (h : ElemAlign al) : Ty.decode (P := BasicProvenance) ali
     [.Init (UInt8.ofNat (al % 256)) none, .Init (UInt8.ofNat (al / 256 % 256)) none,
       .Init (UInt8.ofNat (al / 65536 % 256)) none,
       .Init (UInt8.ofNat (al / 16777216 % 256)) none,
-      .Init (UInt8.ofNat (al / 4294967296 % 256)) none,
+      .Init (UInt8.ofNat (al / U32_MOD % 256)) none,
       .Init (UInt8.ofNat (al / 1099511627776 % 256)) none,
       .Init (UInt8.ofNat (al / 281474976710656 % 256)) none,
       .Init (UInt8.ofNat (al / 72057594037927936)) none] = .ok (some (.Variant al (.Tuple []))) := by
@@ -63,7 +63,7 @@ theorem encode_alignTy (h : ElemAlign al) : Ty.encode (P := BasicProvenance) ali
     .ok [.Init (UInt8.ofNat (al % 256)) none, .Init (UInt8.ofNat (al / 256 % 256)) none,
       .Init (UInt8.ofNat (al / 65536 % 256)) none,
       .Init (UInt8.ofNat (al / 16777216 % 256)) none,
-      .Init (UInt8.ofNat (al / 4294967296 % 256)) none,
+      .Init (UInt8.ofNat (al / U32_MOD % 256)) none,
       .Init (UInt8.ofNat (al / 1099511627776 % 256)) none,
       .Init (UInt8.ofNat (al / 281474976710656 % 256)) none,
       .Init (UInt8.ofNat (al / 72057594037927936)) none] := by
@@ -83,7 +83,7 @@ open Lean in
 local macro "align_bytes% " A:term:max B:term:max al:term:max : term => do
   let e1 ← `(@AbstractByte.Init $B (UInt8.ofNat ($al % 256)) none)
   let mut bs := #[e1]
-  for k in [256, 65536, 16777216, 4294967296, 1099511627776, 281474976710656] do
+  for k in [256, 65536, 16777216, U32_MOD, 1099511627776, 281474976710656] do
     bs := bs.push (← `(@AbstractByte.Init $B (UInt8.ofNat ($al / $(quote k) % 256)) none))
   bs := bs.push (← `(@AbstractByte.Init $B (UInt8.ofNat ($al / 72057594037927936)) none))
   bs.foldrM (fun b r => `(@List.cons (AbstractByte $A) $b $r)) (← `(@List.nil (AbstractByte $A)))

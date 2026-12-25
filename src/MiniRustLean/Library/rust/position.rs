@@ -1,4 +1,4 @@
-//! `slice.iter().position(..)`, for the bundle of `src/MiniRustLean/Library/SlicePosition.lean`: elements of different sizes, alignments
+//! `slice.iter().position(..)`, for the bundle of `src/MiniRustLean/Library/Slice/Position.lean`: elements of different sizes, alignments
 //! and kinds, and closures whose environments differ in size and kind (nothing, a reference, two references, a value), so that the
 //! bundle can abstract both (`minirust_generic_library`). `main` only has to reach every function; what it computes does not matter.
 use std::hint::black_box;

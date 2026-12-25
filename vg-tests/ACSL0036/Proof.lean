@@ -4,14 +4,14 @@ import VGRustAdapterEntry
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Frontend.TypesElab
 import MiniRustLean.Proof.IntRange
-import MiniRustLean.Library.BundlesBox
-import MiniRustLean.Library.RcWeakCounts
-import MiniRustLean.Library.Slices
-import MiniRustLean.Library.RangeIntoIter
-import MiniRustLean.Library.RangeNextInt
-import MiniRustLean.Library.RangeNext
-import MiniRustLean.Library.SliceIndexRangeTo
-import MiniRustLean.Library.SliceIndexRangeFrom
+import MiniRustLean.Library.Bundles.Box
+import MiniRustLean.Library.Rc.WeakCounts
+import MiniRustLean.Library.Slice.Basic
+import MiniRustLean.Library.Iter.RangeIntoIter
+import MiniRustLean.Library.Iter.RangeNextInt
+import MiniRustLean.Library.Iter.RangeNext
+import MiniRustLean.Library.Slice.IndexRangeTo
+import MiniRustLean.Library.Slice.IndexRangeFrom
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Frontend.Elab
 import MiniRustLean.Proof.Return
@@ -20,8 +20,7 @@ import MiniRustLean.Proof.VecLayout
 import MiniRustLean.Proof.SliceRef
 import MiniRustLean.Proof.SliceI32
 
-/-! ACSL-0036's `Impl.Correct` for `rust/rotate.rs` (plan A8, a test of the proof tools, as `vg-tests/CL0159/Proof.lean`, which says how
-to check it): `rotate(a, p)` on `a: &mut [i32]` by three reversals. `swap`, `reverse` (its loop from the state `revHead`: a round, the
+/-! ACSL-0036's `Impl.Correct` for `rust/rotate.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `rotate(a, p)` on `a: &mut [i32]` by three reversals. `swap`, `reverse` (its loop from the state `revHead`: a round, the
 exit, the induction) and `rotate` have summaries for any program with their bodies; on lists, `rotL_get` says where each element goes. -/
 
 namespace MiniRust.VGTest.ACSL0036
@@ -136,7 +135,7 @@ theorem swap_summary (ns : Swap.Names) (hb : Swap.Body prog ns) (hp : Swap.Ptrs 
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kd : AllocationKind) (lo n p q : Nat),
       pre.length = k → RetSlot pre r raddr 0 1 →
       LocalAddr raddr 1 0 → LocalAddr x0 1 0 → LocalAddr x1 8 16 → LocalAddr x2 8 8 → LocalAddr x3 8 8 →
-      pre[kx]? = some (arrA xs ax kd) → LocalAddr ax 4 (4 * xs.length) → 4 * xs.length ≤ 9223372036854775807 →
+      pre[kx]? = some (arrA xs ax kd) → LocalAddr ax 4 (4 * xs.length) → 4 * xs.length ≤ I64_MAX →
       lo + n ≤ xs.length → p < q → q < n →
       Reaches o (CallExit prog gp fp vp (pre.set kx (arrA (swapAt xs (lo + p) (lo + q)) ax kd)) r raddr 1 #[] cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -164,8 +163,8 @@ theorem swap_summary (ns : Swap.Names) (hb : Swap.Body prog ns) (hp : Swap.Ptrs 
   have Li := i32Data_load xs i hil
   have Lj := i32Data_load xs j hjl
   have S := fun (ys : List Int) (m : Nat) (h : m < ys.length) (v : Int) => i32Data_set ys m h v (4 * m) rfl
-    (b0 := .Init (UInt8.ofNat ((v % 4294967296).toNat % 256)) none) (b1 := .Init (UInt8.ofNat ((v % 4294967296).toNat / 256 % 256)) none)
-    (b2 := .Init (UInt8.ofNat ((v % 4294967296).toNat / 65536 % 256)) none) (b3 := .Init (UInt8.ofNat ((v % 4294967296).toNat / 16777216)) none) rfl
+    (b0 := .Init (UInt8.ofNat ((v % U32_MOD).toNat % 256)) none) (b1 := .Init (UInt8.ofNat ((v % U32_MOD).toNat / 256 % 256)) none)
+    (b2 := .Init (UInt8.ofNat ((v % U32_MOD).toNat / 65536 % 256)) none) (b3 := .Init (UInt8.ofNat ((v % U32_MOD).toNat / 16777216)) none) rfl
   have Si := S xs i hil xs[j]
   have Sj := S (xs.set i xs[j]) j (by simpa using hjl) xs[i]
   clear S
@@ -199,7 +198,7 @@ theorem rc5 : Reverse.c5 = 8 := rfl
 
 /-- A part of the array is a slice. -/
 theorem sliceRef_arr {A : List Allocation} {xs : List Int} {kx : Nat} {ax : Int} {kd : AllocationKind} {lo n : Nat}
-    (h : A[kx]? = some (arrA xs ax kd)) (ha : LocalAddr ax 4 (4 * xs.length)) (hs : 4 * xs.length ≤ 9223372036854775807) (hn : lo + n ≤ xs.length) :
+    (h : A[kx]? = some (arrA xs ax kd)) (ha : LocalAddr ax 4 (4 * xs.length)) (hs : 4 * xs.length ≤ I64_MAX) (hn : lo + n ≤ xs.length) :
     SliceRef 4 4 A n (some (kx, ax + 4 * lo)) := by
   obtain ⟨h1, h2, h3⟩ := ha
   have e : xs = xs.take lo ++ ((xs.drop lo).take n ++ (xs.drop lo).drop n) := by simp
@@ -298,7 +297,7 @@ variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
 /-- **One round of the loop**: the elements `i` and `n - 1 - i` are exchanged. -/
 theorem rev_round (ns : Reverse.Names) (hb : Reverse.Body prog ns) (hp : Reverse.Ptrs fp ns)
     (P : List Allocation) (a : RevAddrs) (ha : a.Ok) (ys : List Int) (hys : ∀ x ∈ ys, I32 x) (kx : Nat) (ax : Int) (kd : AllocationKind)
-    (hX : P[kx]? = some (arrA ys ax kd)) (hax : LocalAddr ax 4 (4 * ys.length)) (hsz : 4 * ys.length ≤ 9223372036854775807)
+    (hX : P[kx]? = some (arrA ys ax kd)) (hax : LocalAddr ax 4 (4 * ys.length)) (hsz : 4 * ys.length ≤ I64_MAX)
     (lo n h i : Nat) (hh : 2 * h ≤ n) (hlo : lo + n ≤ ys.length) (B16 B25 B27 : List (AbstractByte BasicProvenance))
     (l16 : B16.length = 8) (l25 : B25.length = 16) (l27 : B27.length = 16)
     (J1 J2 J3 J4 : List Allocation) (d1 : Dead J1) (d2 : Dead J2) (d3 : Dead J3) (d4 : Dead J4)
@@ -320,7 +319,7 @@ theorem rev_round (ns : Reverse.Names) (hb : Reverse.Body prog ns) (hp : Reverse
   have hlen := i32Data_length ys
   have hkx := List.lt_length_of_getElem?_some hX
   unfold revHead
-  have sR := rangeNext_some o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext (i : Int) (h : Int) (by omega) (by omega) (by omega)
+  have sR := rangeNext_some_summary o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext (i : Int) (h : Int) (by omega) (by omega) (by omega)
   have sS := fun pre' k' r'' raddr' x0' x1' x2' x3' acc' cf' callers' nb' ub' c' out' =>
     swap_summary o prog gp fp vp ns.Swap h_Swap p_Swap ys hys pre' k' r'' raddr' x0' x1' x2' x3' acc' cf' callers' nb' ub' c' out' kx ax kd lo n i (n - 1 - i)
   have eq1 : ((n - 1 - i : Nat) : Int) = (n : Int) - 1 - i := by omega
@@ -349,7 +348,7 @@ variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
 /-- **The end of the loop**: `reverse` returns. -/
 theorem rev_exit (ns : Reverse.Names) (hb : Reverse.Body prog ns) (hp : Reverse.Ptrs fp ns)
     (P : List Allocation) (a : RevAddrs) (ha : a.Ok) (ys : List Int) (hys : ∀ x ∈ ys, I32 x) (kx : Nat) (ax : Int) (kd : AllocationKind)
-    (hX : P[kx]? = some (arrA ys ax kd)) (hax : LocalAddr ax 4 (4 * ys.length)) (hsz : 4 * ys.length ≤ 9223372036854775807)
+    (hX : P[kx]? = some (arrA ys ax kd)) (hax : LocalAddr ax 4 (4 * ys.length)) (hsz : 4 * ys.length ≤ I64_MAX)
     (lo n h i : Nat) (hh : 2 * h ≤ n) (hlo : lo + n ≤ ys.length) (B16 B25 B27 : List (AbstractByte BasicProvenance))
     (l16 : B16.length = 8) (l25 : B25.length = 16) (l27 : B27.length = 16)
     (J1 J2 J3 J4 : List Allocation) (d1 : Dead J1) (d2 : Dead J2) (d3 : Dead J3) (d4 : Dead J4)
@@ -372,7 +371,7 @@ theorem rev_exit (ns : Reverse.Names) (hb : Reverse.Body prog ns) (hp : Reverse.
   unfold revHead
   obtain ⟨hrl, hR⟩ := hslot.elim0
   subst hi
-  have sR := rangeNext_none o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext (i : Int) (i : Int) (by omega) (by omega) (by omega)
+  have sR := rangeNext_none_summary o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext (i : Int) (i : Int) (by omega) (by omega) (by omega)
   minirust_facts
   have rep : (Array.replicate 8 (.Uninit : AbstractByte BasicProvenance)) = #[.Uninit, .Uninit, .Uninit, .Uninit, .Uninit, .Uninit, .Uninit, .Uninit] := rfl
   simp only [rangeNextFrame, rep, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at sR
@@ -398,7 +397,7 @@ theorem rev_loop (ns : Reverse.Names) (hb : Reverse.Body prog ns) (hp : Reverse.
     (r : Nat) (raddr : Int) (out : String) (hr : LocalAddr raddr 1 0) (hrx : r ≠ kx) :
     ∀ (m i : Nat) (P : List Allocation) (ys : List Int) (B16 B25 B27 : List (AbstractByte BasicProvenance)) (J4 : List Allocation)
       (acc : List Access) (c : Nat), i + m = h → (∀ x ∈ ys, I32 x) → P[kx]? = some (arrA ys ax kd) → LocalAddr ax 4 (4 * ys.length) →
-      4 * ys.length ≤ 9223372036854775807 → lo + n ≤ ys.length → B16.length = 8 → B25.length = 16 → B27.length = 16 → Dead J4 →
+      4 * ys.length ≤ I64_MAX → lo + n ≤ ys.length → B16.length = 8 → B25.length = 16 → B27.length = 16 → Dead J4 →
       RetSlot P r raddr 0 1 →
       Reaches o (CallExit prog gp fp vp (P.set kx (arrA (revFrom lo n i m ys) ax kd)) r raddr 1 #[] cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -433,7 +432,7 @@ theorem split_app {α : Type} {y : α} {k l m n : List α} (h : l = m ++ y :: n)
 theorem rev_enter (ns : Reverse.Names) (hb : Reverse.Body prog ns) (hp : Reverse.Ptrs fp ns)
     {x0 x1 a6 a11 a16 a17 a25 a27 a2 a4 a7 a10 : Int} (ha : (RevAddrs.mk x0 x1 a6 a11 a16 a17 a25 a27 a2 a4 a7 a10).Ok)
     (P : List Allocation) (xs : List Int) (hxs : ∀ x ∈ xs, I32 x) (kx : Nat) (ax : Int) (kd : AllocationKind)
-    (hX : P[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ 9223372036854775807)
+    (hX : P[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ I64_MAX)
     (lo n : Nat) (hlo : lo + n ≤ xs.length)
     {T R1 R2 J1 J2 J3 J4 : List Allocation} {i4 i7 i10 : Nat}
     (e1 : T = J1 ++ ⟨u64Bytes (n / 2 : Nat), a4, 8, .Stack, true, ()⟩ :: R1)
@@ -475,7 +474,7 @@ theorem reverse_summary (ns : Reverse.Names) (hb : Reverse.Body prog ns) (hp : R
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kd : AllocationKind) (lo n : Nat),
       pre.length = k → RetSlot pre r raddr 0 1 →
       LocalAddr raddr 1 0 → LocalAddr x0 1 0 → LocalAddr x1 8 16 →
-      pre[kx]? = some (arrA xs ax kd) → LocalAddr ax 4 (4 * xs.length) → 4 * xs.length ≤ 9223372036854775807 →
+      pre[kx]? = some (arrA xs ax kd) → LocalAddr ax 4 (4 * xs.length) → 4 * xs.length ≤ I64_MAX →
       lo + n ≤ xs.length → r ≠ kx →
       Reaches o (CallExit prog gp fp vp (pre.set kx (arrA (revAt xs lo n) ax kd)) r raddr 1 #[] cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -558,7 +557,7 @@ theorem rot_zero (ns : Rot.Names) (hb : Rot.Body prog ns) (hp : Rot.Ptrs fp ns) 
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
     (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kd : AllocationKind) (p : Nat)
     (hslot : RetSlot pre r raddr 8 8) (hr : LocalAddr raddr 8 8) (h0 : LocalAddr x0 8 8) (h1 : LocalAddr x1 8 16) (h2 : LocalAddr x2 8 8)
-    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ 9223372036854775807)
+    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ I64_MAX)
     (hrx : r ≠ kx) (hp0 : p = 0) :
     Reaches o (CallExit prog gp fp vp pre r raddr 8 (u64Bytes ((xs.length : Int) - p)) cf callers nb out)
       (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -592,7 +591,7 @@ theorem rot_full (ns : Rot.Names) (hb : Rot.Body prog ns) (hp : Rot.Ptrs fp ns) 
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
     (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kd : AllocationKind) (p : Nat)
     (hslot : RetSlot pre r raddr 8 8) (hr : LocalAddr raddr 8 8) (h0 : LocalAddr x0 8 8) (h1 : LocalAddr x1 8 16) (h2 : LocalAddr x2 8 8)
-    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ 9223372036854775807)
+    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ I64_MAX)
     (hrx : r ≠ kx) (hp0 : p = xs.length) (hpos : 0 < xs.length) :
     Reaches o (CallExit prog gp fp vp pre r raddr 8 (u64Bytes ((xs.length : Int) - p)) cf callers nb out)
       (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -631,7 +630,7 @@ theorem rot_mid (ns : Rot.Names) (hb : Rot.Body prog ns) (hp : Rot.Ptrs fp ns) (
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
     (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kd : AllocationKind) (p : Nat)
     (hslot : RetSlot pre r raddr 8 8) (hr : LocalAddr raddr 8 8) (h0 : LocalAddr x0 8 8) (h1 : LocalAddr x1 8 16) (h2 : LocalAddr x2 8 8)
-    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ 9223372036854775807)
+    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ I64_MAX)
     (hrx : r ≠ kx) (hp0 : 0 < p) (hpn : p < xs.length) :
     Reaches o (CallExit prog gp fp vp (pre.set kx (arrA (rotL xs p) ax kd)) r raddr 8 (u64Bytes ((xs.length : Int) - p)) cf callers nb out)
       (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -712,7 +711,7 @@ theorem rotate_summary (ns : Rot.Names) (hb : Rot.Body prog ns) (hp : Rot.Ptrs f
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
     (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kd : AllocationKind) (p : Nat)
     (hslot : RetSlot pre r raddr 8 8) (hr : LocalAddr raddr 8 8) (h0 : LocalAddr x0 8 8) (h1 : LocalAddr x1 8 16) (h2 : LocalAddr x2 8 8)
-    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ 9223372036854775807)
+    (hX : pre[kx]? = some (arrA xs ax kd)) (hax : LocalAddr ax 4 (4 * xs.length)) (hsz : 4 * xs.length ≤ I64_MAX)
     (hrx : r ≠ kx) (hpn : p ≤ xs.length) :
     Reaches o (CallExit prog gp fp vp (pre.set kx (arrA (rotL xs p) ax kd)) r raddr 8 (u64Bytes ((xs.length : Int) - p)) cf callers nb out)
       (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -769,7 +768,7 @@ theorem facts : EntryFacts program impl.prog.types.entry fe usizeT lts := by
     simp only [localCells, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl | rfl <;> decide +kernel
 
-theorem setup (a : Array Int) (p : Nat) (hf : ∀ i ∈ a.toList, IntTy.i32.Fits i) (hp : IntTy.usize.Fits p) (hs : 4 * a.toList.length ≤ 9223372036854775807) :
+theorem setup (a : Array Int) (p : Nat) (hf : ∀ i ∈ a.toList, IntTy.i32.Fits i) (hp : IntTy.usize.Fits p) (hs : 4 * a.toList.length ≤ I64_MAX) :
     EntrySetup impl (a, p) (es a.toList p) fe usizeT lts { ty := usizeT } where
   facts := facts
   args_len := rfl
@@ -809,7 +808,7 @@ theorem encodeInt_i32 {x : Int} (h : I32 x) : encodeInt (P := BasicProvenance) �
     rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq]; rw [I32_iff] at h
     simp only [show (4 : Nat) ≠ 0 by decide, ite_false, Size.bits, Nat.reduceMul, Int.reducePow, Int.reduceDiv, Int.reduceNeg, Bool.and_eq_true]
     exact ⟨decide_eq_true (by omega), decide_eq_true (by omega)⟩
-  have e : ((x % 4294967296).toNat / 16777216) % 256 = (x % 4294967296).toNat / 16777216 := by omega
+  have e : ((x % U32_MOD).toNat / 16777216) % 256 = (x % U32_MOD).toNat / 16777216 := by omega
   simp only [encodeInt, Endianness.encode, T, x86_64, hb, Bool.not_true, Bool.false_eq_true, ite_false, unwrapOr, Size.bits, List.range_succ,
     List.range_zero, List.nil_append, List.cons_append, List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil, Nat.shiftRight_eq_div_pow]
   simp only [i32Bytes, UInt8.ofNat_mod256, Nat.reduceMul, Nat.reducePow, Nat.div_one, pure_bind]
@@ -841,7 +840,7 @@ def Post (xs : List Int) (p : Nat) (ps : List (ThinPointer BasicProvenance)) (v 
     (junk : List Allocation) : Prop :=
   v = .Int ((xs.length : Int) - p) ∧ (∃ al, cells[0]? = some al ∧ IntsAt ⟨.Signed, 4⟩ (rotL xs p) (ps.getD 0 default) al) ∧ ∀ al ∈ junk, al.live = false
 
-theorem rotate_entry (xs : List Int) (p : Nat) (hxs : ∀ x ∈ xs, I32 x) (hs : 4 * xs.length ≤ 9223372036854775807) (hp : p ≤ xs.length) :
+theorem rotate_entry (xs : List Int) (p : Nat) (hxs : ∀ x ∈ xs, I32 x) (hs : 4 * xs.length ≤ I64_MAX) (hp : p ≤ xs.length) :
     EntrySummaryH program fe usizeT lts (sliceImage (es xs p)) (Post xs p) := by
   refine EntrySummaryH.of_call (fun ps => by simp [sliceImage]) ?_
   intro o gp fp vp pre acc cf callers out ch addrs raddr x0 xsl nb ub A hfn _ hcells hA hAl hret h0 hxsl
@@ -951,7 +950,7 @@ theorem correct : impl.Correct := by
     rw [Layout.admits] at e
     exact fits_all _ e
   have hu : IntTy.usize.Fits p := fits_of_admits impl (a, p) hadm (k := 1) rfl rfl rfl rfl
-  have hs : 4 * a.toList.length ≤ 9223372036854775807 := by
+  have hs : 4 * a.toList.length ≤ I64_MAX := by
     have h := hadm.1 _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_singleton_self _)))
     have h' : (4 * (a.toList.map VG.Val.int).length + (0 + 0) : Nat) ≤ 2 ^ 63 - 1 := h
     rw [List.length_map] at h'; omega

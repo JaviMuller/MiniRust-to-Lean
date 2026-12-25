@@ -49,8 +49,10 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_imports import importers, roots_and_files, with_importers  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src"
 COSTS = ROOT / "docs" / "perf" / "build-costs.json"
 WORK = ROOT / "build" / "rebuild"
 PROGRESS = WORK / "progress-par.txt"
@@ -70,26 +72,6 @@ def progress(msg: str) -> None:
         f.write(msg + "\n")
 
 
-def module_path(mod: str) -> Path:
-    return SRC / (mod.replace(".", "/") + ".lean")
-
-
-def all_modules() -> set[str]:
-    return {str(p.relative_to(SRC).with_suffix("")).replace("/", ".") for p in SRC.rglob("*.lean")}
-
-
-def local_imports(mod: str, mods: set[str]) -> list[str]:
-    out = []
-    p = module_path(mod)
-    if not p.exists():
-        return out
-    for line in p.read_text().splitlines():
-        m = re.match(r"\s*import\s+(\S+)", line)
-        if m and m.group(1) in mods:
-            out.append(m.group(1))
-    return out
-
-
 def load_costs() -> dict:
     if COSTS.exists():
         return json.loads(COSTS.read_text())
@@ -101,34 +83,14 @@ def save_costs(costs: dict) -> None:
     COSTS.write_text(json.dumps(dict(sorted(costs.items())), indent=1) + "\n")
 
 
-def seed_times(costs: dict) -> None:
-    """Times from earlier sequential rebuild logs, for modules never measured here."""
-    for f in sorted(WORK.glob("progress-main*.txt")):
-        for line in f.read_text().splitlines():
-            m = re.match(r"(\S+) exit 0 (\d+) s$", line)
-            if m and m.group(1) != "all":
-                c = costs.setdefault(m.group(1), {})
-                if "secs" not in c:
-                    c["secs"] = int(m.group(2))
-                    c["source"] = f.name
-
-
-def stale_modules(mods: set[str], deps: dict[str, list[str]]) -> set[str]:
+def stale_modules(users: dict[str, set[str]]) -> set[str]:
     """Modules Lake would rebuild (`lake build --no-build` lists them), with every module that
     imports one of them."""
     r = subprocess.run(
         ["env", "MEM=8G", "SECS=900", "nice", "-n", "19", str(CAPPED), "lake", "build", "--no-build"],
         cwd=ROOT, capture_output=True, text=True)
     listed = {l[2:].strip() for l in (r.stdout + r.stderr).splitlines() if l.startswith("- ")}
-    stale = {m for m in listed if m in mods}
-    changed = True
-    while changed:
-        changed = False
-        for m in mods:
-            if m not in stale and any(d in stale for d in deps[m]):
-                stale.add(m)
-                changed = True
-    return stale
+    return with_importers(listed & set(users), users)
 
 
 def machine_memory_gb() -> float:
@@ -181,7 +143,7 @@ def main() -> int:
                     help="cap of a module without a measured peak (too small: retried 1.5 times larger)")
     ap.add_argument("--margin", type=float, default=1.1, help="cap = margin × peak + flat-gb")
     ap.add_argument("--flat-gb", type=float, default=1.0, help="cap = margin × peak + flat-gb")
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dry-run", action="store_true", help="list the stale modules in build order, build nothing")
     ap.add_argument("--no-final", action="store_true", help="skip lake build of all, warnings, check_trusted")
     ap.add_argument("--exclude", action="append", default=[], metavar="REGEX",
                     help="leave out the stale modules matching REGEX and every module importing them "
@@ -193,14 +155,12 @@ def main() -> int:
         args.max_jobs = default_jobs()
 
     WORK.mkdir(parents=True, exist_ok=True)
-    mods = all_modules()
-    deps = {m: local_imports(m, mods) for m in mods}
-    users: dict[str, list[str]] = {m: [] for m in mods}
-    for m, ds in deps.items():
-        for d in ds:
-            users[d].append(m)
+    users = importers(roots_and_files(ROOT)[1])
+    deps: dict[str, list[str]] = {m: [] for m in users}
+    for d, us in users.items():
+        for m in us:
+            deps[m].append(d)
     costs = load_costs()
-    seed_times(costs)
 
     def est_secs(m: str) -> float:
         return float(costs.get(m, {}).get("secs", 60))
@@ -211,15 +171,9 @@ def main() -> int:
             return args.default_gb
         return peak / 1024 * args.margin + args.flat_gb
 
-    stale = stale_modules(mods, deps)
+    stale = stale_modules(users)
     if args.exclude:
-        out = {m for m in stale if any(re.search(x, m) for x in args.exclude)}
-        todo = list(out)
-        while todo:
-            for u in users[todo.pop()]:
-                if u in stale and u not in out:
-                    out.add(u)
-                    todo.append(u)
+        out = with_importers({m for m in stale if any(re.search(x, m) for x in args.exclude)}, users) & stale
         stale -= out
         args.no_final = True
         log(f"excluded {len(out)} modules: {' '.join(sorted(out))}")

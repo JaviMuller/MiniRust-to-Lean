@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # capped.sh CMD...: run CMD in its own cgroup with a hard memory cap and a time limit, so a
-# runaway proof is killed alone instead of exhausting the machine's memory (an uncapped proof run
-# filled 32 GB RAM + 16 GB swap and froze WSL; Javier, 2026-12-05).
+# runaway proof is killed alone instead of exhausting the machine's memory.
 #   MEM  memory cap, default 10G (swap is disabled for the scope)
 #   SECS time limit in seconds, default 1800 (counted from the start of CMD, not from the wait)
 # Run every heavy command (lake build, lake env lean, exporters, coverage) through it:
@@ -13,6 +12,7 @@
 # So give each run the cap it needs, not a share of the machine, and start it when it is ready.
 # An oversized cap costs everyone: once overdue, it holds the queue until that much is free.
 # CAPPED_NOWAIT=1 fails (exit 75) instead of waiting.
+case "${1:-}" in "" | -h | --help) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit ;; esac
 set -u
 # in a function, so that bash has read the whole file before it waits (an edit of the file, or a merge,
 # would otherwise change the script under a waiting run)

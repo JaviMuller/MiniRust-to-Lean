@@ -1,17 +1,16 @@
 import Problems.SB0032.Problem
 import Problems.SB0032.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.IntOps2
+import MiniRustLean.Library.Int.Ops2
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Return
 import MiniRustLean.Frontend.TypesElab
 import MiniRustLean.Frontend.Elab
 
-/-! SB-0032's `Impl.Correct` for `rust/ceil_div.rs` (plan A8, a test of the proof tools, as
-`vg-tests/CL0159/Proof.lean`, which says how to check it): `(b + a).saturating_sub(1)
+/-! SB-0032's `Impl.Correct` for `rust/ceil_div.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `(b + a).saturating_sub(1)
 .checked_div(a).unwrap_or(0)` is Lean's `(b + a - 1) / a` on naturals. The three `std` calls are
-summaries of `Library/IntOps2.lean`; the overflow check of `b + a` is the binding's restriction. -/
+summaries of `Library/Int/Ops2.lean`; the overflow check of `b + a` is the binding's restriction. -/
 
 namespace MiniRust.VGTest.SB0032
 open MiniRust MiniRust.Entry MiniRust.Library Problems.SB0032 Problems.SB0032.rust
@@ -83,9 +82,9 @@ theorem ceil_div_summary (o : Oracle) (prog : Program)
   rw [U64_iff] at hba
   have ha0 : (0 : Int) ≤ a := by omega
   have hb0 : (0 : Int) ≤ b := by omega
-  have hab : (b : Int) + a ≤ 18446744073709551615 := by have := hba.2; push_cast at this; exact this
+  have hab : (b : Int) + a ≤ U64_MAX := by have := hba.2; push_cast at this; exact this
   have hq0 : (0 : Int) ≤ f (b, a) := by omega
-  have hq1 : (f (b, a) : Int) < 18446744073709551616 := by
+  have hq1 : (f (b, a) : Int) < U64_MOD := by
     have : f (b, a) ≤ b + a := (Nat.div_le_self _ _).trans (by simp)
     omega
   clear hba hslot
@@ -95,7 +94,7 @@ theorem ceil_div_summary (o : Oracle) (prog : Program)
   have hS := u64SaturatingSub_summary o prog gp fp vp ns.U64SaturatingSub h_U64SaturatingSub p_U64SaturatingSub (b + a) 1
     ((U64_iff _).mpr ⟨by omega, by omega⟩) (by decide)
   have hm0 : 0 ≤ max (b + a - 1) 0 := by omega
-  have hm1 : max (b + a - 1) 0 < 18446744073709551616 := by omega
+  have hm1 : max (b + a - 1) 0 < U64_MOD := by omega
   generalize max (b + a - 1) 0 = m at *
   have hD := u64CheckedDiv_summary o prog gp fp vp ns.U64CheckedDiv h_U64CheckedDiv p_U64CheckedDiv m a
     ((U64_iff _).mpr ⟨by omega, by omega⟩) ((U64_iff _).mpr ⟨by omega, by omega⟩)
@@ -133,14 +132,14 @@ theorem ceil_div_entry (b a : Nat) (hba : MiniRust.U64 (b + a : Nat)) :
   rw [U64_iff] at hba
   have hs := hba.2
   push_cast at hs
-  have e : ∀ x : Int, 0 ≤ x → x < 18446744073709551616 → (u64T).encode (P := BasicProvenance) (.Int x) = .ok (u64Bytes x).toList :=
+  have e : ∀ x : Int, 0 ≤ x → x < U64_MOD → (u64T).encode (P := BasicProvenance) (.Int x) = .ok (u64Bytes x).toList :=
     fun x h h' => by simpa only [Ty.encode] using encodeInt_u64 h h'
   have hm : argLocals lts [x1, x2] [.Int b, .Int a] =
       [⟨u64Bytes b, x1, 8, .Stack, true, ()⟩, ⟨u64Bytes a, x2, 8, .Stack, true, ()⟩] := by
     simp only [argLocals, encBytes, e b (by omega) (by omega), e a (by omega) (by omega)]; rfl
   rw [hm]
   have hB := program.CeilDiv_body
-  have hq : (f (b, a) : Int) < 18446744073709551616 := by
+  have hq : (f (b, a) : Int) < U64_MOD := by
     have : f (b, a) ≤ b + a := (Nat.div_le_self _ _).trans (by simp)
     omega
   exact Reaches.mono (ceil_div_summary o program gp fp vp _ hB (CeilDiv.ptrs_of_fns hB hfn) b a ((U64_iff _).mpr hba) pre _ r raddr x0 x1 x2 acc cf callers nb ub c out rfl
@@ -193,7 +192,7 @@ theorem correct : impl.Correct := by
   have hba := admits_sum hx
   have hs := ((U64_iff _).mp hba).2
   push_cast at hs
-  have fit : ∀ n : Nat, (n : Int) ≤ 18446744073709551615 → VG.Rust.IntTy.u64.Fits n := fun n h => by
+  have fit : ∀ n : Nat, (n : Int) ≤ U64_MAX → VG.Rust.IntTy.u64.Fits n := fun n h => by
     simp only [VG.Rust.IntTy.Fits, VG.Rust.IntTy.range]; omega
   refine VG.Rust.total_of_summary_int impl (b, a) _ facts
     (.cons ⟨rfl, Or.inl ⟨_, _, rfl, rfl⟩⟩ (.cons ⟨rfl, Or.inl ⟨_, _, rfl, rfl⟩⟩ .nil)) rfl

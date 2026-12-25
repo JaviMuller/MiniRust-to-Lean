@@ -55,7 +55,7 @@ theorem ptrBytes_data (k : Nat) (a : Int) :
     (ptrBytes k a).mapM AbstractByte.data = ((u64Bytes a).toList).mapM AbstractByte.data := by
   simp [ptrBytes, u64Bytes, AbstractByte.data]
 
-theorem decodeInt_ptrBytes {k : Nat} {a : Int} (h0 : 0 ≤ a) (h1 : a < 18446744073709551616) :
+theorem decodeInt_ptrBytes {k : Nat} {a : Int} (h0 : 0 ≤ a) (h1 : a < U64_MOD) :
     decodeInt (P := BasicProvenance) ⟨.Unsigned, 8⟩ (ptrBytes k a) = .ok (some (.Int a)) := by
   have h := (decodeInt_of_encode (encodeInt_u64 h0 h1) (by decide)).1
   simp only [decodeInt] at h ⊢
@@ -96,13 +96,13 @@ theorem optPtr_decode_none (p : PtrType) :
   rfl
 
 theorem optPtr_encode_some {p : PtrType} (hp : p.meta_kind = .None) {k : Nat} {a : Int} (h0 : 0 ≤ a)
-    (h1 : a < 18446744073709551616) :
+    (h1 : a < U64_MOD) :
     (optPtrTy p).encode (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩)) = .ok (ptrBytes k a) := by
   simp [optPtrTy, optBoxVal, Ty.encode, findVariant, encodePtr, PtrType.as_wide_pair, hp,
     encode_ptr_bytes h0 h1, encode_discriminant, Nat.le_of_eq (length_ptrBytes k a).symm, headL88, writeSubsliceAtIndex]
 
 theorem optPtr_decode_some {p : PtrType} (hp : p.meta_kind = .None) {k : Nat} {a : Int} (h0 : 0 < a)
-    (h1 : a < 18446744073709551616) :
+    (h1 : a < U64_MOD) :
     (optPtrTy p).decode (ptrBytes k a) = .ok (some (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩))) := by
   have hd := (decode_ptr_of_encode (encode_ptr_bytes (k := k) (by omega) h1)).1
   have hs : subsliceWithLength (ptrBytes k a) 0 8 = ptrBytes k a := rfl
@@ -120,8 +120,8 @@ theorem check_optPtr_none (M : Machine BasicMemory) (p : PtrType) :
 theorem check_optPtr_some (M : Machine BasicMemory) {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) (k : Nat)
     (a : Int) (alloc : Allocation)
     (hk : M.mem.memory.allocations.arr[k]? = some alloc) (hlive : alloc.live = true) (haddr : alloc.addr = a)
-    (hsz : sz ≤ alloc.size) (hal : Align.isAligned al a = true) (h0 : 0 < a) (h1 : a < 18446744073709551616)
-    (hsz2 : sz < 9223372036854775808) :
+    (hsz : sz ≤ alloc.size) (hal : Align.isAligned al a = true) (h0 : 0 < a) (h1 : a < U64_MOD)
+    (hsz2 : sz < TWO_POW_63) :
     M.check_value (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩)) (optPtrTy p) = .ok () := by
   obtain ⟨pt, hp, hl, hinh⟩ := hp
   have hb1 : Int.inBounds a Signedness.Unsigned T.PTR_SIZE = true := by
@@ -253,7 +253,7 @@ theorem layout_size_optPtrTy (p : PtrType) : ((optPtrTy p).layout T).size? = som
 theorem sizeN_optPtrTy (p : PtrType) : (optPtrTy p).sizeN = 8 := rfl
 
 theorem decode_child {p : PtrType} (hp : p.meta_kind = .None) (c : Option (Nat × Int))
-    (h : ∀ k a, c = some (k, a) → 0 < a ∧ a < 18446744073709551616) :
+    (h : ∀ k a, c = some (k, a) → 0 < a ∧ a < U64_MOD) :
     (optPtrTy p).decode (optPtrBytes c) = .ok (some (optBoxVal (childPtr c))) := by
   match c with
   | none => exact optPtr_decode_none p
@@ -263,7 +263,7 @@ theorem decode_child {p : PtrType} (hp : p.meta_kind = .None) (c : Option (Nat �
 
 /-- The fields of a node decode to `nodeVals`, and are well-formed. -/
 theorem nodeBytes_fields (M : Machine BasicMemory) (sz : Nat) (d : List (AbstractByte BasicProvenance))
-    (hsz : sz < 9223372036854775808) :
+    (hsz : sz < TWO_POW_63) :
     ∀ (spec : NodeSpec) (xs : List Int) (cs : List (Option (Nat × Int))), NodeBytes d spec xs cs →
     (∀ c ∈ cs, ChildOk M sz c) →
     (nodeVals spec xs cs).length = spec.length ∧
@@ -317,7 +317,7 @@ theorem read_node (M : Machine BasicMemory) (o : Oracle) (k : Nat) (alloc : Allo
     (d : List (AbstractByte BasicProvenance))
     (hk : M.mem.memory.allocations.arr[k]? = some alloc) (hlive : alloc.live = true)
     (hal : alloc.addr % 8 = 0) (hdata : alloc.data = d.toArray) (hlen : d.length = sz)
-    (hsz : sz < 9223372036854775808) (hsz8 : sz % 8 = 0)
+    (hsz : sz < TWO_POW_63) (hsz8 : sz % 8 = 0)
     (hb : NodeBytes d spec xs cs) (hc : ∀ c ∈ cs, ChildOk M sz c) :
     read M o ⟨alloc.addr, some (⟨k⟩, ())⟩ (nodeTy spec sz) = .ok (.Tuple (nodeVals spec xs cs)) := by
   obtain ⟨hl, hall⟩ := nodeBytes_fields M sz d hsz spec xs cs hb hc
@@ -404,7 +404,7 @@ theorem nodeBytes_of (d : List (AbstractByte BasicProvenance)) :
 /-- A nullable pointer's address is a `u64`. -/
 def CRange : Option (Nat × Int) → Prop
   | none => True
-  | some (_, a) => 0 ≤ a ∧ a < 18446744073709551616
+  | some (_, a) => 0 ≤ a ∧ a < U64_MOD
 
 theorem optPtrBytes_inj {c c' : Option (Nat × Int)} (h : optPtrBytes c = optPtrBytes c')
     (hc : CRange c) (hc' : CRange c') : c = c' := by
@@ -467,7 +467,7 @@ node in a local variable): the payload integers `xs` and the children's pointers
 theorem otrees_node {α : Type} {p : Option (Nat × Int) → Rep α} {hdr : List (OTree α) → Bytes → Prop}
     {spec : NodeSpec} {sz : Nat} (M : Machine BasicMemory) {A : List Allocation}
     (hA : ∀ k : Nat, A[k]? = M.mem.memory.allocations.arr[k]?)
-    (hsz : sz < 9223372036854775808) (hsz8 : sz % 8 = 0) {par : Option (Nat × Int)} {xs : List Int}
+    (hsz : sz < TWO_POW_63) (hsz8 : sz % 8 = 0) {par : Option (Nat × Int)} {xs : List Int}
     {cs : List (OTree α)} {ids : List Nat} {d : Bytes} (hl : d.length = sz)
     (hints : IntsAtOffs d (intFields spec) xs)
     (hcs : Rep.otrees p hdr (childOffs spec) 0 sz A par cs (childOffs spec) ids d) :
@@ -493,7 +493,7 @@ theorem otree_node {α : Type} {p : Option (Nat × Int) → Rep α} {hdr : List 
     {spec : NodeSpec} {sz : Nat} (pv : α → List Int) (M : Machine BasicMemory) {A : List Allocation}
     (hA : ∀ k : Nat, A[k]? = M.mem.memory.allocations.arr[k]?)
     (hp : ∀ par a i bs, p par A a i bs → i = [] ∧ IntsAtOffs bs (intFields spec) (pv a))
-    (hsz : sz < 9223372036854775808) (hsz8 : sz % 8 = 0) {par : Option (Nat × Int)} {a : α}
+    (hsz : sz < TWO_POW_63) (hsz8 : sz % 8 = 0) {par : Option (Nat × Int)} {a : α}
     {cs : List (OTree α)} {ids : List Nat} {bs : Bytes}
     (h : Rep.otree p hdr (childOffs spec) 0 sz A par (.node a cs) ids bs) :
     ∃ (k : Nat) (addr : Int) (ch : List (OTree α × Option (Nat × Int) × List Nat)),

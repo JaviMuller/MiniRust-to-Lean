@@ -1,22 +1,22 @@
-import MiniRustLean.Library.RangeNext
-import MiniRustLean.Library.RangeIntoIter
-import MiniRustLean.Library.SliceIterNext
-import MiniRustLean.Library.VecIndex
-import MiniRustLean.Library.VecIter
-import MiniRustLean.Library.VecDeref
-import MiniRustLean.Library.Slices
-import MiniRustLean.Library.ScalarFns
-import MiniRustLean.Library.DropOwned
-import MiniRustLean.Library.VecFromElem
-import MiniRustLean.Library.VecDropAny
+import MiniRustLean.Library.Iter.RangeNext
+import MiniRustLean.Library.Iter.RangeIntoIter
+import MiniRustLean.Library.Slice.IterNext
+import MiniRustLean.Library.Vec.Index
+import MiniRustLean.Library.Vec.Iter
+import MiniRustLean.Library.Vec.Deref
+import MiniRustLean.Library.Slice.Basic
+import MiniRustLean.Library.Vec.ScalarFns
+import MiniRustLean.Library.Drop.Owned
+import MiniRustLean.Library.Vec.FromElem
+import MiniRustLean.Library.Vec.DropAny
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Proof.TypedAppend
 import MiniRustLean.Proof.TypedTuple
 import MiniRustLean.Proof.SliceRef
-import MiniRustLean.Library.MapForEach
-import MiniRustLean.Library.CollectRange
+import MiniRustLean.Library.Iter.MapForEach
+import MiniRustLean.Library.Iter.CollectRange
 import MiniRustLean.Frontend.Elab
 
 /-! AV-0002: `bellman_ford` and what it calls, and the closure of its `map`, for any program that holds them. -/

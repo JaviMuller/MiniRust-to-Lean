@@ -2,7 +2,7 @@ import MiniRustLean.Proof.Exec
 import MiniRustLean.Proof.Unfold
 
 /-!
-# The fixed part of a machine step, proved once (plan step 4.2)
+# The fixed part of a machine step, proved once
 
 `Machine.step` begins with work that is the same for every statement: the deadlock check, the
 data-race reset, the choice of the active thread (an oracle `pick`), the lookup of the current
@@ -70,7 +70,7 @@ theorem step_run'_single (o : Oracle) (m : Machine M) (t : Thread M) (f : StackF
     unwrapOr, stepBody, Int.toNat_zero, List.getElem?_cons_zero]
   simp only [hst, MachineM.bindK_ok, MachineM.run'_pure, hb, except_pure, except_bind_ok]
 
-/-! ## Statements whose cost is in their lookups (plan step 4.2, per-statement lemmas)
+/-! ## Statements whose cost is in their lookups
 
 `simp` spends most of a `StorageLive`/`StorageDead` step on the local's lookups, its layout and
 the error branches they create (a fresh `StorageLive` in `print42`: 5.1 s, of which the allocation

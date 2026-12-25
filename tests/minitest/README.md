@@ -4,14 +4,15 @@
   Tests are in `src/tests/*.rs` (50 test modules plus `main.rs`/`mod.rs`). They build MiniRust
   ASTs directly in Rust with `miniutil`'s builder API, then use assertions like `assert_stop`,
   `assert_ub`, `assert_ill_formed`, `assert_ub_eventually`, `assert_stop_always`.
-- **Export: done** (`scripts/export_minitest_tests.py`, 2026-12-02). `patches/minitest-export.patch`
-  is applied to a copy of `upstream/minirust` under `build/minitest-src`: with
+- **Export:** `python3 -I scripts/export_minitest_tests.py [--verify]`. `patches/minitest-export.patch` is applied to a copy of `upstream/minirust` under `build/minitest-src`: with
   `MINITEST_EXPORT_DIR` set, every assertion (and `get_stdout`, which shadows miniutil's) writes
   its program as JSON (same format as `minimize --minimize-dump=json`) and what it expects. The
   script runs `cargo test` on the copy, writes `json/<module>/<test>.<n>.json` (`<n>` counts the
   assertions within one test) and `manifest.json`, and stores `minirun`'s result on each program
-  as `reference`. 335 tests (all pass), 345 exported programs, `minirun` agrees with every
-  deterministic assertion.
+  as `reference`.
+- **Status:** 344 programs from 336 tests, all of which pass. `minirun` agrees with minitest on the 333 programs
+  whose outcome one run can show, and `interp` agrees with `minirun` on 343. The other one,
+  `align/impossible_align.0`, is skipped: `minirun` crashes on it.
 - Expectations: `assert_*` give the outcome (and the UB or ill-formed message); they do not check
   stdout, so the manifest's `expected` has no `stdout` and the harness does not compare it with the
   suite. `get_stdout`: the test checks the lines itself; `expected` is minitest's own run (valid,

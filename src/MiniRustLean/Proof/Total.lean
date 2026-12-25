@@ -7,7 +7,7 @@ import MiniRustLean.Entry
 
 `Leads` (`MiniRustLean.Proof.Exec`) is partial correctness: it is defined as `∀ n` over the
 first `n` steps, so a run that never reaches its target satisfies it. This module adds the
-total twin (`docs/PLAN-VG-SUPPORT.md`, part B; Javier, 2026-12-05):
+total twin:
 
 * `TotalCorrect Q r`: the run ended (`r.1 ≠ outOfFuel`) and either the oracle answered a `pick`
   outside what the spec allows (`noBehavior`: such an oracle is not an execution, so it is

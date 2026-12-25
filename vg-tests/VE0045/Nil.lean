@@ -35,7 +35,7 @@ theorem add_nil_nil (ns : AddAux.Names) (hb : AddAux.Body prog ns) (hp : AddAux.
   minirust_walk_to_block 0 0
   minirust_steps_to_block 0 3
   have hfr4 := Fresh.of_noOverlap (pre := pre) (sz := 32) (n := 32) (by assumption) rfl
-  have hroom4 : 32 + s ≤ 18446744073709551616 :=
+  have hroom4 : 32 + s ≤ U64_MOD :=
     (hroom.push (L := [⟨Array.replicate 32 .Uninit, _, 8, .Stack, true, ()⟩]) (j := 0) rfl (by simpa using hfr4) (by omega) (by simp; omega)).le
   clear hfr4 hroom
   obtain rfl | rfl : cy = 0 ∨ cy = 1 := by omega

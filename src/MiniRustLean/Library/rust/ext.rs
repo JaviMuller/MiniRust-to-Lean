@@ -1,5 +1,5 @@
 //! `v.extend(w)` for a `Vec` and `v.extend_from_slice(s)`, for elements that own nothing, of different kinds, sizes and
-//! alignments; for the bundles of `src/MiniRustLean/Library/BundlesExtend.lean`. `main` only has to reach every function; what
+//! alignments; for the bundles of `src/MiniRustLean/Library/Bundles/Extend.lean`. `main` only has to reach every function; what
 //! it computes does not matter.
 extern crate intrinsics;
 use intrinsics::*;

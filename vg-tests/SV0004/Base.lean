@@ -1,19 +1,19 @@
 import MiniRustLean.Frontend.Elab
-import MiniRustLean.Library.BundlesRc
-import MiniRustLean.Library.BundlesRcDrop
-import MiniRustLean.Library.BundlesRcWeak
-import MiniRustLean.Library.DropRc
-import MiniRustLean.Library.RcClone
-import MiniRustLean.Library.RcDowngrade
-import MiniRustLean.Library.RcDropChain
-import MiniRustLean.Library.RcMemDrop
-import MiniRustLean.Library.RcNew
-import MiniRustLean.Library.RcOption
-import MiniRustLean.Library.RcRef
-import MiniRustLean.Library.RcUpgrade
-import MiniRustLean.Library.RcWeakClone
-import MiniRustLean.Library.RcWeakDropOwned
-import MiniRustLean.Library.RefCellNew
+import MiniRustLean.Library.Bundles.Rc
+import MiniRustLean.Library.Bundles.RcDrop
+import MiniRustLean.Library.Bundles.RcWeak
+import MiniRustLean.Library.Rc.Drop
+import MiniRustLean.Library.Rc.Clone
+import MiniRustLean.Library.Rc.Downgrade
+import MiniRustLean.Library.Rc.DropChain
+import MiniRustLean.Library.Rc.MemDrop
+import MiniRustLean.Library.Rc.New
+import MiniRustLean.Library.Rc.Option
+import MiniRustLean.Library.Rc.Ref
+import MiniRustLean.Library.Rc.Upgrade
+import MiniRustLean.Library.Rc.WeakClone
+import MiniRustLean.Library.Rc.WeakDropOwned
+import MiniRustLean.Library.Rc.RefCellNew
 import MiniRustLean.Proof.CallHeap
 import MiniRustLean.Proof.CallHeapSplit
 import MiniRustLean.Proof.DropGlue
@@ -86,8 +86,8 @@ def optWeakVal : Option (Nat × Int) → Val BasicMemory
 def nodeFs : List (Offset × Ty) := [(0, .Int ⟨.Signed, 8⟩), (8, optRcTy), (16, optWeakTy)]
 
 /-- The bytes of a node's value are those of a value of its type. -/
-theorem typedBytes_node (v : Int) (h0 : -9223372036854775808 ≤ v) (h1 : v < 9223372036854775808)
-    (nx pv : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < 18446744073709551616) (h' : ∀ p ∈ pv, 0 < p.2 ∧ p.2 < 18446744073709551616) :
+theorem typedBytes_node (v : Int) (h0 : I64_MIN ≤ v) (h1 : v < TWO_POW_63)
+    (nx pv : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < U64_MOD) (h' : ∀ p ∈ pv, 0 < p.2 ∧ p.2 < U64_MOD) :
     TypedBytes (.Tuple nodeFs ⟨24, 8, none⟩ none) (.Tuple [.Int v, optRcVal nx, optWeakVal pv])
       (i64Bytes v ++ (optPtrBytes nx ++ optPtrBytes pv)) := by
   rcases nx with _ | ⟨k, a⟩ <;> rcases pv with _ | ⟨k', a'⟩
@@ -135,7 +135,7 @@ theorem drop_none (G : RcGlue o prog gp fp vp links 48 nR nO nW) (hf : FnIn prog
 theorem drop_rc (G : RcGlue o prog gp fp vp links 48 nR nO nW) (hf : FnIn prog nR (glueFn ls bl st)) {kz kn : Nat} {az an : Int} {kd : AllocationKind} (dl dr dn : Bytes) (s : Nat)
     {m : List Allocation} (hZ : m[kz]? = some ⟨(dl ++ (ptrBytes kn an ++ dr)).toArray, az, 8, kd, true, ()⟩) (hdl : dl.length % 8 = 0)
     (bz : BoxAddr az (dl.length + 8 + dr.length)) (hne : kn ≠ kz) (hN : m[kn]? = some (counted (s + 1) dn an)) (hdn : dn.length = 40)
-    (bN : BoxAddr an 48) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) :
+    (bN : BoxAddr an 48) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) :
     GlueRun o prog gp fp vp (glueFn ls bl st) st kz (az + dl.length) m (m.set kn (counted s dn an)) :=
   run_of (G.shared kz kn az an kd kd .Heap dl dr dl dr dn s m (by rw [List.append_assoc]; exact hZ) hdl bz hN (by omega) bN hs hs'
     (by rw [List.getElem?_set_ne hne, List.append_assoc]; exact hZ) rfl rfl) hf
@@ -144,7 +144,7 @@ theorem drop_rc (G : RcGlue o prog gp fp vp links 48 nR nO nW) (hf : FnIn prog n
 theorem drop_some (G : RcGlue o prog gp fp vp links 48 nR nO nW) (hf : FnIn prog nO (glueFn ls bl st)) {kz kn : Nat} {az an : Int} {kd : AllocationKind} (dl dr dn : Bytes) (s : Nat)
     {m : List Allocation} (hZ : m[kz]? = some ⟨(dl ++ (ptrBytes kn an ++ dr)).toArray, az, 8, kd, true, ()⟩) (hdl : dl.length % 8 = 0)
     (bz : BoxAddr az (dl.length + 8 + dr.length)) (hne : kn ≠ kz) (hN : m[kn]? = some (counted (s + 1) dn an)) (hdn : dn.length = 40)
-    (bN : BoxAddr an 48) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) :
+    (bN : BoxAddr an 48) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) :
     GlueRun o prog gp fp vp (glueFn ls bl st) st kz (az + dl.length) m (m.set kn (counted s dn an)) :=
   run_of (G.optSome kz kn az an kd dl dr m _ (by rw [List.append_assoc]; exact hZ) hdl bz bN
     (G.shared kz kn az an kd kd .Heap dl dr dl dr dn s m (by rw [List.append_assoc]; exact hZ) hdl bz hN (by omega) bN hs hs'
@@ -161,7 +161,7 @@ theorem drop_weakSome (G : RcGlue o prog gp fp vp links 48 nR nO nW) (hf : FnIn 
     {m : List Allocation} (hZ : m[kz]? = some ⟨(dl ++ (ptrBytes kn an ++ dr)).toArray, az, 8, kd, true, ()⟩) (hdl : dl.length % 8 = 0)
     (bz : BoxAddr az (dl.length + 8 + dr.length)) (hne : kz ≠ kn)
     (hN : m[kn]? = some ⟨((u64Bytes s).toList ++ ((u64Bytes (w + 1)).toList ++ dn)).toArray, an, 8, .Heap, true, ()⟩) (hdn : dn.length = 32)
-    (bN : BoxAddr an 48) (hs : s < 18446744073709551616) (hw : 1 ≤ w) (hw' : w + 1 < 18446744073709551616) :
+    (bN : BoxAddr an 48) (hs : s < U64_MOD) (hw : 1 ≤ w) (hw' : w + 1 < U64_MOD) :
     GlueRun o prog gp fp vp (glueFn ls bl st) st kz (az + dl.length) m
       (m.set kn ⟨((u64Bytes s).toList ++ ((u64Bytes w).toList ++ dn)).toArray, an, 8, .Heap, true, ()⟩) := by
   have h := run_of (G.weakSome (by decide) kz kn az an kd dl dr dn s w m (by rw [List.append_assoc]; exact hZ) hdl bz hne hN (by omega) bN (by omega) hs hw') hf
@@ -282,19 +282,19 @@ section
 variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
   (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance))
 
-theorem links_ok {p : Option (Nat × Int)} (h : ∀ q ∈ p, BoxAddr q.2 48) : ∀ q ∈ p, 0 < q.2 ∧ q.2 < 18446744073709551616 := fun q hq => by
+theorem links_ok {p : Option (Nat × Int)} (h : ∀ q ∈ p, BoxAddr q.2 48) : ∀ q ∈ p, 0 < q.2 ∧ q.2 < U64_MOD := fun q hq => by
   obtain ⟨h1, h2, h3⟩ := h q hq; exact ⟨by omega, by omega⟩
 
 /-- `RefCell::new(Node { data, next, prev })`. -/
-theorem cell_new (nC : RefCellNew.Names) (bC : RefCellNew.Body prog nC nodeFs 24 32) (pC : RefCellNew.Ptrs fp nC) {v : Int} (hv : -9223372036854775808 ≤ v ∧ v < 9223372036854775808)
+theorem cell_new (nC : RefCellNew.Names) (bC : RefCellNew.Body prog nC nodeFs 24 32) (pC : RefCellNew.Ptrs fp nC) {v : Int} (hv : I64_MIN ≤ v ∧ v < TWO_POW_63)
     (nx pv : Option (Nat × Int)) (h : ∀ q ∈ nx, BoxAddr q.2 48) (h' : ∀ q ∈ pv, BoxAddr q.2 48) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
       pre.length = k → RetSlot pre r raddr 32 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 32 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 32 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 24 < 18446744073709551616 →
+      raddr % 8 = 0 → 0 < raddr → raddr + 32 < U64_MOD →
+      x0 % 8 = 0 → 0 < x0 → x0 + 32 < U64_MOD →
+      x1 % 8 = 0 → 0 < x1 → x1 + 24 < U64_MOD →
       Reaches o (CallExit prog gp fp vp pre r raddr 8 (i64Bytes 0 ++ (i64Bytes v ++ (lnk nx ++ lnk pv))).toArray cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
@@ -306,16 +306,16 @@ theorem cell_new (nC : RefCellNew.Names) (bC : RefCellNew.Body prog nC nodeFs 24
 
 /-- `Rc::new(RefCell::new(Node { data, next, prev }))`. -/
 theorem node_new (nN : RcNew.Names) (bN : RcNew.Body prog nN nodeFs 24 32 48 48) (pN : RcNew.Ptrs fp nN)
-    (hg : ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < 18446744073709551616)
-    {v : Int} (hv : -9223372036854775808 ≤ v ∧ v < 9223372036854775808)
+    (hg : ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < U64_MOD)
+    {v : Int} (hv : I64_MIN ≤ v ∧ v < TWO_POW_63)
     (nx pv : Option (Nat × Int)) (h : ∀ q ∈ nx, BoxAddr q.2 48) (h' : ∀ q ∈ pv, BoxAddr q.2 48) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
       pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 32 < 18446744073709551616 →
+      raddr % 8 = 0 → 0 < raddr → raddr + 8 < U64_MOD →
+      x0 % 8 = 0 → 0 < x0 → x0 + 8 < U64_MOD →
+      x1 % 8 = 0 → 0 < x1 → x1 + 32 < U64_MOD →
       Reaches o (fun m => ∃ (kh : Nat) (ah : Int), k ≤ kh ∧ (BoxAddr ah 48 ∧ Fresh pre ah 48) ∧
           CallExitH prog gp fp vp pre r raddr 8 (ptrBytes kh ah).toArray [kh]
             (fun allocs => allocs[kh]? = some (node 1 1 0 v nx pv ah)) cf callers nb out m)

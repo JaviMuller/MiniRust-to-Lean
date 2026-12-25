@@ -85,10 +85,10 @@ theorem kadMax_summary (o : Oracle) (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
       pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
-      x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
+      raddr % 8 = 0 → 0 < raddr → raddr + 8 < U64_MOD →
+      x0 % 8 = 0 → 0 < x0 → x0 + 8 < U64_MOD →
+      x1 % 8 = 0 → 0 < x1 → x1 + 8 < U64_MOD →
+      x2 % 8 = 0 → 0 < x2 → x2 + 8 < U64_MOD →
       Reaches o (CallExit (kadaneProg xs) (kadGlobalPtrs a_0 a_1 a_2) (kadFnPtrs a_3 a_4 a_5 a_6 a_7 a_8 a_9 a_10 a_11 a_12 a_13 a_14 a_15 a_16 a_17 a_18 a_19 a_20 a_21 a_22 a_23 a_24 a_25 a_26) [] pre r raddr 8 (i64Arr (max x y))
           cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)

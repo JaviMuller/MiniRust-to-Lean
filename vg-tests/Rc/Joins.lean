@@ -3,7 +3,7 @@ import Problems.HS0061.rust.Impl
 import VGRustAdapterEntry.Joins
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on two parameters joined in one circular list, HS-0061 (`count_rest(rest, h:
+/-! Test of the entry lemma on two parameters joined in one circular list, HS-0061 (`count_rest(rest, h:
 &Option<Rc<RefCell<Node>>>) -> i64`, the nodes from `rest` up to `h`). `total` is the problem's `Impl.Total` from a summary of
 `count_rest`, `entry` what that function gets, both in the predicate `RcJoined` (`Proof/LayoutRcJoined.lean`). -/
 

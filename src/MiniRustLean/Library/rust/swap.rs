@@ -1,4 +1,4 @@
-//! `std::mem::swap` for the bundle of `src/MiniRustLean/Library/MemSwap.lean`, at types of several sizes,
+//! `std::mem::swap` for the bundle of `src/MiniRustLean/Library/Memory/MemSwap.lean`, at types of several sizes,
 //! alignments and kinds. `main` only has to reach every function; what it computes does not matter.
 use std::hint::black_box;
 use std::mem::swap;

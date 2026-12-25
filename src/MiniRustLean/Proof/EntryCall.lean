@@ -147,7 +147,7 @@ theorem EntrySummaryH.of_call {prog : Program} {fe : Function} {rty : Ty} {lts :
 /-- The bounds of `AddrFit` as `LocalAddr`'s three facts, for a type of `n` bytes aligned to `a`. -/
 theorem AddrFit.of_cell {ty : Ty} {x : Int} {n a : Nat} (h : AddrFit (cellSize ty) (cellAlign ty) x)
     (hn : cellSize ty = n) (ha : cellAlign ty = a) :
-    x % a = 0 ∧ 0 < x ∧ x + n < 18446744073709551616 := by
+    x % a = 0 ∧ 0 < x ∧ x + n < U64_MOD := by
   subst hn ha; exact AddrFit.bounds h
 
 end Entry

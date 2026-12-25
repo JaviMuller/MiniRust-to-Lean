@@ -65,16 +65,6 @@ variable (rt t1 t2 t3 : Ty) (ls : Map LocalName Ty) (bl : Map BbName BasicBlock)
 @[minirust_unfold] theorem fn3_iw : (fn3 rt t1 t2 t3 ls bl st).implicit_writes = true := rfl
 end
 
-/-- The frame of a function of two arguments right after its `Call` (`callFrame1`, `Proof/Drop.lean`). -/
-def callFrame2 (f : Function) (b : Nat) (k : Nat) (x0 x1 x2 : Int) (nb : BbName)
-    (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=
-  { func := f
-    locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨k + 2⟩, ())⟩)]
-    stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
-    next_block := ⟨b⟩
-    next_stmt := 0
-    extra := () }
-
 /-- The frame of a function of three arguments right after its `Call`. -/
 def callFrame3 (f : Function) (b : Nat) (k : Nat) (x0 x1 x2 x3 : Int) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) : StackFrame BasicMemory :=

@@ -12,11 +12,11 @@ noncomputable def head1 {o : Oracle} {prog : Program} {gp : Map GlobalName (Thin
     {fp : Map FnName (ThinPointer BasicProvenance)} {vp : Map VTableName (ThinPointer BasicProvenance)} {ns : Ins.Names}
     {nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT} (lib : Lib prog fp ns nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT)
     (hb : Ins.Body prog ns) (hp : Ins.Ptrs fp ns) (G : RcGlue o prog gp fp vp links 48 ns.ptr_drop_in_place_26 ns.ptr_drop_in_place ns.ptr_drop_in_place_18)
-    (hg : ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < 18446744073709551616)
+    (hg : ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < U64_MOD)
     {ls : Map LocalName Ty} {bl : Map BbName BasicBlock} {st : Nat} (f8 : FnIn prog ns.ptr_drop_in_place (glueFn ls bl st)) (q8 : ∃ p, FnAt fp ns.ptr_drop_in_place p)
     {ls' ls'' : Map LocalName Ty} {bl' bl'' : Map BbName BasicBlock} {st' st'' : Nat} (f26 : FnIn prog ns.ptr_drop_in_place_26 (glueFn ls' bl' st')) (q26 : ∃ p, FnAt fp ns.ptr_drop_in_place_26 p)
     (f18 : FnIn prog ns.ptr_drop_in_place_18 (glueFn ls'' bl'' st'')) (q18 : ∃ p, FnAt fp ns.ptr_drop_in_place_18 p)
-    {kx kl kc : Nat} {ax al ac v d : Int} {t w : Nat} {nx tl : Option (Nat × Int)} {pre : List Allocation} (hv : -9223372036854775808 ≤ v ∧ v < 9223372036854775808)
+    {kx kl kc : Nat} {ax al ac v d : Int} {t w : Nat} {nx tl : Option (Nat × Int)} {pre : List Allocation} (hv : I64_MIN ≤ v ∧ v < TWO_POW_63)
     (hX : pre[kx]? = some (cursor kl al (some (kc, ac)) ax)) (bx : LocalAddr ax 8 16)
     (hL : pre[kl]? = some (list (some (kc, ac)) tl al)) (bL : LocalAddr al 8 16) (hxl : kx ≠ kl)
     (hC : pre[kc]? = some (node (t + 1) w 0 d nx none ac)) (bc : BoxAddr ac 48) (ht : 1 ≤ t) (ht' : t < 1000) (hw : 1 ≤ w) (hw' : w < 1000) :
@@ -95,7 +95,7 @@ noncomputable def head1 {o : Oracle} {prog : Program} {gp : Map GlobalName (Thin
     have sD := fun pre k r raddr x0 x1 acc cf callers bb ub c out kz az => rcDeref_summary o prog gp fp vp nD nodeFs 24 32 48 bD pD kc ac (nodeB (t + 3) w 0 d nx none) .Heap pre k r raddr x0 x1 acc cf callers bb ub c out kz az .Stack [] []
     have sM := refCellBorrowMut_summary o prog gp fp vp nM nodeFs 24 32 bM pM kc ac ((u64Bytes ((t + 3 : Nat) : Int)).toList ++ (u64Bytes w).toList) (i64Bytes d ++ (lnk nx ++ lnk none)) .Heap
     have sX := refMutDeref_summary o prog gp fp vp nX nodeFs 24 bX pX kc ac (-1) ((u64Bytes ((t + 3 : Nat) : Int)).toList ++ (u64Bytes w).toList) (i64Bytes d ++ (lnk nx ++ lnk none)) .Heap
-    have sY := fun kh ah => refMutDropZ_summary o prog gp fp vp nY bY pY kc ac ((u64Bytes ((t + 3 : Nat) : Int)).toList ++ (u64Bytes w).toList) (i64Bytes d ++ (lnk nx ++ lnk (some (kh, ah)))) .Heap
+    have sY := fun kh ah => refMutDrop_summary o prog gp fp vp nY bY pY kc ac ((u64Bytes ((t + 3 : Nat) : Int)).toList ++ (u64Bytes w).toList) (i64Bytes d ++ (lnk nx ++ lnk (some (kh, ah)))) .Heap
     have sK2 := fun kh ah pre k r raddr x0 x1 acc cf callers bb ub c out kz az => rcClone_summary o prog gp fp vp nK nodeFs 24 32 48 bK pK kh ah 1
       ((u64Bytes (2 : Nat)).toList ++ (i64Bytes 0 ++ (i64Bytes v ++ (lnk (some (kc, ac)) ++ lnk none)))) pre k r raddr x0 x1 acc cf callers bb ub c out kz az .Stack [] []
     obtain ⟨hv0, hv1⟩ := hv

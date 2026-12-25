@@ -1,8 +1,8 @@
 import Problems.SV0001.Problem
 import Problems.SV0001.rust.Impl
 import VGRustAdapterEntry.OwnedUse
-import MiniRustLean.Library.BundlesBox
-import MiniRustLean.Library.RcWeakCounts
+import MiniRustLean.Library.Bundles.Box
+import MiniRustLean.Library.Rc.WeakCounts
 import MiniRustLean.Proof.BoxPayload
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.EntryCall
@@ -12,8 +12,7 @@ import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Proof.BoxSide
 
-/-! SV-0001's `Impl.Correct` for `rust/rotate_left.rs` (plan A8, a test of the proof tools, as
-`vg-tests/CL0159/Proof.lean`, which says how to check it): `Node::rotate_left` relinks two nodes of a
+/-! SV-0001's `Impl.Correct` for `rust/rotate_left.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `Node::rotate_left` relinks two nodes of a
 tree of boxes. `rotate_summary` says which bytes it writes; the entry half places two trees with the
 adapter's owned layouts and reads the rotated one back. -/
 
@@ -502,7 +501,7 @@ theorem celled_at {kind : AllocationKind} {f : Nat → PV} {ρ : Ty} {r' : RepV}
     (hj : es[j]? = some (.obj (ownedArg v (Pl.celled kind τ p f) h cell bytes obs Final))) :
     ∃ (a : Int) (bs : Bytes) (ids : List Nat),
       ((sliceImage es).args (cellPtrs n₀ addrs))[argIdx es j]? = some ((f (specN es j)).toValue (cellPtrs n₀ addrs) [] []) ∧
-      (cellPtrs n₀ addrs).getD (specN es j) default = ⟨a, some (⟨n₀ + specN es j⟩, ())⟩ ∧ 0 < a ∧ a % al = 0 ∧ a + τ.sizeN < 18446744073709551616 ∧
+      (cellPtrs n₀ addrs).getD (specN es j) default = ⟨a, some (⟨n₀ + specN es j⟩, ())⟩ ∧ 0 < a ∧ a % al = 0 ∧ a + τ.sizeN < U64_MOD ∧
       A[n₀ + specN es j]? = some ⟨bs.toArray, a, al, kind, true, ()⟩ ∧ r A ids bs ∧ InR ids (n₀ + specN es j + 1) p.size := by
   obtain ⟨S, W, hN, hH⟩ := sliceImage_argN es j _ hj (cellPtrs n₀ addrs)
   obtain ⟨h1, h2⟩ := celled_holds (ss₀ := specSS es 0) (N := specN es j) (kind := kind) (τ := τ) (p := p) (f := f) hH
@@ -579,7 +578,7 @@ theorem rotate_entry {vx vz : Int} {a b c : Option Tree} {bx bz : Int8} (hx : Fi
       [⟨(ptrBytes pre.length ao).toArray, x1, 8, .Stack, true, ()⟩, ⟨(ptrBytes kz az).toArray, x2, 8, .Stack, true, ()⟩] := by
     have e1 : tyB.encode (P := BasicProvenance) (.Ptr ⟨⟨ao, some (⟨pre.length⟩, ())⟩, none⟩) = .ok (ptrBytes pre.length ao) := by
       have h1 : (0 : Int) ≤ ao := by omega
-      have h2 : ao < 18446744073709551616 := by omega
+      have h2 : ao < U64_MOD := by omega
       simp [Ty.encode, encodePtr, PtrType.as_wide_pair, PtrType.meta_kind, LayoutStrategy.meta_kind, encode_ptr_bytes h1 h2]
     simp only [argLocals, encBytes, e1, k2]; rfl
   rw [hm]

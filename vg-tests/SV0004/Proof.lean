@@ -2,17 +2,17 @@ import Problems.SV0004.Problem
 import Problems.SV0004.rust.Impl
 import MiniRustLean.Frontend.Elab
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.BundlesRc
-import MiniRustLean.Library.BundlesRcDrop
-import MiniRustLean.Library.BundlesRcWeak
-import MiniRustLean.Library.DropRc
+import MiniRustLean.Library.Bundles.Rc
+import MiniRustLean.Library.Bundles.RcDrop
+import MiniRustLean.Library.Bundles.RcWeak
+import MiniRustLean.Library.Rc.Drop
 import MiniRustLean.Proof.EntryCall
 import VGRustAdapterEntry.RcCursor
 import SV0004.Empty
 import SV0004.Head4
 import SV0004.Mid13
 
-/-! SV-0004's `Impl.Correct` for `rust/insert_before.rs` (plan A8, a test of the proof tools, as `vg-tests/CL0159/Proof.lean`, where the statement is explained): a value is inserted before the cursor of a doubly linked list of `Rc<RefCell<Node>>` with `Weak` back links.
+/-! SV-0004's `Impl.Correct` for `rust/insert_before.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): a value is inserted before the cursor of a doubly linked list of `Rc<RefCell<Node>>` with `Weak` back links.
 
 * The bytes of a node and what the drops of its links do; the library's functions that `insert_before` calls (`Lib`).
 * `ins_empty`, `ins_head`, `ins_mid`: `insert_before` on an empty list, before the first node and in the middle, for any program and caller: what
@@ -37,7 +37,7 @@ set_option maxRecDepth 100000
 structure Env (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : Ins.Names) : Prop where
   lib : ∃ nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT, Lib prog fp ns nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT ∧
-    ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < 18446744073709551616
+    ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < U64_MOD
   glue : RcGlue o prog gp fp vp links 48 ns.ptr_drop_in_place_26 ns.ptr_drop_in_place ns.ptr_drop_in_place_18
   body : Ins.Body prog ns
   ptrs : Ins.Ptrs fp ns
@@ -63,7 +63,7 @@ theorem nodesAt_one {nds : List (Nat × Int)} {p : Nat} : nodesAt nds [p] = nds[
 leaves holds the list with `v` before position `p`, the cursor at `v`. `hA`: the nodes have different addresses. -/
 theorem insert_list {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer BasicProvenance)}
     {fp : Map FnName (ThinPointer BasicProvenance)} {vp : Map VTableName (ThinPointer BasicProvenance)} {ns : Ins.Names}
-    (E : Env o prog gp fp vp ns) {A : List Allocation} {nds : List (Nat × Int)} {xs : List Int} {p kx kl : Nat} {ax al v : Int} (hv : -9223372036854775808 ≤ v ∧ v < 9223372036854775808)
+    (E : Env o prog gp fp vp ns) {A : List Allocation} {nds : List (Nat × Int)} {xs : List Int} {p kx kl : Nat} {ax al v : Int} (hv : I64_MIN ≤ v ∧ v < TWO_POW_63)
     (hD : Dll A nds xs (held nds p)) (hp : if xs = [] then p = 0 else p < xs.length)
     (hX : A[kx]? = some (cursor kl al nds[p]? ax)) (bx : LocalAddr ax 8 16) (hL : A[kl]? = some (list nds.head? nds.getLast? al)) (bL : LocalAddr al 8 16) (hxl : kx ≠ kl)
     (hA : ∀ n ∈ nds, ∀ m ∈ nds, n.2 = m.2 → n.1 = m.1) :
@@ -327,7 +327,7 @@ theorem total {prog : MiniRust.Program} {fe : MiniRust.Function} (hF : EntryFact
 /-! ## The arguments' cells -/
 
 theorem encode_ref {m : Mutability} {pt : PointeeInfo} {n : Nat} {al : Align} (hlay : pt.layout = .Sized n al) {k : Nat} {a : Int} (h0 : 0 ≤ a)
-    (h1 : a < 18446744073709551616) :
+    (h1 : a < U64_MOD) :
     (Ty.Ptr (.Ref m pt)).encode (P := BasicProvenance) (.Ptr ⟨⟨a, some (⟨k⟩, ())⟩, none⟩) = .ok (ptrBytes k a) := by
   have e : (PtrType.Ref m pt).meta_kind = .None := by obtain ⟨_, _, _, _, _⟩ := pt; cases hlay; rfl
   simp [Ty.encode, encodePtr, PtrType.as_wide_pair, e, encode_ptr_bytes h0 h1]
@@ -518,7 +518,7 @@ theorem insert_entry {prog : MiniRust.Program} {ns : Ins.Names}
     simp only [PV.toValue, thinAt_zero, cellPtrs_getD pre.length addrs 0 _ (List.getElem?_eq_getElem h0l), Value.Ptr.injEq, Pointer.mk.injEq, ThinPointer.mk.injEq] at this
     rw [List.getElem?_eq_getElem h0l, this.1.1]
   rw [hargs]
-  have hx' : -9223372036854775808 ≤ x ∧ x < 9223372036854775808 := by
+  have hx' : I64_MIN ≤ x ∧ x < TWO_POW_63 := by
     have := hx; simp only [IntTy.Fits, IntTy.range] at this; omega
   obtain ⟨post, s, w, nx, pv, ⟨hpl, hrun⟩, hfin⟩ := insert_list E hx' hD hp hX bx hL bL hxl hdis
   have c1 : cellSize MiniRust.unit_type = 0 := rfl

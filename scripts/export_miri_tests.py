@@ -39,26 +39,17 @@ Usage:
 
 from __future__ import annotations
 
-import argparse
-import json
-import os
 import re
 import shlex
-import shutil
-import subprocess
 import sys
-import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exportlib as xl  # noqa: E402
-from exportlib import mr  # noqa: E402
 
+REPO = xl.REPO
 UPSTREAM = REPO / "tests" / "miri" / "upstream"
-OUT = REPO / "tests" / "miri"
-BUILD = REPO / "build"
 TARGET_TRIPLE = "x86_64-unknown-linux-gnu"
 HOST_TRIPLE = TARGET_TRIPLE
 BITWIDTH = "64"
@@ -66,7 +57,6 @@ SUITES = ["pass", "fail", "panic"]
 DEP_SUITES = ["pass-dep", "fail-dep"]
 BASE_FLAGS = ["--edition=2021", "--crate-type=bin"]
 
-HEADER = re.compile(r"^//@\s*(?:\[(?P<rev>[^\]]+)\])?\s*(?P<key>[\w-]+)\s*(?::\s*(?P<val>.*))?$")
 # Directives that only concern Miri's stderr matching or annotations: no effect here.
 IGNORED_KEYS = {"normalize-stderr-test", "normalize-stdout-test", "error-in-other-file",
                 "require-annotations-for-level", "check-pass", "run-rustfix", "stderr-per-bitwidth"}
@@ -108,11 +98,8 @@ ADDRESS_DEPENDENT = {
 
 def parse_directives(src: Path) -> Directives:
     d = Directives()
-    for line in src.read_text(errors="replace").splitlines():
-        m = HEADER.match(line.strip())
-        if not m:
-            continue
-        key, rev, val = m["key"], m["rev"], (m["val"] or "").split(" #")[0].strip()
+    for rev, key, val, line in xl.directives(src):
+        val = val.split(" #")[0].strip()
         if key == "revisions":
             d.revisions += val.split()
         elif key == "compile-flags":
@@ -122,7 +109,7 @@ def parse_directives(src: Path) -> Directives:
         elif key == "rustc-env":
             d.env.setdefault(rev, []).append(val)
         elif key not in IGNORED_KEYS:
-            d.unknown.append(line.strip())
+            d.unknown.append(line)
     return d
 
 
@@ -241,48 +228,24 @@ def collect(filter_: str | None) -> list[dict]:
 
 
 def export_one(c: dict, minimize: Path, env: dict[str, str], timeout: float,
-               memory_gib: float) -> dict:
+               memory_gib: float, out: Path) -> dict:
     if c.get("skipped"):
         c["translation"] = "skipped"
         c["json"] = None
         return c
-    tmp = BUILD / "minimize-out" / "miri" / c["id"]
+    tmp = xl.BUILD / "minimize-out" / "miri" / c["id"]
     tmp.mkdir(parents=True, exist_ok=True)
-    cenv = dict(env)
-    for kv in c.get("rustc_env", []):
-        k, _, v = kv.partition("=")
-        cenv[k] = v
     cmd = [str(minimize), "--minimize-dump=json", *BASE_FLAGS, "--out-dir", str(tmp),
            *c["rustc_flags"], str(REPO / c["source"])]
-    return xl.translate(c, cmd, UPSTREAM, cenv, OUT / "json" / (c["id"] + ".json"), OUT,
-                        timeout, memory_gib)
-
-
-def compare(e: dict) -> str | None:
-    """Why minirun differs from the suite's expectation (outcome and stdout), or None."""
-    ref, exp = e.get("reference"), e["expected"]
-    if ref is None:
-        return "not translated"
-    if any(a.get("outcome") == exp.get("outcome") and a.get("stdout") == exp["stdout"]
-           for a in e.get("reference_alternatives", [])):
-        return None  # another of minirun's runs gives the expected result
-    problems = []
-    if ref.get("outcome") != exp.get("outcome"):
-        problems.append(f"outcome {ref.get('outcome')} != expected {exp.get('outcome')}")
-    if ref.get("stdout") != exp["stdout"]:
-        problems.append("stdout differs")
-    return "; ".join(problems) or None
+    return xl.translate(c, cmd, UPSTREAM, xl.with_rustc_env(env, c), out / "json" / (c["id"] + ".json"),
+                        out, timeout, memory_gib)
 
 
 def mismatch_class(e: dict) -> str:
     """Why `minirun` and Miri may legitimately differ on this test (tests/miri/README.md)."""
     ref, exp = e["reference"], e["expected"]
-    if ref.get("outcome") == "minirun_crash":
-        if "not implemented" in ref.get("message", ""):
-            return "minirun crash: libspecr `predict` not implemented (int-to-pointer cast)"
-        return f"minirun crash: {ref.get('message', '')[:80]}"
-    if ref.get("outcome") == "ill_formed":
-        return "minimize bug: program not well-formed"
+    if why := xl.tool_mismatch(ref):
+        return why
     parts = Path(e["id"]).parts
     if (any(d in parts for d in ALIASING_DIRS)
             or ALIASING_MSG.search(exp.get("miri_message", "") + exp.get("stderr", ""))):
@@ -295,93 +258,27 @@ def mismatch_class(e: dict) -> str:
     return "MiniRust semantics differ from Miri"
 
 
-def write_manifest(entries: list[dict], args, reference_jobs: int) -> None:
-    rev = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True)
-    pins = tomllib.loads((REPO / "PINS.toml").read_text())
-    manifest = {
-        "corpus": "miri",
-        "generated_at": mr.now(),
-        "reference_generated_at": mr.now(),
-        "reference_jobs": reference_jobs,
-        "repo_commit": rev.stdout.strip() or None,
-        "minirust_commit": pins["minirust"]["commit"],
-        "minimize_patches": mr.minimize_patches(),
-        "rust_toolchain": mr.toolchain(),
+SUITE = xl.Suite(
+    name="miri", tag="miri", oracle="Miri",
+    resume_keys=("source", "revision", "rustc_flags", "rustc_env", "skipped"),
+    compare=xl.compare, mismatch_class=mismatch_class,
+    manifest={
         "base_rustc_flags": BASE_FLAGS,
         "target": TARGET_TRIPLE,
         "notes": ("Expected results are Miri's (.stdout/.stderr): compared on outcome and stdout "
                   "only (Miri words UB differently). fail/ tests check Stacked Borrows; minirun "
                   "uses the basic model or Tree Borrows: a mismatch there is a model difference."),
-        "filter": args.filter,
-        "tests": entries,
-    }
-    name = "manifest.json" if not args.filter else "manifest.filtered.json"
-    (OUT / name).write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"wrote {OUT / name}", file=sys.stderr)
+    })
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--filter", help="only tests whose id contains this substring")
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
-    ap.add_argument("--minimize-timeout", type=float, default=120)
-    ap.add_argument("--minimize-memory", type=float, default=8,
-                    help="address-space limit of one minimize process, GiB")
-    ap.add_argument("--timeout", type=float, default=300, help="seconds per minirun run")
-    ap.add_argument("--reference-runs", type=int, default=10,
-                    help="minirun runs per test, to find tests whose result is random")
-    ap.add_argument("--build", action="store_true",
-                    help="(re)build minimize and minirun first (export_minirust_tests.py's build)")
-    ap.add_argument("--resume", action="store_true",
-                    help="reuse the translations checkpointed by an interrupted export")
-    ap.add_argument("--retry-timeouts", type=float, metavar="SECONDS",
-                    help="with --reference-only: re-run only minirun's timeouts, with this limit")
-    ap.add_argument("--reference-only", action="store_true",
-                    help="only re-run minirun on the JSON in the manifest")
-    args = ap.parse_args()
-    env = mr.env_base()
-    minimize = mr.TARGET / "release" / "minimize"
-    minirun = mr.TARGET / "release" / "minirun"
-    if args.build:
-        minimize, minirun, _ = mr.build()
-    if not minimize.exists() or not minirun.exists():
-        sys.exit("minimize/minirun not built: run with --build (or scripts/export_minirust_tests.py)")
-
+    args = xl.suite_parser(__doc__, SUITE).parse_args()
+    minimize, minirun = xl.built_tools(args.build)
+    env = xl.env_base()
     if args.reference_only:
-        path = OUT / "manifest.json"
-        manifest = json.loads(path.read_text())
-        entries = [e for e in manifest["tests"] if not args.filter or args.filter in e["id"]]
-        timeout = args.timeout
-        if args.retry_timeouts:
-            # Only the tests whose minirun run timed out, with a longer limit.
-            entries = [e for e in entries if (e.get("reference") or {}).get("outcome") == "timeout"]
-            timeout = args.retry_timeouts
-        xl.add_references(entries, OUT, minirun, env, args.jobs, timeout,
-                          args.reference_runs, compare, mismatch_class)
-        manifest["reference_generated_at"] = mr.now()
-        manifest["reference_jobs"] = args.jobs
-        path.write_text(json.dumps(manifest, indent=2) + "\n")
-        xl.summary(manifest["tests"], "Miri")
-        return
-
-    xl.check_memory(args.jobs, args.minimize_memory)
-    # Translation results are checkpointed one line per case (the full export takes about an
-    # hour); `--resume` reuses them for cases whose inputs (source, flags) are unchanged.
-    if not args.resume and not args.filter and (OUT / "json").exists():
-        shutil.rmtree(OUT / "json")
-    ckpt = xl.Checkpoint(BUILD / "miri-export-checkpoint.jsonl", OUT, args.resume,
-                         ("source", "revision", "rustc_flags", "rustc_env", "skipped"),
-                         keep=bool(args.filter) and not args.resume)
-    cases = collect(args.filter)
-    print(f"exporting {len(cases)} cases ({sum(1 for c in cases if c.get('skipped'))} skipped)",
-          file=sys.stderr)
-    entries = xl.run_parallel(cases, args.jobs, lambda c: export_one(
-        c, minimize, env, args.minimize_timeout, args.minimize_memory), ckpt)
-    xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout, args.reference_runs,
-                      compare, mismatch_class)
-    write_manifest(entries, args, args.jobs)
-    xl.summary(entries, "Miri")
+        return xl.rerun_references(SUITE, args, minirun, env)
+    xl.export(SUITE, args, lambda: collect(args.filter), lambda c: export_one(
+        c, minimize, env, args.minimize_timeout, args.minimize_memory, args.out.resolve()), minirun, env)
 
 
 if __name__ == "__main__":

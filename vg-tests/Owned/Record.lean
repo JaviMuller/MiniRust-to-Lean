@@ -3,7 +3,7 @@ import Problems.AV0067.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the owned layouts (plan C6): AV-0067, `delete(t: Option<Box<Node>>, key: &[i64]) -> Option<Box<Node>>`, the
+/-! Test of the owned layouts: AV-0067, `delete(t: Option<Box<Node>>, key: &[i64]) -> Option<Box<Node>>`, the
 class of the recursive structs with `Option<Box<Self>>` fields, as a by-value argument and as a result, and a slice.
 `total` is the problem's `Impl.Total` from a summary of `delete` about the trees only, `entry` what the summary gets. -/
 
@@ -157,7 +157,7 @@ theorem encs_key {key : List Int} (hk : ∀ i ∈ key, IntTy.i64.Fits i) :
   fun i hi => (encs_int (hk i hi)).mono (by decide)
 
 /-- The arguments: the tree by value, the key as a slice. -/
-def args (x : Option Node) (hx : OptFits x) (key : List Int) (hk : ∀ i ∈ key, IntTy.i64.Fits i) (hs : 8 * key.length ≤ 9223372036854775807)
+def args (x : Option Node) (hx : OptFits x) (key : List Int) (hk : ∀ i ∈ key, IntTy.i64.Fits i) (hs : 8 * key.length ≤ I64_MAX)
     {mu : MiniRust.Mutability} {pt : MiniRust.PointeeInfo} (hl : pt.layout = .Slice 8 8) (hinh : pt.inhabited = true) : List SliceSpec :=
   [.obj (valueArg (Node.optToV x) (optPl x) (encs x hx).good),
    .obj (seqArg tt 1 (.int .i64) "i64" i64 false .int (Rep.int ⟨.Signed, 8⟩) (fun i => Pl.leaf (.int i)) key
@@ -176,7 +176,7 @@ cells or allocations the call made, every other allocation the call made is dead
 theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {lx lk : MiniRust.LocalName} {m : MiniRust.Mutability}
     {pt : MiniRust.PointeeInfo} (hlay : pt.layout = .Slice 8 8) (hinh : pt.inhabited = true)
     (hF : EntryFacts prog tt.entry fe optTy [(lx, optTy), (lk, .Ptr (.Ref m pt))])
-    (x : Option Node) (hx : OptFits x) (key : List Int) (hk : ∀ i ∈ key, IntTy.i64.Fits i) (hs : 8 * key.length ≤ 9223372036854775807)
+    (x : Option Node) (hx : OptFits x) (key : List Int) (hk : ∀ i ∈ key, IntTy.i64.Fits i) (hs : 8 * key.length ≤ I64_MAX)
     (ok : VG.Val → List VG.Val → Prop)
     (hsum : EntrySummaryH prog fe optTy [(lx, optTy), (lk, .Ptr (.Ref m pt))] (sliceImage (args x hx key hk hs (mu := m) hlay hinh))
       fun ps v cells n junk => ∃ (x' : Option Node) (A : List MiniRust.Allocation) (bs : MiniRust.Bytes) (ids : List Nat),

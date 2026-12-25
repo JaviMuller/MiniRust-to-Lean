@@ -6,7 +6,7 @@ import Problems.LS0026.rust.Impl
 import VGRustAdapterEntry.RcTreeUse
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on every layout over a tree of shared nodes (LS-0009 is in `Tree.lean`): `encs`, the
+/-! Test of the entry lemma on every layout over a tree of shared nodes (LS-0009 is in `Tree.lean`): `encs`, the
 parameter placed, and `decs`, the result (or the parameter's final value) decoded, in `Rep.rcTree`, the types from the problem's
 `types.json`. -/
 

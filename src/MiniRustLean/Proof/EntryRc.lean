@@ -25,7 +25,7 @@ def Target (M : Machine BasicMemory) (sz al k : Nat) (a : Int) : Prop :=
   ∃ alloc, M.mem.memory.allocations.arr[k]? = some alloc ∧ alloc.live = true ∧ alloc.addr = a ∧ sz ≤ alloc.size
 
 /-- An address for a target of `sz` bytes aligned to `al`. -/
-def AddrAt (sz al : Nat) (a : Int) : Prop := 0 < a ∧ a % al = 0 ∧ a + sz < 18446744073709551616
+def AddrAt (sz al : Nat) (a : Int) : Prop := 0 < a ∧ a % al = 0 ∧ a + sz < U64_MOD
 
 /-- **A type whose values are pointers** to a target of `sz` bytes aligned to `al`, written as the pointer's bytes. -/
 structure PtrTy (sz al : Nat) (τ : Ty) (mk : TP → Val BasicMemory) : Prop where
@@ -46,7 +46,7 @@ structure OptTy (sz al : Nat) (τ : Ty) (mk : Option TP → Val BasicMemory) : P
 /-- `*const T`. -/
 abbrev rawTy : Ty := .Ptr (.Raw .None)
 
-theorem AddrAt.lt {sz al : Nat} {a : Int} (h : AddrAt sz al a) : a < 18446744073709551616 :=
+theorem AddrAt.lt {sz al : Nat} {a : Int} (h : AddrAt sz al a) : a < U64_MOD :=
   Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) h.2.2
 
 theorem ptrTy_raw {sz al : Nat} : PtrTy sz al rawTy fun p => .Ptr ⟨p, none⟩ where
@@ -153,7 +153,7 @@ theorem optTy_rc {sz al : Nat} : OptTy sz al (optOf rcTy) (optOfV rcVal) := ptrT
 theorem optTy_weak {sz al : Nat} : OptTy sz al (optOf weakTy) (optOfV weakVal) := ptrTy_weak.opt
 
 /-- A `Box` (or a reference). -/
-theorem ptrTy_safe {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) (hsz : sz < 9223372036854775808) :
+theorem ptrTy_safe {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) (hsz : sz < TWO_POW_63) :
     PtrTy sz al (.Ptr p) fun p => .Ptr ⟨p, none⟩ where
   szd := by simp [Szd, Ty.sizeN, Ty.layout, hp.meta_kind, LayoutStrategy.size?]
   size := by simp [Ty.sizeN, Ty.layout, hp.meta_kind, LayoutStrategy.size?]; rfl
@@ -165,8 +165,8 @@ theorem ptrTy_safe {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) (hsz : sz 
 
 /-- A `u64` (`usize`) encodes only in range. -/
 theorem encodeInt_u64_inv {x : Int} {bs : Bytes} (h : encodeInt (P := BasicProvenance) ⟨.Unsigned, 8⟩ x = .ok bs) :
-    0 ≤ x ∧ x < 18446744073709551616 := by
-  have key : Int.inBounds x Signedness.Unsigned 8 = true → 0 ≤ x ∧ x < 18446744073709551616 := by
+    0 ≤ x ∧ x < U64_MOD := by
+  have key : Int.inBounds x Signedness.Unsigned 8 = true → 0 ≤ x ∧ x < U64_MOD := by
     rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq]
     simp only [Size.bits, Nat.reduceMul, Int.reducePow, Bool.and_eq_true]
     intro ⟨h1, h2⟩
@@ -178,7 +178,7 @@ theorem encodeInt_u64_inv {x : Int} {bs : Bytes} (h : encodeInt (P := BasicProve
 
 /-- Any count's bytes read as an integer. -/
 theorem reads_u64Bytes (M : Machine BasicMemory) (v : Nat) : ∃ x, Reads M (.Int ⟨.Unsigned, 8⟩) (u64Bytes v).toList (.Int x) := by
-  have e : u64Bytes (v : Int) = u64Bytes ((v % 18446744073709551616 : Nat) : Int) := by
+  have e : u64Bytes (v : Int) = u64Bytes ((v % U64_MOD : Nat) : Int) := by
     have hb : ∀ a b : Nat, a % 256 = b % 256 → UInt8.ofNat a = UInt8.ofNat b := fun a b h => by
       apply UInt8.toNat_inj.mp; simpa using h
     simp only [u64Bytes, Int.toNat_natCast]
@@ -189,10 +189,10 @@ theorem reads_u64Bytes (M : Machine BasicMemory) (v : Nat) : ∃ x, Reads M (.In
 
 /-- Any borrow flag's bytes read as an integer. -/
 theorem reads_i64Bytes (M : Machine BasicMemory) (v : Int) : ∃ x, Reads M (.Int ⟨.Signed, 8⟩) (i64Bytes v) (.Int x) := by
-  obtain ⟨x, h1, h2⟩ : ∃ x : Int, I64 x ∧ x % 18446744073709551616 = v % 18446744073709551616 := by
-    by_cases h : v % 18446744073709551616 < 9223372036854775808
-    · exact ⟨v % 18446744073709551616, by unfold I64; omega, by omega⟩
-    · exact ⟨v % 18446744073709551616 - 18446744073709551616, by unfold I64; omega, by omega⟩
+  obtain ⟨x, h1, h2⟩ : ∃ x : Int, I64 x ∧ x % U64_MOD = v % U64_MOD := by
+    by_cases h : v % U64_MOD < TWO_POW_63
+    · exact ⟨v % U64_MOD, by unfold I64; omega, by omega⟩
+    · exact ⟨v % U64_MOD - U64_MOD, by unfold I64; omega, by omega⟩
   have e : i64Bytes v = i64Bytes x := by simp only [i64Bytes, i64LE, h2]
   exact ⟨x, by rw [e]; exact Reads.int (by decide) (encodeInt_i64 h1)⟩
 
@@ -236,10 +236,10 @@ def cellNode (n : Nat) (addrs : List Int) (c : Nat) : Nat × Int := (n + c, addr
 def HasCell (ss : List CellSpec) (kind : AllocationKind) (ty : Ty) (c : Nat) : Prop := ∃ f, ss[c]? = some (.any kind ty f)
 
 /-- **Cells have distinct addresses, so fewer than `2^64` are placed.** -/
-theorem cells_lt {m N : Nat} (ha : AddrsOk ss addrs) (hc : ∀ i < m, ∃ s, ss[N + i]? = some s) : m < 18446744073709551616 := by
+theorem cells_lt {m N : Nat} (ha : AddrsOk ss addrs) (hc : ∀ i < m, ∃ s, ss[N + i]? = some s) : m < U64_MOD := by
   have hlt : ∀ i < m, N + i < addrs.length := fun i hi => by
     obtain ⟨s, h⟩ := hc i hi; rw [ha.len]; exact (List.getElem?_eq_some_iff.mp h).1
-  have hb : ∀ i : Fin m, 0 < addrs.getD (N + i) 0 ∧ addrs.getD (N + i) 0 < 18446744073709551616 := fun i => by
+  have hb : ∀ i : Fin m, 0 < addrs.getD (N + i) 0 ∧ addrs.getD (N + i) 0 < U64_MOD := fun i => by
     obtain ⟨s, h⟩ := hc i i.2
     have hg := List.getElem?_eq_getElem (hlt i i.2)
     have := addrFit_lt (ha.fit _ _ _ h hg)
@@ -250,7 +250,7 @@ theorem cells_lt {m N : Nat} (ha : AddrsOk ss addrs) (hc : ∀ i < m, ∃ s, ss[
     have hg := List.getElem?_eq_getElem (hlt i i.2)
     have hg' := List.getElem?_eq_getElem (hlt j j.2)
     simpa only [List.getD, hg, hg', Option.getD_some] using (ha.apart _ _ _ _ _ _ (by omega) h h' hg hg').2
-  let f : Fin m → Fin 18446744073709551615 := fun i => ⟨(addrs.getD (N + i) 0 - 1).toNat, by have := hb i; omega⟩
+  let f : Fin m → Fin U64_MAX := fun i => ⟨(addrs.getD (N + i) 0 - 1).toNat, by have := hb i; omega⟩
   have hf : Function.Injective f := fun i j h => by
     have h := congrArg Fin.val h
     simp only [f] at h
@@ -503,15 +503,15 @@ def linkQ (nx pv : Option (Nat × Int)) : Bool → Option (Nat × Int)
   | true => pv
 
 /-- The contents of a node's cell. -/
-theorem placedAt_rcInner {τ : Ty} {m : Nat} (h8 : m % 8 = 0) (hm : τ.sizeN = m) {s w : Nat} (hs : s < 18446744073709551616)
-    (hw : w < 18446744073709551616) {v : Val BasicMemory} {lo sz : Nat} {r : RepV} (h : PlacedAt ss n addrs τ v lo sz r) :
+theorem placedAt_rcInner {τ : Ty} {m : Nat} (h8 : m % 8 = 0) (hm : τ.sizeN = m) {s w : Nat} (hs : s < U64_MOD)
+    (hw : w < U64_MOD) {v : Val BasicMemory} {lo sz : Nat} {r : RepV} (h : PlacedAt ss n addrs τ v lo sz r) :
     PlacedAt ss n addrs (rcInnerTy τ m) (rcInnerVal s w 0 v) lo sz fun A ids bs =>
       bs.length = 24 + m ∧ at8 bs 0 = (u64Bytes s).toList ∧ at8 bs 8 = (u64Bytes w).toList ∧ at8 bs 16 = i64Bytes 0 ∧
         r A ids ((bs.drop 24).take m) := by
   have hi : ∀ (it : IntType) (x : Int), it.can_represent x = true → it.size = 8 → ∀ lo,
       PlacedAt ss n addrs (cellTy it) (.Tuple [.Tuple [.Int x]]) lo 0 (fun A => Rep.int it A x) := fun it x hx h8 lo =>
     placedAt_one rfl (sizeN_one rfl) (placedAt_one rfl (by rw [sizeN_int, h8]) (placedAt_int hx))
-  have hu : ∀ x : Nat, x < 18446744073709551616 → (⟨.Unsigned, 8⟩ : IntType).can_represent x = true := fun x hx => by
+  have hu : ∀ x : Nat, x < U64_MOD → (⟨.Unsigned, 8⟩ : IntType).can_represent x = true := fun x hx => by
     simp [IntType.can_represent, Int.inBounds_eq_fast, Int.inBoundsFast, Size.pow2Bits_eq, Size.bits]; omega
   have hv := placedAt_one h8 hm h
   have hr := placedAt_tuple (fs := [(0, ⟨_, _, 0, _⟩), (8, ⟨_, _, sz, _⟩)]) (head := headL (8 + m) 8)
@@ -587,8 +587,8 @@ theorem rcNode_iff {α : Type} {rep : Rep α} {K : NodeCfg} (hK : K.Ok) {no : Na
 
 /-- **A shared node's cell**, filled: an `RcNode`, its payload in the cells from `lo` on. -/
 theorem rcNode_placed {α : Type} {rep : Rep α} {K : NodeCfg} (hK : K.Ok) {no : Nat} {po : Option Nat} (hl : K.Links no po) (ha : AddrsOk ss addrs) {c : Nat}
-    {f : List TP → Val BasicMemory} (hc : ss[c]? = some (.any .Heap (rcInnerTy K.ty K.nsz) f)) {s w : Nat} (hs : s < 18446744073709551616)
-    (hw : w < 18446744073709551616) {x : α} {nx pv : Option (Nat × Int)} {v : Val BasicMemory} {lo sz : Nat}
+    {f : List TP → Val BasicMemory} (hc : ss[c]? = some (.any .Heap (rcInnerTy K.ty K.nsz) f)) {s w : Nat} (hs : s < U64_MOD)
+    (hw : w < U64_MOD) {x : α} {nx pv : Option (Nat × Int)} {v : Val BasicMemory} {lo sz : Nat}
     (hf : f (cellPtrs n addrs) = rcInnerVal s w 0 v) (h : PlacedAt ss n addrs K.ty v lo sz (K.R (fun A => rep A x) (linkQ nx pv)))
     {A : List Allocation} (hA : CellsHere ss n addrs A) :
     ∃ ids, RcNode (K.rc no po) rep A (cellNode n addrs c).1 (cellNode n addrs c).2 ⟨s, w, 0⟩ x nx pv ids ∧ InR ids (n + lo) sz := by

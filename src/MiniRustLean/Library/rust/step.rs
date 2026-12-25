@@ -1,4 +1,4 @@
-//! Ranges with a step that are collected into a `Vec`, for the bundles of `src/MiniRustLean/Library/BundlesStep.lean`: `(a..b).step_by(k).collect()` and
+//! Ranges with a step that are collected into a `Vec`, for the bundles of `src/MiniRustLean/Library/Bundles/Step.lean`: `(a..b).step_by(k).collect()` and
 //! `(a..=b).rev().step_by(k).collect()` over `i64`. `main` only has to reach every function; what it computes does not matter.
 extern crate intrinsics;
 use intrinsics::*;

@@ -83,7 +83,7 @@ theorem TypedAt.int (pre : List Allocation) {it : IntType} {x : Int}
 
 open Entry in
 /-- An `Option<Box<T>>`. -/
-theorem TypedAt.optBox {pre : List Allocation} {sz : Nat} (hsz : sz < 9223372036854775808)
+theorem TypedAt.optBox {pre : List Allocation} {sz : Nat} (hsz : sz < TWO_POW_63)
     {c : Option (Nat × Int)} (h : BoxTarget sz pre c) :
     TypedAt pre (optBoxTy sz 8) (optBoxVal (childPtr c)) (optPtrBytes c) where
   decode := by
@@ -274,7 +274,7 @@ theorem TypedAt.tuple {pre : List Allocation} {fs : List (Offset × Ty)} {vs : L
 
 open Entry in
 /-- The fields of a node of integers and children (`NodeSpec`, `Proof/EntryBox.lean`). -/
-theorem fieldsAt_node {pre : List Allocation} {sz : Nat} (hsz : sz < 9223372036854775808)
+theorem fieldsAt_node {pre : List Allocation} {sz : Nat} (hsz : sz < TWO_POW_63)
     {d : List (AbstractByte BasicProvenance)} :
     ∀ {spec : NodeSpec} {xs : List Int} {cs : List (Option (Nat × Int))}, NodeBytes d spec xs cs →
       (∀ c ∈ cs, BoxTarget sz pre c) →
@@ -291,7 +291,7 @@ theorem fieldsAt_node {pre : List Allocation} {sz : Nat} (hsz : sz < 92233720368
 open Entry in
 /-- **A node of integers and children** (`nodeTy`, `nodeVals`: the node as the entry lemma describes it),
 its padding uninitialised. -/
-theorem typedAt_node {pre : List Allocation} {sz : Nat} (hsz : sz < 9223372036854775808) (h8 : sz % 8 = 0)
+theorem typedAt_node {pre : List Allocation} {sz : Nat} (hsz : sz < TWO_POW_63) (h8 : sz % 8 = 0)
     {d : List (AbstractByte BasicProvenance)} {spec : NodeSpec} {xs : List Int}
     {cs : List (Option (Nat × Int))} (hl : d.length = sz) (hb : NodeBytes d spec xs cs)
     (hc : ∀ c ∈ cs, BoxTarget sz pre c)

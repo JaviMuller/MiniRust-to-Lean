@@ -1,6 +1,6 @@
 //! `s.iter().fold(Vec::new(), f)`: folds of a slice whose accumulator owns memory, for closures that capture nothing, one
 //! reference and three, and elements and accumulators of different kinds; for the bundles of
-//! `src/MiniRustLean/Library/BundlesFoldVec.lean`. `main` only has to reach every function; what it computes does not matter.
+//! `src/MiniRustLean/Library/Bundles/FoldVec.lean`. `main` only has to reach every function; what it computes does not matter.
 extern crate intrinsics;
 use intrinsics::*;
 

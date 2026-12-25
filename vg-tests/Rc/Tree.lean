@@ -3,7 +3,7 @@ import Problems.LS0009.rust.Impl
 import VGRustAdapterEntry.RcTreeUse
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on trees of shared nodes, LS-0009 (`avl_insert(x: Option<Rc<RefCell<AVLNode>>>, k) ->
+/-! Test of the entry lemma on trees of shared nodes, LS-0009 (`avl_insert(x: Option<Rc<RefCell<AVLNode>>>, k) ->
 Rc<RefCell<AVLNode>>`, with strong parent links). `total` is the problem's `Impl.Total` from a summary of `avl_insert`, stated with
 `Rep.rcTree` (`Proof/LayoutRcTree.lean`). -/
 

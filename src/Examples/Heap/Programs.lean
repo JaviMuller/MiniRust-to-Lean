@@ -1,7 +1,7 @@
 import MiniRustLean.Frontend.Elab
 
 /-!
-# Example programs over heap structures (plan part C3)
+# Example programs over heap structures
 
 As `Examples.Programs` (each a Rust file in `../rust/`, translated by
 `scripts/minimize.sh --minimize-dump=json`), kept apart because these programs are large (`Box`,

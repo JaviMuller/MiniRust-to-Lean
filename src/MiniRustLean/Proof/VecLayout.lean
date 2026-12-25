@@ -51,7 +51,7 @@ end Simps.VecLayout
 `p`, in the allocations `A`. -/
 def VecBuf (sz al : Nat) (A : List Allocation) (cap : Nat) : Option (Nat × Int) → Bytes → Prop
   | none, d => cap = 0 ∧ d = []
-  | some (k, a), d => 0 < cap ∧ sz * cap ≤ 9223372036854775807 ∧ A[k]? = some ⟨d.toArray, a, al, .Heap, true, ()⟩ ∧
+  | some (k, a), d => 0 < cap ∧ sz * cap ≤ I64_MAX ∧ A[k]? = some ⟨d.toArray, a, al, .Heap, true, ()⟩ ∧
       LocalAddr a al d.length ∧ d.length = sz * cap
 
 theorem VecBuf.length {sz al : Nat} {A : List Allocation} {cap : Nat} :
@@ -60,7 +60,7 @@ theorem VecBuf.length {sz al : Nat} {A : List Allocation} {cap : Nat} :
   | some _, _, h => h.2.2.2.2
 
 theorem VecBuf.le {sz al : Nat} {A : List Allocation} {cap : Nat} :
-    ∀ {p : Option (Nat × Int)} {d : Bytes}, VecBuf sz al A cap p d → sz * cap ≤ 9223372036854775807
+    ∀ {p : Option (Nat × Int)} {d : Bytes}, VecBuf sz al A cap p d → sz * cap ≤ I64_MAX
   | none, _, h => by simp [h.1]
   | some _, _, h => h.2.1
 

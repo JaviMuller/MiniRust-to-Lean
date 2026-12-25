@@ -204,10 +204,10 @@ theorem search_summary (o : Oracle) (gp : Map GlobalName (ThinPointer BasicProve
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
       pre.length = k → RetSlot pre r raddr 1 1 →
-      0 < raddr → raddr + 1 < 18446744073709551616 →
-      0 < x0 → x0 + 1 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
-      x2 % 8 = 0 → 0 < x2 → x2 + 8 < 18446744073709551616 →
+      0 < raddr → raddr + 1 < U64_MOD →
+      0 < x0 → x0 + 1 < U64_MOD →
+      x1 % 8 = 0 → 0 < x1 → x1 + 8 < U64_MOD →
+      x2 % 8 = 0 → 0 < x2 → x2 + 8 < U64_MOD →
       Reaches o (CallExit bstSearch0 gp fp vp pre r raddr 1 #[boolByte (bstSearch t x)] cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine bstSearch0 gp fp vp
@@ -345,10 +345,10 @@ theorem search_spec (o : Oracle) (gp : Map GlobalName (ThinPointer BasicProvenan
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
     (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
     (hslot : RetSlot pre r raddr 1 1)
-    (hr' : 0 < raddr) (hr'' : raddr + 1 < 18446744073709551616)
-    (h0' : 0 < x0) (h0'' : x0 + 1 < 18446744073709551616)
-    (h1 : x1 % 8 = 0) (h1' : 0 < x1) (h1'' : x1 + 8 < 18446744073709551616)
-    (h2 : x2 % 8 = 0) (h2' : 0 < x2) (h2'' : x2 + 8 < 18446744073709551616) :
+    (hr' : 0 < raddr) (hr'' : raddr + 1 < U64_MOD)
+    (h0' : 0 < x0) (h0'' : x0 + 1 < U64_MOD)
+    (h1 : x1 % 8 = 0) (h1' : 0 < x1) (h1'' : x1 + 8 < U64_MOD)
+    (h2 : x2 % 8 = 0) (h2' : 0 < x2) (h2'' : x2 + 8 < U64_MOD) :
     Reaches o
       (fun m => ∃ (allocs : List Allocation) (acc' : List Access) (c' : Nat) (result : Bool),
         m = soloMachine bstSearch0 gp fp vp allocs acc'

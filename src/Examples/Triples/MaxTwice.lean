@@ -47,10 +47,10 @@ theorem max_summary (o : Oracle) (A B C a_0 a_1 a_2 : Int) (x y : Int)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
       pre.length = k → RetSlot pre r raddr 4 4 →
-      raddr % 4 = 0 → 0 < raddr → raddr + 4 < 18446744073709551616 →
-      x0 % 4 = 0 → 0 < x0 → x0 + 4 < 18446744073709551616 →
-      x1 % 4 = 0 → 0 < x1 → x1 + 4 < 18446744073709551616 →
-      x2 % 4 = 0 → 0 < x2 → x2 + 4 < 18446744073709551616 →
+      raddr % 4 = 0 → 0 < raddr → raddr + 4 < U64_MOD →
+      x0 % 4 = 0 → 0 < x0 → x0 + 4 < U64_MOD →
+      x1 % 4 = 0 → 0 < x1 → x1 + 4 < U64_MOD →
+      x2 % 4 = 0 → 0 < x2 → x2 + 4 < U64_MOD →
       Leads o (CallExit (maxTwiceProg A B C) [] (maxFnPtrs a_0 a_1 a_2) [] pre r raddr 4 (i32Bytes (max x y))
           cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)

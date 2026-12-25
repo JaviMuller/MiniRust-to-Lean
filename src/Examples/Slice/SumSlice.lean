@@ -40,16 +40,16 @@ def sumSliceProg (xs : List Int) : Program := { sumSlice0 with globals := sliceG
 /-- The wrapping sum of `xs`, as `sum` computes it. -/
 def wsum (l : List Int) : Int := l.foldl (fun s x => toI64 (s + x)) 0
 
-theorem foldl_toI64_bounds (l : List Int) : ∀ s0, -9223372036854775808 ≤ s0 → s0 < 9223372036854775808 →
-    -9223372036854775808 ≤ l.foldl (fun s x => toI64 (s + x)) s0 ∧
-      l.foldl (fun s x => toI64 (s + x)) s0 < 9223372036854775808 := by
+theorem foldl_toI64_bounds (l : List Int) : ∀ s0, I64_MIN ≤ s0 → s0 < TWO_POW_63 →
+    I64_MIN ≤ l.foldl (fun s x => toI64 (s + x)) s0 ∧
+      l.foldl (fun s x => toI64 (s + x)) s0 < TWO_POW_63 := by
   induction l with
   | nil => intro s0 h0 h1; exact ⟨h0, h1⟩
   | cons x l ih =>
     intro s0 _ _
     exact ih _ (toI64_bounds _).1 (toI64_bounds _).2
 
-theorem wsum_bounds (l : List Int) : -9223372036854775808 ≤ wsum l ∧ wsum l < 9223372036854775808 :=
+theorem wsum_bounds (l : List Int) : I64_MIN ≤ wsum l ∧ wsum l < TWO_POW_63 :=
   foldl_toI64_bounds l 0 (by decide) (by decide)
 
 theorem wsum_take_succ (xs : List Int) (j : Nat) (h : j < xs.length) :
@@ -80,7 +80,7 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
                             (some { provenance := ({ id := 1 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_1.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_1.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_1.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_1.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 5 }),
@@ -92,7 +92,7 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -132,7 +132,7 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
                             (some { provenance := ({ id := 1 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_1.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_1.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_1.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_1.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 5 }),
@@ -144,7 +144,7 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -173,7 +173,7 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
                             (some { provenance := ({ id := 0 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_0.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 0 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_0.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_0.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 0 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_0.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 0 }, ()), position := 5 }),
@@ -197,7 +197,7 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
                             (some { provenance := ({ id := 1 }, ()), position := 2 }),
                           AbstractByte.Init (UInt8.ofNat (a_1.toNat / 16777216 % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 3 }),
-                          AbstractByte.Init (UInt8.ofNat (a_1.toNat / 4294967296 % 256))
+                          AbstractByte.Init (UInt8.ofNat (a_1.toNat / U32_MOD % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 4 }),
                           AbstractByte.Init (UInt8.ofNat (a_1.toNat / 1099511627776 % 256))
                             (some { provenance := ({ id := 1 }, ()), position := 5 }),
@@ -209,7 +209,7 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
                           AbstractByte.Init (UInt8.ofNat (xs.length / 256 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 65536 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 16777216 % 256)) none,
-                          AbstractByte.Init (UInt8.ofNat (xs.length / 4294967296 % 256)) none,
+                          AbstractByte.Init (UInt8.ofNat (xs.length / U32_MOD % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 1099511627776 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 281474976710656 % 256)) none,
                           AbstractByte.Init (UInt8.ofNat (xs.length / 72057594037927936)) none],
@@ -287,11 +287,11 @@ def SumInv (xs : List Int) (a_0 a_1 a_2 a_3 a_4 a_5 a_6 a_7 a_8 a_10 a_12 a_15 a
 /-- **`sum` over any slice is totally correct**: for every list `xs` of `i64` values (with
 `8 * len < 2^63`, so that the slice fits in memory), every run of `sum_slice.rs` with `INPUT = xs`
 ends, printing the wrapping sum of `xs`. -/
-theorem sumSlice_total (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808)
+theorem sumSlice_total (xs : List Int) (hxs : 8 * xs.length < TWO_POW_63)
     (hb : ∀ x ∈ xs, I64 x) :
     TotallyCorrect BasicMemory () (sumSliceProg xs)
       (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{wsum xs}\n") := by
-  replace hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808 :=
+  replace hb : ∀ x ∈ xs, I64_MIN ≤ x ∧ x < TWO_POW_63 :=
     fun x h => I64.bounds (hb x h)
   refine TotallyCorrect.of_init fun o => ?_
   have hwf : (sumSliceProg xs).check_wf = .ok () := by rfl
@@ -310,14 +310,14 @@ theorem sumSlice_total (xs : List Int) (hxs : 8 * xs.length < 922337203685477580
   have hst : ∀ (L : List (AbstractByte BasicProvenance)) (x : AbstractByte BasicProvenance) (n : Nat),
       L.length = n → List.foldl (fun d i => d.setIfInBounds i (L[i]?.getD default))
         (Array.replicate n x) (List.range n) = L.toArray := foldl_setIfInBounds_range
-  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % 18446744073709551616).toNat % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 256 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 65536 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 16777216 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 4294967296 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 1099511627776 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 281474976710656 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 72057594037927936)] := fun _ => rfl
+  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % U64_MOD).toNat % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 256 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 65536 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 16777216 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / U32_MOD % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 1099511627776 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 281474976710656 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 72057594037927936)] := fun _ => rfl
   by_cases hne : xs = []
   · -- The empty slice: no iteration.
     subst hne
@@ -369,7 +369,7 @@ theorem sumSlice_total (xs : List Int) (hxs : 8 * xs.length < 922337203685477580
         by omega, by simp [i64Arr, i64LE, wsum], by simp [u64Bytes], by simp, rfl⟩
 
 /-- Partial correctness of `sum` over any slice, from `sumSlice_total`. -/
-theorem sumSlice_partial (xs : List Int) (hxs : 8 * xs.length < 9223372036854775808)
+theorem sumSlice_partial (xs : List Int) (hxs : 8 * xs.length < TWO_POW_63)
     (hb : ∀ x ∈ xs, I64 x) (o : Oracle) (fuel : Nat) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧ m.stdout = s!"{wsum xs}\n")
       (interp BasicMemory () fuel (sumSliceProg xs) o) :=

@@ -31,7 +31,7 @@ minirust_program fibonacciProg from "rust/fibonacci.json" abstracting 50 as n
 -- `rust/max3.rs`: `print(max_3(a, b, c))`, the largest of three `i32` with `if` statements.
 minirust_program max3Prog from "rust/max3.json" abstracting 1001 as a, 1002 as b, 1003 as c
 
--- Benchmarks for the proof layer (plan step 4): one construct each that the examples above do
+-- Benchmarks for the proof layer: one construct each that the examples above do
 -- not exercise. Every input the function under study receives is abstracted.
 -- `rust/swap.rs`: swaps two `i32` locals of `main` through `&mut` references, prints both.
 minirust_program swapProg from "rust/swap.json" abstracting 1001 as a, 1002 as b

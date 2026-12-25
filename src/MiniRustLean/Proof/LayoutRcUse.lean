@@ -8,7 +8,7 @@ The other side of `Proof/LayoutRc.lean` and `Proof/EntryRc.lean`: what a proof o
 * `RcNode.target`, `Seg.node_mem`: a node's address facts; every node of a segment is an `RcNode`;
 * `Seg.evalR_iff`, `RcChainAt.evalR_iff`: payloads given by their own layout predicates, or by one `Rep`;
 * `RcChainAt.ext_perm`: the handles outside a chain count, not their order;
-* `RcNode.bytes`: a node's bytes as the summaries of `Library/RcRef.lean` and `Library/RcParts.lean` take them.
+* `RcNode.bytes`: a node's bytes as the summaries of `Library/Rc/Ref.lean` and `Library/Rc/Parts.lean` take them.
 -/
 
 namespace MiniRust

@@ -10,9 +10,9 @@
   `minirun`). Writes `manifest.json` (schema: `../README.md`) and `json/` (5 GB, not in git: see
   "Programs that are not in git" in `../README.md`).
 
-## Adaptation (Javier: remove implementation-specific details)
+## Adaptation: no implementation-specific details
 
-No test source is changed (no `adapted/`); the adaptation is in what is compared and what is
+No test source is changed; the adaptation is in what is compared and what is
 skipped (`docs/DECISIONS.md`, 2026-12-02):
 
 - **Expected result = the native binary's observable behaviour**, built with the pinned nightly

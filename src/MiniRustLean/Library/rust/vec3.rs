@@ -1,4 +1,4 @@
-//! `Vec<T>` generic in the element, for the bundles of `src/MiniRustLean/Library/BundlesVec.lean`:
+//! `Vec<T>` generic in the element, for the bundles of `src/MiniRustLean/Library/Bundles/Vec.lean`:
 //! the methods VerificationGym's translations call, each for elements of different kinds, sizes and
 //! alignments (`i64`, `u16`, `Option<usize>`), so that what depends on `T` becomes a parameter of
 //! the bundle. `main` only has to reach every function; what it computes does not matter.

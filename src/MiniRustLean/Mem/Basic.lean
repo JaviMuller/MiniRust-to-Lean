@@ -52,7 +52,7 @@ def overlaps (a : Allocation PE AE) (other_addr : Address) (other_size : Size) :
 
 end Allocation
 
-/-! ## The allocation list, with the highest end address cached (plan step 4.4, B3)
+/-! ## The allocation list, with the highest end address cached
 
 The spec's allocation list is an array indexed by `AllocId`. `allocate`'s validity predicate
 scans it for overlap, which makes long runs quadratic. `AllocList` keeps the array together with
@@ -271,8 +271,7 @@ result in both (`docs/DECISIONS.md`, 2026-12-02). -/
 def allocHint (mem : BasicMemory PE AE) (align : Align) : Int :=
   -- The end of the most recent allocation (O(1)). With the test oracle every allocation is placed
   -- at the hint, so this is the highest address in use; for any other oracle the hint is only
-  -- advice and does not affect the semantics (plan step 4.4; it used to be a fold over all
-  -- allocations, O(N) per allocation).
+  -- advice and does not affect the semantics.
   let top : Int := match mem.allocations.arr.back? with
     | some a => a.addr + (a.size : Int)
     | none => 0

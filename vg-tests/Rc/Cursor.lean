@@ -3,7 +3,7 @@ import Problems.SV0004.rust.Impl
 import VGRustAdapterEntry.RcCursor
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on a cursor, SV-0004 (`Cursor::insert_before(&mut self, value: i64)`, `Cursor { list: &mut List,
+/-! Test of the entry lemma on a cursor, SV-0004 (`Cursor::insert_before(&mut self, value: i64)`, `Cursor { list: &mut List,
 current }`, `List { head, tail }` over `Rc<RefCell<Node>>` with `Weak` back links). `total` is the problem's `Impl.Total` from a summary
 of `insert_before`, `entry` what that function gets, in the predicates of `Proof/LayoutRc.lean`. -/
 

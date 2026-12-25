@@ -1,4 +1,4 @@
-import MiniRustLean.Library.DropEnum
+import MiniRustLean.Library.Drop.Enum
 
 /-! The drop of a whole `enum Tree { E(Color), Node(Color, Box<Tree>, i64, Box<Tree>) }` of SB-0006. `SB0006.json` has the drop glue's functions of the problem's translation (`prune.py`). -/
 

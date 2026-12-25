@@ -3,7 +3,7 @@ import Problems.HS0075.rust.Impl
 import VGRustAdapterEntry.RcUse
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on chains of shared nodes by value, HS-0075 (`append(x, y: Option<Rc<RefCell<Node2>>>)`,
+/-! Test of the entry lemma on chains of shared nodes by value, HS-0075 (`append(x, y: Option<Rc<RefCell<Node2>>>)`,
 with `Weak` back links, which returns the list). `total` is the problem's `Impl.Total` from a summary of `append`. -/
 
 open VG VG.Rust QShield

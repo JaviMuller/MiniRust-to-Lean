@@ -1,20 +1,19 @@
 import Problems.SV0005.Problem
 import Problems.SV0005.rust.Impl
-import MiniRustLean.Library.Option
-import MiniRustLean.Library.Replace
-import MiniRustLean.Library.RcWeakCounts
+import MiniRustLean.Library.Option.Box
+import MiniRustLean.Library.Memory.Replace
+import MiniRustLean.Library.Rc.WeakCounts
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Proof.EntryOwned
 import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Proof.BoxSide
-import MiniRustLean.Library.MemSwap
+import MiniRustLean.Library.Memory.MemSwap
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Frontend.TypesElab
 import Mathlib.Tactic.Tauto
 
-/-! SV-0005's `Impl.Correct` for `rust/balance.rs` (plan A8, a test of the proof tools, as `vg-tests/CL0159/Proof.lean`,
-which says how to check it; 62 min, 4.6 GB: use `MEM=6G` and `-DElab.async=false`): one balancing step of a red-black tree
+/-! SV-0005's `Impl.Correct` for `rust/balance.rs` (a test of the proof tools, checked as `vg-tests/README.md` says; 62 min, 4.6 GB: use `MEM=6G` and `-DElab.async=false`): one balancing step of a red-black tree
 of `Option<Box<Node>>`, the node changed in place through `&mut Node`.
 
 * A node in memory (`nodeB`, `NodeAt`, `TreeAt`), and a call of `mem::swap` at the three types the program swaps.
@@ -1449,7 +1448,7 @@ def Fits : Tree → Prop
   | .node l _ k v r => Fits l ∧ IntTy.i64.Fits k ∧ IntTy.i64.Fits v ∧ Fits r
 
 theorem safe : SafePtr ptr nodeTy.sizeN 8 := MiniRust.Entry.safePtr_box 40 8
-theorem size_lt : nodeTy.sizeN < 9223372036854775808 := by decide +kernel
+theorem size_lt : nodeTy.sizeN < TWO_POW_63 := by decide +kernel
 
 theorem encs_tree : ∀ (t : Tree) (o : Ctx), Fits t → ∃ p, Encs types 1 o tree T treeTy (treeR t) (Tree.toV t) p
   | .nil, o, _ => by
@@ -1829,7 +1828,7 @@ theorem balance_entry {n : Node} {es : List SliceSpec} (hArg : Arg n es) :
   have hm : argLocals lts [x1] [.Ptr ⟨⟨addrs[0], some (⟨pre.length⟩, ())⟩, none⟩] = [⟨(ptrBytes pre.length (addrOf A pre.length)).toArray, x1, 8, .Stack, true, ()⟩] := by
     have e1 : tyN.encode (P := BasicProvenance) (.Ptr ⟨⟨addrs[0], some (⟨pre.length⟩, ())⟩, none⟩) = .ok (ptrBytes pre.length addrs[0]) := by
       have h1 : (0 : Int) ≤ addrs[0] := by omega
-      have h2 : addrs[0] < 18446744073709551616 := by omega
+      have h2 : addrs[0] < U64_MOD := by omega
       simp [Ty.encode, encodePtr, PtrType.as_wide_pair, PtrType.meta_kind, LayoutStrategy.meta_kind, encode_ptr_bytes h1 h2]
     simp only [argLocals, encBytes, e1, hadr]; rfl
   rw [hm]

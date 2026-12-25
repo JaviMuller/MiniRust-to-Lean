@@ -29,7 +29,7 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 /-- `fib 93` is the largest Fibonacci number that fits in a `u64`. -/
-theorem fib_le_u64 {j : Nat} (h : j ≤ 93) : Nat.fib j < 18446744073709551616 :=
+theorem fib_le_u64 {j : Nat} (h : j ≤ 93) : Nat.fib j < U64_MOD :=
   Nat.lt_of_le_of_lt (Nat.fib_mono h) (by decide)
 
 /-- Loop invariant of `fibonacci` at the loop header (block 3, statement 0), after `j`
@@ -137,8 +137,8 @@ theorem fib_loop (o : Oracle) (n : Int) (hn1 : 1 ≤ n) (hn : n ≤ 93)
     (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_25 a_28 a_30 a_32 a_41 a_44
       a_47 a_50 : Int)
     (h10 : a_10 % 8 = 0) (h12 : a_12 % 8 = 0) (h19 : a_19 % 8 = 0) (h21 : a_21 % 8 = 0)
-    (h19' : 0 < a_19) (h21' : 0 < a_21) (h19'' : a_19 + 16 < 18446744073709551616)
-    (h21'' : a_21 + 16 < 18446744073709551616)
+    (h19' : 0 < a_19) (h21' : 0 < a_21) (h19'' : a_19 + 16 < U64_MOD)
+    (h21'' : a_21 + 16 < U64_MOD)
     (Q : Outcome → Machine BasicMemory → Prop)
     (hQ : PrintsFib n Q)
     (m : Machine BasicMemory)
@@ -151,16 +151,16 @@ theorem fib_loop (o : Oracle) (n : Int) (hn1 : 1 ≤ n) (hn : n ≤ 93)
   obtain ⟨j, nb, ab, bb, ib, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15,
     q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, tail, c,
     hj, rfl, rfl, rfl, rfl, htail, rfl⟩ := hm
-  have hfa : ((Nat.fib j : Nat) : Int) < 18446744073709551616 := by
+  have hfa : ((Nat.fib j : Nat) : Int) < U64_MOD := by
     have := fib_le_u64 (show j ≤ 93 by omega)
     omega
-  have hfb : ((Nat.fib (j + 1) : Nat) : Int) < 18446744073709551616 := by
+  have hfb : ((Nat.fib (j + 1) : Nat) : Int) < U64_MOD := by
     have := fib_le_u64 (show j + 1 ≤ 93 by omega)
     omega
   by_cases hjn : (j : Int) + 1 < n
   · -- One iteration: `t = a + b = fib (j + 2)` cannot overflow because `j + 2 ≤ n ≤ 93`.
     clear hQ
-    have hfs : ((Nat.fib j : Nat) : Int) + ((Nat.fib (j + 1) : Nat) : Int) < 18446744073709551616 := by
+    have hfs : ((Nat.fib j : Nat) : Int) + ((Nat.fib (j + 1) : Nat) : Int) < U64_MOD := by
       have := fib_le_u64 (show j + 2 ≤ 93 by omega)
       rw [Nat.fib_add_two] at this
       omega

@@ -4,14 +4,13 @@ import Problems.VE0045.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import Mathlib.Tactic.ByContra
 
-/-! VE-0045's `Impl.Correct` for `rust/add_two_numbers.rs` (plan A8, a test of the proof tools, as `vg-tests/CL0159/Proof.lean`,
-which says how to check it): a recursive function on two `&[u8]` with slice patterns, which builds its result with `vec![]`,
+/-! VE-0045's `Impl.Correct` for `rust/add_two_numbers.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): a recursive function on two `&[u8]` with slice patterns, which builds its result with `vec![]`,
 `vec![1]` and `insert(0, _)`.
 
 The proof is in modules, so that a check of one part does not repeat the others; `check.sh` beside this file checks them in order.
 
-* `Defs`, `insert0_summary`: `Vec::<u8>::insert(v, 0, x)`, with spare capacity (`Library/VecInsert1.lean`) or into a full buffer
-  (`Library/VecInsertGrow1.lean`).
+* `Defs`, `insert0_summary`: `Vec::<u8>::insert(v, 0, x)`, with spare capacity (`Library/Vec/Insert1.lean`) or into a full buffer
+  (`Library/Vec/InsertGrow1.lean`).
 * `Nil`, `ConsCons`, `ConsNil`, `NilCons`: the four cases of `add_aux`, each from the summary of the recursive call; `Add`,
   `addAux_summary`: all of them, by induction on the two slices. The length of the result stays below the bound of `insert`
   because every open call holds a local of 32 bytes, and the live allocations fit the address space (`Proof/Room.lean`).
@@ -219,7 +218,7 @@ theorem fits_digits {l : List Nat} (h : ∀ x ∈ l, x < 10) : ∀ i ∈ l.map I
   have := h n hn
   simp only [IntTy.Fits, IntTy.range, Int.ofNat_eq_natCast]; omega
 
-theorem setup (l1 l2 : List Nat) (h1 : ∀ x ∈ l1, x < 10) (h2 : ∀ x ∈ l2, x < 10) (hs : l1.length + l2.length ≤ 9223372036854775807) :
+theorem setup (l1 l2 : List Nat) (h1 : ∀ x ∈ l1, x < 10) (h2 : ∀ x ∈ l2, x < 10) (hs : l1.length + l2.length ≤ I64_MAX) :
     ∃ info, EntrySetup impl (l1, l2) (es l1 l2) fe vecTy lts info := by
   refine ⟨_, ⟨facts, rfl, rfl, rfl, ?_, .cons (⟨_, _, rfl, rfl, rfl⟩) (.cons (⟨_, _, rfl, rfl, rfl⟩) .nil), ?_, ?_, rfl, rfl, ?_⟩⟩
   · have hm := toV_eq
@@ -275,7 +274,7 @@ def Post (ys : List Nat) (ps : List (ThinPointer BasicProvenance)) (v : Val Basi
     (∀ k ∈ ids, (After.mk ps cells n junk).Has k) ∧ vecR ys A ids bs ∧ ∀ (j : Nat) (al : Allocation), junk[j]? = some al → al.live = false ∨ n + j ∈ ids
 
 /-- `Impl.Total` from the entry function's summary. -/
-theorem total {l1 l2 ys : List Nat} (h1 : ∀ x ∈ l1, x < 10) (h2 : ∀ x ∈ l2, x < 10) (hs : l1.length + l2.length ≤ 9223372036854775807)
+theorem total {l1 l2 ys : List Nat} (h1 : ∀ x ∈ l1, x < 10) (h2 : ∀ x ∈ l2, x < 10) (hs : l1.length + l2.length ≤ I64_MAX)
     (ok : VG.Val → List VG.Val → Prop) (hsum : EntrySummaryH program fe vecTy lts (sliceImage (es l1 l2)) (Post ys))
     (hok : ok (toV ys) [toV l1, toV l2]) : impl.Total (l1, l2) ok := by
   obtain ⟨_, hS⟩ := setup l1 l2 h1 h2 hs
@@ -318,11 +317,11 @@ theorem seq_digits (A : List Allocation) : ∀ (ys : List Nat), (∀ y ∈ ys, y
 
 /-- The slice in a cell of its own. -/
 theorem sliceOf_cell {A : List Allocation} {l : List Nat} {k : Nat} {a : Int} (h : A[k]? = some ⟨(l.map dig).toArray, a, 1, .Heap, true, ()⟩)
-    (ha : LocalAddr a 1 l.length) (hs : l.length ≤ 9223372036854775807) : SliceOf A l (k, a) :=
+    (ha : LocalAddr a 1 l.length) (hs : l.length ≤ I64_MAX) : SliceOf A l (k, a) :=
   ⟨ha.2.1, ha.2.2, hs, fun _ => ⟨a, 1, .Heap, [], [], by simpa using h, by simp, by simpa using ha⟩⟩
 
 /-- **The entry function on the arguments' image**: the returned `Vec` holds the digits of the sum. -/
-theorem entry (l1 l2 : List Nat) (h1 : ∀ x ∈ l1, x < 10) (h2 : ∀ x ∈ l2, x < 10) (hs : l1.length + l2.length ≤ 9223372036854775807) :
+theorem entry (l1 l2 : List Nat) (h1 : ∀ x ∈ l1, x < 10) (h2 : ∀ x ∈ l2, x < 10) (hs : l1.length + l2.length ≤ I64_MAX) :
     EntrySummaryH program fe vecTy lts (sliceImage (es l1 l2)) (Post (addAux l1 l2 0)) := by
   refine EntrySummaryH.of_call (fun ps => by simp [sliceImage]) ?_
   intro o gp fp vp pre acc cf callers out ch addrs raddr x0 xsl nb ub A hfn hgl hcells hA hAl hret h0 hxsl
@@ -411,7 +410,7 @@ theorem entry (l1 l2 : List Nat) (h1 : ∀ x ∈ l1, x < 10) (h2 : ∀ x ∈ l2,
 theorem correct : impl.Correct := by
   rintro ⟨l1, l2⟩ hpre hadm
   obtain ⟨-, -, d1, d2, -⟩ := id hpre
-  have hs : l1.length + l2.length ≤ 9223372036854775807 := by
+  have hs : l1.length + l2.length ≤ I64_MAX := by
     have h := hadm.1 _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_singleton_self _)))
     have h' : (1 * (l1.map fun n : Nat => VG.Val.int (n : Int)).length + (1 * (l2.map fun n : Nat => VG.Val.int (n : Int)).length + 0) : Nat) ≤ 2 ^ 63 - 1 := h
     rw [List.length_map, List.length_map] at h'; omega

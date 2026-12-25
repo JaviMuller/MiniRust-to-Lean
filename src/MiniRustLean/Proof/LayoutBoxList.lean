@@ -18,7 +18,7 @@ variable {α : Type}
 def boxList (sz al vo vsz no : Nat) (r : Rep α) (A : List Allocation) : List α → List Nat → Bytes → Prop
   | [], ids, bs => ids = [] ∧ bs = optPtrBytes none
   | x :: xs, ids, bs => ∃ (k : Nat) (a : Int) (d : Bytes) (i₀ i₁ : List Nat), ids = k :: (i₀ ++ i₁) ∧ bs = ptrBytes k a ∧ A[k]? = some ⟨d.toArray, a, al, .Heap, true, ()⟩ ∧
-      a % al = 0 ∧ 0 < a ∧ a + sz < 18446744073709551616 ∧ d.length = sz ∧ r A x i₀ ((d.drop vo).take vsz) ∧
+      a % al = 0 ∧ 0 < a ∧ a + sz < U64_MOD ∧ d.length = sz ∧ r A x i₀ ((d.drop vo).take vsz) ∧
       boxList sz al vo vsz no r A xs i₁ ((d.drop no).take 8)
 
 variable {sz al vo vsz no : Nat} {r : Rep α}

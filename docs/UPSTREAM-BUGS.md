@@ -18,10 +18,10 @@ Found so far (2026-12-04, M16-M21 and S2 on 2026-12-22): 19 confirmed in `minimi
 to be a bug), 1 in the MiniRust spec (S2; S1 is a known gap), 0 in `minirun` (beyond libspecr's missing `predict`, a
 known gap), 0 in Miri.
 
-## Upstream status (2026-12-05)
+## Upstream status
 
-Each item was first classified: a bug in minimize, a bug in the spec, or a deliberate, documented
-deviation. None is a spec bug and none is documented. Issues and PRs are on
+Every issue and pull request linked here was open on 2026-12-25. Each item was first classified: a bug in minimize, a bug in the spec (S2),
+or a deliberate, documented deviation (none of M1 to M21). Issues and PRs are on
 [minirust/minirust](https://github.com/minirust/minirust); fixes are one branch and one PR per bug.
 
 | Item | Issue | PR | Note |

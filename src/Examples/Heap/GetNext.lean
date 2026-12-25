@@ -77,9 +77,9 @@ theorem getNext_summary (o : Oracle) (gp : Map GlobalName (ThinPointer BasicProv
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
       (kx : Nat) (ax : Int) (kd : AllocationKind),
       pre.length = k → RetSlot pre r raddr 8 8 →
-      raddr % 8 = 0 → 0 < raddr → raddr + 8 < 18446744073709551616 →
-      x0 % 8 = 0 → 0 < x0 → x0 + 8 < 18446744073709551616 →
-      x1 % 8 = 0 → 0 < x1 → x1 + 8 < 18446744073709551616 →
+      raddr % 8 = 0 → 0 < raddr → raddr + 8 < U64_MOD →
+      x0 % 8 = 0 → 0 < x0 → x0 + 8 < U64_MOD →
+      x1 % 8 = 0 → 0 < x1 → x1 + 8 < U64_MOD →
       pre[kx]? = some ⟨(listNode h nx).toArray, ax, 8, kd, true, ()⟩ → BoxAddr ax 16 →
       ListAt pre nx t ids → kx ∉ ids →
       Reaches o (CallExit getNext0 gp fp vp
@@ -150,9 +150,9 @@ theorem getNext_spec (o : Oracle) (gp : Map GlobalName (ThinPointer BasicProvena
     (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
     (kx : Nat) (ax : Int) (kd : AllocationKind)
     (hslot : RetSlot pre r raddr 8 8)
-    (hr : raddr % 8 = 0) (hr' : 0 < raddr) (hr'' : raddr + 8 < 18446744073709551616)
-    (h0 : x0 % 8 = 0) (h0' : 0 < x0) (h0'' : x0 + 8 < 18446744073709551616)
-    (h1 : x1 % 8 = 0) (h1' : 0 < x1) (h1'' : x1 + 8 < 18446744073709551616)
+    (hr : raddr % 8 = 0) (hr' : 0 < raddr) (hr'' : raddr + 8 < U64_MOD)
+    (h0 : x0 % 8 = 0) (h0' : 0 < x0) (h0'' : x0 + 8 < U64_MOD)
+    (h1 : x1 % 8 = 0) (h1' : 0 < x1) (h1'' : x1 + 8 < U64_MOD)
     (hX : pre[kx]? = some ⟨(listNode h nx).toArray, ax, 8, kd, true, ()⟩) (hax : BoxAddr ax 16)
     (hL : ListAt pre nx t ids) (hids : kx ∉ ids) :
     Reaches o

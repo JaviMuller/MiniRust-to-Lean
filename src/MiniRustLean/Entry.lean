@@ -4,7 +4,7 @@ import MiniRustLean.Interp
 # Calling one function of a program
 
 `Entry.call` runs one function of a program on arguments placed in memory, and stops when that
-function returns: VerificationGym's Rust adapter (`docs/PLAN-VG-SUPPORT.md`, C6) is built on it.
+function returns: VerificationGym's Rust adapter (`docs/PLAN-VG-SUPPORT.md`, "C6") is built on it.
 The adapter states a problem's theorem over this call. A proof of it is a summary of the entry
 function: from the machine right after its `Call` to its return (`Proof/Call.lean`).
 

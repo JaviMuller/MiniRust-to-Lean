@@ -23,26 +23,16 @@ Usage:
 
 from __future__ import annotations
 
-import argparse
-import json
-import os
 import re
-import shutil
-import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exportlib as xl  # noqa: E402
-from exportlib import mr  # noqa: E402
 import export_rustc_ui_tests as ui  # noqa: E402
 
+REPO = xl.REPO
 UPSTREAM = REPO / "tests" / "rustc-mir-opt" / "upstream"
-OUT = REPO / "tests" / "rustc-mir-opt"
-BUILD = REPO / "build"
-TAG = "rustc-mir-opt"
 SEMANTIC_C = re.compile(r"^(?:opt-level|overflow-checks|debug-assertions|panic)(?:=|$)")
 
 
@@ -106,82 +96,26 @@ def collect(filter_: str | None) -> list[dict]:
     return cases
 
 
-def write_manifest(entries: list[dict], args, reference_jobs: int) -> None:
-    rev = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True)
-    pins = tomllib.loads((REPO / "PINS.toml").read_text())
-    manifest = {
-        "corpus": "rustc-mir-opt",
-        "generated_at": mr.now(),
-        "reference_generated_at": mr.now(),
-        "reference_jobs": reference_jobs,
-        "repo_commit": rev.stdout.strip() or None,
-        "minirust_commit": pins["minirust"]["commit"],
-        "minimize_patches": mr.minimize_patches(),
-        "rust_toolchain": mr.toolchain(),
+SUITE = xl.Suite(
+    name="rustc-mir-opt", tag="rustc-mir-opt", oracle="the native binary",
+    resume_keys=("source", "revision", "rustc_flags", "edition", "aux"),
+    compare=ui.compare, mismatch_class=ui.mismatch_class,
+    manifest={
         "target": ui.TARGET_TRIPLE,
         "notes": ("Programs with a fn main, run as binaries. Expected results are the native "
                   "binary's (pinned nightly): outcome (panic = abort) and stdout. MIR-pass, dump, "
                   "debuginfo and coverage flags are dropped (dropped_flags)."),
-        "filter": args.filter,
-        "tests": entries,
-    }
-    name = "manifest.json" if not args.filter else "manifest.filtered.json"
-    (OUT / name).write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"wrote {OUT / name}", file=sys.stderr)
+    })
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--filter", help="only tests whose id contains this substring")
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
-    ap.add_argument("--minimize-timeout", type=float, default=120)
-    ap.add_argument("--minimize-memory", type=float, default=8)
-    ap.add_argument("--timeout", type=float, default=300, help="seconds per minirun run")
-    ap.add_argument("--reference-runs", type=int, default=10)
-    ap.add_argument("--resume", action="store_true")
-    ap.add_argument("--retry-timeouts", type=float, metavar="SECONDS",
-                    help="with --reference-only: re-run only minirun's timeouts, with this limit")
-    ap.add_argument("--reference-only", action="store_true")
-    args = ap.parse_args()
-    env = mr.env_base()
-    minimize = mr.TARGET / "release" / "minimize"
-    minirun = mr.TARGET / "release" / "minirun"
-    if not minimize.exists() or not minirun.exists():
-        sys.exit("minimize/minirun not built: run scripts/export_minirust_tests.py")
-
+    args = xl.suite_parser(__doc__, SUITE).parse_args()
+    minimize, minirun = xl.built_tools(args.build)
+    env = xl.env_base()
     if args.reference_only:
-        path = OUT / "manifest.json"
-        manifest = json.loads(path.read_text())
-        entries = [e for e in manifest["tests"] if not args.filter or args.filter in e["id"]]
-        timeout = args.timeout
-        if args.retry_timeouts:
-            # Only the tests whose minirun run timed out, with a longer limit.
-            entries = [e for e in entries if (e.get("reference") or {}).get("outcome") == "timeout"]
-            timeout = args.retry_timeouts
-        xl.add_references(entries, OUT, minirun, env, args.jobs, timeout,
-                          args.reference_runs, ui.compare, ui.mismatch_class)
-        manifest["reference_generated_at"] = mr.now()
-        manifest["reference_jobs"] = args.jobs
-        path.write_text(json.dumps(manifest, indent=2) + "\n")
-        xl.summary(manifest["tests"], "the native binary")
-        return
-
-    xl.check_memory(args.jobs, args.minimize_memory)
-    if not args.resume and not args.filter and (OUT / "json").exists():
-        shutil.rmtree(OUT / "json")
-    ckpt = xl.Checkpoint(BUILD / f"{TAG}-export-checkpoint.jsonl", OUT, args.resume,
-                         ("source", "revision", "rustc_flags", "edition", "aux"),
-                         keep=bool(args.filter) and not args.resume)
-    cases = collect(args.filter)
-    print(f"exporting {len(cases)} cases ({sum(1 for c in cases if c.get('skipped'))} skipped)",
-          file=sys.stderr, flush=True)
-    entries = xl.run_parallel(cases, args.jobs, lambda c: ui.export_one_safe(
-        c, minimize, env, args.minimize_timeout, args.minimize_memory, OUT, TAG), ckpt)
-    xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout, args.reference_runs,
-                      ui.compare, ui.mismatch_class)
-    write_manifest(entries, args, args.jobs)
-    xl.summary(entries, "the native binary")
+        return xl.rerun_references(SUITE, args, minirun, env)
+    xl.export(SUITE, args, lambda: collect(args.filter), lambda c: ui.export_one_safe(
+        c, minimize, env, args.minimize_timeout, args.minimize_memory, args.out.resolve(), SUITE.tag), minirun, env)
 
 
 if __name__ == "__main__":

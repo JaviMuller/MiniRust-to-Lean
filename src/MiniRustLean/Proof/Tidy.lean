@@ -75,6 +75,7 @@ def tidyVars (g : MVarId) : MetaM MVarId := g.withContext do
 /-- Clear the facts about addresses of locals that the execution does not need (`tidyVars`). -/
 elab "minirust_tidy" : tactic => liftMetaTactic1 fun g => tidyVars g
 
+universe u in
 /-- `a` is `b`, for a variable `a` that stands for the postcondition `b` of a run (`hidePost`). It is not an equation, so that
 the executor, which rewrites with the hypotheses, does not put `b` back. -/
 inductive PostIs {α : Sort u} (a : α) : α → Prop

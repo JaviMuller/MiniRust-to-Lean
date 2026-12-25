@@ -5,8 +5,8 @@ import AV0063.PathLR
 import AV0063.PathRR
 import AV0063.PathRL
 
-/-! AV-0063's `Impl.Correct` for `rust/splay.rs` (plan A8, a test of the proof tools, as
-`vg-tests/CL0159/Proof.lean`): `splay` on a binary search tree of any shape, moved in and
+/-! AV-0063's `Impl.Correct` for `rust/splay.rs` (a test of the proof tools, checked as
+`vg-tests/README.md` says): `splay` on a binary search tree of any shape, moved in and
 returned as `Option<Box<Node>>`. The rotations relink two nodes (`rotate_right_summary`, `rotate_left_summary`).
 
 The proof is in several modules, so that no check needs more than about 16 GB: `Defs`, `Rotations`, the cases of `splay`'s summary
@@ -251,7 +251,7 @@ theorem cells_placed {es : List SliceSpec} (hs : SharesOk es 0 (outs es)) (hfit 
 
 /-- The address of a cell of the image fits. -/
 theorem kidOf_range {ss : List CellSpec} {addrs : List Int} (h : AddrsOk ss addrs) {n : Nat} {k : Option Nat} :
-    ∀ i a, Entry.kidOf n addrs k = some (i, a) → 0 < a ∧ a < 18446744073709551616 := by
+    ∀ i a, Entry.kidOf n addrs k = some (i, a) → 0 < a ∧ a < U64_MOD := by
   intro i a h1
   simp only [Entry.kidOf, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at h1
   obtain ⟨c, -, a', ha, -, rfl⟩ := h1

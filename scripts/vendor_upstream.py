@@ -8,17 +8,17 @@
 
 Uses blobless clones in build/vendor/ (file contents are only downloaded for the paths that are
 copied) and `git archive <commit>:<path>`, so the copies are byte-exact. To bump a pin: edit
-PINS.toml, run this, re-run the corpus exports and the harness, and record the bump in
+PINS.toml, run this, export and run every suite again, and record the bump in
 docs/DECISIONS.md. Keep [rust].commit equal to the commit of MiniRust's pinned nightly
 (`rustc +<nightly> -vV | grep commit-hash`). Needs git and python3 >= 3.11.
 """
 
 from __future__ import annotations
 
+import argparse
 import io
 import shutil
 import subprocess
-import sys
 import tarfile
 import tomllib
 from pathlib import Path
@@ -64,10 +64,11 @@ def vendor(name: str, pin: dict) -> None:
 def main() -> None:
     pins = tomllib.loads((REPO / "PINS.toml").read_text())
     sources = [k for k, v in pins.items() if isinstance(v, dict) and "copy" in v]
-    wanted = sys.argv[1:] or sources
-    for name in wanted:
-        if name not in sources:
-            sys.exit(f"unknown source {name!r}; known: {', '.join(sources)}")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("sources", nargs="*", metavar="SOURCE", help=f"default: all of {', '.join(sources)}")
+    wanted = ap.parse_args().sources or list(sources)
+    if unknown := sorted(set(wanted) - set(sources)):
+        ap.error(f"unknown source {', '.join(unknown)}; known: {', '.join(sources)}")
     if "rust" in wanted and "backtrace" not in wanted:
         wanted.insert(wanted.index("rust") + 1, "backtrace")
     for name in sources:  # keep PINS.toml order (backtrace after rust)

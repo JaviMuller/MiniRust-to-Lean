@@ -1,16 +1,15 @@
 import Problems.CL0159.Problem
 import Problems.CL0159.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.IntOps
+import MiniRustLean.Library.Int.Ops
 import MiniRustLean.Proof.CallHeap
 import MiniRustLean.Frontend.TypesElab
 import MiniRustLean.Frontend.Elab
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.IntervalCases
 
-/-! A test of the VerificationGym entry lemma (plan C6), not part of VerificationGym: CL-0159's
-`Impl.Correct` for `rust/multiply.rs`. VerificationGym is a benchmark, so problem proofs stay out
-of it (Javier, 2026-12-17); this one only checks that the tools compose on a real problem.
+/-! CL-0159's `Impl.Correct` for `rust/multiply.rs`, as a test that the entry lemma and the library
+compose on a real problem (`vg-tests/README.md`).
 
 The program and type table are copies of VerificationGym's committed
 `Problems/CL0159/rust/{program,types}.json` (`check_rust.py --write`). Check it from the Rust

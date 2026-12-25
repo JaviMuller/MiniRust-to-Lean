@@ -1,5 +1,5 @@
 //! More functions on slices that VerificationGym's translations call, for the bundles of
-//! `src/MiniRustLean/Library/` that name `rust/slice2.json` (`SliceSplitFirst.lean`, `CompareBytes.lean`, `SliceEq.lean`): `split_first` and
+//! `src/MiniRustLean/Library/` that name `rust/slice2.json` (`Slice/SplitFirst.lean`, `Slice/CompareBytes.lean`, `Slice/Eq.lean`): `split_first` and
 //! the `unwrap` of its result, `iter().position(..)`, `==` of slices, `concat` of slices of slices and of `Vec`s. Each is called for elements of different
 //! sizes, alignments and kinds, so that a bundle can abstract the type (`minirust_generic_library`). `main` only has to
 //! reach every function; what it computes does not matter.

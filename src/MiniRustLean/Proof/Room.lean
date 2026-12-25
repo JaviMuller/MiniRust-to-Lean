@@ -21,7 +21,7 @@ def HoldsBytes (A : List Allocation) (x : Nat × Int × Nat) : Prop :=
 
 /-- **`A` holds pairwise disjoint live allocations of `s` bytes together**, inside the address space. -/
 def Room (A : List Allocation) (s : Nat) : Prop :=
-  ∃ L : List (Nat × Int × Nat), (∀ x ∈ L, HoldsBytes A x ∧ 0 ≤ x.2.1 ∧ x.2.1 + (x.2.2 : Int) ≤ 18446744073709551616) ∧
+  ∃ L : List (Nat × Int × Nat), (∀ x ∈ L, HoldsBytes A x ∧ 0 ≤ x.2.1 ∧ x.2.1 + (x.2.2 : Int) ≤ U64_MOD) ∧
     L.Pairwise (fun x y => y.2.1 + (y.2.2 : Int) ≤ x.2.1 ∨ x.2.1 + (x.2.2 : Int) ≤ y.2.1) ∧ (L.map (·.2.2)).sum = s
 
 theorem Room.zero (A : List Allocation) : Room A 0 := ⟨[], by simp, .nil, rfl⟩
@@ -43,7 +43,7 @@ theorem Room.append {A : List Allocation} {s : Nat} (h : Room A s) (L : List All
 /-- **One more live allocation**, fresh for `A`: the allocation `j` past those of `A`. -/
 theorem Room.push {A L : List Allocation} {s j : Nat} {a : Int} {d : Array (AbstractByte BasicProvenance)} {al : Align} {kd : AllocationKind}
     {e : Unit} (h : Room A s) (hj : L[j]? = some ⟨d, a, al, kd, true, e⟩) (hf : Fresh A a d.size) (h0 : 0 ≤ a)
-    (h1 : a + (d.size : Int) ≤ 18446744073709551616) : Room (A ++ L) (d.size + s) := by
+    (h1 : a + (d.size : Int) ≤ U64_MOD) : Room (A ++ L) (d.size + s) := by
   obtain ⟨K, k1, k2, k3⟩ := h
   refine ⟨(A.length + j, a, d.size) :: K, ?_, List.pairwise_cons.mpr ⟨fun y hy => ?_, k2⟩, by simp [k3]⟩
   · intro x hx
@@ -56,9 +56,9 @@ theorem Room.push {A L : List Allocation} {s j : Nat} {a : Int} {d : Array (Abst
     rwa [e3, e4] at this
 
 /-- **Live allocations fit the address space.** -/
-theorem Room.le {A : List Allocation} {s : Nat} (h : Room A s) : s ≤ 18446744073709551616 := by
+theorem Room.le {A : List Allocation} {s : Nat} (h : Room A s) : s ≤ U64_MOD := by
   obtain ⟨L, h1, h2, rfl⟩ := h
-  have key : ∀ L : List (Nat × Int × Nat), (∀ x ∈ L, 0 ≤ x.2.1 ∧ x.2.1 + (x.2.2 : Int) ≤ 18446744073709551616) →
+  have key : ∀ L : List (Nat × Int × Nat), (∀ x ∈ L, 0 ≤ x.2.1 ∧ x.2.1 + (x.2.2 : Int) ≤ U64_MOD) →
       L.Pairwise (fun x y => y.2.1 + (y.2.2 : Int) ≤ x.2.1 ∨ x.2.1 + (x.2.2 : Int) ≤ y.2.1) →
       ∃ S : Finset Nat, S.card = (L.map (·.2.2)).sum ∧ ∀ n ∈ S, ∃ x ∈ L, x.2.1 ≤ n ∧ (n : Int) < x.2.1 + (x.2.2 : Int) := by
     intro L
@@ -82,7 +82,7 @@ theorem Room.le {A : List Allocation} {s : Nat} (h : Room A s) : s ≤ 184467440
         · obtain ⟨y, hy, h⟩ := s2 n hn
           exact ⟨y, List.mem_cons_of_mem _ hy, h⟩
   obtain ⟨S, s1, s2⟩ := key L (fun x hx => (h1 x hx).2) h2
-  rw [← s1, ← Nat.card_Ico 0 18446744073709551616 |>.trans (Nat.sub_zero _)]
+  rw [← s1, ← Nat.card_Ico 0 U64_MOD |>.trans (Nat.sub_zero _)]
   refine Finset.card_le_card fun n hn => ?_
   obtain ⟨x, hx, x1, x2⟩ := s2 n hn
   have := (h1 x hx).2

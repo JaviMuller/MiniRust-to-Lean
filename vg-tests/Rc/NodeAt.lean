@@ -3,7 +3,7 @@ import Problems.SV0031.rust.Impl
 import VGRustAdapterEntry.Shares
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on a parameter that names a node of another, SV-0031 (`unlink_node(&mut self, node:
+/-! Test of the entry lemma on a parameter that names a node of another, SV-0031 (`unlink_node(&mut self, node:
 Rc<RefCell<Node<i64>>>)`, `LinkedList { head, tail, len }` over nodes with `Weak` back links). `total` is the problem's `Impl.Total`
 from a summary of `unlink_node`, `entry` what that function gets, in the predicates of `Proof/LayoutRc.lean` (`RcNodeAt`). -/
 

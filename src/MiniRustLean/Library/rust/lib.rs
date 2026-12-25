@@ -1,5 +1,5 @@
 //! The library paths that VerificationGym's translations call, for the bundles of
-//! `src/MiniRustLean/Library/Bundles.lean` (`minirust_library`): each library function's body is
+//! `src/MiniRustLean/Library/Bundles/Basic.lean` (`minirust_library`): each library function's body is
 //! the same in every program (`minimize` patch 19), so the bundles taken from this program hold
 //! in every program that contains them. The two node types are the two most common layouts of
 //! the translations (a list node and a binary tree node of `i64`s). `main` only has to reach

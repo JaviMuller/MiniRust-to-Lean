@@ -1,4 +1,4 @@
-//! Iterator adaptors that collect into a `Vec`, for the bundles of `src/MiniRustLean/Library/BundlesIter.lean`:
+//! Iterator adaptors that collect into a `Vec`, for the bundles of `src/MiniRustLean/Library/Bundles/Iter.lean`:
 //! `map(closure).collect::<Vec<U>>()` over ranges and slices, for closures that capture nothing, one reference
 //! and three, and elements of different kinds, sizes and alignments. `main` only has to reach every function;
 //! what it computes does not matter.

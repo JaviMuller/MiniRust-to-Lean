@@ -1,22 +1,22 @@
-import MiniRustLean.Library.RangeNext
-import MiniRustLean.Library.RangeIntoIter
-import MiniRustLean.Library.SliceIterNext
-import MiniRustLean.Library.VecIndex
-import MiniRustLean.Library.VecIter
-import MiniRustLean.Library.VecDeref
-import MiniRustLean.Library.Slices
-import MiniRustLean.Library.ScalarFns
-import MiniRustLean.Library.DropOwned
-import MiniRustLean.Library.VecFromElem
-import MiniRustLean.Library.VecDropAny
+import MiniRustLean.Library.Iter.RangeNext
+import MiniRustLean.Library.Iter.RangeIntoIter
+import MiniRustLean.Library.Slice.IterNext
+import MiniRustLean.Library.Vec.Index
+import MiniRustLean.Library.Vec.Iter
+import MiniRustLean.Library.Vec.Deref
+import MiniRustLean.Library.Slice.Basic
+import MiniRustLean.Library.Vec.ScalarFns
+import MiniRustLean.Library.Drop.Owned
+import MiniRustLean.Library.Vec.FromElem
+import MiniRustLean.Library.Vec.DropAny
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Proof.TypedAppend
 import MiniRustLean.Proof.TypedTuple
 import MiniRustLean.Proof.SliceRef
-import MiniRustLean.Library.MapForEach
-import MiniRustLean.Library.CollectRange
+import MiniRustLean.Library.Iter.MapForEach
+import MiniRustLean.Library.Iter.CollectRange
 import MiniRustLean.Frontend.Elab
 import AV0002.Bundle
 
@@ -335,7 +335,7 @@ theorem Reaches.post_var {o : Oracle} {I : Machine BasicMemory → Prop} {Q : Ou
 /-- `drop_in_place::<Vec<T>>` for a `T` that owns nothing, in the form of a call. -/
 theorem dropVec_call (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : DropVec.Names) (sz al : Nat) (hb : DropVec.Body prog ns sz al) (hp : DropVec.Ptrs fp ns)
-    (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
+    (hsz : 0 < sz) (hsz2 : sz ≤ I64_MAX) (hal : ElemAlign al)
     (hd : ∀ (pre : List Allocation) (p : Option (Nat × Int)) (cap : Nat) (n : Int) (d : Bytes), VecBuf sz al pre cap p d → 0 ≤ n → n ≤ cap →
       DropsSliceTo o prog gp fp vp ns.ptr_drop_in_place_103 (vecPtr al p) n pre pre)
     (pre : List Allocation) (k : Nat) (x0 x1 : Int) (acc : List Access) (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
@@ -397,7 +397,7 @@ def optB : Option Int → Bytes
 theorem optB_length (x : Option Int) : (optB x).length = 16 := by cases x <;> simp [optB, u64Bytes, i64Bytes, i64LE]
 
 /-- What the closure returns: no path, or the distance. -/
-def obs (x : Int) : Option Int := if x = 9223372036854775807 then none else some x
+def obs (x : Int) : Option Int := if x = I64_MAX then none else some x
 
 /-! ## `map` and `collect`, by what they do -/
 
@@ -417,7 +417,7 @@ variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
     (vp : Map VTableName (ThinPointer BasicProvenance))
 
 /-- `map` pairs the iterator with the closure, in any memory (`Fn2To`'s lies behind the empty one). -/
-def MapTo (n : FnName) : Prop := ∀ (kd : Nat) (a b : Int), 0 < a → a < 18446744073709551616 → 0 < b → b < 18446744073709551616 →
+def MapTo (n : FnName) : Prop := ∀ (kd : Nat) (a b : Int), 0 < a → a < U64_MOD → 0 < b → b < U64_MOD →
   Fn2To o prog gp fp vp n ⟨iterT, 16, 8⟩ ⟨unitT, 0, 1⟩ ⟨mapT, 16, 8⟩ (ptrBytes kd a ++ ptrBytes kd b) [] [] (ptrBytes kd a ++ ptrBytes kd b) []
 
 /-- `collect` of the numbers `xs`, a slice in the allocation `kd`: a new buffer with one `Option<i64>` for each. -/
@@ -425,10 +425,10 @@ def CollectTo (n : FnName) : Prop := (∃ p, FnAt fp n p) ∧ ∃ f ls bl st, f 
   ∀ (xs : List Int) (sp : Bytes) (kd : Nat) (ad : Int) (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
     pre[kd]? = some ⟨(i64Data xs ++ sp).toArray, ad, 8, .Heap, true, ()⟩ → LocalAddr ad 8 (i64Data xs ++ sp).length → (∀ x ∈ xs, I64 x) →
-    0 < xs.length → (16 : Int) * xs.length < 4611686018427387904 →
+    0 < xs.length → (16 : Int) * xs.length < OBJECT_BYTES_SUP →
     pre.length = k → RetSlot pre r raddr 24 8 → LocalAddr raddr 8 24 → LocalAddr x0 8 24 → LocalAddr x1 8 16 →
     Reaches o (fun m => ∃ (kn : Nat) (an : Int), k ≤ kn ∧
-        (an % 8 = 0 ∧ 0 < an ∧ an + 16 * xs.length < 18446744073709551616 ∧ Fresh pre an (16 * xs.length)) ∧
+        (an % 8 = 0 ∧ 0 < an ∧ an + 16 * xs.length < U64_MOD ∧ Fresh pre an (16 * xs.length)) ∧
         CallExitH prog gp fp vp pre r raddr 8 (vecHdr xs.length (vecPtr 8 (some (kn, an))) xs.length).toArray [kn]
           (fun allocs => allocs[kn]? = some ⟨(outB xs).toArray, an, 8, .Heap, true, ()⟩) cf callers nb out m)
       (fun (_ : Outcome) (_ : Machine BasicMemory) => False)

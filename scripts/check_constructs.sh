@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Spec-lemma audit (docs/BRIEF.md, Definition of done; CLAUDE.md rule 8): every construct of
-# MiniRust and every method of both memory models has an equation in `minirust_unfold` that
-# reduces it (scripts/CheckConstructs.lean). CHECK_CONSTRUCTS_VERBOSE=1 prints the simplified
-# term of every construct that fails.
+# check_constructs.sh: the spec-lemma audit (CLAUDE.md rule 8): every construct of MiniRust and every
+# method of both memory models has an equation in `minirust_unfold` that reduces it
+# (scripts/CheckConstructs.lean). CHECK_CONSTRUCTS_VERBOSE=1 prints the simplified term of every
+# construct that fails. Builds what is stale; runs itself through capped.sh (MEM, default 10G; SECS, 3600).
 set -euo pipefail
+case "${1:-}" in -h | --help) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit ;; esac
 cd "$(dirname "$0")/.."
+[ -n "${CAPPED_SCOPE:-}" ] || MEM=${MEM:-10G} SECS=${SECS:-3600} exec scripts/capped.sh "scripts/$(basename "$0")" "$@"
 lake build MiniRustLean >/dev/null
 # `|| true`: a failing check must still print its errors (`set -e` would exit silently here).
 out=$(lake env lean scripts/CheckConstructs.lean 2>&1) || true

@@ -7,8 +7,8 @@ import MiniRustLean.Proof.IntRange
 
 A function over a linked structure (`Option<Box<Node>>`) is proved by a **summary**
 (`Proof/Call.lean`) whose caller context is symbolic: the caller's allocations `pre` are a
-variable, and a predicate says that a list (or tree) of any length (or shape) is stored there
-(plan part C3). This file has what such a summary needs:
+variable, and a predicate says that a list (or tree) of any length (or shape) is stored there.
+This file has what such a summary needs:
 
 * `ptrBytes k a`, `optPtrBytes p`: the 8 bytes of a thin pointer to allocation `k` at address `a`
   (each byte carries the provenance), or of the null pointer (`None` of `Option<Box<T>>` and
@@ -57,7 +57,7 @@ def ptrBytes (k : Nat) (a : Int) : List (AbstractByte BasicProvenance) :=
    .Init (UInt8.ofNat (a.toNat / 256 % 256)) (some ⟨(⟨k⟩, ()), 1⟩),
    .Init (UInt8.ofNat (a.toNat / 65536 % 256)) (some ⟨(⟨k⟩, ()), 2⟩),
    .Init (UInt8.ofNat (a.toNat / 16777216 % 256)) (some ⟨(⟨k⟩, ()), 3⟩),
-   .Init (UInt8.ofNat (a.toNat / 4294967296 % 256)) (some ⟨(⟨k⟩, ()), 4⟩),
+   .Init (UInt8.ofNat (a.toNat / U32_MOD % 256)) (some ⟨(⟨k⟩, ()), 4⟩),
    .Init (UInt8.ofNat (a.toNat / 1099511627776 % 256)) (some ⟨(⟨k⟩, ()), 5⟩),
    .Init (UInt8.ofNat (a.toNat / 281474976710656 % 256)) (some ⟨(⟨k⟩, ()), 6⟩),
    .Init (UInt8.ofNat (a.toNat / 72057594037927936)) (some ⟨(⟨k⟩, ()), 7⟩)]
@@ -97,7 +97,7 @@ attribute [minirust_simps] optPtrBytes_length ptrBytes_length i64Bytes_length
 /-- An address where a `Box` (or reference) to a value of `size` bytes and alignment 8 may
 point: aligned, not null, and the value fits below `2^64`. -/
 def BoxAddr (a : Int) (size : Nat) : Prop :=
-  a % 8 = 0 ∧ 0 < a ∧ a + size < 18446744073709551616
+  a % 8 = 0 ∧ 0 < a ∧ a + size < U64_MOD
 
 /-! ## Singly linked lists -/
 

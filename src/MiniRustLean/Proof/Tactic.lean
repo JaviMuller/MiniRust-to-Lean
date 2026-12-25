@@ -30,7 +30,7 @@ def isPick (e : Expr) : Bool :=
 
 /-- An oracle answer in `e` whose arguments contain no other oracle answer. (`Expr.find?` is
 native code with a cache of visited subterms: a search per level of nesting is cheaper than one
-traversal written in Lean, which runs interpreted in a proof file: measured 2026-12-05.) -/
+traversal written in Lean, which runs interpreted in a proof file.) -/
 partial def innermostPick (e : Expr) : Option Expr := do
   let p ← e.find? isPick
   for a in p.getAppArgs do
@@ -153,14 +153,14 @@ elab "minirust_intro1" : tactic => withMainContext do
   replaceMainGoal [g]
 
 /-- Log the CPU time of every symbolic-execution `simp` call (`minirust_exec`), with the size
-of the goal, as `MINIRUST_EXEC <ms> ms, goal <n> nodes` (step 4.0 benchmarks). -/
+of the goal, as `MINIRUST_EXEC <ms> ms, goal <n> nodes`. -/
 register_option minirust.profileSteps : Bool := {
   defValue := false
   descr := "log the time of every minirust_exec simp call"
 }
 
 /-- Run `simp?` instead of `simp` in `minirust_exec`, so that the lemmas each step uses are
-reported (step 4.1, collecting the curated simp set). -/
+reported, to collect the curated simp set. -/
 register_option minirust.collectSimp : Bool := {
   defValue := false
   descr := "use simp? in minirust_exec and report the lemmas used"
@@ -256,7 +256,7 @@ elab "minirust_exec" : tactic => withMainContext do
   let size ← if profile then pure (dagSize (← instantiateMVars (← getMainTarget))) else pure 0
   let t0 ← IO.monoNanosNow
   -- A machine with one enabled thread: do the fixed part of `Machine.step` with the lemma proved
-  -- once (`step_run'_single`, plan step 4.2) instead of unfolding it. Its side conditions hold by
+  -- once (`step_run'_single`) instead of unfolding it. Its side conditions hold by
   -- `rfl` on a concrete machine; otherwise the rewrite fails and the goal is left as it was.
   try evalTactic (← `(tactic| rw [MiniRust.step_run'_single _ _ _ _ _ _ rfl rfl rfl rfl rfl]))
   catch _ => pure ()

@@ -4,14 +4,22 @@
   python3 -I scripts/rebuild_impact.py [--base REV]          # the .lean files of src/ that differ from REV (default: main), uncommitted ones included
   python3 -I scripts/rebuild_impact.py --modules M1 [M2 ...]  # as if these modules changed, e.g. MiniRustLean.Proof.Unfold
 
-Also says whether the test suites have to run: they run the interpreter only (src/Harness/Main.lean and what it imports), so a change that does
-not reach it cannot change a result. Times come from docs/perf/build-costs.json (serial; a module without a measurement is listed as unmeasured). Builds nothing."""
-import argparse, json, pathlib, re, subprocess, sys
+Also says whether the test suites have to run: they run the interpreter only (src/Harness/Main.lean and what it imports) on the files of
+tests/, so a change that reaches neither cannot change a result (nor can the README of a suite). Times come from docs/perf/build-costs.json
+(serial; a module without a measurement is listed as unmeasured). Builds nothing."""
+from __future__ import annotations
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "src"
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_imports import importers, roots_and_files, with_importers  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
 RUNNER = "Harness.Main"
-IMPORT = re.compile(r"^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([\w.]+)", re.M)
 
 
 def git(*args: str) -> list[str]:
@@ -27,11 +35,9 @@ def main() -> int:
     ap.add_argument("--base", default="main")
     ap.add_argument("--modules", nargs="+")
     a = ap.parse_args()
-    users: dict[str, set[str]] = {}
-    mods = {name(str(p.relative_to(ROOT))) for p in SRC.rglob("*.lean")}
-    for m in mods:
-        for i in IMPORT.findall((SRC / (m.replace(".", "/") + ".lean")).read_text()):
-            users.setdefault(i, set()).add(m)
+    files = roots_and_files(ROOT)[1]
+    users = importers(files)
+    mods = set(files)
     if a.modules:
         changed = set(a.modules)
         if changed - mods:
@@ -45,24 +51,14 @@ def main() -> int:
         new = mods - old
     costs = json.loads((ROOT / "docs/perf/build-costs.json").read_text())
     costs = costs.get("modules", costs)
-    stale, todo = set(), list(changed)
-    while todo:
-        m = todo.pop()
-        if m not in stale:
-            stale.add(m)
-            todo += users.get(m, ())
+    stale = with_importers(changed, users)
     secs = {m: costs[m]["secs"] for m in stale if m in costs}
     print(f"changed: {len(changed - new)} existing modules, {len(new & changed)} new ones")
     print(f"stale: {len(stale - new)} of {len(mods - new)} existing modules, {sum(secs.get(m, 0) for m in stale - new) / 3600:.1f} h of serial build time")
     for m in sorted(changed - new):
-        seen, todo = set(), [m]
-        while todo:
-            x = todo.pop()
-            if x not in seen:
-                seen.add(x)
-                todo += users.get(x, ())
+        seen = with_importers({m}, users)
         print(f"  {m}: {len(seen - new)} modules, {sum(secs.get(x, 0) for x in seen - new) / 3600:.1f} h")
-    other = [] if a.modules else [f for f in git("diff", "--name-only", base, "--", "lakefile.toml", "lake-manifest.json", "lean-toolchain", "tests")]
+    other = [] if a.modules else [f for f in git("diff", "--name-only", base, "--", "lakefile.toml", "lake-manifest.json", "lean-toolchain", "tests") if not f.endswith("/README.md")]
     if RUNNER in stale or other:
         print("test suites: RUN them,", "the interpreter or its runner changed" if RUNNER in stale else f"changed: {other[:5]}")
     else:

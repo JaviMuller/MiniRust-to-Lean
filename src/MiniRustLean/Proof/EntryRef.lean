@@ -14,7 +14,7 @@ namespace Entry
 theorem Reads.ptrAt {M : Machine BasicMemory} {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) {k off : Nat}
     {a : Int} {alloc : Allocation} (hk : M.mem.memory.allocations.arr[k]? = some alloc) (hlive : alloc.live = true)
     (haddr : alloc.addr = a) (hsz : off + sz ≤ alloc.size) (hal : (a + off) % al = 0) (h0 : 0 < a)
-    (h1 : a + off < 18446744073709551616) (hsz2 : sz < 9223372036854775808) :
+    (h1 : a + off < U64_MOD) (hsz2 : sz < TWO_POW_63) :
     Reads M (.Ptr p) (ptrBytes k (a + off)) (.Ptr ⟨⟨a + off, some (⟨k⟩, ())⟩, none⟩) := by
   have hmk := hp.meta_kind
   refine ⟨?_, ?_, ?_⟩
@@ -87,7 +87,7 @@ theorem Reads.readAt {M : Machine BasicMemory} {τ : Ty} {pre bs rest : Bytes} {
 
 /-- **A reference, read**: the pointer, and the value `w` behind it (`τ`), whose bytes satisfy `r`. -/
 theorem Reads.ref {M : Machine BasicMemory} {p : PtrType} {τ : Ty} {al : Nat} (hp : SafePtr p τ.sizeN al)
-    (hsa : sizeAlign τ = .ok (τ.sizeN, al)) (hsz : τ.sizeN < 9223372036854775808) {r : RepV} {ids : List Nat} {bs : Bytes}
+    (hsa : sizeAlign τ = .ok (τ.sizeN, al)) (hsz : τ.sizeN < TWO_POW_63) {r : RepV} {ids : List Nat} {bs : Bytes}
     (h : Rep.ref τ.sizeN al evalR M.mem.memory.allocations.arr.toList r ids bs) :
     ∃ (k : Nat) (a : Int) (i : List Nat) (ds : Bytes), ids = k :: i ∧ bs = ptrBytes k a ∧ Reads M (.Ptr p) bs (.Ptr ⟨⟨a, some (⟨k⟩, ())⟩, none⟩) ∧
       r M.mem.memory.allocations.arr.toList i ds ∧ ds.length = τ.sizeN ∧

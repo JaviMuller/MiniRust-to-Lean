@@ -51,7 +51,7 @@ def congrAt (e : Expr) (i : Nat) (r : Simp.Result) : MetaM Simp.Result := do
     for a in args[i+1:] do pf ← Meta.mkCongrFun pf a
     return { expr := e', proof? := some pf }
 
-/-- **Lazy unfolding under `run'`** (plan step 4.2): on `x.run' o m` (`x` is argument `i` of `e`), advance the code `x` by one
+/-- **Lazy unfolding under `run'`**: on `x.run' o m` (`x` is argument `i` of `e`), advance the code `x` by one
 head step before `simp` descends into it: reduce a `match` (after simplifying its
 discriminants), apply one rewrite of the `simp` set (an unfolding), or else simplify the
 head's data arguments (so that an unfolding applies next). The result is visited
@@ -98,7 +98,7 @@ simproc_decl lazyNdMemRun' (NdMemM.run' _ _ _ _) := fun e => do
   unless e.isAppOfArity ``NdMemM.run' 8 do return .continue
   lazyRunAt e 4
 
-/-- **Lazy continuations** (plan step 4): on `bindK r k` (and `catchK r h`), simplify only the
+/-- **Lazy continuations**: on `bindK r k` (and `catchK r h`), simplify only the
 first computation `r`, then apply the context's rewrite rules for the result (`bindK_ok`,
 `bindK_error`, `bindK_ite`, …). If none applies (`r` is stuck, e.g. on a symbolic value),
 stop: `simp` does not visit `k`. `bindK_congr` alone does not ensure this: when `r` does not
@@ -248,7 +248,7 @@ macro "minirust_simp_full" : tactic =>
        minirust_unfold, decodeBool_ite, decodeBool_singleton, decodeBool_nil,
        decodeBool_cons_cons, ↓MiniRust.Simprocs.lazyRun', ↓MiniRust.Simprocs.lazyMemRun', ↓MiniRust.Simprocs.lazyNdMemRun', ↓MiniRust.Simprocs.lazyBindK, ↓MiniRust.Simprocs.lazyCatchK, ↓MiniRust.Simprocs.lazyNdK, -Array.any_eq_true, *])
 
-/-- `minirust_simp` with `simp?`: reports the lemmas used (step 4.1, collecting the curated simp
+/-- `minirust_simp` with `simp?`: reports the lemmas used (collecting the curated simp
 set; enabled by `set_option minirust.collectSimp true`). -/
 macro "minirust_simp?" : tactic =>
   `(tactic| simp? (config := { maxSteps := 50000000, decide := true })

@@ -1,4 +1,4 @@
-// Doubly linked `Rc<RefCell<_>>` payload layouts of VerificationGym's translations (plan C4.3),
+// Doubly linked `Rc<RefCell<_>>` payload layouts of VerificationGym's translations,
 // next to `rc.rs`'s `DNode` (`next` before `prev`) and `rc2.rs`'s `PNode` (`prev` before `next`).
 // The drop glue drops the fields in declaration order, so the two orders are two drop shapes; each
 // gets two more instances here, one with a 24-byte payload, so that the generic bundles take the

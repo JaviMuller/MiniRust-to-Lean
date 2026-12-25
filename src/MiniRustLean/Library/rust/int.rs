@@ -1,5 +1,5 @@
 //! The integer methods of `std` that VerificationGym's translations call, for the bundles of
-//! `src/MiniRustLean/Library/IntOps.lean`, as `lib.rs` for `Box` and `Vec`: `i64::rem_euclid`
+//! `src/MiniRustLean/Library/Int/Ops.lean`, as `lib.rs` for `Box` and `Vec`: `i64::rem_euclid`
 //! (Python's `%`) and `i64::abs`. `main` only has to reach every function; what it computes does
 //! not matter.
 use std::hint::black_box;

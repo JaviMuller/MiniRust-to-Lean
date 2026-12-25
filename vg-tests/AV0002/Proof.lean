@@ -1,7 +1,7 @@
 import AV0002.Args
-import MiniRustLean.Library.CollectSlice
+import MiniRustLean.Library.Iter.CollectSlice
 
-/-! AV-0002's `Impl.Correct` for `rust/bellman_ford.rs` (a test of the proof tools, as `vg-tests/CL0159/Proof.lean`): shortest paths over a
+/-! AV-0002's `Impl.Correct` for `rust/bellman_ford.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): shortest paths over a
 slice of adjacency lists, with the distances in a `Vec<i64>`. That no sum overflows is the binding's restriction (`fit_of_bound`).
 
 The proof is a chain of modules: `Bundle`, `Base`, `Rounds` and `Exit`, `Run`; `Program`; `Args`; this file. They are named `AV0002.<file>`:
@@ -163,13 +163,13 @@ theorem bd_start0 {n s : Nat} : Bd n 0 (start0 n s) := by
   · left; simp [List.getElem?_replicate, hv]
 
 /-- The restriction of the translation. -/
-def Fit (g : WeightedGraph) : Prop := g.size * R g ≤ 9223372036854775807
+def Fit (g : WeightedGraph) : Prop := g.size * R g ≤ I64_MAX
 
 /-- **`dist[u] + w` fits `i64`** in round `k`, at row `u`, after the entries `a`. -/
 theorem add_fits {g : WeightedGraph} (hg : Ok g) (hf : Fit g) {s k u : Nat} (hk : k < g.size) (hu : u < g.size) {a b : List (Nat × Int)} {e : Nat × Int}
     (hr : row g u = a ++ e :: b) :
     let D := a.foldl (relax u) ((List.range u).foldl (relaxRow g) (rounds g (start0 g.size s) k))
-    D[u]! ≠ INF → -9223372036854775807 < D[u]! + e.2 ∧ D[u]! + e.2 < INF := by
+    D[u]! ≠ INF → -I64_MAX < D[u]! + e.2 ∧ D[u]! + e.2 < INF := by
   intro D hD
   have h1 := bd_rows hg (by positivity) (bd_rounds hg (bd_start0 (s := s)) k) u (by omega)
   have hes : ∀ x ∈ a ++ e :: b, x.1 < g.size ∧ -100000 ≤ x.2 ∧ x.2 ≤ 100000 := fun x hx => ⟨hg.tgt u hu x (hr ▸ hx), hg.wt u hu x (hr ▸ hx)⟩
@@ -188,10 +188,10 @@ theorem add_fits {g : WeightedGraph} (hg : Ok g) (hf : Fit g) {s k u : Nat} (hk 
     rw [h6] at h5; exact_mod_cast h5
   rw [h6] at hf
   have hD' : D[u]! = (a.foldl (relax u) ((List.range u).foldl (relaxRow g) (rounds g (start0 g.size s) k)))[u]! := rfl
-  refine ⟨?_, show _ < (9223372036854775807 : Int) from ?_⟩ <;> omega
+  refine ⟨?_, show _ < (I64_MAX : Int) from ?_⟩ <;> omega
 
 theorem add_fits_last {g : WeightedGraph} (hg : Ok g) (hf : Fit g) {s u : Nat} (h0 : 0 < g.size) (hu : u < g.size) {e : Nat × Int} (he : e ∈ row g u) :
-    (dists g s)[u]! ≠ INF → -9223372036854775807 < (dists g s)[u]! + e.2 ∧ (dists g s)[u]! + e.2 < INF := by
+    (dists g s)[u]! ≠ INF → -I64_MAX < (dists g s)[u]! + e.2 ∧ (dists g s)[u]! + e.2 < INF := by
   intro hD
   have h1 := (bd_rounds hg (bd_start0 (s := s)) (g.size - 1)).2 u hu
   have h2 := h1.resolve_left hD
@@ -207,7 +207,7 @@ theorem add_fits_last {g : WeightedGraph} (hg : Ok g) (hf : Fit g) {s u : Nat} (
   have h7 : (((g.size - 1) * R g : Nat) : Int) + 100000 ≤ T * 100000 := by rw [h6] at h5; exact_mod_cast h5
   rw [h6] at hf
   unfold dists at *
-  refine ⟨?_, show _ < (9223372036854775807 : Int) from ?_⟩ <;> omega
+  refine ⟨?_, show _ < (I64_MAX : Int) from ?_⟩ <;> omega
 
 /-! ## Correctness of the algorithm -/
 
@@ -455,7 +455,7 @@ theorem rounds_short {g : WeightedGraph} (hg : Ok g) (hn : g.size ≤ 100000) {s
           obtain ⟨-, e, h5, rfl, rfl⟩ := he
           have := foldl_row_edge hg (List.range g.size) (rounds g (start0 g.size s) k) (by rw [rounds_length]; simp [start0])
             (fun _ h => List.mem_range.mp h) x (List.mem_range.mpr hx.2)
-            (show _ < (9223372036854775807 : Int) by omega) e (by simpa [row] using h5)
+            (show _ < (I64_MAX : Int) by omega) e (by simpa [row] using h5)
           rw [rounds, relaxAll]
           omega
         | cons _ hw => obtain ⟨q, hq⟩ := hw.head; simp at hq
@@ -579,7 +579,7 @@ theorem RowsOf.i64 {rows : List Row} {g : WeightedGraph} (h : RowsOf rows g) (hg
     exact passTo_I64 (RowsOf.i64 h hg hf s t (by omega)) (h.fits hg hf s (by omega)) _ (Nat.le_refl _)
 
 theorem RowsOf.last {rows : List Row} {g : WeightedGraph} (h : RowsOf rows g) (hg : Ok g) (hf : Fit g) (s : Nat) : ∀ u, u < g.size → ∀ e ∈ rowE rows u,
-    (dists g s)[u]! ≠ INF → -9223372036854775808 ≤ (dists g s)[u]! + e.2 ∧ (dists g s)[u]! + e.2 < 9223372036854775808 := by
+    (dists g s)[u]! ≠ INF → I64_MIN ≤ (dists g s)[u]! + e.2 ∧ (dists g s)[u]! + e.2 < TWO_POW_63 := by
   intro u hu e he hD
   rw [h.row u hu] at he
   have := add_fits_last hg hf (by omega) hu he hD
@@ -597,7 +597,7 @@ theorem selfLoops_eq (g : WeightedGraph) : Problems.AV0002.rust.selfLoops g = lo
 
 /-- The restriction of `rust/Impl.lean`. -/
 theorem fit_of_bound {g : WeightedGraph} (h : VG.Rust.I64 (g.size * (g.size + Problems.AV0002.rust.selfLoops g) * 100000 : Nat)) : Fit g := by
-  have h' : ((g.size * (g.size + Problems.AV0002.rust.selfLoops g) * 100000 : Nat) : Int) ≤ 9223372036854775807 := h.2
+  have h' : ((g.size * (g.size + Problems.AV0002.rust.selfLoops g) * 100000 : Nat) : Int) ≤ I64_MAX := h.2
   have e : g.size * R g = g.size * (g.size + Problems.AV0002.rust.selfLoops g) * 100000 := by
     rw [selfLoops_eq]; simp only [R]; rw [Nat.mul_assoc]
   unfold Fit
@@ -616,14 +616,14 @@ theorem outside_drop {o : Oracle} {gp : Map GlobalName (ThinPointer BasicProvena
 
 theorem outside_zero {o : Oracle} {gp : Map GlobalName (ThinPointer BasicProvenance)} {fp : Map FnName (ThinPointer BasicProvenance)}
     {vp : Map VTableName (ThinPointer BasicProvenance)} (hfn : ∀ x ∈ program.functions, ∃ q, FnAt fp x.1 q)
-    (hg : ∃ (a : Int) (k : Nat), List.lookup program.IsZeroInt_names.g0 gp = some ⟨a, some (⟨k⟩, ())⟩ ∧ 0 < a ∧ a < 18446744073709551616) :
+    (hg : ∃ (a : Int) (k : Nat), List.lookup program.IsZeroInt_names.g0 gp = some ⟨a, some (⟨k⟩, ())⟩ ∧ 0 < a ∧ a < U64_MOD) :
     RefCallTo o program gp fp vp program.BF_names.FromElem.usize_is_zero 8 8 .Bool 1 1 (i64Bytes 0) [.Init 1 none] := by
   have h := isZeroInt_refCall o program gp fp vp program.IsZeroInt_names .Signed 8 program.IsZeroInt_body (IsZeroInt.ptrs_of_fns program.IsZeroInt_body hfn) hg
     (by decide) (by decide) (.inr (.inr (.inr rfl))) rfl 0 (i64Bytes 0) (by simp [i64Bytes, i64LE]) (by minirust_typed_bytes [])
   exact h
 
 theorem outside_global {gp : Map GlobalName (ThinPointer BasicProvenance)} {pre : List Allocation} (hgl : GlobalsAt program gp pre) :
-    ∃ (a : Int) (k : Nat), List.lookup program.IsZeroInt_names.g0 gp = some ⟨a, some (⟨k⟩, ())⟩ ∧ 0 < a ∧ a < 18446744073709551616 := by
+    ∃ (a : Int) (k : Nat), List.lookup program.IsZeroInt_names.g0 gp = some ⟨a, some (⟨k⟩, ())⟩ ∧ 0 < a ∧ a < U64_MOD := by
   obtain ⟨x, hx, hn⟩ : ∃ x ∈ program.globals, x.1 = program.IsZeroInt_names.g0 := by
     have h : program.globals.any (fun x => x.1 == program.IsZeroInt_names.g0) = true := by decide +kernel
     obtain ⟨x, hx, e⟩ := List.any_eq_true.mp h
@@ -649,18 +649,18 @@ theorem cells_placed {es : List SliceSpec} (hs : SharesOk es 0 (outs es)) (hfit 
   rwa [show (placedCells pre.length (sliceImage es).cells addrs ((sliceImage es).contents (cellPtrs pre.length addrs))).map filledAlloc =
     imageCells (sliceImage es) pre.length addrs from rfl, List.getElem?_append_left (by rw [List.length_append, hl]; omega)] at h1
 
-theorem encode_u64 {n : Nat} (h : n < 18446744073709551616) : u64T.encode (P := BasicProvenance) (.Int n) = .ok (u64Bytes n).toList := by
+theorem encode_u64 {n : Nat} (h : n < U64_MOD) : u64T.encode (P := BasicProvenance) (.Int n) = .ok (u64Bytes n).toList := by
   simpa only [Ty.encode] using encodeInt_u64 (x := n) (by omega) (by omega)
 
 /-- The bytes of `None` and of `Some` of the result. -/
 theorem encode_noneVec : optVecTy.encode (P := BasicProvenance) (.Variant 0 (.Tuple [])) =
     .ok noneBytes := by
-  have hv : findVariant [(0, Variant.mk (.Tuple [] (headL 24 8) none) [(0, ((⟨.Unsigned, 8⟩ : IntType), (18446744073709551615 : Int)))]),
+  have hv : findVariant [(0, Variant.mk (.Tuple [] (headL 24 8) none) [(0, ((⟨.Unsigned, 8⟩ : IntType), (U64_MAX : Int)))]),
       (1, .mk (.Tuple [(0, vecTy)] (headL 24 8) none) [])] 0 =
-      some ⟨.mk (.Tuple [] (headL 24 8) none) [(0, ((⟨.Unsigned, 8⟩ : IntType), (18446744073709551615 : Int)))], by simp⟩ := rfl
+      some ⟨.mk (.Tuple [] (headL 24 8) none) [(0, ((⟨.Unsigned, 8⟩ : IntType), (U64_MAX : Int)))], by simp⟩ := rfl
   have h1 : (Ty.Tuple [] (headL 24 8) none).encode (P := BasicProvenance) (.Tuple []) = .ok (List.replicate 24 .Uninit) := by
     simp [Ty.encode, headL, TupleHeadLayout.head_size_and_align, Size.alignTo]; try rfl
-  have h2 := encodeInt_u64 (x := 18446744073709551615) (by decide) (by decide)
+  have h2 := encodeInt_u64 (x := U64_MAX) (by decide) (by decide)
   rw [optVecTy, noneBytes]
   simp only [Ty.encode]
   split
@@ -679,11 +679,11 @@ theorem encode_someTuple {v : Val BasicMemory} {bs : Bytes} (h : vecTy.encode (P
   rw [show (headL 24 8).head_size_and_align.1 = 24 from rfl] at l
   rw [e, ← e3, ← e2, subsliceWithLength, List.drop_zero, show vecTy.sizeN = 24 from rfl, List.take_of_length_le (Nat.le_of_eq l)]
 
-theorem encode_someVec {n kv : Nat} {av : Int} (h0 : 0 ≤ av) (h1 : av < 18446744073709551616) (hn : n < 9223372036854775808) :
+theorem encode_someVec {n kv : Nat} {av : Int} (h0 : 0 ≤ av) (h1 : av < U64_MOD) (hn : n < TWO_POW_63) :
     optVecTy.encode (P := BasicProvenance) (.Variant 1 (.Tuple [vecVal ⟨av, some (⟨kv⟩, ())⟩ n n])) = .ok (vecHdr n (vecPtr 8 (some (kv, av))) n) := by
   have h : vecTy.encode (P := BasicProvenance) (vecVal ⟨av, some (⟨kv⟩, ())⟩ n n) = .ok (vecHdr n (vecPtr 8 (some (kv, av))) n) :=
     encode_vecVal (p := ⟨av, some (⟨kv⟩, ())⟩) (cap := n) (n := n) (encode_ptr_bytes (k := kv) h0 h1) rfl (by omega) (by omega) (by omega) (by omega)
-  have hv : findVariant [(0, Variant.mk (.Tuple [] (headL 24 8) none) [(0, ((⟨.Unsigned, 8⟩ : IntType), (18446744073709551615 : Int)))]),
+  have hv : findVariant [(0, Variant.mk (.Tuple [] (headL 24 8) none) [(0, ((⟨.Unsigned, 8⟩ : IntType), (U64_MAX : Int)))]),
       (1, .mk (.Tuple [(0, vecTy)] (headL 24 8) none) [])] 1 = some ⟨.mk (.Tuple [(0, vecTy)] (headL 24 8) none) [], by simp⟩ := rfl
   rw [optVecTy]
   simp only [Ty.encode]
@@ -744,14 +744,14 @@ structure Outside (o : Oracle) (gp : Map GlobalName (ThinPointer BasicProvenance
   hcol : CollectTo o program gp fp vp program.BF_names.Map_collect
 
 /-- **The entry function on the arguments' image.** -/
-theorem entry {g : WeightedGraph} {s : Nat} (h : ∀ es ∈ rowsG g, RowFits es) (hs : 24 * (rowsG g).length ≤ 9223372036854775807) (hi : s < (rowsG g).length)
+theorem entry {g : WeightedGraph} {s : Nat} (h : ∀ es ∈ rowsG g, RowFits es) (hs : 24 * (rowsG g).length ≤ I64_MAX) (hi : s < (rowsG g).length)
     (hout : ∀ o gp fp vp (pre : List Allocation), (∀ x ∈ program.functions, ∃ q, FnAt fp x.1 q) → GlobalsAt program gp pre → Outside o gp fp vp)
-    (hn2 : (16 : Int) * (rowsG g).length < 4611686018427387904) (r : Option (List (Option Int)))
+    (hn2 : (16 : Int) * (rowsG g).length < OBJECT_BYTES_SUP) (r : Option (List (Option Int)))
     (hrun : ∀ rows : List Row, rows.map Row.es = rowsG g → RowsOk rows ∧ (∀ t, t + 1 < (rowsG g).length → PassFits rows (roundsOf rows (start0 (rowsG g).length s) t)) ∧
       (∀ t, t < (rowsG g).length → ∀ x ∈ roundsOf rows (start0 (rowsG g).length s) t, MiniRust.I64 x) ∧
       (∀ u, u < (rowsG g).length → ∀ e ∈ rowE rows u, (roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1))[u]! ≠ INF →
-        -9223372036854775808 ≤ (roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1))[u]! + e.2 ∧
-        (roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1))[u]! + e.2 < 9223372036854775808) ∧
+        I64_MIN ≤ (roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1))[u]! + e.2 ∧
+        (roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1))[u]! + e.2 < TWO_POW_63) ∧
       ((∀ v, v < (rowsG g).length → ∀ e ∈ rowE rows v, ¬ BadE v (roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1)) e) →
         r = some ((roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1)).map obs)) ∧
       ((∃ v, v < (rowsG g).length ∧ ∃ e ∈ rowE rows v, BadE v (roundsOf rows (start0 (rowsG g).length s) ((rowsG g).length - 1)) e) → r = none)) :
@@ -790,7 +790,7 @@ theorem entry {g : WeightedGraph} {s : Nat} (h : ∀ es ∈ rowsG g, RowFits es)
   obtain ⟨r1, r2, r3, r4, r5, r6⟩ := hrun rows hR
   clear hrun
   obtain ⟨n, hn⟩ : ∃ n, (rowsG g).length = n := ⟨_, rfl⟩
-  have hs' : 24 * n ≤ 9223372036854775807 := hn ▸ hs
+  have hs' : 24 * n ≤ I64_MAX := hn ▸ hs
   rw [hn] at hi hn2 hrl hlen k5 k6
   simp only [hn] at r2 r3 r4 r5 r6
   have lk := (List.getElem?_eq_some_iff.mp k7).1
@@ -804,7 +804,7 @@ theorem entry {g : WeightedGraph} {s : Nat} (h : ∀ es ∈ rowsG g, RowFits es)
   rw [hargs]
   have hm : argLocals lts [x1, x2] [.Ptr ⟨⟨aa, some (⟨pre.length + N⟩, ())⟩, some (.ElementCount n)⟩, .Int s] =
       [⟨(ptrBytes (pre.length + N) aa ++ (u64Bytes n).toList).toArray, x1, 8, .Stack, true, ()⟩, ⟨u64Bytes s, x2, 8, .Stack, true, ()⟩] := by
-    simp only [argLocals, encBytes, encode_slicePtr (mu := .Immutable) (pt := ⟨.Slice 24 8, true, .Slice [], true, true⟩) rfl (k := pre.length + N) (a := aa) (m := n) (by omega) (by omega) (by omega), encode_u64 (show s < 18446744073709551616 by omega)]; rfl
+    simp only [argLocals, encBytes, encode_slicePtr (mu := .Immutable) (pt := ⟨.Slice 24 8, true, .Slice [], true, true⟩) rfl (k := pre.length + N) (a := aa) (m := n) (by omega) (by omega) (by omega), encode_u64 (show s < U64_MOD by omega)]; rfl
   rw [hm]
   have hbody := program.BF_body
   obtain ⟨hd, hz, hmap, hcol⟩ := hout o gp fp vp pre hfn hgl
@@ -909,7 +909,7 @@ theorem flatMap_range {α β : Type} [Inhabited α] (f : α → List β) (xs : L
 abbrev iterF : List (Nat × Ty) := [(0, .Tuple [(0, .Ptr (.Raw .None))] ⟨8, 8, none⟩ none), (8, .Ptr (.Raw .None)), (16, .Tuple [] ⟨0, 1, none⟩ none)]
 
 /-- The bytes of a `slice::Iter<i64>`: two pointers. -/
-theorem iter_typed (pre : List Allocation) (kd : Nat) (a b : Int) (ha : 0 < a) (ha' : a < 18446744073709551616) (hb : 0 < b) (hb' : b < 18446744073709551616) :
+theorem iter_typed (pre : List Allocation) (kd : Nat) (a b : Int) (ha : 0 < a) (ha' : a < U64_MOD) (hb : 0 < b) (hb' : b < U64_MOD) :
     ∃ v, TypedAt pre (iterV iterF).ty v (ptrBytes kd a ++ ptrBytes kd b) := by
   have l1 : (ptrBytes kd a).length = 8 := by simp [ptrBytes]
   have l2 : (ptrBytes kd b).length = 8 := by simp [ptrBytes]
@@ -1054,7 +1054,7 @@ theorem correct : impl.Correct := by
     have h4 := hg.wt u hu e he
     constructor <;> simp only [IntTy.Fits, IntTy.range] <;> omega
   have hl := rowsG_length g
-  have h24 : 24 * (rowsG g).length ≤ 9223372036854775807 := by omega
+  have h24 : 24 * (rowsG g).length ≤ I64_MAX := by omega
   have hi : s < (rowsG g).length := by omega
   obtain ⟨hbad, hgood⟩ := spec_ok hpre' hf
   have hok : ∀ r : Option (List (Option Int)), bellman_ford_postcond g s r hpre' →

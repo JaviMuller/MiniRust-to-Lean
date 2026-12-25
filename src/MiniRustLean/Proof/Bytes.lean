@@ -1,3 +1,4 @@
+import MiniRustLean.Proof.Constants
 import MiniRustLean.Lang.Representation
 import MiniRustLean.Mem.Basic
 import Mathlib.Tactic.Ring
@@ -17,7 +18,6 @@ and the bytes read back decode to `v` (the `reduceIntByteRecompose` simproc).
 -/
 
 -- `BasicProvenance` must be the memory model's, never an auto-bound implicit.
-set_option autoImplicit false
 
 namespace MiniRust
 
@@ -27,7 +27,7 @@ def u64Bytes (v : Int) : Array (AbstractByte BasicProvenance) :=
   #[.Init (UInt8.ofNat (v.toNat % 256)) none, .Init (UInt8.ofNat (v.toNat / 256 % 256)) none,
     .Init (UInt8.ofNat (v.toNat / 65536 % 256)) none,
     .Init (UInt8.ofNat (v.toNat / 16777216 % 256)) none,
-    .Init (UInt8.ofNat (v.toNat / 4294967296 % 256)) none,
+    .Init (UInt8.ofNat (v.toNat / U32_MOD % 256)) none,
     .Init (UInt8.ofNat (v.toNat / 1099511627776 % 256)) none,
     .Init (UInt8.ofNat (v.toNat / 281474976710656 % 256)) none,
     .Init (UInt8.ofNat (v.toNat / 72057594037927936)) none]
@@ -35,10 +35,10 @@ def u64Bytes (v : Int) : Array (AbstractByte BasicProvenance) :=
 /-- The 4 bytes of an `i32` (or `u32`) value `v` (little endian, two's complement, no
 provenance), in the form symbolic execution produces for `encodeInt` of a 4-byte integer. -/
 def i32Bytes (v : Int) : Array (AbstractByte BasicProvenance) :=
-  #[.Init (UInt8.ofNat ((v % 4294967296).toNat % 256)) none,
-    .Init (UInt8.ofNat ((v % 4294967296).toNat / 256 % 256)) none,
-    .Init (UInt8.ofNat ((v % 4294967296).toNat / 65536 % 256)) none,
-    .Init (UInt8.ofNat ((v % 4294967296).toNat / 16777216)) none]
+  #[.Init (UInt8.ofNat ((v % U32_MOD).toNat % 256)) none,
+    .Init (UInt8.ofNat ((v % U32_MOD).toNat / 256 % 256)) none,
+    .Init (UInt8.ofNat ((v % U32_MOD).toNat / 65536 % 256)) none,
+    .Init (UInt8.ofNat ((v % U32_MOD).toNat / 16777216)) none]
 
 /-- A `u64` below 256: one data byte, then zeros. -/
 theorem u64Bytes_small {v : Int} (h0 : 0 ≤ v) (h : v < 256) :
@@ -47,7 +47,7 @@ theorem u64Bytes_small {v : Int} (h0 : 0 ≤ v) (h : v < 256) :
   have hv : v.toNat < 256 := by omega
   simp only [u64Bytes, Nat.mod_eq_of_lt hv, Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hv (by decide : 256 ≤ 256)),
     Nat.div_eq_of_lt (by omega : v.toNat < 65536), Nat.div_eq_of_lt (by omega : v.toNat < 16777216),
-    Nat.div_eq_of_lt (by omega : v.toNat < 4294967296), Nat.div_eq_of_lt (by omega : v.toNat < 1099511627776),
+    Nat.div_eq_of_lt (by omega : v.toNat < U32_MOD), Nat.div_eq_of_lt (by omega : v.toNat < 1099511627776),
     Nat.div_eq_of_lt (by omega : v.toNat < 281474976710656),
     Nat.div_eq_of_lt (by omega : v.toNat < 72057594037927936), Nat.zero_mod]
   rfl

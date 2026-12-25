@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Trusted-base check (CLAUDE.md rule 3): no sorry, no partial def / opaque constant under interp
+# check_trusted.sh: the trusted-base check (CLAUDE.md rule 3): no sorry, no partial def / opaque constant under interp
 # or any theorem, no native_decide, no axioms beyond propext, Quot.sound, Classical.choice.
 # Also checks that every .lean file of the build is in the main build (scripts/check_imports.py).
+# Builds what is stale; runs itself through capped.sh (MEM, default 10G; SECS, default 3600).
 set -euo pipefail
+case "${1:-}" in -h | --help) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit ;; esac
 cd "$(dirname "$0")/.."
+[ -n "${CAPPED_SCOPE:-}" ] || MEM=${MEM:-10G} SECS=${SECS:-3600} exec scripts/capped.sh "scripts/$(basename "$0")" "$@"
 python3 -I scripts/check_imports.py
 lake build MiniRustLean Examples >/dev/null
 # Textual check of the trusted sources (the frontend and the harness are not trusted: they may use

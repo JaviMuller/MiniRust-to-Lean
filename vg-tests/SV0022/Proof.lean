@@ -7,15 +7,14 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.IntOps2
+import MiniRustLean.Library.Int.Ops2
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Recursive
 import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Frontend.Elab
 
-/-! SV-0022's `Impl.Correct` for `rust/order_compute.rs` (a test of the proof tools, as `vg-tests/CL0159/Proof.lean`, which says how to
-check it): the multiplicative order of `n` modulo `m` in `u64` arithmetic, eight functions of which five are recursive. One theorem per
+/-! SV-0022's `Impl.Correct` for `rust/order_compute.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): the multiplicative order of `n` modulo `m` in `u64` arithmetic, eight functions of which five are recursive. One theorem per
 path of each function (`gcd_l0` … `order_y`), with what its inner calls return as hypotheses; inductions put them together
 (`gcd_all` … `order_all`). That no product overflows is the binding's restriction (`orderOk`). -/
 
@@ -27,11 +26,11 @@ set_option maxRecDepth 100000
 minirust_generic_library Order from "program.json" fn 3 leaving 11, 12, 13
 
 /-- `v` is a `u64`. -/
-def U (v : Int) : Prop := 0 ≤ v ∧ v < 18446744073709551616
+def U (v : Int) : Prop := 0 ≤ v ∧ v < U64_MOD
 
 /-- What a step that computes `x % y` on `u64`s asks. -/
-theorem rem_facts (x y : Int) (h0 : 0 ≤ x) (h1 : x < 18446744073709551616) (hy : 0 < y) :
-    x.tmod y = x % y ∧ 0 ≤ x.tdiv y ∧ x.tdiv y < 18446744073709551616 ∧ 0 ≤ x % y ∧ x % y < y := by
+theorem rem_facts (x y : Int) (h0 : 0 ≤ x) (h1 : x < U64_MOD) (hy : 0 < y) :
+    x.tmod y = x % y ∧ 0 ≤ x.tdiv y ∧ x.tdiv y < U64_MOD ∧ 0 ≤ x % y ∧ x % y < y := by
   refine ⟨Int.tmod_eq_emod_of_nonneg h0, Int.tdiv_nonneg h0 (by omega), ?_, Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ hy⟩
   rw [Int.tdiv_eq_ediv_of_nonneg h0]; have := Int.ediv_le_self y h0; omega
 
@@ -155,7 +154,7 @@ theorem gcd_eq (n : Int) (u_n : U n) (h : 0 < n) :
   minirust_return_any
 
 /-- `gcd_compute(n, m)`, both even -/
-theorem gcd_ee (n m g : Int) (u_n : U n) (u_m : U m) (u_g : U g) (hn : 0 < n) (hm : 0 < m) (hne : n ≠ m) (en : n % 2 = 0) (em : m % 2 = 0) (hg : 2 * g < 18446744073709551616) (ih : Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 (n / 2) (m / 2) g) :
+theorem gcd_ee (n m g : Int) (u_n : U n) (u_m : U m) (u_g : U g) (hn : 0 < n) (hm : 0 < m) (hne : n ≠ m) (en : n % 2 = 0) (em : m % 2 = 0) (hg : 2 * g < U64_MOD) (ih : Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 (n / 2) (m / 2) g) :
     Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 n m (2 * g) := by
   unfold Ret2 at ih
   unfold Ret2
@@ -319,7 +318,7 @@ theorem count_1 (n : Int) (u_n : U n) :
   minirust_return_any
 
 /-- `count_coprime(n, j)`, the last one coprime -/
-theorem count_y (n j a g : Int) (u_n : U n) (u_j : U j) (u_a : U a) (u_g : U g) (hj : 1 < j) (ha : a + 1 < 18446744073709551616) (hg : g = 1) (ih : Ret2 o prog gp fp vp (Order.translation_count_coprime ns) 14 n (j - 1) a) (hgcd : Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 j n g) :
+theorem count_y (n j a g : Int) (u_n : U n) (u_j : U j) (u_a : U a) (u_g : U g) (hj : 1 < j) (ha : a + 1 < U64_MOD) (hg : g = 1) (ih : Ret2 o prog gp fp vp (Order.translation_count_coprime ns) 14 n (j - 1) a) (hgcd : Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 j n g) :
     Ret2 o prog gp fp vp (Order.translation_count_coprime ns) 14 n j (a + 1) := by
   unfold Ret2 at ih
   unfold Ret2 at hgcd
@@ -343,7 +342,7 @@ theorem count_y (n j a g : Int) (u_n : U n) (u_j : U j) (u_a : U a) (u_g : U g) 
   minirust_return_any
 
 /-- `count_coprime(n, j)`, the last one not coprime -/
-theorem count_n (n j a g : Int) (u_n : U n) (u_j : U j) (u_a : U a) (u_g : U g) (hj : 1 < j) (ha : a + 1 < 18446744073709551616) (hg : g ≠ 1) (ih : Ret2 o prog gp fp vp (Order.translation_count_coprime ns) 14 n (j - 1) a) (hgcd : Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 j n g) :
+theorem count_n (n j a g : Int) (u_n : U n) (u_j : U j) (u_a : U a) (u_g : U g) (hj : 1 < j) (ha : a + 1 < U64_MOD) (hg : g ≠ 1) (ih : Ret2 o prog gp fp vp (Order.translation_count_coprime ns) 14 n (j - 1) a) (hgcd : Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 j n g) :
     Ret2 o prog gp fp vp (Order.translation_count_coprime ns) 14 n j a := by
   unfold Ret2 at ih
   unfold Ret2 at hgcd
@@ -405,7 +404,7 @@ theorem step_0 (b kk a : Int) (u_b : U b) (u_kk : U kk) (u_a : U a) (hk0 : 0 < k
   minirust_return_any
 
 /-- `exp_mod_step(b, n, k, acc)`, `n` even -/
-theorem step_e (b n kk a v : Int) (u_b : U b) (u_n : U n) (u_kk : U kk) (u_a : U a) (u_v : U v) (hk0 : 0 < kk) (hn : 0 < n) (en : n % 2 = 0) (hbb0 : 0 ≤ b * b) (hbb : b * b < 18446744073709551616) (ih : Ret4 o prog gp fp vp (Order.translation_exp_mod_step ns) 23 (b * b % kk) (n / 2) kk a v) :
+theorem step_e (b n kk a v : Int) (u_b : U b) (u_n : U n) (u_kk : U kk) (u_a : U a) (u_v : U v) (hk0 : 0 < kk) (hn : 0 < n) (en : n % 2 = 0) (hbb0 : 0 ≤ b * b) (hbb : b * b < U64_MOD) (ih : Ret4 o prog gp fp vp (Order.translation_exp_mod_step ns) 23 (b * b % kk) (n / 2) kk a v) :
     Ret4 o prog gp fp vp (Order.translation_exp_mod_step ns) 23 b n kk a v := by
   unfold Ret4 at ih
   unfold Ret4
@@ -429,7 +428,7 @@ theorem step_e (b n kk a v : Int) (u_b : U b) (u_n : U n) (u_kk : U kk) (u_a : U
   minirust_return_any
 
 /-- `exp_mod_step(b, n, k, acc)`, `n` odd -/
-theorem step_o (b n kk a v : Int) (u_b : U b) (u_n : U n) (u_kk : U kk) (u_a : U a) (u_v : U v) (hk0 : 0 < kk) (hn : 0 < n) (en : n % 2 = 1) (hbb0 : 0 ≤ b * b) (hbb : b * b < 18446744073709551616) (hab0 : 0 ≤ a * b) (hab : a * b < 18446744073709551616) (ih : Ret4 o prog gp fp vp (Order.translation_exp_mod_step ns) 23 (b * b % kk) (n / 2) kk (a * b % kk) v) :
+theorem step_o (b n kk a v : Int) (u_b : U b) (u_n : U n) (u_kk : U kk) (u_a : U a) (u_v : U v) (hk0 : 0 < kk) (hn : 0 < n) (en : n % 2 = 1) (hbb0 : 0 ≤ b * b) (hbb : b * b < U64_MOD) (hab0 : 0 ≤ a * b) (hab : a * b < U64_MOD) (ih : Ret4 o prog gp fp vp (Order.translation_exp_mod_step ns) 23 (b * b % kk) (n / 2) kk (a * b % kk) v) :
     Ret4 o prog gp fp vp (Order.translation_exp_mod_step ns) 23 b n kk a v := by
   unfold Ret4 at ih
   unfold Ret4
@@ -774,9 +773,9 @@ variable {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer BasicPr
   {vp : Map VTableName (ThinPointer BasicProvenance)} {ns : Order.Names} (hb : Order.Body prog ns) (hp : Order.Ptrs fp ns)
 include hb hp
 
-theorem gcd_all : ∀ (N n m : Nat), n + m ≤ N → n < 18446744073709551616 → m < 18446744073709551616 →
+theorem gcd_all : ∀ (N n m : Nat), n + m ≤ N → n < U64_MOD → m < U64_MOD →
     Ret2 o prog gp fp vp (Order.translation_gcd_compute ns) 37 n m (Nat.gcd n m : Nat) := by
-  have hU : ∀ x : Nat, x < 18446744073709551616 → U x := fun x h => ⟨by omega, by omega⟩
+  have hU : ∀ x : Nat, x < U64_MOD → U x := fun x h => ⟨by omega, by omega⟩
   intro N
   induction N with
   | zero =>
@@ -821,9 +820,9 @@ theorem gcd_all : ∀ (N n m : Nat), n + m ≤ N → n < 18446744073709551616 �
         rw [show Nat.gcd n m = Nat.gcd (n - m) m by rw [Nat.gcd_sub_self_left (by omega)]]
         exact gcd_gt o prog gp fp vp ns hb hp n m _ (hU n hn) (hU m hm) (hU _ (by omega)) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) h2
 
-theorem count_all (n : Nat) (hn : n < 18446744073709551616) : ∀ j : Nat, j < 18446744073709551616 →
+theorem count_all (n : Nat) (hn : n < U64_MOD) : ∀ j : Nat, j < U64_MOD →
     Ret2 o prog gp fp vp (Order.translation_count_coprime ns) 14 n j (cop n j : Nat) := by
-  have hU : ∀ x : Nat, x < 18446744073709551616 → U x := fun x h => ⟨by omega, by omega⟩
+  have hU : ∀ x : Nat, x < U64_MOD → U x := fun x h => ⟨by omega, by omega⟩
   intro j
   induction j with
   | zero => intro _; exact count_0 o prog gp fp vp ns hb hp n (hU n hn)
@@ -844,10 +843,10 @@ theorem count_all (n : Nat) (hn : n < 18446744073709551616) : ∀ j : Nat, j < 1
     · next h =>
       exact count_n o prog gp fp vp ns hb hp n _ _ _ (hU n hn) (hU _ hj) (hU _ (by omega)) (hU _ (by omega)) (by omega) (by omega) (by omega) h1 hg
 
-theorem step_all : ∀ (fuel b n k acc v : Nat), expModStep? fuel b n k acc = some v → b < 18446744073709551616 → n < 18446744073709551616 →
-    k < 18446744073709551616 → acc < 18446744073709551616 →
+theorem step_all : ∀ (fuel b n k acc v : Nat), expModStep? fuel b n k acc = some v → b < U64_MOD → n < U64_MOD →
+    k < U64_MOD → acc < U64_MOD →
     Ret4 o prog gp fp vp (Order.translation_exp_mod_step ns) 23 b n k acc v := by
-  have hU : ∀ x : Nat, x < 18446744073709551616 → U x := fun x h => ⟨by omega, by omega⟩
+  have hU : ∀ x : Nat, x < U64_MOD → U x := fun x h => ⟨by omega, by omega⟩
   intro fuel
   induction fuel with
   | zero => intro b n k acc v h; simp [expModStep?] at h
@@ -865,7 +864,7 @@ theorem step_all : ∀ (fuel b n k acc v : Nat), expModStep? fuel b n k acc = so
       rw [Int.natCast_emod]
       exact step_0 o prog gp fp vp ns hb hp b k acc (hU b hb1) (hU k hk) (hU acc hacc) (by omega)
     · next hn0 =>
-      have hok : ∀ {x y : Nat}, ok x = some y → y = x ∧ x < 18446744073709551616 := fun {x y} h => by
+      have hok : ∀ {x y : Nat}, ok x = some y → y = x ∧ x < U64_MOD := fun {x y} h => by
         unfold ok at h; split at h
         · exact ⟨(Option.some.inj h).symm, by omega⟩
         · cases h
@@ -873,7 +872,7 @@ theorem step_all : ∀ (fuel b n k acc v : Nat), expModStep? fuel b n k acc = so
       obtain ⟨bb, h1, h⟩ := h
       obtain ⟨rfl, hbb⟩ := hok h1
       have hbk : b * b % k < k := Nat.mod_lt _ (by omega)
-      have hbb' : (b : Int) * b < 18446744073709551616 := by exact_mod_cast hbb
+      have hbb' : (b : Int) * b < U64_MOD := by exact_mod_cast hbb
       split at h
       · next he =>
         simp only [Option.pure_def, Option.bind_some] at h
@@ -886,16 +885,16 @@ theorem step_all : ∀ (fuel b n k acc v : Nat), expModStep? fuel b n k acc = so
         obtain ⟨p, h4, h5⟩ := h
         obtain ⟨rfl, hab⟩ := hok h4
         have hak : acc * b % k < k := Nat.mod_lt _ (by omega)
-        have hab' : (acc : Int) * b < 18446744073709551616 := by exact_mod_cast hab
+        have hab' : (acc : Int) * b < U64_MOD := by exact_mod_cast hab
         have h2 := ih _ _ _ _ _ h5 (by omega) (by omega) hk (by omega)
         rw [Int.natCast_emod, Int.natCast_mul, Int.natCast_emod, Int.natCast_mul, show ((n / 2 : Nat) : Int) = (n : Int) / 2 by omega] at h2
         exact step_o o prog gp fp vp ns hb hp b n k acc v (hU b hb1) (hU n hn) (hU k hk) (hU acc hacc) (hU v (by omega)) (by omega) (by omega) (by omega)
           (by positivity) hbb' (by positivity) hab' h2
 
-theorem search_all : ∀ (fuel m n c k v : Nat), orderSearch? fuel m n c k = some v → 0 < m → m < 18446744073709551616 → n < 18446744073709551616 →
-    c < 18446744073709551616 → k < 18446744073709551616 → v < 18446744073709551616 ∧
+theorem search_all : ∀ (fuel m n c k v : Nat), orderSearch? fuel m n c k = some v → 0 < m → m < U64_MOD → n < U64_MOD →
+    c < U64_MOD → k < U64_MOD → v < U64_MOD ∧
       Ret4 o prog gp fp vp (Order.translation_order_search ns) 10 m n c k v := by
-  have hU : ∀ x : Nat, x < 18446744073709551616 → U x := fun x h => ⟨by omega, by omega⟩
+  have hU : ∀ x : Nat, x < U64_MOD → U x := fun x h => ⟨by omega, by omega⟩
   intro fuel
   induction fuel with
   | zero => intro m n c k v h; simp [orderSearch?] at h
@@ -922,11 +921,11 @@ theorem search_all : ∀ (fuel m n c k v : Nat), orderSearch? fuel m n c k = som
 end
 
 /-- **What `order_compute(m, n)` returns**, for arguments on which it does not overflow: `ordz m n`. -/
-theorem order_all {m n : Nat} (hm0 : 0 < m) (hm : m < 18446744073709551616) (hn : n < 18446744073709551616) (hok : orderOk m n = true) :
-    ∃ v : Nat, v < 18446744073709551616 ∧ ordz_spec m n v ∧ ∀ (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
+theorem order_all {m n : Nat} (hm0 : 0 < m) (hm : m < U64_MOD) (hn : n < U64_MOD) (hok : orderOk m n = true) :
+    ∃ v : Nat, v < U64_MOD ∧ ordz_spec m n v ∧ ∀ (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
       (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : Order.Names), Order.Body prog ns → Order.Ptrs fp ns →
       Ret2 o prog gp fp vp (Order.translation_order_compute ns) 14 m n v := by
-  have hU : ∀ x : Nat, x < 18446744073709551616 → U x := fun x h => ⟨by omega, by omega⟩
+  have hU : ∀ x : Nat, x < U64_MOD → U x := fun x h => ⟨by omega, by omega⟩
   unfold orderOk at hok
   rcases Nat.eq_zero_or_pos n with rfl | hn0
   · refine ⟨if m = 1 then 1 else 0, by split <;> omega, order_zero hm0, fun o prog gp fp vp ns hb hp => ?_⟩
@@ -939,7 +938,7 @@ theorem order_all {m n : Nat} (hm0 : 0 < m) (hm : m < 18446744073709551616) (hn 
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hok
     have hnm : n % m < m := Nat.mod_lt _ hm0
     have hphi : phi m ≤ m := cop_le m m
-    have hv1 : v < 18446744073709551616 := by
+    have hv1 : v < U64_MOD := by
       obtain ⟨-, h2, -⟩ := orderSearch?_spec _ _ _ _ _ _ hm0 hv
       by_contra hlt
       have := (h2 m (by omega) (by omega)).1
@@ -971,7 +970,7 @@ def impl : VG.Impl VG.Rust.adapter problem where
 abbrev u64T : Ty := .Int ⟨.Unsigned, 8⟩
 abbrev lts : List (LocalName × Ty) := [(⟨1⟩, u64T), (⟨2⟩, u64T)]
 
-theorem order_entry {m n v : Nat} (hm : m < 18446744073709551616) (hn : n < 18446744073709551616) (hv : v < 18446744073709551616)
+theorem order_entry {m n v : Nat} (hm : m < U64_MOD) (hn : n < U64_MOD) (hv : v < U64_MOD)
     (h : ∀ (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
       (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : Order.Names), Order.Body prog ns → Order.Ptrs fp ns →
       Ret2 o prog gp fp vp (Order.translation_order_compute ns) 14 m n v) :
@@ -982,7 +981,7 @@ theorem order_entry {m n v : Nat} (hm : m < 18446744073709551616) (hn : n < 1844
     rcases hxs with _ | ⟨h1, _ | ⟨h2, h⟩⟩
     cases h
     exact ⟨_, _, rfl, h1, h2⟩
-  have e : ∀ x : Nat, x < 18446744073709551616 → (u64T).encode (P := BasicProvenance) (.Int x) = .ok (u64Bytes x).toList :=
+  have e : ∀ x : Nat, x < U64_MOD → (u64T).encode (P := BasicProvenance) (.Int x) = .ok (u64Bytes x).toList :=
     fun x h' => by simpa only [Ty.encode] using encodeInt_u64 (x := x) (by omega) (by omega)
   have hm' : argLocals lts [x1, x2] [.Int m, .Int n] =
       [⟨u64Bytes m, x1, 8, .Stack, true, ()⟩, ⟨u64Bytes n, x2, 8, .Stack, true, ()⟩] := by
@@ -1017,8 +1016,8 @@ theorem correct : impl.Correct := by
   have hm0 : 0 < m := hpre
   have fm : VG.Rust.IntTy.u64.Fits m := VG.Rust.fits_of_admits impl (m, n) hadm (k := 0) rfl rfl rfl rfl
   have fn' : VG.Rust.IntTy.u64.Fits n := VG.Rust.fits_of_admits impl (m, n) hadm (k := 1) rfl rfl rfl rfl
-  have hm : m < 18446744073709551616 := by simp only [VG.Rust.IntTy.Fits, VG.Rust.IntTy.range] at fm; omega
-  have hn : n < 18446744073709551616 := by simp only [VG.Rust.IntTy.Fits, VG.Rust.IntTy.range] at fn'; omega
+  have hm : m < U64_MOD := by simp only [VG.Rust.IntTy.Fits, VG.Rust.IntTy.range] at fm; omega
+  have hn : n < U64_MOD := by simp only [VG.Rust.IntTy.Fits, VG.Rust.IntTy.range] at fn'; omega
   have hok : orderOk m n = true := hadm.2 _ (List.mem_singleton_self _)
   obtain ⟨v, hv, hspec, hrun⟩ := order_all hm0 hm hn hok
   refine VG.Rust.total_of_summary_int impl (m, n) _ facts

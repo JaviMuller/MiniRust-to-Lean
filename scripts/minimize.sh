@@ -4,7 +4,9 @@
 # (pinned nightly, its librustc_driver, and the repo-local sysroot). Any Rust file -> MiniRust:
 #   scripts/minimize.sh --minimize-dump=json file.rs > file.json   # dump MiniRust JSON
 #   scripts/minimize.sh [--minirust-tree-borrows] file.rs          # or run it directly
+# Every argument goes to minimize (which takes rustc's flags).
 # The `intrinsics` helper crate of MiniRust's tests is linked automatically once built.
+[ $# -gt 0 ] || { sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1; }
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLCHAIN="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$REPO/upstream/minirust/rust-toolchain.toml")"

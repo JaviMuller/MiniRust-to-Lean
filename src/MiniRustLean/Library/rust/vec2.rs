@@ -1,5 +1,5 @@
 //! The `Vec` paths of VerificationGym's translations beyond `lib.rs`'s `Vec<i64>` growth, for the
-//! bundles of `src/MiniRustLean/Library/BundlesVec.lean`, as `lib.rs` for `Box` and `Vec`:
+//! bundles of `src/MiniRustLean/Library/Bundles/Vec.lean`, as `lib.rs` for `Box` and `Vec`:
 //! `vec![x; n]` for the element types the translations fill with a non-zero element (`usize`,
 //! `u16`, `char`, `Option<usize>`), `Vec::<i64>::resize`, `<[T]>::to_vec` (`i64`, `char`) and
 //! `Vec::clone` (`i64`, `u8`). Each instantiation has its own body (`minimize` monomorphises).

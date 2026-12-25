@@ -2,15 +2,15 @@ import Problems.SV0034.Problem
 import Problems.SV0034.rust.Impl
 import MiniRustLean.Frontend.Elab
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.BundlesRc
-import MiniRustLean.Library.BundlesRcDrop
-import MiniRustLean.Library.BundlesRcWeak
-import MiniRustLean.Library.DropRc
-import MiniRustLean.Library.RcClone
-import MiniRustLean.Library.RcDropChain
-import MiniRustLean.Library.RcMemDrop
-import MiniRustLean.Library.RcOption
-import MiniRustLean.Library.RcRef
+import MiniRustLean.Library.Bundles.Rc
+import MiniRustLean.Library.Bundles.RcDrop
+import MiniRustLean.Library.Bundles.RcWeak
+import MiniRustLean.Library.Rc.Drop
+import MiniRustLean.Library.Rc.Clone
+import MiniRustLean.Library.Rc.DropChain
+import MiniRustLean.Library.Rc.MemDrop
+import MiniRustLean.Library.Rc.Option
+import MiniRustLean.Library.Rc.Ref
 import MiniRustLean.Proof.CallHeap
 import MiniRustLean.Proof.DropGlue
 import MiniRustLean.Proof.EntryCall
@@ -19,8 +19,7 @@ import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import VGRustAdapterEntry.RcUse
 
-/-! SV-0034's `Impl.Correct` for `rust/pop_queue.rs` (plan A8, a test of the proof tools, as `vg-tests/CL0159/Proof.lean`, which says how to
-check it): the first element of a queue `Queue { front, back }` of `Option<Rc<RefCell<QueueCell>>>` links is taken out.
+/-! SV-0034's `Impl.Correct` for `rust/pop_queue.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): the first element of a queue `Queue { front, back }` of `Option<Rc<RefCell<QueueCell>>>` links is taken out.
 
 * The bytes of a cell and what a drop of a handle does to it; `free_queue_cell`: a summary for any program and caller.
 * `pop_one`, `pop_more`: `pop_queue` on a queue of one cell and of more, over the library's summaries (`Lib`) of the functions of `Option`,
@@ -63,7 +62,7 @@ variable {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer BasicPr
 theorem drop_shared (G : RcGlue o prog gp fp vp links 40 nR nO nW) {kz kn : Nat} {az an : Int} {kd : AllocationKind} {dl dr dn : Bytes} {s : Nat}
     {m : List Allocation} (hZ : m[kz]? = some ⟨(dl ++ ptrBytes kn an ++ dr).toArray, az, 8, kd, true, ()⟩) (hdl : dl.length % 8 = 0)
     (bz : BoxAddr az (dl.length + 8 + dr.length)) (hne : kn ≠ kz) (hN : m[kn]? = some (counted (s + 1) dn an)) (hdn : dn.length = 32)
-    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) :
+    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) :
     DropsTo o prog gp fp vp nR kz (az + dl.length) m (m.set kn (counted s dn an)) :=
   G.shared kz kn az an kd kd .Heap dl dr dl dr dn s m hZ hdl bz hN (by omega) bN hs hs' (by rw [List.getElem?_set_ne hne]; exact hZ) rfl rfl
 
@@ -99,7 +98,7 @@ theorem drop_next (G : RcGlue o prog gp fp vp links 40 nR nO nW) {kz kh kn : Nat
     {m : List Allocation} (hZ : m[kz]? = some ⟨(dl ++ ptrBytes kh ah ++ dr).toArray, az, 8, kd, true, ()⟩) (hdl : dl.length % 8 = 0)
     (bz : BoxAddr az (dl.length + 8 + dr.length)) (hne : kz ≠ kh) (hhn : kh ≠ kn) (hH : m[kh]? = some (cell 1 1 0 v (some (kn, an)) pd ah)) (hpd : pd.length = 4)
     (bH : BoxAddr ah 40) (hN : m[kn]? = some (counted (s + 1) dn an)) (hdn : dn.length = 32)
-    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) :
+    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) :
     DropsTo o prog gp fp vp nR kz (az + dl.length) m ((m.set kh (cell 0 0 0 v (some (kn, an)) pd ah false)).set kn (counted s dn an)) := by
   have hl := List.lt_length_of_getElem?_some hH
   have hd : ((u64Bytes 0).toList ++ ((u64Bytes 1).toList ++ i64Bytes 0)).length = 24 := by simp [u64Bytes_size, i64Bytes_length]
@@ -133,7 +132,7 @@ theorem box_of_local {az : Int} (h : LocalAddr az 8 8) : BoxAddr az (([] : Bytes
 
 theorem drops_shared (G : RcGlue o prog gp fp vp links 40 nR nO nW) {kn : Nat} {an : Int} {dn : Bytes} {s : Nat}
     {m : List Allocation} (hN : m[kn]? = some (counted (s + 1) dn an)) (hdn : dn.length = 32)
-    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) : Drops o prog gp fp vp nR kn an m (m.set kn (counted s dn an)) := fun L kz az hZ ha => by
+    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) : Drops o prog gp fp vp nR kn an m (m.set kn (counted s dn an)) := fun L kz az hZ ha => by
   have hN' := getElem?_append_of_some (l₂ := L) hN
   have := drop_shared G (dl := []) (dr := []) (by simpa using hZ) rfl (box_of_local ha) (fun h => by rw [← h, hN'] at hZ; simp at hZ) hN' hdn bN hs hs'
   rw [List.set_append_left _ _ (List.lt_length_of_getElem?_some hN)] at this
@@ -142,7 +141,7 @@ theorem drops_shared (G : RcGlue o prog gp fp vp links 40 nR nO nW) {kn : Nat} {
 theorem drops_next (G : RcGlue o prog gp fp vp links 40 nR nO nW) {kh kn : Nat} {ah an : Int} {pd dn : Bytes} {v : Int} {s : Nat}
     {m : List Allocation} (hhn : kh ≠ kn) (hH : m[kh]? = some (cell 1 1 0 v (some (kn, an)) pd ah)) (hpd : pd.length = 4)
     (bH : BoxAddr ah 40) (hN : m[kn]? = some (counted (s + 1) dn an)) (hdn : dn.length = 32)
-    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) :
+    (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) :
     Drops o prog gp fp vp nR kh ah m ((m.set kh (cell 0 0 0 v (some (kn, an)) pd ah false)).set kn (counted s dn an)) := fun L kz az hZ ha => by
   have hH' := getElem?_append_of_some (l₂ := L) hH
   have := drop_next G (dl := []) (dr := []) (by simpa using hZ) rfl (box_of_local ha) (fun h => by rw [h, hH'] at hZ; simp at hZ) hhn hH' hpd bH
@@ -302,7 +301,7 @@ variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicPr
 /-- `free_queue_cell(p)`, the cell keeps other handles. -/
 theorem free_shared (ns : Free.Names) (hb : Free.Body prog ns) (hp : Free.Ptrs fp ns) (nM : RcMemDrop.Names) (bM : RcMemDrop.Body prog nM)
     (pM : RcMemDrop.Ptrs fp nM) (eM : nM.mem_drop = ns.mem_drop) (G : RcGlue o prog gp fp vp links 40 nM.ptr_drop_in_place nO nW)
-    {kn : Nat} {an : Int} (dn : Bytes) (s : Nat) (hdn : dn.length = 32) (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) :
+    {kn : Nat} {an : Int} (dn : Bytes) (s : Nat) (hdn : dn.length = 32) (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -321,7 +320,7 @@ theorem free_shared (ns : Free.Names) (hb : Free.Body prog ns) (hp : Free.Ptrs f
 theorem free_next (ns : Free.Names) (hb : Free.Body prog ns) (hp : Free.Ptrs fp ns) (nM : RcMemDrop.Names) (bM : RcMemDrop.Body prog nM)
     (pM : RcMemDrop.Ptrs fp nM) (eM : nM.mem_drop = ns.mem_drop) (G : RcGlue o prog gp fp vp links 40 nM.ptr_drop_in_place nO nW)
     {kh kn : Nat} {ah an : Int} (v : Int) (pd dn : Bytes) (s : Nat) (hhn : kh ≠ kn) (hpd : pd.length = 4) (bH : BoxAddr ah 40)
-    (hdn : dn.length = 32) (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < 18446744073709551616) :
+    (hdn : dn.length = 32) (bN : BoxAddr an 40) (hs : 1 ≤ s) (hs' : s + 1 < U64_MOD) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -406,7 +405,7 @@ theorem pop_one {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer 
     (hb : Pop.Body prog ns) (hp : Pop.Ptrs fp ns) {nW : FnName} (G : RcGlue o prog gp fp vp links 40 nM.ptr_drop_in_place ns.ptr_drop_in_place_14 nW)
     {ls : Map LocalName Ty} {bl : Map BbName BasicBlock} {st : Nat} (f14 : FnIn prog ns.ptr_drop_in_place_14 (glueFn ls bl st))
     (q14 : ∃ p, FnAt fp ns.ptr_drop_in_place_14 p)
-    {kx kh : Nat} {ax ah v : Int} {pd : Bytes} {pre : List Allocation} (hv : -2147483648 ≤ v ∧ v < 2147483648) (hpd : pd.length = 4)
+    {kx kh : Nat} {ax ah v : Int} {pd : Bytes} {pre : List Allocation} (hv : I32_MIN ≤ v ∧ v < TWO_POW_31) (hpd : pd.length = 4)
     (hX : pre[kx]? = some (queue (some (kh, ah)) (some (kh, ah)) ax)) (bX : LocalAddr ax 8 16)
     (hH : pre[kh]? = some (cell 2 1 0 v none pd ah)) (bH : BoxAddr ah 40) :
     PopsTo o prog gp fp vp ns kx ax v pre ((pre.set kh (cell 0 0 0 v none pd ah false)).set kx (queue none none ax)) := by
@@ -463,7 +462,7 @@ theorem pop_one {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer 
   have sD := fun pre k r raddr x0 x1 acc cf callers bb ub c out kz az => rcDeref_summary o prog gp fp vp nD pt 16 24 40 bD pD kh ah (cellB 3 1 0 v none pd) .Heap pre k r raddr x0 x1 acc cf callers bb ub c out kz az .Stack [] []
   have sB := refCellBorrow_summary o prog gp fp vp nB pt 16 24 bB pB kh ah 0 ((u64Bytes 3).toList ++ (u64Bytes 1).toList) (lnk none ++ ((i32Bytes v).toList ++ pd)) .Heap
   have sF := refDeref_summary o prog gp fp vp nF pt 16 bF pF kh ah 1 ((u64Bytes 3).toList ++ (u64Bytes 1).toList) (lnk none ++ ((i32Bytes v).toList ++ pd)) .Heap
-  have sR := refDropZ_summary o prog gp fp vp nR bR pR kh ah 0 ((u64Bytes 3).toList ++ (u64Bytes 1).toList) (lnk none ++ ((i32Bytes v).toList ++ pd)) .Heap
+  have sR := refDrop_summary o prog gp fp vp nR bR pR kh ah 0 ((u64Bytes 3).toList ++ (u64Bytes 1).toList) (lnk none ++ ((i32Bytes v).toList ++ pd)) .Heap
   node_simp at sC sU sA sV sE sD sB sF sR dF dB
   simp only [ite_true] at sE
   minirust_facts
@@ -495,10 +494,10 @@ theorem pop_more {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer
     (hb : Pop.Body prog ns) (hp : Pop.Ptrs fp ns) {nW : FnName} (G : RcGlue o prog gp fp vp links 40 nM.ptr_drop_in_place ns.ptr_drop_in_place_14 nW)
     {ls : Map LocalName Ty} {bl : Map BbName BasicBlock} {st : Nat} (f14 : FnIn prog ns.ptr_drop_in_place_14 (glueFn ls bl st))
     (q14 : ∃ p, FnAt fp ns.ptr_drop_in_place_14 p)
-    {kx kh kn kb : Nat} {ax ah an ab v : Int} {pd dn : Bytes} {t : Nat} {pre : List Allocation} (hv : -2147483648 ≤ v ∧ v < 2147483648) (hpd : pd.length = 4)
+    {kx kh kn kb : Nat} {ax ah an ab v : Int} {pd dn : Bytes} {t : Nat} {pre : List Allocation} (hv : I32_MIN ≤ v ∧ v < TWO_POW_31) (hpd : pd.length = 4)
     (hX : pre[kx]? = some (queue (some (kh, ah)) (some (kb, ab)) ax)) (bX : LocalAddr ax 8 16)
     (hH : pre[kh]? = some (cell 1 1 0 v (some (kn, an)) pd ah)) (bH : BoxAddr ah 40)
-    (hN : pre[kn]? = some (counted t dn an)) (bN : BoxAddr an 40) (hdn : dn.length = 32) (hs : 1 ≤ t) (hs' : t + 1 < 18446744073709551616)
+    (hN : pre[kn]? = some (counted t dn an)) (bN : BoxAddr an 40) (hdn : dn.length = 32) (hs : 1 ≤ t) (hs' : t + 1 < U64_MOD)
     (hhn : kh ≠ kn) (bb' : BoxAddr ab 40) (hab : ah ≠ ab) :
     PopsTo o prog gp fp vp ns kx ax v pre ((pre.set kh (cell 0 0 0 v (some (kn, an)) pd ah false)).set kx (queue (some (kn, an)) (some (kb, ab)) ax)) := by
   have hxn : kx ≠ kn := fun h => by rw [h, hN] at hX; simp at hX
@@ -555,10 +554,10 @@ theorem pop_more {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer
   have sD := fun pre k r raddr x0 x1 acc cf callers bb ub c out kz az => rcDeref_summary o prog gp fp vp nD pt 16 24 40 bD pD kh ah (cellB 2 1 0 v (some (kn, an)) pd) .Heap pre k r raddr x0 x1 acc cf callers bb ub c out kz az .Stack [] []
   have sB := refCellBorrow_summary o prog gp fp vp nB pt 16 24 bB pB kh ah 0 ((u64Bytes 2).toList ++ (u64Bytes 1).toList) (lnk (some (kn, an)) ++ ((i32Bytes v).toList ++ pd)) .Heap
   have sF := refDeref_summary o prog gp fp vp nF pt 16 bF pF kh ah 1 ((u64Bytes 2).toList ++ (u64Bytes 1).toList) (lnk (some (kn, an)) ++ ((i32Bytes v).toList ++ pd)) .Heap
-  have sR := refDropZ_summary o prog gp fp vp nR bR pR kh ah 0 ((u64Bytes 2).toList ++ (u64Bytes 1).toList) (lnk (some (kn, an)) ++ ((i32Bytes v).toList ++ pd)) .Heap
+  have sR := refDrop_summary o prog gp fp vp nR bR pR kh ah 0 ((u64Bytes 2).toList ++ (u64Bytes 1).toList) (lnk (some (kn, an)) ++ ((i32Bytes v).toList ++ pd)) .Heap
   have sN := fun pre k r raddr x0 x1 acc cf callers bb ub c out => optRcCloneSome_summary o prog gp fp vp nC pt 16 24 40 bC pC kn an t dn
     pre k r raddr x0 x1 acc cf callers bb ub c out kh ah .Heap ((u64Bytes 2).toList ++ ((u64Bytes 1).toList ++ i64Bytes 1)) ((i32Bytes v).toList ++ pd)
-  have sR2 := refDropZ_summary o prog gp fp vp nR bR pR kh ah 0 ((u64Bytes 1).toList ++ (u64Bytes 1).toList) (lnk (some (kn, an)) ++ ((i32Bytes v).toList ++ pd)) .Heap
+  have sR2 := refDrop_summary o prog gp fp vp nR bR pR kh ah 0 ((u64Bytes 1).toList ++ (u64Bytes 1).toList) (lnk (some (kn, an)) ++ ((i32Bytes v).toList ++ pd)) .Heap
   node_simp at sC sU sA sV sE sD sB sF sR sN sR2 dF
   simp only [hab, ite_false] at sE
   minirust_facts
@@ -599,7 +598,7 @@ theorem encodeInt_i32 {x : Int} (h : I32 x) : encodeInt (P := BasicProvenance) �
     simp only [show (4 : Nat) ≠ 0 by decide, ite_false, Size.bits, Nat.reduceMul, Int.reducePow,
       Int.reduceDiv, Int.reduceNeg, Bool.and_eq_true]
     exact ⟨decide_eq_true (by omega), decide_eq_true (by omega)⟩
-  have h4 : (x % 4294967296).toNat / 16777216 % 256 = (x % 4294967296).toNat / 16777216 := by omega
+  have h4 : (x % U32_MOD).toNat / 16777216 % 256 = (x % U32_MOD).toNat / 16777216 := by omega
   simp only [encodeInt, Endianness.encode, T, x86_64, hb, Bool.not_true, Bool.false_eq_true,
     ite_false, unwrapOr, Size.bits, List.range_succ, List.range_zero, List.nil_append,
     List.cons_append, List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil,
@@ -862,7 +861,7 @@ theorem total {prog : MiniRust.Program} {fe : MiniRust.Function} (hF : EntryFact
     exact .inl (hj a (List.mem_of_getElem? h))
 
 theorem encode_ref {m : Mutability} {pt : PointeeInfo} {n : Nat} {al : Align} (hlay : pt.layout = .Sized n al) {k : Nat} {a : Int} (h0 : 0 ≤ a)
-    (h1 : a < 18446744073709551616) :
+    (h1 : a < U64_MOD) :
     (Ty.Ptr (.Ref m pt)).encode (P := BasicProvenance) (.Ptr ⟨⟨a, some (⟨k⟩, ())⟩, none⟩) = .ok (ptrBytes k a) := by
   have e : (PtrType.Ref m pt).meta_kind = .None := by obtain ⟨_, _, _, _, _⟩ := pt; cases hlay; rfl
   simp [Ty.encode, encodePtr, PtrType.as_wide_pair, e, encode_ptr_bytes h0 h1]

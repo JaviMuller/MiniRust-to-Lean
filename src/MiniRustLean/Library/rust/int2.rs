@@ -1,5 +1,5 @@
 //! More integer methods of `std` that VerificationGym's translations call, for the bundles of
-//! `src/MiniRustLean/Library/IntOps2.lean`, as `int.rs`: `u64`'s `checked_div`, `checked_rem` and
+//! `src/MiniRustLean/Library/Int/Ops2.lean`, as `int.rs`: `u64`'s `checked_div`, `checked_rem` and
 //! `saturating_sub`, `Option::<u64>::unwrap_or` (their usual continuation), and `i64`'s `signum` and
 //! `unsigned_abs`. `main` only has to reach every function; what it computes does not matter.
 use std::hint::black_box;

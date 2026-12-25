@@ -26,8 +26,8 @@
 25	std::ptr::drop_in_place::<std::vec::Vec<usize>> - shim(Some(std::vec::Vec<usize>))
 26	std::ptr::drop_in_place::<std::boxed::Box<std::mem::MaybeUninit<[std::vec::Vec<usize>; 2]>>> - shim(Some(std::boxed::Box<std::mem::MaybeUninit<[std::vec::Vec<usize>; 2]>>))
 27	<std::ops::Range<usize> as std::iter::Iterator>::collect::<std::vec::Vec<usize>>
-28	<std::ops::Range<usize> as std::iter::Iterator>::map::<i64, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>
-29	<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>
+28	<std::ops::Range<usize> as std::iter::Iterator>::map::<i64, {closure@vec4.rs:29:34: 29:37}>
+29	<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>
 30	std::vec::Vec::<usize>::len
 31	std::vec::Vec::<i64>::len
 32	std::ptr::drop_in_place::<std::vec::Vec<i64>> - shim(Some(std::vec::Vec<i64>))
@@ -64,10 +64,10 @@
 63	core::fmt::rt::Argument::<'_>::new_debug::<(usize, std::option::Option<usize>)>
 64	std::fmt::Arguments::<'_>::new::<23, 1>
 65	<std::vec::Vec<usize> as std::iter::FromIterator<usize>>::from_iter::<std::ops::Range<usize>>
-66	std::iter::Map::<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>::new
-67	<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}> as std::iter::Iterator>::size_hint
-68	std::option::Option::<usize>::is_none_or::<{closure@<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}> as std::iter::Iterator>::collect<std::vec::Vec<i64>>::{closure#0}}>
-69	<std::vec::Vec<i64> as std::iter::FromIterator<i64>>::from_iter::<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>
+66	std::iter::Map::<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>::new
+67	<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}> as std::iter::Iterator>::size_hint
+68	std::option::Option::<usize>::is_none_or::<{closure@<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}> as std::iter::Iterator>::collect<std::vec::Vec<i64>>::{closure#0}}>
+69	<std::vec::Vec<i64> as std::iter::FromIterator<i64>>::from_iter::<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>
 70	<std::vec::Vec<i64> as std::ops::Drop>::drop
 71	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<i64>> - shim(Some(alloc::raw_vec::RawVec<i64>))
 72	alloc::raw_vec::RawVec::<std::option::Option<std::boxed::Box<Node>>>::new_in
@@ -127,9 +127,9 @@
 126	<(usize, std::option::Option<usize>) as std::fmt::Debug>::fmt
 127	<std::ops::Range<usize> as std::iter::IntoIterator>::into_iter
 128	<std::vec::Vec<usize> as std::vec::spec_from_iter::SpecFromIter<usize, std::ops::Range<usize>>>::from_iter
-129	<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>::{closure#0}
-130	<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}> as std::iter::IntoIterator>::into_iter
-131	<std::vec::Vec<i64> as std::vec::spec_from_iter::SpecFromIter<i64, std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>>::from_iter
+129	<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>::{closure#0}
+130	<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}> as std::iter::IntoIterator>::into_iter
+131	<std::vec::Vec<i64> as std::vec::spec_from_iter::SpecFromIter<i64, std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>>::from_iter
 132	std::vec::Vec::<i64>::as_mut_ptr
 133	std::ptr::slice_from_raw_parts_mut::<i64>
 134	std::ptr::drop_in_place::<[i64]> - shim(None)
@@ -196,7 +196,7 @@
 195	<&std::option::Option<usize> as std::fmt::Debug>::fmt
 196	std::fmt::DebugTuple::<'_, '_>::finish
 197	<std::vec::Vec<usize> as std::vec::spec_from_iter_nested::SpecFromIterNested<usize, std::ops::Range<usize>>>::from_iter
-198	<std::vec::Vec<i64> as std::vec::spec_from_iter_nested::SpecFromIterNested<i64, std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>>::from_iter
+198	<std::vec::Vec<i64> as std::vec::spec_from_iter_nested::SpecFromIterNested<i64, std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>>::from_iter
 199	alloc::raw_vec::RawVec::<i64>::ptr
 200	std::ptr::from_raw_parts_mut::<[i64], i64>
 201	std::mem::Alignment::as_nonzero_usize
@@ -256,7 +256,7 @@
 255	std::vec::Vec::<usize>::with_capacity
 256	<std::vec::Vec<usize> as std::vec::spec_extend::SpecExtend<usize, std::ops::Range<usize>>>::spec_extend
 257	std::vec::Vec::<i64>::with_capacity
-258	<std::vec::Vec<i64> as std::vec::spec_extend::SpecExtend<i64, std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>>::spec_extend
+258	<std::vec::Vec<i64> as std::vec::spec_extend::SpecExtend<i64, std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>>::spec_extend
 259	alloc::raw_vec::RawVecInner::ptr::<i64>
 260	<std::collections::TryReserveErrorKind as std::convert::Into<std::collections::TryReserveError>>::into
 261	core::num::<impl usize>::checked_add
@@ -331,7 +331,7 @@
 330	std::vec::Vec::<usize>::with_capacity_in
 331	std::vec::Vec::<usize>::extend_trusted::<std::ops::Range<usize>>
 332	std::vec::Vec::<i64>::with_capacity_in
-333	std::vec::Vec::<i64>::extend_trusted::<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>
+333	std::vec::Vec::<i64>::extend_trusted::<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>
 334	alloc::raw_vec::RawVecInner::non_null::<i64>
 335	std::ptr::NonNull::<i64>::as_ptr
 336	<std::collections::TryReserveError as std::convert::From<std::collections::TryReserveErrorKind>>::from
@@ -397,7 +397,7 @@
 396	<std::ops::Range<usize> as std::iter::Iterator>::for_each::<{closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}>
 397	alloc::raw_vec::RawVec::<i64>::with_capacity_in
 398	std::vec::Vec::<i64>::reserve
-399	<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}> as std::iter::Iterator>::for_each::<{closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>
+399	<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}> as std::iter::Iterator>::for_each::<{closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>
 400	std::ptr::Unique::<u8>::cast::<i64>
 401	std::ptr::Unique::<i64>::as_non_null_ptr
 402	std::alloc::Layout::pad_to_align
@@ -447,8 +447,8 @@
 446	std::iter::Iterator::for_each::call::<usize, {closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}>
 447	<std::ops::Range<usize> as std::iter::Iterator>::fold::<(), {closure@std::iter::Iterator::for_each::call<usize, {closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}>::{closure#0}}>
 448	alloc::raw_vec::RawVec::<i64>::reserve
-449	std::iter::Iterator::for_each::call::<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>
-450	<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}> as std::iter::Iterator>::fold::<(), {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>
+449	std::iter::Iterator::for_each::call::<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>
+450	<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}> as std::iter::Iterator>::fold::<(), {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>
 451	std::ptr::NonNull::<u8>::cast::<i64>
 452	std::alloc::Layout::size_rounded_up_to_custom_alignment
 453	core::num::<impl usize>::checked_mul
@@ -486,8 +486,8 @@
 485	std::iter::range::<impl std::iter::Iterator for std::ops::Range<usize>>::next
 486	std::iter::Iterator::for_each::call::<usize, {closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}>::{closure#0}
 487	std::ptr::drop_in_place::<{closure@std::iter::Iterator::for_each::call<usize, {closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}>::{closure#0}}> - shim(Some({closure@std::iter::Iterator::for_each::call<usize, {closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}>::{closure#0}}))
-488	std::iter::adapters::map::map_fold::<usize, i64, (), {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>
-489	<std::ops::Range<usize> as std::iter::Iterator>::fold::<(), {closure@std::iter::adapters::map::map_fold<usize, i64, (), {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}}>
+488	std::iter::adapters::map::map_fold::<usize, i64, (), {closure@vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>
+489	<std::ops::Range<usize> as std::iter::Iterator>::fold::<(), {closure@std::iter::adapters::map::map_fold<usize, i64, (), {closure@vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}}>
 490	alloc::alloc::realloc_nonnull
 491	std::ptr::mut_ptr::<impl *mut u8>::add
 492	std::ptr::mut_ptr::<impl *mut u8>::write_bytes
@@ -525,8 +525,8 @@
 524	<std::ops::Range<usize> as std::iter::range::RangeIteratorImpl>::spec_next
 525	std::vec::Vec::<usize>::extend_trusted::<std::ops::Range<usize>>::{closure#0}
 526	std::ptr::drop_in_place::<{closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}> - shim(Some({closure@std::vec::Vec<usize>::extend_trusted<std::ops::Range<usize>>::{closure#0}}))
-527	std::iter::adapters::map::map_fold::<usize, i64, (), {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}
-528	std::ptr::drop_in_place::<{closure@std::iter::adapters::map::map_fold<usize, i64, (), {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}}> - shim(Some({closure@std::iter::adapters::map::map_fold<usize, i64, (), {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}}))
+527	std::iter::adapters::map::map_fold::<usize, i64, (), {closure@vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}
+528	std::ptr::drop_in_place::<{closure@std::iter::adapters::map::map_fold<usize, i64, (), {closure@vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}}> - shim(Some({closure@std::iter::adapters::map::map_fold<usize, i64, (), {closure@vec4.rs:29:34: 29:37}, {closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}>::{closure#0}}))
 529	alloc::alloc::__rust_realloc
 530	std::ptr::write_bytes::<u8>
 531	std::mem::size_of::<u8>
@@ -577,8 +577,8 @@
 576	std::vec::set_len_on_drop::SetLenOnDrop::<'_>::increment_len
 577	std::ptr::drop_in_place::<std::vec::set_len_on_drop::SetLenOnDrop<'_>> - shim(Some(std::vec::set_len_on_drop::SetLenOnDrop<'_>))
 578	collects::{closure#0}
-579	std::iter::Iterator::for_each::call::<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}
-580	std::ptr::drop_in_place::<{closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}> - shim(Some({closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}))
+579	std::iter::Iterator::for_each::call::<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}
+580	std::ptr::drop_in_place::<{closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}> - shim(Some({closure@std::iter::Iterator::for_each::call<i64, {closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}>::{closure#0}}))
 581	std::ptr::write_bytes::precondition_check
 582	shim WriteBytes(u8)
 583	core::ub_checks::maybe_is_aligned_and_not_null
@@ -650,8 +650,8 @@
 649	std::option::Option::<u16>::unwrap_unchecked
 650	core::num::<impl usize>::unchecked_add
 651	<std::vec::set_len_on_drop::SetLenOnDrop<'_> as std::ops::Drop>::drop
-652	std::vec::Vec::<i64>::extend_trusted::<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}
-653	std::ptr::drop_in_place::<{closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}> - shim(Some({closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@~/GitHub/vec/MiniRust-to-Lean/src/MiniRustLean/Library/rust/vec4.rs:29:34: 29:37}>>::{closure#0}}))
+652	std::vec::Vec::<i64>::extend_trusted::<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}
+653	std::ptr::drop_in_place::<{closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}> - shim(Some({closure@std::vec::Vec<i64>::extend_trusted<std::iter::Map<std::ops::Range<usize>, {closure@vec4.rs:29:34: 29:37}>>::{closure#0}}))
 654	core::ub_checks::maybe_is_aligned
 655	core::ub_checks::maybe_is_nonoverlapping::runtime
 656	std::ptr::mut_ptr::<impl *mut u8>::offset_from_unsigned

@@ -3,14 +3,14 @@
 2	std::hint::black_box::<usize>
 3	std::hint::black_box::<u16>
 4	core::slice::<impl [i64]>::iter
-5	<std::slice::Iter<'_, i64> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:9:41: 9:44}>
+5	<std::slice::Iter<'_, i64> as std::iter::Iterator>::position::<{closure@position.rs:9:41: 9:44}>
 6	std::hint::black_box::<std::option::Option<usize>>
 7	core::slice::<impl [u16]>::iter
-8	<std::slice::Iter<'_, u16> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:10:41: 10:44}>
+8	<std::slice::Iter<'_, u16> as std::iter::Iterator>::position::<{closure@position.rs:10:41: 10:44}>
 9	core::slice::<impl [std::option::Option<usize>]>::iter
-10	<std::slice::Iter<'_, std::option::Option<usize>> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:11:52: 11:55}>
+10	<std::slice::Iter<'_, std::option::Option<usize>> as std::iter::Iterator>::position::<{closure@position.rs:11:52: 11:55}>
 11	core::slice::<impl [u32]>::iter
-12	<std::slice::Iter<'_, u32> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/position.rs:12:41: 12:49}>
+12	<std::slice::Iter<'_, u32> as std::iter::Iterator>::position::<{closure@position.rs:12:41: 12:49}>
 13	std::slice::Iter::<'_, i64>::new
 14	std::ptr::const_ptr::<impl *const i64>::addr
 15	std::ptr::NonNull::<i64>::offset_from_unsigned

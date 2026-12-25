@@ -1,5 +1,5 @@
-//! `Vec::remove` and `Vec::pop` for the bundles of `src/MiniRustLean/Library/VecTryRemove.lean`, `VecRemove.lean` and
-//! `VecPop.lean`: element types whose `Option` differs in its layout. A tag in front (`i64`, `u16`), a niche in the
+//! `Vec::remove` and `Vec::pop` for the bundles of `src/MiniRustLean/Library/Vec/TryRemove.lean`, `Vec/Remove.lean` and
+//! `Vec/Pop.lean`: element types whose `Option` differs in its layout. A tag in front (`i64`, `u16`), a niche in the
 //! element's own tag (`Option<usize>`, `Dir`), in a reference (`(&i64, &i64)`) and in the capacity of a `Vec` (`Node`).
 //! `u8`, `(u8, u8, u8)` and `Dir` have alignment 1, for which `minimize`'s copy shims have no alignment checks.
 extern crate intrinsics;

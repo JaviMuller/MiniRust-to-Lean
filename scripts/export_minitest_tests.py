@@ -12,7 +12,7 @@ tests/minitest/README.md). This script:
   3. writes tests/minitest/json/<module>/<test>.<n>.json and tests/minitest/manifest.json, one
      entry per assertion (`<n>` counts the assertions within one test);
   4. runs `minirun` on every exported program and stores its result as the entry's `reference`
-     (what the Lean interpreter is compared against), as export_minirust_tests.py does.
+     (what the Lean interpreter is compared against), as for the other suites.
 
 The suite's own expectation (`expected`) is the assertion's: the outcome for `assert_*`, the
 stdout lines for `get_stdout` (checked by the test itself; the line list minitest's run produced,
@@ -23,8 +23,8 @@ several times with different results (thread scheduling) is exported once and ma
 result, and the Lean harness reports a difference there as `nondeterministic`, not `disagree`.
 
 Usage:
-  scripts/export_minitest_tests.py [--verify] [--filter ill_formed/] [--jobs N]
-  scripts/export_minitest_tests.py --reference-only   # re-run minirun only
+  python3 -I scripts/export_minitest_tests.py [--verify] [--filter ill_formed/] [--jobs N]
+  python3 -I scripts/export_minitest_tests.py --reference-only   # re-run minirun only
 """
 
 from __future__ import annotations
@@ -37,36 +37,28 @@ import re
 import shutil
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import export_minirust_tests as mr  # noqa: E402  (shared build environment and minirun runner)
-import exportlib as xl  # noqa: E402  (repeated minirun runs)
+import exportlib as xl  # noqa: E402
 
-REPO = mr.REPO
-SRC = mr.BUILD / "minitest-src"          # patched copy of upstream/minirust
-EXPORT = mr.BUILD / "minitest-export"     # raw output of the patched minitest
-TARGET = mr.BUILD / "minitest-target"
+REPO = xl.REPO
+SRC = xl.BUILD / "minitest-src"          # patched copy of upstream/minirust
+EXPORT = xl.BUILD / "minitest-export"     # raw output of the patched minitest
+TARGET = xl.BUILD / "minitest-target"
 PATCH = REPO / "patches" / "minitest-export.patch"
 TESTS_LINK = REPO / "tests" / "minitest" / "upstream"  # symlink to tooling/minitest
-
-ILL_FORMED_PREFIX = "program not well-formed (this is a bug in minimize):\n    "
 
 
 def build_and_run(jobs: int, filter_: str | None) -> dict[str, str]:
     """Patch, build and run minitest; return each test's result (`ok` / `FAILED`)."""
     if SRC.exists():
         shutil.rmtree(SRC)
-    shutil.copytree(mr.MINIRUST, SRC, ignore=shutil.ignore_patterns("minirust-rs", "target"))
-    mr.run(["patch", "-p1", "--quiet", "-d", SRC, "-i", PATCH])
-    env = mr.env_base()
+    shutil.copytree(xl.MINIRUST, SRC, ignore=shutil.ignore_patterns("minirust-rs", "target"))
+    xl.run(["patch", "-p1", "--quiet", "-d", SRC, "-i", PATCH])
+    env = xl.env_base()
     env["CARGO_TARGET_DIR"] = str(TARGET)
-    specr = mr.SPECR_ROOT / "bin" / "specr-transpile"
-    if not specr.exists():
-        mr.run(["cargo", "install", "--locked", f"specr-transpile@{mr.SPECR_VERSION}",
-                "--root", mr.SPECR_ROOT], env=dict(os.environ, RUSTUP_TOOLCHAIN=mr.toolchain()))
-    mr.run([specr, "specr.toml", "--check"], cwd=SRC, env=env)
+    xl.run([xl.specr_transpile(), "specr.toml", "--check"], cwd=SRC, env=env)
     if EXPORT.exists():
         shutil.rmtree(EXPORT)
     EXPORT.mkdir(parents=True)
@@ -183,22 +175,6 @@ def entries_from_export(out_dir: Path, test_results: dict[str, str]) -> list[dic
     return entries
 
 
-def parse_minirun(entry: dict, ref: dict | None) -> dict | None:
-    """minirun's result in the manifest's terms (ill-formed: the bare message)."""
-    if ref is None:
-        return None
-    if ref.get("outcome") == "ill_formed" and ref.get("message", "").startswith(
-            "program not well-formed"):
-        ref["message"] = ref["message"].split("\n    ", 1)[-1]
-    if ref.get("outcome") == "stop" and ref.get("exit_code") not in (0, None):
-        # No `fatal error:` line but a failing exit: minirun itself crashed (a Rust panic).
-        m = re.search(r"panicked at [^\n]*\n([^\n]*)", ref.get("stderr", ""))
-        ref["outcome"] = "minirun_crash"
-        ref["message"] = m[1] if m else ref.get("stderr", "")[-300:]
-    ref["stdout_lines"] = ref.get("stdout", "").splitlines()
-    return ref
-
-
 def compare(entry: dict) -> str | None:
     """Why minirun's result differs from the assertion's expectation (None if it does not)."""
     ref, exp = entry.get("reference"), entry["expected"]
@@ -225,10 +201,9 @@ def reference_runs(e: dict, out_dir: Path, minirun: Path, env: dict[str, str],
     minitest runs differed) its other results over as many runs as minitest makes
     (`reference_alternatives`): one run is one sample of the random addresses and schedules."""
     if not (e.get("repeated") or e.get("nondeterministic")):
-        # suite "pass": no `fatal error` on stderr means the machine stopped
-        return mr.reference_one({**e, "suite": "pass"}, minirun, out_dir, env, timeout), []
+        return xl.reference_one(e, out_dir, minirun, env, timeout), []
     runs = e.get("repeated") or REPEATED_RUNS
-    first, alts = xl.reference_runs({**e, "translation": "ok"}, out_dir, minirun, env, timeout,
+    first, alts = xl.reference_runs(e, out_dir, minirun, env, timeout,
                                     runs, repeat_below_ms=5000)
     return first, alts
 
@@ -238,18 +213,18 @@ REPEATED_RUNS = 32
 
 
 def add_references(entries: list[dict], out_dir: Path, jobs: int, timeout: float) -> int:
-    env = mr.env_base()
-    minirun = mr.TARGET / "release" / "minirun"
+    env = xl.env_base()
+    minirun = xl.built_tools()[1]
     with cf.ThreadPoolExecutor(jobs) as ex:
         refs = list(ex.map(lambda e: reference_runs(e, out_dir, minirun, env, timeout), entries))
     mismatches = 0
     for e, (ref, alts) in zip(entries, refs):
-        e["reference"] = parse_minirun(e, ref)
+        e["reference"] = {**ref, "stdout_lines": ref.get("stdout", "").splitlines()}
         e.pop("minirun_mismatch", None)
         e.pop("reference_alternatives", None)
         if alts:
             e["reference_alternatives"] = alts
-        if e["reference"] and e["reference"]["outcome"] == "minirun_crash":
+        if e["reference"]["outcome"] == "minirun_crash":
             # Nothing to compare the Lean interpreter with.
             e["skipped"] = True
             e["reason"] = ("minirun crashes: " + e["reference"]["message"] +
@@ -269,7 +244,8 @@ def add_references(entries: list[dict], out_dir: Path, jobs: int, timeout: float
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=REPO / "tests" / "minitest")
+    ap.add_argument("--out", type=Path, default=REPO / "tests" / "minitest",
+                    help="write json/ and the manifest here instead of tests/minitest (for a trial run)")
     ap.add_argument("--verify", action="store_true", help="fail if minirun differs from an assertion")
     ap.add_argument("--filter", help="only tests whose name contains this (e.g. ill_formed/)")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
@@ -278,15 +254,15 @@ def main() -> None:
                     help="only re-run minirun on the JSON already in the manifest")
     args = ap.parse_args()
     out_dir: Path = args.out.resolve()
-    path = out_dir / ("manifest.json" if not args.filter else "manifest.filtered.json")
+    path = out_dir / "manifest.json"
 
     if args.reference_only:
-        manifest = json.loads((out_dir / "manifest.json").read_text())
+        manifest = json.loads(path.read_text())
         entries = [e for e in manifest["tests"] if not args.filter or args.filter in e["id"]]
         mismatches = add_references(entries, out_dir, args.jobs, args.timeout)
-        manifest["reference_generated_at"] = mr.now()
+        manifest["reference_generated_at"] = xl.now()
         manifest["reference_jobs"] = args.jobs
-        (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        path.write_text(json.dumps(manifest, indent=2) + "\n")
         sys.exit(1 if (args.verify and mismatches) else 0)
 
     results = build_and_run(args.jobs, args.filter)
@@ -298,16 +274,8 @@ def main() -> None:
     print(f"exported {len(entries)} assertions", file=sys.stderr)
     mismatches = add_references(entries, out_dir, args.jobs, args.timeout)
 
-    rev = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True)
-    pins = tomllib.loads((REPO / "PINS.toml").read_text())
-    manifest = {
-        "corpus": "minitest",
-        "generated_at": mr.now(),
-        "reference_generated_at": mr.now(),
-        "reference_jobs": args.jobs,
-        "repo_commit": rev.stdout.strip() or None,
-        "minirust_commit": pins["minirust"]["commit"],
-        "rust_toolchain": mr.toolchain(),
+    xl.write_manifest(out_dir, {
+        **xl.manifest_head("minitest", args.jobs, patches=False),
         "patch": str(PATCH.relative_to(REPO)),
         "notes": "One entry per assertion. `repeated` entries expect an outcome over several runs, "
                  "not in a single run. `expected` is null when only the test's own code knows it "
@@ -315,9 +283,7 @@ def main() -> None:
         "filter": args.filter,
         "minitest_failed": failed,
         "tests": entries,
-    }
-    path.write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"wrote {path}", file=sys.stderr)
+    })
     sys.exit(1 if (args.verify and mismatches) else 0)
 
 

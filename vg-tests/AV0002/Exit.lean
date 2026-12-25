@@ -55,7 +55,7 @@ theorem clos (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer Bas
   have uz0 : u64Bytes 0 = #[.Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none] := by decide
   have uz1 : u64Bytes 1 = #[.Init 1 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none] := by decide
   minirust_facts
-  by_cases hi : x = 9223372036854775807
+  by_cases hi : x = I64_MAX
   · rw [show optB (obs x) = [.Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Uninit, .Uninit, .Uninit, .Uninit, .Uninit, .Uninit, .Uninit, .Uninit] by
       simp [obs, hi, optB, uz0, List.replicate_succ]]
     minirust_run 40 then (first | minirust_return | minirust_return_junk | minirust_exit)
@@ -78,7 +78,7 @@ theorem row_inf_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointe
     (h106 : P[i106]? = some ⟨(ptrBytes kr (ar + 16 * j) ++ ptrBytes kr (ar + 16 * es.length)).toArray, x106, 8, .Stack, true, ()⟩)
     (hD : VecBuf 8 8 P cap (some (kd, ad)) (i64Data Ds ++ sp)) (hR : VecBuf 16 8 P rcap (some (kr, ar)) (rowData es ++ rsp))
     (hj : j < es.length) (hI : ∀ x ∈ Ds, I64 x) (hu : u < Ds.length) (hv : es[j].1 < Ds.length) (hw : -100000 ≤ es[j].2 ∧ es[j].2 ≤ 100000)
-    (hinf : Ds[u] = 9223372036854775807) :
+    (hinf : Ds[u] = I64_MAX) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' : Nat), m' = (soloMachine prog gp fp vp P' acc' ({ func := BF.translation_bellman_ford ns, locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨(k + 1)⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨(k + 2)⟩, ())⟩), (⟨12⟩, ⟨x12, some (⟨(k + 3)⟩, ())⟩), (⟨17⟩, ⟨x17, some (⟨(k + 4)⟩, ())⟩), (⟨18⟩, ⟨x18, some (⟨(k + 5)⟩, ())⟩), (⟨35⟩, ⟨x35, some (⟨(k + 6)⟩, ())⟩), (⟨36⟩, ⟨x36, some (⟨(k + 7)⟩, ())⟩), (⟨46⟩, ⟨x46, some (⟨(k + 8)⟩, ())⟩), (⟨47⟩, ⟨x47, some (⟨(k + 9)⟩, ())⟩), (⟨52⟩, ⟨x52, some (⟨(k + 10)⟩, ())⟩), (⟨53⟩, ⟨x53, some (⟨(k + 11)⟩, ())⟩), (⟨59⟩, ⟨x59, some (⟨(k + 12)⟩, ())⟩), (⟨60⟩, ⟨x60, some (⟨(k + 13)⟩, ())⟩), (⟨75⟩, ⟨x75, some (⟨(k + 14)⟩, ())⟩), (⟨85⟩, ⟨x85, some (⟨(k + 15)⟩, ())⟩), (⟨98⟩, ⟨x98, some (⟨(k + 16)⟩, ())⟩), (⟨99⟩, ⟨x99, some (⟨(k + 17)⟩, ())⟩), (⟨104⟩, ⟨x104, some (⟨(k + 18)⟩, ())⟩), (⟨105⟩, ⟨x105, some (⟨(k + 19)⟩, ())⟩), (⟨111⟩, ⟨x111, some (⟨(k + 20)⟩, ())⟩), (⟨112⟩, ⟨x112, some (⟨(k + 21)⟩, ())⟩), (⟨127⟩, ⟨x127, some (⟨(k + 22)⟩, ())⟩), (⟨132⟩, ⟨x132, some (⟨(k + 23)⟩, ())⟩), (⟨140⟩, ⟨x140, some (⟨(k + 24)⟩, ())⟩), (⟨141⟩, ⟨x141, some (⟨(k + 25)⟩, ())⟩), (⟨142⟩, ⟨x142, some (⟨(k + 26)⟩, ())⟩), (⟨143⟩, ⟨x143, some (⟨(k + 27)⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨(k + 28)⟩, ())⟩), (⟨5⟩, ⟨x5, some (⟨i5⟩, ())⟩), (⟨89⟩, ⟨x89, some (⟨i89⟩, ())⟩), (⟨90⟩, ⟨x90, some (⟨i90⟩, ())⟩), (⟨93⟩, ⟨x93, some (⟨i93⟩, ())⟩), (⟨94⟩, ⟨x94, some (⟨i94⟩, ())⟩), (⟨95⟩, ⟨x95, some (⟨i95⟩, ())⟩), (⟨97⟩, ⟨x97, some (⟨i97⟩, ())⟩), (⟨100⟩, ⟨x100, some (⟨i100⟩, ())⟩), (⟨101⟩, ⟨x101, some (⟨i101⟩, ())⟩), (⟨103⟩, ⟨x103, some (⟨i103⟩, ())⟩), (⟨106⟩, ⟨x106, some (⟨i106⟩, ())⟩)], stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩, next_block := ⟨47⟩, next_stmt := 0, extra := () } :: cf :: callers) out c') ∧
       Ext (fun i => i = i106 ∨ i = kd ∨ (k + 3 ≤ i ∧ i < k + 28)) No No P P' ∧
       P'[i106]? = some ⟨(ptrBytes kr (ar + 16 * (j + 1)) ++ ptrBytes kr (ar + 16 * es.length)).toArray, x106, 8, .Stack, true, ()⟩ ∧
@@ -115,7 +115,7 @@ theorem row_inf_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointe
   have S0 := row_sliceRef hR (j := j) (m := m) (by omega)
   have e54 : ar + 16 * (j : Int) + ((16 : Nat) : Int) * ((m : Int) + 1) = ar + 16 * (es.length : Int) := by push_cast; omega
   have hN := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' =>
-    sliceIterNext_some o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
+    sliceIterNext_some_summary o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
       pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' i106 x106 .Stack [] [] kr (ar + 16 * j) m
   have hX := fun (v : Nat) (hv : v < Ds.length) pre' k' r'' raddr' x0' x1' x2' acc' cf' callers' nb' ub' c' out' =>
     vecIndex_summary o prog gp fp vp ns.VecIndex _ 8 8 h_VecIndex p_VecIndex rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
@@ -165,7 +165,7 @@ theorem row_keep_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPoint
     (h106 : P[i106]? = some ⟨(ptrBytes kr (ar + 16 * j) ++ ptrBytes kr (ar + 16 * es.length)).toArray, x106, 8, .Stack, true, ()⟩)
     (hD : VecBuf 8 8 P cap (some (kd, ad)) (i64Data Ds ++ sp)) (hR : VecBuf 16 8 P rcap (some (kr, ar)) (rowData es ++ rsp))
     (hj : j < es.length) (hI : ∀ x ∈ Ds, I64 x) (hu : u < Ds.length) (hv : es[j].1 < Ds.length) (hw : -100000 ≤ es[j].2 ∧ es[j].2 ≤ 100000)
-    (hinf : Ds[u] ≠ 9223372036854775807) (hadd : -9223372036854775808 ≤ Ds[u] + es[j].2 ∧ Ds[u] + es[j].2 < 9223372036854775808) (hge : Ds[es[j].1] ≤ Ds[u] + es[j].2) :
+    (hinf : Ds[u] ≠ I64_MAX) (hadd : I64_MIN ≤ Ds[u] + es[j].2 ∧ Ds[u] + es[j].2 < TWO_POW_63) (hge : Ds[es[j].1] ≤ Ds[u] + es[j].2) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' : Nat), m' = (soloMachine prog gp fp vp P' acc' ({ func := BF.translation_bellman_ford ns, locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨(k + 1)⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨(k + 2)⟩, ())⟩), (⟨12⟩, ⟨x12, some (⟨(k + 3)⟩, ())⟩), (⟨17⟩, ⟨x17, some (⟨(k + 4)⟩, ())⟩), (⟨18⟩, ⟨x18, some (⟨(k + 5)⟩, ())⟩), (⟨35⟩, ⟨x35, some (⟨(k + 6)⟩, ())⟩), (⟨36⟩, ⟨x36, some (⟨(k + 7)⟩, ())⟩), (⟨46⟩, ⟨x46, some (⟨(k + 8)⟩, ())⟩), (⟨47⟩, ⟨x47, some (⟨(k + 9)⟩, ())⟩), (⟨52⟩, ⟨x52, some (⟨(k + 10)⟩, ())⟩), (⟨53⟩, ⟨x53, some (⟨(k + 11)⟩, ())⟩), (⟨59⟩, ⟨x59, some (⟨(k + 12)⟩, ())⟩), (⟨60⟩, ⟨x60, some (⟨(k + 13)⟩, ())⟩), (⟨75⟩, ⟨x75, some (⟨(k + 14)⟩, ())⟩), (⟨85⟩, ⟨x85, some (⟨(k + 15)⟩, ())⟩), (⟨98⟩, ⟨x98, some (⟨(k + 16)⟩, ())⟩), (⟨99⟩, ⟨x99, some (⟨(k + 17)⟩, ())⟩), (⟨104⟩, ⟨x104, some (⟨(k + 18)⟩, ())⟩), (⟨105⟩, ⟨x105, some (⟨(k + 19)⟩, ())⟩), (⟨111⟩, ⟨x111, some (⟨(k + 20)⟩, ())⟩), (⟨112⟩, ⟨x112, some (⟨(k + 21)⟩, ())⟩), (⟨127⟩, ⟨x127, some (⟨(k + 22)⟩, ())⟩), (⟨132⟩, ⟨x132, some (⟨(k + 23)⟩, ())⟩), (⟨140⟩, ⟨x140, some (⟨(k + 24)⟩, ())⟩), (⟨141⟩, ⟨x141, some (⟨(k + 25)⟩, ())⟩), (⟨142⟩, ⟨x142, some (⟨(k + 26)⟩, ())⟩), (⟨143⟩, ⟨x143, some (⟨(k + 27)⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨(k + 28)⟩, ())⟩), (⟨5⟩, ⟨x5, some (⟨i5⟩, ())⟩), (⟨89⟩, ⟨x89, some (⟨i89⟩, ())⟩), (⟨90⟩, ⟨x90, some (⟨i90⟩, ())⟩), (⟨93⟩, ⟨x93, some (⟨i93⟩, ())⟩), (⟨94⟩, ⟨x94, some (⟨i94⟩, ())⟩), (⟨95⟩, ⟨x95, some (⟨i95⟩, ())⟩), (⟨97⟩, ⟨x97, some (⟨i97⟩, ())⟩), (⟨100⟩, ⟨x100, some (⟨i100⟩, ())⟩), (⟨101⟩, ⟨x101, some (⟨i101⟩, ())⟩), (⟨103⟩, ⟨x103, some (⟨i103⟩, ())⟩), (⟨106⟩, ⟨x106, some (⟨i106⟩, ())⟩)], stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩, next_block := ⟨47⟩, next_stmt := 0, extra := () } :: cf :: callers) out c') ∧
       Ext (fun i => i = i106 ∨ i = kd ∨ (k + 3 ≤ i ∧ i < k + 28)) No No P P' ∧
       P'[i106]? = some ⟨(ptrBytes kr (ar + 16 * (j + 1)) ++ ptrBytes kr (ar + 16 * es.length)).toArray, x106, 8, .Stack, true, ()⟩ ∧
@@ -199,12 +199,12 @@ theorem row_keep_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPoint
   obtain ⟨hiu0, hiu1⟩ := (hI _ (List.getElem_mem hu)).bounds
   obtain ⟨hiv0, hiv1⟩ := (hI _ (List.getElem_mem hv)).bounds
   obtain ⟨hadd1, hadd2⟩ := hadd
-  obtain ⟨hiw0, hiw1⟩ : -9223372036854775808 ≤ es[j].2 ∧ es[j].2 < 9223372036854775808 := ⟨by omega, by omega⟩
+  obtain ⟨hiw0, hiw1⟩ : I64_MIN ≤ es[j].2 ∧ es[j].2 < TWO_POW_63 := ⟨by omega, by omega⟩
   obtain ⟨m, hm⟩ : ∃ m, es.length = j + (m + 1) := ⟨es.length - j - 1, by omega⟩
   have S0 := row_sliceRef hR (j := j) (m := m) (by omega)
   have e54 : ar + 16 * (j : Int) + ((16 : Nat) : Int) * ((m : Int) + 1) = ar + 16 * (es.length : Int) := by push_cast; omega
   have hN := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' =>
-    sliceIterNext_some o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
+    sliceIterNext_some_summary o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
       pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' i106 x106 .Stack [] [] kr (ar + 16 * j) m
   have hX := fun (v : Nat) (hv : v < Ds.length) pre' k' r'' raddr' x0' x1' x2' acc' cf' callers' nb' ub' c' out' =>
     vecIndex_summary o prog gp fp vp ns.VecIndex _ 8 8 h_VecIndex p_VecIndex rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
@@ -264,7 +264,7 @@ theorem row_bad (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer 
     (h106 : P[i106]? = some ⟨(ptrBytes kr (ar + 16 * j) ++ ptrBytes kr (ar + 16 * es.length)).toArray, x106, 8, .Stack, true, ()⟩)
     (hD : VecBuf 8 8 P cap (some (kd, ad)) (i64Data Ds ++ sp)) (hR : VecBuf 16 8 P rcap (some (kr, ar)) (rowData es ++ rsp))
     (hj : j < es.length) (hI : ∀ x ∈ Ds, I64 x) (hu : u < Ds.length) (hv : es[j].1 < Ds.length) (hw : -100000 ≤ es[j].2 ∧ es[j].2 ≤ 100000)
-    (hinf : Ds[u] ≠ 9223372036854775807) (hadd : -9223372036854775808 ≤ Ds[u] + es[j].2 ∧ Ds[u] + es[j].2 < 9223372036854775808) (hlt : Ds[u] + es[j].2 < Ds[es[j].1]) :
+    (hinf : Ds[u] ≠ I64_MAX) (hadd : I64_MIN ≤ Ds[u] + es[j].2 ∧ Ds[u] + es[j].2 < TWO_POW_63) (hlt : Ds[u] + es[j].2 < Ds[es[j].1]) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' : Nat), m' = (soloMachine prog gp fp vp P' acc' ({ func := BF.translation_bellman_ford ns, locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨(k + 1)⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨(k + 2)⟩, ())⟩), (⟨12⟩, ⟨x12, some (⟨(k + 3)⟩, ())⟩), (⟨17⟩, ⟨x17, some (⟨(k + 4)⟩, ())⟩), (⟨18⟩, ⟨x18, some (⟨(k + 5)⟩, ())⟩), (⟨35⟩, ⟨x35, some (⟨(k + 6)⟩, ())⟩), (⟨36⟩, ⟨x36, some (⟨(k + 7)⟩, ())⟩), (⟨46⟩, ⟨x46, some (⟨(k + 8)⟩, ())⟩), (⟨47⟩, ⟨x47, some (⟨(k + 9)⟩, ())⟩), (⟨52⟩, ⟨x52, some (⟨(k + 10)⟩, ())⟩), (⟨53⟩, ⟨x53, some (⟨(k + 11)⟩, ())⟩), (⟨59⟩, ⟨x59, some (⟨(k + 12)⟩, ())⟩), (⟨60⟩, ⟨x60, some (⟨(k + 13)⟩, ())⟩), (⟨75⟩, ⟨x75, some (⟨(k + 14)⟩, ())⟩), (⟨85⟩, ⟨x85, some (⟨(k + 15)⟩, ())⟩), (⟨98⟩, ⟨x98, some (⟨(k + 16)⟩, ())⟩), (⟨99⟩, ⟨x99, some (⟨(k + 17)⟩, ())⟩), (⟨104⟩, ⟨x104, some (⟨(k + 18)⟩, ())⟩), (⟨105⟩, ⟨x105, some (⟨(k + 19)⟩, ())⟩), (⟨111⟩, ⟨x111, some (⟨(k + 20)⟩, ())⟩), (⟨112⟩, ⟨x112, some (⟨(k + 21)⟩, ())⟩), (⟨127⟩, ⟨x127, some (⟨(k + 22)⟩, ())⟩), (⟨132⟩, ⟨x132, some (⟨(k + 23)⟩, ())⟩), (⟨140⟩, ⟨x140, some (⟨(k + 24)⟩, ())⟩), (⟨141⟩, ⟨x141, some (⟨(k + 25)⟩, ())⟩), (⟨142⟩, ⟨x142, some (⟨(k + 26)⟩, ())⟩), (⟨143⟩, ⟨x143, some (⟨(k + 27)⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨(k + 28)⟩, ())⟩), (⟨5⟩, ⟨x5, some (⟨i5⟩, ())⟩)], stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩, next_block := ⟨65⟩, next_stmt := 0, extra := () } :: cf :: callers) out c') ∧
       P'[k]? = some ⟨noneBytes.toArray, x0, 8, .Stack, true, ()⟩ ∧
       Ext (fun i => i = k ∨ (k + 3 ≤ i ∧ i < k + 28)) No (fun i => i = kd ∨ i = i89 ∨ i = i90 ∨ i = i93 ∨ i = i94 ∨ i = i95 ∨ i = i97 ∨ i = i100 ∨ i = i101 ∨ i = i103 ∨ i = i106) P P')
@@ -297,12 +297,12 @@ theorem row_bad (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer 
   obtain ⟨hiu0, hiu1⟩ := (hI _ (List.getElem_mem hu)).bounds
   obtain ⟨hiv0, hiv1⟩ := (hI _ (List.getElem_mem hv)).bounds
   obtain ⟨hadd1, hadd2⟩ := hadd
-  obtain ⟨hiw0, hiw1⟩ : -9223372036854775808 ≤ es[j].2 ∧ es[j].2 < 9223372036854775808 := ⟨by omega, by omega⟩
+  obtain ⟨hiw0, hiw1⟩ : I64_MIN ≤ es[j].2 ∧ es[j].2 < TWO_POW_63 := ⟨by omega, by omega⟩
   obtain ⟨m, hm⟩ : ∃ m, es.length = j + (m + 1) := ⟨es.length - j - 1, by omega⟩
   have S0 := row_sliceRef hR (j := j) (m := m) (by omega)
   have e54 : ar + 16 * (j : Int) + ((16 : Nat) : Int) * ((m : Int) + 1) = ar + 16 * (es.length : Int) := by push_cast; omega
   have hN := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' =>
-    sliceIterNext_some o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
+    sliceIterNext_some_summary o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
       pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' i106 x106 .Stack [] [] kr (ar + 16 * j) m
   have hX := fun (v : Nat) (hv : v < Ds.length) pre' k' r'' raddr' x0' x1' x2' acc' cf' callers' nb' ub' c' out' =>
     vecIndex_summary o prog gp fp vp ns.VecIndex _ 8 8 h_VecIndex p_VecIndex rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
@@ -394,7 +394,7 @@ theorem row_in_none_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPo
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (P : List Allocation) (acc : List Access) (c k i5 i89 i90 i93 : Nat) (x0 x1 x2 x12 x17 x18 x35 x36 x46 x47 x52 x53 x59 x60 x75 x85 x98 x99 x104 x105 x111 x112 x127 x132 x140 x141 x142 x143 x3 x5 x89 x90 x93 : Int) (u n : Nat)
     (ka : Nat) (aa : Int) (kk : AllocationKind) (dl dr : Bytes) (rcap len : Nat) (rd : Bytes)
-    (hord : k + 28 < i93 ∧ ka < k) (hun : u < n) (hn : 24 * n ≤ 9223372036854775807)
+    (hord : k + 28 < i93 ∧ ka < k) (hun : u < n) (hn : 24 * n ≤ I64_MAX)
     (h98 : RetSlot P (k + 16) x98 8 8) (h104 : RetSlot P (k + 18) x104 8 8) (h105 : RetSlot P (k + 19) x105 1 1) (h112 : RetSlot P (k + 21) x112 0 1)
     (a1 : LocalAddr x1 8 16) (a98 : LocalAddr x98 8 8) (a104 : LocalAddr x104 8 8) (a105 : LocalAddr x105 1 1) (a112 : LocalAddr x112 1 0) (a93 : LocalAddr x93 8 16)
     (h1 : P[k + 1]? = some ⟨(ptrBytes ka aa ++ (u64Bytes n).toList).toArray, x1, 8, .Stack, true, ()⟩)
@@ -419,7 +419,7 @@ theorem row_in_none_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPo
   obtain rfl : len = 0 := by have := hB.1; omega
   obtain ⟨hq112, hq112'⟩ := h112.elim0
   have hP : i93 < P.length := (List.getElem?_eq_some_iff.mp h93).1
-  have hN := rangeNext_some o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext u n (by omega) (by omega) (by omega)
+  have hN := rangeNext_some_summary o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext u n (by omega) (by omega) (by omega)
   have hV := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' =>
     vecIntoIter_summary o prog gp fp vp ns.VecIntoIter _ 16 8 h_VecIntoIter p_VecIntoIter rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
       pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' ka aa kk dl dr (none : Option (Nat × Int)) rcap 0 rd
@@ -467,7 +467,7 @@ theorem row_in_some_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPo
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (P : List Allocation) (acc : List Access) (c k i5 i89 i90 i93 : Nat) (x0 x1 x2 x12 x17 x18 x35 x36 x46 x47 x52 x53 x59 x60 x75 x85 x98 x99 x104 x105 x111 x112 x127 x132 x140 x141 x142 x143 x3 x5 x89 x90 x93 : Int) (u n : Nat)
     (ka : Nat) (aa : Int) (kk : AllocationKind) (dl dr : Bytes) (rcap len : Nat) (rd : Bytes) (kr : Nat) (ar : Int) (hkr : kr < k)
-    (hord : k + 28 < i93 ∧ ka < k) (hun : u < n) (hn : 24 * n ≤ 9223372036854775807)
+    (hord : k + 28 < i93 ∧ ka < k) (hun : u < n) (hn : 24 * n ≤ I64_MAX)
     (h98 : RetSlot P (k + 16) x98 8 8) (h104 : RetSlot P (k + 18) x104 8 8) (h105 : RetSlot P (k + 19) x105 1 1) (h112 : RetSlot P (k + 21) x112 0 1)
     (a1 : LocalAddr x1 8 16) (a98 : LocalAddr x98 8 8) (a104 : LocalAddr x104 8 8) (a105 : LocalAddr x105 1 1) (a112 : LocalAddr x112 1 0) (a93 : LocalAddr x93 8 16)
     (h1 : P[k + 1]? = some ⟨(ptrBytes ka aa ++ (u64Bytes n).toList).toArray, x1, 8, .Stack, true, ()⟩)
@@ -494,7 +494,7 @@ theorem row_in_some_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPo
   obtain ⟨-, -, -, ⟨r1, r2, r3⟩, -⟩ := id hB
   obtain ⟨hq112, hq112'⟩ := h112.elim0
   have hP : i93 < P.length := (List.getElem?_eq_some_iff.mp h93).1
-  have hN := rangeNext_some o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext u n (by omega) (by omega) (by omega)
+  have hN := rangeNext_some_summary o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext u n (by omega) (by omega) (by omega)
   have hV := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' =>
     vecIntoIter_summary o prog gp fp vp ns.VecIntoIter _ 16 8 h_VecIntoIter p_VecIntoIter rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
       pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' ka aa kk dl dr (some (kr, ar)) rcap len rd
@@ -544,7 +544,7 @@ theorem row_done_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPoint
     (hord : k + 28 < i94 ∧ i94 < i95 ∧ i95 < i97 ∧ i97 < i100 ∧ i100 < i101 ∧ i101 < i103 ∧ i103 < i106)
     (h12 : RetSlot P (k + 3) x12 0 1) (h111 : RetSlot P (k + 20) x111 8 8) (h94 : RetSlot P i94 x94 0 1) (h95 : RetSlot P i95 x95 16 8) (h97 : RetSlot P i97 x97 8 8) (h100 : RetSlot P i100 x100 8 8) (h101 : RetSlot P i101 x101 16 8) (h103 : RetSlot P i103 x103 8 8)
     (a12 : LocalAddr x12 1 0) (a111 : LocalAddr x111 8 8) (a106 : LocalAddr x106 8 16)
-    (h106 : P[i106]? = some ⟨(vecPtr 8 q ++ vecPtr 8 q).toArray, x106, 8, .Stack, true, ()⟩) (hq : 0 < vecAddr 8 q ∧ vecAddr 8 q < 18446744073709551616) :
+    (h106 : P[i106]? = some ⟨(vecPtr 8 q ++ vecPtr 8 q).toArray, x106, 8, .Stack, true, ()⟩) (hq : 0 < vecAddr 8 q ∧ vecAddr 8 q < U64_MOD) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' : Nat), m' = (soloMachine prog gp fp vp P' acc' ({ func := BF.translation_bellman_ford ns, locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨(k + 1)⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨(k + 2)⟩, ())⟩), (⟨12⟩, ⟨x12, some (⟨(k + 3)⟩, ())⟩), (⟨17⟩, ⟨x17, some (⟨(k + 4)⟩, ())⟩), (⟨18⟩, ⟨x18, some (⟨(k + 5)⟩, ())⟩), (⟨35⟩, ⟨x35, some (⟨(k + 6)⟩, ())⟩), (⟨36⟩, ⟨x36, some (⟨(k + 7)⟩, ())⟩), (⟨46⟩, ⟨x46, some (⟨(k + 8)⟩, ())⟩), (⟨47⟩, ⟨x47, some (⟨(k + 9)⟩, ())⟩), (⟨52⟩, ⟨x52, some (⟨(k + 10)⟩, ())⟩), (⟨53⟩, ⟨x53, some (⟨(k + 11)⟩, ())⟩), (⟨59⟩, ⟨x59, some (⟨(k + 12)⟩, ())⟩), (⟨60⟩, ⟨x60, some (⟨(k + 13)⟩, ())⟩), (⟨75⟩, ⟨x75, some (⟨(k + 14)⟩, ())⟩), (⟨85⟩, ⟨x85, some (⟨(k + 15)⟩, ())⟩), (⟨98⟩, ⟨x98, some (⟨(k + 16)⟩, ())⟩), (⟨99⟩, ⟨x99, some (⟨(k + 17)⟩, ())⟩), (⟨104⟩, ⟨x104, some (⟨(k + 18)⟩, ())⟩), (⟨105⟩, ⟨x105, some (⟨(k + 19)⟩, ())⟩), (⟨111⟩, ⟨x111, some (⟨(k + 20)⟩, ())⟩), (⟨112⟩, ⟨x112, some (⟨(k + 21)⟩, ())⟩), (⟨127⟩, ⟨x127, some (⟨(k + 22)⟩, ())⟩), (⟨132⟩, ⟨x132, some (⟨(k + 23)⟩, ())⟩), (⟨140⟩, ⟨x140, some (⟨(k + 24)⟩, ())⟩), (⟨141⟩, ⟨x141, some (⟨(k + 25)⟩, ())⟩), (⟨142⟩, ⟨x142, some (⟨(k + 26)⟩, ())⟩), (⟨143⟩, ⟨x143, some (⟨(k + 27)⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨(k + 28)⟩, ())⟩), (⟨5⟩, ⟨x5, some (⟨i5⟩, ())⟩), (⟨89⟩, ⟨x89, some (⟨i89⟩, ())⟩), (⟨90⟩, ⟨x90, some (⟨i90⟩, ())⟩), (⟨93⟩, ⟨x93, some (⟨i93⟩, ())⟩)], stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩, next_block := ⟨41⟩, next_stmt := 0, extra := () } :: cf :: callers) out c') ∧
       Ext (fun i => k + 3 ≤ i ∧ i < k + 28) No (fun i => i = i94 ∨ i = i95 ∨ i = i97 ∨ i = i100 ∨ i = i101 ∨ i = i103 ∨ i = i106) P P')
       (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -565,7 +565,7 @@ theorem row_done_f (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPoint
   have hlen : i106 < P.length := (List.getElem?_eq_some_iff.mp h106).1
   have hql : (vecPtr 8 q ++ vecPtr 8 q).length = 16 := by simp only [List.length_append, vecPtr_length]
   have hN := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' =>
-    sliceIterNext_none o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
+    sliceIterNext_none_summary o prog gp fp vp ns.SliceIterNext _ 16 8 h_SliceIterNext p_SliceIterNext rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
       pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' i106 x106 .Stack [] [] q
   generalize vecPtr 8 q ++ vecPtr 8 q = bq at *
   simp only [ptrBytes, optPtrBytes_none, List.nil_append, List.append_nil, List.length_nil, Nat.cast_zero, Int.add_zero, List.toList_toArray,
@@ -595,7 +595,7 @@ theorem final_end (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointe
     (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : BF.Names) (hb : BF.Body prog ns) (hp : BF.Ptrs fp ns)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (P : List Allocation) (acc : List Access) (c k i5 i89 i90 i93 : Nat) (x0 x1 x2 x12 x17 x18 x35 x36 x46 x47 x52 x53 x59 x60 x75 x85 x98 x99 x104 x105 x111 x112 x127 x132 x140 x141 x142 x143 x3 x5 x89 x90 x93 : Int) (kd : Nat) (ad : Int) (cap : Nat) (Ds : List Int) (sp : Bytes) (n : Nat)
-    (hord : k + 28 < i5 ∧ i5 < kd ∧ kd < i89 ∧ i89 < i90 ∧ i90 < i93) (hn : 24 * n ≤ 9223372036854775807)
+    (hord : k + 28 < i5 ∧ i5 < kd ∧ kd < i89 ∧ i89 < i90 ∧ i90 < i93) (hn : 24 * n ≤ I64_MAX)
     (h98 : RetSlot P (k + 16) x98 8 8) (h99 : RetSlot P (k + 17) x99 0 1) (h89 : RetSlot P i89 x89 0 1) (h90 : RetSlot P i90 x90 16 8) (a98 : LocalAddr x98 8 8) (a99 : LocalAddr x99 1 0) (a5 : LocalAddr x5 8 24) (a93 : LocalAddr x93 8 16) (h5 : P[i5]? = some ⟨(vecHdr cap (vecPtr 8 (some (kd, ad))) n).toArray, x5, 8, .Stack, true, ()⟩) (h93 : P[i93]? = some ⟨u64Bytes n ++ u64Bytes n, x93, 8, .Stack, true, ()⟩) (hD : VecBuf 8 8 P cap (some (kd, ad)) (i64Data Ds ++ sp)) (hl : Ds.length = n) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' i133 i134 i135 i137 i139 : Nat) (x133 x134 x135 x137 x139 : Int), m' = (soloMachine prog gp fp vp P' acc' ({ func := BF.translation_bellman_ford ns, locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨(k + 1)⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨(k + 2)⟩, ())⟩), (⟨12⟩, ⟨x12, some (⟨(k + 3)⟩, ())⟩), (⟨17⟩, ⟨x17, some (⟨(k + 4)⟩, ())⟩), (⟨18⟩, ⟨x18, some (⟨(k + 5)⟩, ())⟩), (⟨35⟩, ⟨x35, some (⟨(k + 6)⟩, ())⟩), (⟨36⟩, ⟨x36, some (⟨(k + 7)⟩, ())⟩), (⟨46⟩, ⟨x46, some (⟨(k + 8)⟩, ())⟩), (⟨47⟩, ⟨x47, some (⟨(k + 9)⟩, ())⟩), (⟨52⟩, ⟨x52, some (⟨(k + 10)⟩, ())⟩), (⟨53⟩, ⟨x53, some (⟨(k + 11)⟩, ())⟩), (⟨59⟩, ⟨x59, some (⟨(k + 12)⟩, ())⟩), (⟨60⟩, ⟨x60, some (⟨(k + 13)⟩, ())⟩), (⟨75⟩, ⟨x75, some (⟨(k + 14)⟩, ())⟩), (⟨85⟩, ⟨x85, some (⟨(k + 15)⟩, ())⟩), (⟨98⟩, ⟨x98, some (⟨(k + 16)⟩, ())⟩), (⟨99⟩, ⟨x99, some (⟨(k + 17)⟩, ())⟩), (⟨104⟩, ⟨x104, some (⟨(k + 18)⟩, ())⟩), (⟨105⟩, ⟨x105, some (⟨(k + 19)⟩, ())⟩), (⟨111⟩, ⟨x111, some (⟨(k + 20)⟩, ())⟩), (⟨112⟩, ⟨x112, some (⟨(k + 21)⟩, ())⟩), (⟨127⟩, ⟨x127, some (⟨(k + 22)⟩, ())⟩), (⟨132⟩, ⟨x132, some (⟨(k + 23)⟩, ())⟩), (⟨140⟩, ⟨x140, some (⟨(k + 24)⟩, ())⟩), (⟨141⟩, ⟨x141, some (⟨(k + 25)⟩, ())⟩), (⟨142⟩, ⟨x142, some (⟨(k + 26)⟩, ())⟩), (⟨143⟩, ⟨x143, some (⟨(k + 27)⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨(k + 28)⟩, ())⟩), (⟨5⟩, ⟨x5, some (⟨i5⟩, ())⟩), (⟨133⟩, ⟨x133, some (⟨i133⟩, ())⟩), (⟨134⟩, ⟨x134, some (⟨i134⟩, ())⟩), (⟨135⟩, ⟨x135, some (⟨i135⟩, ())⟩), (⟨137⟩, ⟨x137, some (⟨i137⟩, ())⟩), (⟨139⟩, ⟨x139, some (⟨i139⟩, ())⟩)], stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩, next_block := ⟨61⟩, next_stmt := 4, extra := () } :: cf :: callers) out c') ∧
       (P.length ≤ i133 ∧ i133 < i134 ∧ i134 < i135 ∧ i135 < i137 ∧ i137 < i139) ∧ (LocalAddr x133 8 24 ∧ LocalAddr x134 8 16 ∧ LocalAddr x135 8 16 ∧ LocalAddr x137 8 16 ∧ LocalAddr x139 1 0) ∧ (RetSlot P' i133 x133 24 8 ∧ RetSlot P' i134 x134 16 8 ∧ RetSlot P' i137 x137 16 8 ∧ RetSlot P' i139 x139 0 1) ∧
@@ -617,7 +617,7 @@ theorem final_end (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointe
   have hnc : n ≤ cap := by have := i64Data_length Ds; simp only [List.length_append] at hDl; omega
   obtain ⟨-, -, hKd, ⟨hd1, hd2, hd3⟩, -⟩ := id hD
   have hS := hD.sliceRef hnc
-  have hN := rangeNext_none o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext n n (by omega) (by omega) (by omega)
+  have hN := rangeNext_none_summary o prog gp fp vp ns.RangeNext h_RangeNext p_RangeNext n n (by omega) (by omega) (by omega)
   have hV := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' =>
     vecDeref_summary o prog gp fp vp ns.VecDeref _ 8 8 h_VecDeref p_VecDeref rfl (by decide) (by decide) (.inr (.inr (.inr rfl)))
       pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' i5 x5 .Stack [] [] (some (kd, ad)) cap n (i64Data Ds ++ sp)
@@ -679,11 +679,11 @@ theorem map_collect (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPoin
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (hmap : MapTo o prog gp fp vp ns.Iter_map) (hcol : CollectTo o prog gp fp vp ns.Map_collect)
     (P : List Allocation) (acc : List Access) (c k i5 i133 i134 i135 i137 i139 : Nat) (x0 x1 x2 x12 x17 x18 x35 x36 x46 x47 x52 x53 x59 x60 x75 x85 x98 x99 x104 x105 x111 x112 x127 x132 x140 x141 x142 x143 x3 x5 x133 x134 x135 x137 x139 : Int) (kd : Nat) (ad : Int) (cap : Nat) (Ds : List Int) (sp : Bytes) (n : Nat)
-    (hord : k + 28 < i5 ∧ i5 < kd ∧ kd < i133 ∧ i133 < i134 ∧ i134 < i135 ∧ i135 < i137 ∧ i137 < i139) (hn0 : 0 < n) (hn : 16 * n < 4611686018427387904) (hI : ∀ x ∈ Ds, I64 x)
+    (hord : k + 28 < i5 ∧ i5 < kd ∧ kd < i133 ∧ i133 < i134 ∧ i134 < i135 ∧ i135 < i137 ∧ i137 < i139) (hn0 : 0 < n) (hn : 16 * n < OBJECT_BYTES_SUP) (hI : ∀ x ∈ Ds, I64 x)
     (h133 : RetSlot P i133 x133 24 8) (h134 : RetSlot P i134 x134 16 8) (h139 : RetSlot P i139 x139 0 1) (a133 : LocalAddr x133 8 24) (a134 : LocalAddr x134 8 16) (a135 : LocalAddr x135 8 16) (a139 : LocalAddr x139 1 0)
     (h135 : P[i135]? = some ⟨(ptrBytes kd ad ++ ptrBytes kd (ad + 8 * n)).toArray, x135, 8, .Stack, true, ()⟩) (hD : VecBuf 8 8 P cap (some (kd, ad)) (i64Data Ds ++ sp)) (hl : Ds.length = n) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' kv : Nat) (av : Int), m' = (soloMachine prog gp fp vp P' acc' ({ func := BF.translation_bellman_ford ns, locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨(k + 1)⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨(k + 2)⟩, ())⟩), (⟨12⟩, ⟨x12, some (⟨(k + 3)⟩, ())⟩), (⟨17⟩, ⟨x17, some (⟨(k + 4)⟩, ())⟩), (⟨18⟩, ⟨x18, some (⟨(k + 5)⟩, ())⟩), (⟨35⟩, ⟨x35, some (⟨(k + 6)⟩, ())⟩), (⟨36⟩, ⟨x36, some (⟨(k + 7)⟩, ())⟩), (⟨46⟩, ⟨x46, some (⟨(k + 8)⟩, ())⟩), (⟨47⟩, ⟨x47, some (⟨(k + 9)⟩, ())⟩), (⟨52⟩, ⟨x52, some (⟨(k + 10)⟩, ())⟩), (⟨53⟩, ⟨x53, some (⟨(k + 11)⟩, ())⟩), (⟨59⟩, ⟨x59, some (⟨(k + 12)⟩, ())⟩), (⟨60⟩, ⟨x60, some (⟨(k + 13)⟩, ())⟩), (⟨75⟩, ⟨x75, some (⟨(k + 14)⟩, ())⟩), (⟨85⟩, ⟨x85, some (⟨(k + 15)⟩, ())⟩), (⟨98⟩, ⟨x98, some (⟨(k + 16)⟩, ())⟩), (⟨99⟩, ⟨x99, some (⟨(k + 17)⟩, ())⟩), (⟨104⟩, ⟨x104, some (⟨(k + 18)⟩, ())⟩), (⟨105⟩, ⟨x105, some (⟨(k + 19)⟩, ())⟩), (⟨111⟩, ⟨x111, some (⟨(k + 20)⟩, ())⟩), (⟨112⟩, ⟨x112, some (⟨(k + 21)⟩, ())⟩), (⟨127⟩, ⟨x127, some (⟨(k + 22)⟩, ())⟩), (⟨132⟩, ⟨x132, some (⟨(k + 23)⟩, ())⟩), (⟨140⟩, ⟨x140, some (⟨(k + 24)⟩, ())⟩), (⟨141⟩, ⟨x141, some (⟨(k + 25)⟩, ())⟩), (⟨142⟩, ⟨x142, some (⟨(k + 26)⟩, ())⟩), (⟨143⟩, ⟨x143, some (⟨(k + 27)⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨(k + 28)⟩, ())⟩), (⟨5⟩, ⟨x5, some (⟨i5⟩, ())⟩), (⟨133⟩, ⟨x133, some (⟨i133⟩, ())⟩), (⟨134⟩, ⟨x134, some (⟨i134⟩, ())⟩), (⟨137⟩, ⟨x137, some (⟨i137⟩, ())⟩)], stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩, next_block := ⟨63⟩, next_stmt := 0, extra := () } :: cf :: callers) out c') ∧
-      P.length ≤ kv ∧ (av % 8 = 0 ∧ 0 < av ∧ av + 16 * n < 18446744073709551616) ∧
+      P.length ≤ kv ∧ (av % 8 = 0 ∧ 0 < av ∧ av + 16 * n < U64_MOD) ∧
       P'[i133]? = some ⟨(vecHdr n (vecPtr 8 (some (kv, av))) n).toArray, x133, 8, .Stack, true, ()⟩ ∧
       P'[kv]? = some ⟨(outB Ds).toArray, av, 8, .Heap, true, ()⟩ ∧
       Ext (fun i => i = i133 ∨ i = i134) (fun i => i = kv) (fun i => i = i135 ∨ i = i139) P P')
@@ -763,9 +763,9 @@ theorem some_vec (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer
     (hd : ∀ (pre : List Allocation) (p : Option (Nat × Int)) (cap : Nat) (n : Int) (d : Bytes), VecBuf 8 8 pre cap p d → 0 ≤ n → n ≤ cap →
       DropsSliceTo o prog gp fp vp ns.DropVec.ptr_drop_in_place_103 (vecPtr 8 p) n pre pre)
     (P : List Allocation) (acc : List Access) (c k i5 i133 i134 i137 : Nat) (x0 x1 x2 x12 x17 x18 x35 x36 x46 x47 x52 x53 x59 x60 x75 x85 x98 x99 x104 x105 x111 x112 x127 x132 x140 x141 x142 x143 x3 x5 x133 x134 x137 : Int) (kd : Nat) (ad : Int) (cap : Nat) (Ds : List Int) (sp : Bytes) (n kv : Nat) (av : Int)
-    (hord : k + 28 < i5 ∧ i5 < kd ∧ kd < i133 ∧ i133 < i134 ∧ i134 < i137) (hn : 24 * n ≤ 9223372036854775807)
+    (hord : k + 28 < i5 ∧ i5 < kd ∧ kd < i133 ∧ i133 < i134 ∧ i134 < i137) (hn : 24 * n ≤ I64_MAX)
     (h0 : RetSlot P k x0 24 8) (h12 : RetSlot P (k + 3) x12 0 1) (h134 : RetSlot P i134 x134 16 8) (h137 : RetSlot P i137 x137 16 8) (a0 : LocalAddr x0 8 24) (a5 : LocalAddr x5 8 24) (a12 : LocalAddr x12 1 0) (a133 : LocalAddr x133 8 24) (h5 : P[i5]? = some ⟨(vecHdr cap (vecPtr 8 (some (kd, ad))) n).toArray, x5, 8, .Stack, true, ()⟩)
-    (h133 : P[i133]? = some ⟨(vecHdr n (vecPtr 8 (some (kv, av))) n).toArray, x133, 8, .Stack, true, ()⟩) (hv : 0 < av ∧ av < 18446744073709551616) (hD : VecBuf 8 8 P cap (some (kd, ad)) (i64Data Ds ++ sp)) (hl : Ds.length = n) :
+    (h133 : P[i133]? = some ⟨(vecHdr n (vecPtr 8 (some (kv, av))) n).toArray, x133, 8, .Stack, true, ()⟩) (hv : 0 < av ∧ av < U64_MOD) (hD : VecBuf 8 8 P cap (some (kd, ad)) (i64Data Ds ++ sp)) (hl : Ds.length = n) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' : Nat), m' = (soloMachine prog gp fp vp P' acc' ({ func := BF.translation_bellman_ford ns, locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨(k + 1)⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨(k + 2)⟩, ())⟩), (⟨12⟩, ⟨x12, some (⟨(k + 3)⟩, ())⟩), (⟨17⟩, ⟨x17, some (⟨(k + 4)⟩, ())⟩), (⟨18⟩, ⟨x18, some (⟨(k + 5)⟩, ())⟩), (⟨35⟩, ⟨x35, some (⟨(k + 6)⟩, ())⟩), (⟨36⟩, ⟨x36, some (⟨(k + 7)⟩, ())⟩), (⟨46⟩, ⟨x46, some (⟨(k + 8)⟩, ())⟩), (⟨47⟩, ⟨x47, some (⟨(k + 9)⟩, ())⟩), (⟨52⟩, ⟨x52, some (⟨(k + 10)⟩, ())⟩), (⟨53⟩, ⟨x53, some (⟨(k + 11)⟩, ())⟩), (⟨59⟩, ⟨x59, some (⟨(k + 12)⟩, ())⟩), (⟨60⟩, ⟨x60, some (⟨(k + 13)⟩, ())⟩), (⟨75⟩, ⟨x75, some (⟨(k + 14)⟩, ())⟩), (⟨85⟩, ⟨x85, some (⟨(k + 15)⟩, ())⟩), (⟨98⟩, ⟨x98, some (⟨(k + 16)⟩, ())⟩), (⟨99⟩, ⟨x99, some (⟨(k + 17)⟩, ())⟩), (⟨104⟩, ⟨x104, some (⟨(k + 18)⟩, ())⟩), (⟨105⟩, ⟨x105, some (⟨(k + 19)⟩, ())⟩), (⟨111⟩, ⟨x111, some (⟨(k + 20)⟩, ())⟩), (⟨112⟩, ⟨x112, some (⟨(k + 21)⟩, ())⟩), (⟨127⟩, ⟨x127, some (⟨(k + 22)⟩, ())⟩), (⟨132⟩, ⟨x132, some (⟨(k + 23)⟩, ())⟩), (⟨140⟩, ⟨x140, some (⟨(k + 24)⟩, ())⟩), (⟨141⟩, ⟨x141, some (⟨(k + 25)⟩, ())⟩), (⟨142⟩, ⟨x142, some (⟨(k + 26)⟩, ())⟩), (⟨143⟩, ⟨x143, some (⟨(k + 27)⟩, ())⟩), (⟨3⟩, ⟨x3, some (⟨(k + 28)⟩, ())⟩), (⟨5⟩, ⟨x5, some (⟨i5⟩, ())⟩)], stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩, next_block := ⟨64⟩, next_stmt := 0, extra := () } :: cf :: callers) out c') ∧
       P'[k]? = some ⟨(vecHdr n (vecPtr 8 (some (kv, av))) n).toArray, x0, 8, .Stack, true, ()⟩ ∧
       Ext (fun i => i = k ∨ (k + 3 ≤ i ∧ i < k + 28)) No (fun i => i = kd ∨ i = i133 ∨ i = i134 ∨ i = i137) P P')
@@ -899,7 +899,7 @@ theorem leave_none (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPoint
 theorem leave_some (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : BF.Names) (hb : BF.Body prog ns) (hp : BF.Ptrs fp ns)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
-    (P : List Allocation) (acc : List Access) (c k i5 : Nat) (x0 x1 x2 x12 x17 x18 x35 x36 x46 x47 x52 x53 x59 x60 x75 x85 x98 x99 x104 x105 x111 x112 x127 x132 x140 x141 x142 x143 x3 x5 : Int) (n kv : Nat) (av : Int) (hn : 24 * n ≤ 9223372036854775807) (hv : 0 < av ∧ av < 18446744073709551616)
+    (P : List Allocation) (acc : List Access) (c k i5 : Nat) (x0 x1 x2 x12 x17 x18 x35 x36 x46 x47 x52 x53 x59 x60 x75 x85 x98 x99 x104 x105 x111 x112 x127 x132 x140 x141 x142 x143 x3 x5 : Int) (n kv : Nat) (av : Int) (hn : 24 * n ≤ I64_MAX) (hv : 0 < av ∧ av < U64_MOD)
     (hord : r < k ∧ k + 28 < i5) (h0 : P[k]? = some ⟨(vecHdr n (vecPtr 8 (some (kv, av))) n).toArray, x0, 8, .Stack, true, ()⟩) (a0 : LocalAddr x0 8 24) (hr : RetSlot P r raddr 24 8) (ar : LocalAddr raddr 8 24)
     (h1 : RetSlot P (k + 1) x1 16 8) (h2 : RetSlot P (k + 2) x2 8 8) (h12 : RetSlot P (k + 3) x12 0 1) (h17 : RetSlot P (k + 4) x17 8 8) (h18 : RetSlot P (k + 5) x18 0 1) (h35 : RetSlot P (k + 6) x35 8 8) (h36 : RetSlot P (k + 7) x36 0 1) (h46 : RetSlot P (k + 8) x46 8 8) (h47 : RetSlot P (k + 9) x47 0 1) (h52 : RetSlot P (k + 10) x52 8 8) (h53 : RetSlot P (k + 11) x53 1 1) (h59 : RetSlot P (k + 12) x59 8 8) (h60 : RetSlot P (k + 13) x60 0 1) (h75 : RetSlot P (k + 14) x75 16 8) (h85 : RetSlot P (k + 15) x85 16 8) (h98 : RetSlot P (k + 16) x98 8 8) (h99 : RetSlot P (k + 17) x99 0 1) (h104 : RetSlot P (k + 18) x104 8 8) (h105 : RetSlot P (k + 19) x105 1 1) (h111 : RetSlot P (k + 20) x111 8 8) (h112 : RetSlot P (k + 21) x112 0 1) (h127 : RetSlot P (k + 22) x127 16 8) (h132 : RetSlot P (k + 23) x132 0 1) (h140 : RetSlot P (k + 24) x140 8 8) (h141 : RetSlot P (k + 25) x141 8 8) (h142 : RetSlot P (k + 26) x142 8 8) (h143 : RetSlot P (k + 27) x143 8 8) (h3 : RetSlot P (k + 28) x3 8 8) (h5 : RetSlot P i5 x5 24 8) :
     Reaches o (fun m' => ∃ (P' : List Allocation) (acc' : List Access) (c' : Nat), m' = (soloMachine prog gp fp vp P' acc' ({ cf with next_block := nb, next_stmt := 0 } :: callers) out c') ∧

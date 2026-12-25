@@ -15,9 +15,7 @@ hand in the first library modules; this file has them once:
 * `minirust_call_at [f] h entering k`: execute up to the call of `f`, apply the summary `h`, and
   unfold the machine again for the steps after the call.
 
-The library modules proved before this file keep their hand-written forms (plan A7 converts
-them); this module is imported only by the modules written after it, so that adding to it
-rebuilds nothing else.
+Some of the lowest library modules spell these forms out by hand.
 -/
 
 namespace MiniRust
@@ -27,7 +25,7 @@ namespace MiniRust
 statement per local; `minirust_facts` gives its three facts inside the proof, and
 `minirust_call_side` proves it at a call. -/
 def LocalAddr (a : Int) (align size : Nat) : Prop :=
-  a % align = 0 ∧ 0 < a ∧ a + size < 18446744073709551616
+  a % align = 0 ∧ 0 < a ∧ a + size < U64_MOD
 
 /-- The slot of a `()` result (`RetSlot pre r addr 0 1`): an empty allocation. -/
 theorem RetSlot.elim0 {pre : List Allocation} {r : Nat} {addr : Int} (h : RetSlot pre r addr 0 1) :

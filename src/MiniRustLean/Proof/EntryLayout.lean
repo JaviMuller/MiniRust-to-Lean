@@ -15,7 +15,7 @@ result value: `vecVal` and its buffer's `IntsPrefix`).
 namespace MiniRust
 namespace Entry
 /-- The spec's encoding of a `u64` (`usize`) in range is `u64Bytes`. -/
-theorem encodeInt_u64 {x : Int} (h0 : 0 ≤ x) (h1 : x < 18446744073709551616) :
+theorem encodeInt_u64 {x : Int} (h0 : 0 ≤ x) (h1 : x < U64_MOD) :
     encodeInt (P := BasicProvenance) ⟨.Unsigned, 8⟩ x = .ok (u64Bytes x).toList := by
   have hb : Int.inBounds x Signedness.Unsigned 8 = true := by
     rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq]
@@ -32,7 +32,7 @@ theorem encodeInt_u64 {x : Int} (h0 : 0 ≤ x) (h1 : x < 18446744073709551616) :
   rfl
 
 /-- The encoding of a thin pointer to allocation `k` at address `a` in range is `ptrBytes k a`. -/
-theorem encode_ptr_bytes {k : Nat} {a : Int} (h0 : 0 ≤ a) (h1 : a < 18446744073709551616) :
+theorem encode_ptr_bytes {k : Nat} {a : Int} (h0 : 0 ≤ a) (h1 : a < U64_MOD) :
     encode_ptr (P := BasicProvenance) ⟨a, some (⟨k⟩, ())⟩ = .ok (ptrBytes k a) := by
   have hb : Int.inBounds a Signedness.Unsigned T.PTR_SIZE = true := by
     rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq, T, x86_64]
@@ -50,7 +50,7 @@ theorem encode_ptr_bytes {k : Nat} {a : Int} (h0 : 0 ≤ a) (h1 : a < 1844674407
   rfl
 
 /-- A thin pointer without provenance encodes as `u64Bytes` of its address. -/
-theorem encode_ptr_none {a : Int} (h0 : 0 ≤ a) (h1 : a < 18446744073709551616) :
+theorem encode_ptr_none {a : Int} (h0 : 0 ≤ a) (h1 : a < U64_MOD) :
     encode_ptr (P := BasicProvenance) ⟨a, none⟩ = .ok (u64Bytes a).toList := by
   have hb : Int.inBounds a Signedness.Unsigned 8 = true := by
     rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq]
@@ -70,7 +70,7 @@ theorem encode_ptr_none {a : Int} (h0 : 0 ≤ a) (h1 : a < 18446744073709551616)
 length) the Library's layouts (`Rep.vec`) state. -/
 theorem encode_vecVal {p : ThinPointer BasicProvenance} {pb : List (AbstractByte BasicProvenance)}
     (hp : encode_ptr p = .ok pb) (hpl : pb.length = 8) {cap n : Int}
-    (hc0 : 0 ≤ cap) (hc1 : cap < 18446744073709551616) (hn0 : 0 ≤ n) (hn1 : n < 18446744073709551616) :
+    (hc0 : 0 ≤ cap) (hc1 : cap < U64_MOD) (hn0 : 0 ≤ n) (hn1 : n < U64_MOD) :
     vecTy.encode (vecVal p cap n) = .ok (vecHdr cap pb n) := by
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩ : ∃ b0 b1 b2 b3 b4 b5 b6 b7, pb = [b0, b1, b2, b3, b4, b5, b6, b7] := by
     match pb, hpl with
@@ -128,7 +128,7 @@ theorem vec_rep_value {it : IntType} {A : List Allocation} {ys : List Int} {ids 
     exact encode_vecVal (encode_ptr_none (by decide) (by decide)) rfl (by decide) (by decide) (by decide)
       (by decide)
   · obtain ⟨rfl, he⟩ := seq_int_encode hr
-    have hcap : (cap : Int) < 18446744073709551616 := by
+    have hcap : (cap : Int) < U64_MOD := by
       have := Nat.mul_le_mul_right cap (show 1 ≤ it.size from hsz)
       omega
     refine ⟨⟨ab, some (⟨kb⟩, ())⟩, cap, encode_vecVal (encode_ptr_bytes (by omega) (by omega)) rfl

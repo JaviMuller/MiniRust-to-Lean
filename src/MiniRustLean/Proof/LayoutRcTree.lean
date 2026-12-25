@@ -1,7 +1,7 @@
 import MiniRustLean.Proof.LayoutRc
 
 /-!
-# Layouts over trees of shared nodes (plan C5, C6)
+# Layouts over trees of shared nodes
 
 The trees whose nodes are `Rc<RefCell<n>>`, `struct n { fields…, kids: Option<Rc<RefCell<n>>>…,
 parent: Option<Rc<…>> or Option<Weak<…>> }`: a node is reached by its parent's link, or at the root

@@ -1,7 +1,7 @@
 import Problems.SB0027.Problem
 import Problems.SB0027.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.IntOps2
+import MiniRustLean.Library.Int.Ops2
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Proof.EntryVec
 import MiniRustLean.Proof.Compose
@@ -10,10 +10,9 @@ import MiniRustLean.Proof.Tidy
 import MiniRustLean.Frontend.TypesElab
 import MiniRustLean.Frontend.Elab
 
-/-! SB-0027's `Impl.Correct` for `rust/divide_modulo_int.rs` (plan A8, a test of the proof tools, as
-`vg-tests/CL0159/Proof.lean`, which says how to check it): Isabelle/HOL's `div` and `mod` on
+/-! SB-0027's `Impl.Correct` for `rust/divide_modulo_int.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): Isabelle/HOL's `div` and `mod` on
 integers, by their defining formulas. The result is the pair `(k.fdiv l, k.fmod l)`; the `std` calls
-are summaries of `Library/IntOps2.lean`, and the program's own helpers (`nat_div`, `nat_mod`, `dvd`)
+are summaries of `Library/Int/Ops2.lean`, and the program's own helpers (`nat_div`, `nat_mod`, `dvd`)
 have summaries here. -/
 
 namespace MiniRust.VGTest.SB0027
@@ -168,7 +167,7 @@ theorem dvd_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance)) (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : Dvd.Names) (hb : Dvd.Body prog ns) (hp : Dvd.Ptrs fp ns)
-    (l k : Int) (hl : MiniRust.I64 l) (hk : MiniRust.I64 k) (hlk : l = -1 → k ≠ -9223372036854775808) :
+    (l k : Int) (hl : MiniRust.I64 l) (hk : MiniRust.I64 k) (hlk : l = -1 → k ≠ I64_MIN) :
     ∀ (pre : List Allocation) (n r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -201,7 +200,7 @@ theorem dvd_summary (o : Oracle) (prog : Program)
     · rw [show decide ((0 : Int) ∣ k) = false by simpa using h']
       simp only [boolByte, Bool.false_eq_true, ite_false]
       minirust_run 24 then minirust_return_any
-  · have hq : k.tdiv l < 9223372036854775808 := by
+  · have hq : k.tdiv l < TWO_POW_63 := by
       by_cases h1 : l = -1
       · subst h1; have := hlk rfl; rw [Int.tdiv_neg, Int.tdiv_one]; omega
       · have h2 : 2 * (k.tdiv l).natAbs ≤ k.natAbs ∨ l = 1 := by
@@ -214,14 +213,14 @@ theorem dvd_summary (o : Oracle) (prog : Program)
         rcases h2 with h2 | rfl
         · omega
         · rw [Int.tdiv_one]; exact hk1
-    have hq' : -9223372036854775808 ≤ k.tdiv l := by
+    have hq' : I64_MIN ≤ k.tdiv l := by
       have : (k.tdiv l).natAbs ≤ k.natAbs := by rw [Int.natAbs_tdiv]; exact Nat.div_le_self _ _
       omega
     have hm : (k.tmod l).natAbs < l.natAbs := by rw [Int.natAbs_tmod]; exact Nat.mod_lt _ (by omega)
-    have hc : l = -1 ∧ k ≠ -9223372036854775808 ∨ l ≠ -1 ∧ k = -9223372036854775808 ∨ l ≠ -1 ∧ k ≠ -9223372036854775808 := by
+    have hc : l = -1 ∧ k ≠ I64_MIN ∨ l ≠ -1 ∧ k = I64_MIN ∨ l ≠ -1 ∧ k ≠ I64_MIN := by
       by_cases h1 : l = -1
       · exact .inl ⟨h1, hlk h1⟩
-      · by_cases h2 : k = -9223372036854775808
+      · by_cases h2 : k = I64_MIN
         · exact .inr (.inl ⟨h1, h2⟩)
         · exact .inr (.inr ⟨h1, h2⟩)
     clear hlk hl hk
@@ -332,7 +331,7 @@ theorem spec_ok (k l : Int) : divide_modulo_int_postcond k l (k.fdiv l, k.fmod l
 /-- The ranges of what the program computes on the way. -/
 theorem ranges (k l : Int) (hk : MiniRust.I64 k) (hl : MiniRust.I64 l) (hr : MiniRust.I64 |k| ∨ 2 ≤ |l|) :
     (-1 ≤ k.sign ∧ k.sign ≤ 1) ∧ (-1 ≤ l.sign ∧ l.sign ≤ 1) ∧ (-1 ≤ k.sign * l.sign ∧ k.sign * l.sign ≤ 1) ∧
-    (0 ≤ |k| / |l| ∧ |k| / |l| < 9223372036854775808) ∧ (0 ≤ |k| % |l| ∧ |k| % |l| < 9223372036854775808) ∧
+    (0 ≤ |k| / |l| ∧ |k| / |l| < TWO_POW_63) ∧ (0 ≤ |k| % |l| ∧ |k| % |l| < TWO_POW_63) ∧
     (-(|k| / |l|) ≤ k.sign * l.sign * (|k| / |l|) ∧ k.sign * l.sign * (|k| / |l|) ≤ |k| / |l|) ∧
     (-(|k| % |l|) ≤ k.sign * (|k| % |l|) ∧ k.sign * (|k| % |l|) ≤ |k| % |l|) := by
   have s : ∀ x : Int, x.sign = -1 ∨ x.sign = 0 ∨ x.sign = 1 := fun x => by
@@ -343,12 +342,12 @@ theorem ranges (k l : Int) (hk : MiniRust.I64 k) (hl : MiniRust.I64 l) (hr : Min
   simp only [I64_iff] at hk hl hr
   have hak : 0 ≤ |k| := abs_nonneg k
   have hal : 0 ≤ |l| := abs_nonneg l
-  have hak' : |k| ≤ 9223372036854775808 := abs_le.mpr ⟨by omega, by omega⟩
-  have hal' : |l| ≤ 9223372036854775808 := abs_le.mpr ⟨by omega, by omega⟩
+  have hak' : |k| ≤ TWO_POW_63 := abs_le.mpr ⟨by omega, by omega⟩
+  have hal' : |l| ≤ TWO_POW_63 := abs_le.mpr ⟨by omega, by omega⟩
   generalize |k| = a at *
   generalize |l| = b at *
   have hq0 : 0 ≤ a / b := Int.ediv_nonneg hak hal
-  have hq1 : a / b < 9223372036854775808 := by
+  have hq1 : a / b < TWO_POW_63 := by
     rcases hr with hr | hr
     · exact Int.lt_of_le_of_lt (Int.ediv_le_self b hak) (by omega)
     · have h1 := Int.mul_le_mul_of_nonneg_right hr hq0
@@ -359,7 +358,7 @@ theorem ranges (k l : Int) (hk : MiniRust.I64 k) (hl : MiniRust.I64 l) (hr : Min
     by_cases h : b = 0
     · simp [h, hak]
     · exact Int.emod_nonneg a h
-  have hr1 : a % b < 9223372036854775808 := by
+  have hr1 : a % b < TWO_POW_63 := by
     rcases hr with hr | hr
     · have h1 := Int.mul_nonneg hal (Int.ediv_nonneg hak hal)
       have h2 := Int.mul_ediv_add_emod a b

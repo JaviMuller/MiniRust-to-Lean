@@ -1,6 +1,6 @@
-// More `Rc<RefCell<_>>` payload layouts of VerificationGym's translations (plan C4.3), next to
+// More `Rc<RefCell<_>>` payload layouts of VerificationGym's translations, next to
 // `rc.rs`'s `Node`/`DNode`/`INode`. A file of its own so that `rc.json`'s function numbers, which
-// the bundles of `Library/BundlesRc.lean` name, stay as they are.
+// the bundles of `Library/Bundles/Rc.lean` name, stay as they are.
 extern crate intrinsics;
 use intrinsics::*;
 use std::cell::RefCell;

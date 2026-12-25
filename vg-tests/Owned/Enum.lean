@@ -5,7 +5,7 @@ import Problems.SB0034.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the owned layouts (plan C6): the recursive enums, with a tag of their own (SB-0026, `Tree23<i64>`) and with
+/-! Test of the owned layouts: the recursive enums, with a tag of their own (SB-0026, `Tree23<i64>`) and with
 the tag in a `Box` field's niche (SB-0034, `Tree<i64>`): what the encoder places and what the decoder reads. -/
 
 open VG VG.Rust

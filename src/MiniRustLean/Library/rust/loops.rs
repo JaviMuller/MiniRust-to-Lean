@@ -1,4 +1,4 @@
-//! `for` loops over `(a..b).rev()` and `(a..b).step_by(k)`, for the bundles of `src/MiniRustLean/Library/BundlesLoops.lean`.
+//! `for` loops over `(a..b).rev()` and `(a..b).step_by(k)`, for the bundles of `src/MiniRustLean/Library/Bundles/Loops.lean`.
 //! `main` only has to reach every function; what it computes does not matter.
 extern crate intrinsics;
 use intrinsics::*;

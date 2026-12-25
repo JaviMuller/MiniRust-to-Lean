@@ -636,9 +636,9 @@ open Lean Meta
 /-- A mutable cell per thread. Lean elaborates the theorems of a file in parallel, each proof in
 its own task, and a task runs on one thread from start to end; the state of one symbolic step
 (`omegaFacts`, `omegaCache`, `omegaCands`, `omegaStats`) is kept per thread, so parallel proofs
-neither see each other's state nor wait for each other. (Until 2026-12-04 the state was global
-behind a mutex held for the whole `simp` of a step; two proofs of the same program could then
-deadlock: one held the mutex while its `simp` waited for work of the other, blocked on it.) -/
+neither see each other's state nor wait for each other. (A global state behind a mutex held for the whole
+`simp` of a step can deadlock two proofs of the same program: one holds the mutex while its `simp` waits for
+work of the other, blocked on it.) -/
 structure ThreadRef (α : Type) where
   cells : IO.Ref (Std.HashMap UInt64 α)
   init : α
@@ -772,7 +772,7 @@ private def build (lctx : LocalContext) (facts : Array FVarId) :
   omegaCands.set (some (facts, cands))
   return cands
 
-/-- The facts `omega` gets for `p` (step 4): the arithmetic facts among `omegaFacts`, restricted to
+/-- The facts `omega` gets for `p`: the arithmetic facts among `omegaFacts`, restricted to
 those connected to `p` through shared atoms (`omegaAtoms`; closure: a fact is taken if it shares
 an atom with `p` or with a fact already taken). Giving `omega` fewer facts can only make it prove
 less, never something false; a fact left out shares no atom with the problem, so `omega` could

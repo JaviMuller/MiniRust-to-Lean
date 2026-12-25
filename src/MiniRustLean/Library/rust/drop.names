@@ -1,0 +1,178 @@
+0	main
+1	node
+2	std::boxed::Box::<[i64; 1]>::new_uninit
+3	std::boxed::box_assume_init_into_vec_unsafe::<i64, 1>
+4	std::vec::Vec::<i64>::new
+5	kept::<2, std::vec::Vec<i64>>
+6	kept::<3, std::vec::Vec<i64>>
+7	std::boxed::Box::<i64>::new
+8	kept::<2, std::boxed::Box<i64>>
+9	kept::<4, Node>
+10	std::ptr::drop_in_place::<Node> - shim(Some(Node))
+11	std::ptr::drop_in_place::<std::boxed::Box<i64>> - shim(Some(std::boxed::Box<i64>))
+12	std::ptr::drop_in_place::<std::vec::Vec<i64>> - shim(Some(std::vec::Vec<i64>))
+13	std::vec::Vec::<Node>::new
+14	std::boxed::box_new_uninit
+15	std::boxed::Box::<std::mem::MaybeUninit<[i64; 1]>>::assume_init
+16	std::slice::<impl [i64]>::into_vec::<std::alloc::Global>
+17	alloc::raw_vec::RawVec::<i64>::new
+18	core::slice::<impl [std::vec::Vec<i64>]>::len
+19	std::ptr::drop_in_place::<[std::vec::Vec<i64>; 2]> - shim(Some([std::vec::Vec<i64>; 2]))
+20	std::ptr::drop_in_place::<[std::vec::Vec<i64>; 3]> - shim(Some([std::vec::Vec<i64>; 3]))
+21	core::slice::<impl [std::boxed::Box<i64>]>::len
+22	std::ptr::drop_in_place::<[std::boxed::Box<i64>; 2]> - shim(Some([std::boxed::Box<i64>; 2]))
+23	core::slice::<impl [Node]>::len
+24	std::ptr::drop_in_place::<[Node; 4]> - shim(Some([Node; 4]))
+25	std::ptr::drop_in_place::<std::vec::Vec<Node>> - shim(Some(std::vec::Vec<Node>))
+26	<std::boxed::Box<i64> as std::ops::Drop>::drop
+27	<std::vec::Vec<i64> as std::ops::Drop>::drop
+28	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<i64>> - shim(Some(alloc::raw_vec::RawVec<i64>))
+29	alloc::raw_vec::RawVec::<Node>::new
+30	<std::alloc::Global as std::alloc::Allocator>::allocate
+31	std::alloc::handle_alloc_error
+32	std::ptr::NonNull::<[u8]>::as_mut_ptr
+33	core::slice::<impl [i64]>::len
+34	std::boxed::Box::<[i64]>::into_raw_with_allocator
+35	std::vec::Vec::<i64>::from_raw_parts_in
+36	std::ptr::drop_in_place::<std::boxed::Box<[i64]>> - shim(Some(std::boxed::Box<[i64]>))
+37	alloc::raw_vec::RawVec::<i64>::new_in
+38	std::ptr::metadata::<[std::vec::Vec<i64>]>
+39	std::ptr::metadata::<[std::boxed::Box<i64>]>
+40	std::ptr::metadata::<[Node]>
+41	<std::vec::Vec<Node> as std::ops::Drop>::drop
+42	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<Node>> - shim(Some(alloc::raw_vec::RawVec<Node>))
+43	std::ptr::Unique::<i64>::as_ptr
+44	std::alloc::Layout::for_value_raw::<i64>
+45	std::alloc::Layout::size
+46	std::ptr::Unique::<i64>::cast::<u8>
+47	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+48	<std::alloc::Global as std::alloc::Allocator>::deallocate
+49	std::vec::Vec::<i64>::as_mut_ptr
+50	std::ptr::slice_from_raw_parts_mut::<i64>
+51	std::ptr::drop_in_place::<[i64]> - shim(None)
+52	<alloc::raw_vec::RawVec<i64> as std::ops::Drop>::drop
+53	alloc::raw_vec::RawVec::<Node>::new_in
+54	std::alloc::Global::alloc_impl
+55	std::alloc::handle_alloc_error::rt_error
+56	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+57	std::ptr::NonNull::<u8>::as_ptr
+58	std::ptr::metadata::<[i64]>
+59	std::mem::ManuallyDrop::<std::boxed::Box<[i64]>>::new
+60	<std::mem::ManuallyDrop<std::boxed::Box<[i64]>> as std::ops::DerefMut>::deref_mut
+61	<std::mem::ManuallyDrop<std::boxed::Box<[i64]>> as std::ops::Deref>::deref
+62	std::ptr::read::<std::alloc::Global>
+63	std::vec::Vec::<T, A>::from_raw_parts_in::precondition_check
+64	alloc::raw_vec::RawVec::<i64>::from_raw_parts_in
+65	<std::boxed::Box<[i64]> as std::ops::Drop>::drop
+66	std::mem::Alignment::of::<i64>
+67	alloc::raw_vec::RawVecInner::new_in
+68	std::vec::Vec::<Node>::as_mut_ptr
+69	std::ptr::slice_from_raw_parts_mut::<Node>
+70	std::ptr::drop_in_place::<[Node]> - shim(Some([Node]))
+71	<alloc::raw_vec::RawVec<Node> as std::ops::Drop>::drop
+72	std::ptr::NonNull::<i64>::as_ptr
+73	std::mem::size_of_val_raw::<i64>
+74	std::mem::Alignment::of_val_raw::<i64>
+75	std::alloc::Layout::from_size_alignment_unchecked
+76	std::ptr::NonNull::<i64>::cast::<u8>
+77	std::ptr::Unique::<u8>::as_non_null_ptr
+78	std::alloc::Global::deallocate_impl
+79	alloc::raw_vec::RawVec::<i64>::ptr
+80	std::ptr::from_raw_parts_mut::<[i64], i64>
+81	alloc::raw_vec::RawVecInner::deallocate
+82	std::mem::Alignment::of::<Node>
+83	std::alloc::Global::alloc_impl_runtime
+84	std::alloc::Layout::align
+85	std::ptr::NonNull::<[u8]>::cast::<u8>
+86	std::mem::MaybeDangling::<std::boxed::Box<[i64]>>::new
+87	std::mem::MaybeDangling::<std::boxed::Box<[i64]>>::as_mut
+88	std::mem::MaybeDangling::<std::boxed::Box<[i64]>>::as_ref
+89	std::fmt::Arguments::<'_>::from_str
+90	std::ptr::mut_ptr::<impl *mut i64>::cast::<u8>
+91	alloc::raw_vec::new_cap::<i64>
+92	alloc::raw_vec::RawVecInner::from_raw_parts_in
+93	std::ptr::Unique::<[i64]>::as_ptr
+94	std::alloc::Layout::for_value_raw::<[i64]>
+95	std::ptr::Unique::<[i64]>::cast::<u8>
+96	std::mem::Alignment::as_nonzero_usize
+97	std::ptr::NonNull::<u8>::without_provenance
+98	std::ptr::Unique::<u8>::from_non_null
+99	alloc::raw_vec::RawVec::<Node>::ptr
+100	std::ptr::from_raw_parts_mut::<[Node], Node>
+101	std::mem::align_of_val_raw::<i64>
+102	std::mem::Alignment::new_unchecked
+103	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+104	std::alloc::Global::deallocate_impl_runtime
+105	alloc::raw_vec::RawVecInner::ptr::<i64>
+106	alloc::raw_vec::RawVecInner::current_memory
+107	std::alloc::Layout::dangling_ptr
+108	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+109	std::alloc::alloc_zeroed
+110	std::alloc::alloc
+111	std::ptr::NonNull::<u8>::new
+112	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+113	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+114	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+115	std::mem::Alignment::as_usize
+116	std::ptr::NonNull::<[u8]>::as_ptr
+117	core::str::<impl str>::as_ptr
+118	core::str::<impl str>::len
+119	core::num::niche_types::UsizeNoHighBit::new_unchecked
+120	std::ptr::Unique::<u8>::new_unchecked
+121	std::ptr::NonNull::<[i64]>::as_ptr
+122	std::mem::size_of_val_raw::<[i64]>
+123	std::mem::Alignment::of_val_raw::<[i64]>
+124	std::ptr::NonNull::<[i64]>::cast::<u8>
+125	alloc::raw_vec::RawVecInner::ptr::<Node>
+126	core::ub_checks::check_language_ub
+127	std::mem::Alignment::new_unchecked::precondition_check
+128	std::alloc::Layout::is_size_alignment_valid
+129	alloc::alloc::dealloc_nonnull
+130	alloc::raw_vec::RawVecInner::non_null::<i64>
+131	core::num::niche_types::UsizeNoHighBit::as_inner
+132	core::num::<impl usize>::unchecked_mul
+133	std::alloc::Layout::from_size_align_unchecked
+134	<std::ptr::Unique<u8> as std::convert::Into<std::ptr::NonNull<u8>>>::into
+135	std::ptr::slice_from_raw_parts_mut::<u8>
+136	std::ptr::NonNull::<[u8]>::new_unchecked
+137	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+138	std::alloc::Layout::alignment
+139	alloc::alloc::__rust_alloc_zeroed
+140	alloc::alloc::__rust_alloc
+141	std::ptr::mut_ptr::<impl *mut u8>::is_null
+142	std::ptr::NonNull::<u8>::new_unchecked
+143	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+144	std::num::NonZero::<usize>::get
+145	core::str::<impl str>::as_bytes
+146	core::slice::<impl [u8]>::len
+147	std::mem::align_of_val_raw::<[i64]>
+148	alloc::raw_vec::RawVecInner::non_null::<Node>
+149	std::ptr::NonNull::<Node>::as_ptr
+150	core::ub_checks::check_language_ub::runtime
+151	core::num::<impl usize>::is_power_of_two
+152	std::alloc::Layout::max_size_for_alignment
+153	alloc::alloc::__rust_dealloc
+154	std::ptr::Unique::<u8>::cast::<i64>
+155	std::ptr::Unique::<i64>::as_non_null_ptr
+156	core::num::<impl usize>::unchecked_mul::precondition_check
+157	std::alloc::Layout::from_size_align_unchecked::precondition_check
+158	std::ptr::from_raw_parts_mut::<[u8], u8>
+159	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+160	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+161	std::ptr::const_ptr::<impl *const u8>::is_null
+162	std::ptr::metadata::<[u8]>
+163	std::ptr::Unique::<u8>::cast::<Node>
+164	std::ptr::Unique::<Node>::as_non_null_ptr
+165	core::num::<impl usize>::count_ones
+166	std::ptr::NonNull::<u8>::cast::<i64>
+167	core::num::<impl usize>::overflowing_mul
+168	std::alloc::Layout::is_size_align_valid
+169	std::ptr::mut_ptr::<impl *mut ()>::is_null
+170	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+171	std::ptr::NonNull::<u8>::cast::<Node>
+172	std::mem::Alignment::new
+173	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+174	std::ptr::const_ptr::<impl *const ()>::is_null
+175	std::ptr::const_ptr::<impl *const u8>::addr
+176	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+177	start

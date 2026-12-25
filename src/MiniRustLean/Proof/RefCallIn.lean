@@ -143,7 +143,7 @@ open Entry in
 /-- **A reference to `sz` bytes of a live allocation**, aligned to `al`. -/
 theorem TypedAt.ref {pre : List Allocation} {k : Nat} {ax : Int} {ab : Nat} {kd : AllocationKind} {dl m dr : Bytes} {sz al : Nat}
     (hk : pre[k]? = some ⟨(dl ++ (m ++ dr)).toArray, ax, ab, kd, true, ()⟩) (hm : m.length = sz) (hsz : 0 < sz)
-    (hsz2 : sz ≤ 9223372036854775807) (hal : (ax + (dl.length : Int)) % (al : Int) = 0) (hax : LocalAddr ax 1 (dl.length + m.length + dr.length))
+    (hsz2 : sz ≤ I64_MAX) (hal : (ax + (dl.length : Int)) % (al : Int) = 0) (hax : LocalAddr ax 1 (dl.length + m.length + dr.length))
     (mu : Mutability) :
     TypedAt pre (.Ptr (.Ref mu ⟨.Sized sz al, true, .Sized [], true, true⟩)) (.Ptr ⟨⟨ax + dl.length, some (⟨k⟩, ())⟩, none⟩)
       (ptrBytes k (ax + dl.length)) := by

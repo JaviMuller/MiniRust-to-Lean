@@ -1,4 +1,4 @@
-import MiniRustLean.Library.DropOwned
+import MiniRustLean.Library.Drop.Owned
 
 /-! The drop of a whole `Node { is_end: bool, children: Vec<Option<Box<Node>>> }` of AV-0073 (a trie): the children in a
 `Vec`, dropped by the loop of `drop_in_place::<[Option<Box<Node>>]>`. `AV0073.json` has the drop glue's functions of the

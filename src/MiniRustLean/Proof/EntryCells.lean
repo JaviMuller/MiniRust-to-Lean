@@ -84,7 +84,7 @@ def NodeFits {β : Type} : NodeSpec → List Int → List β → Prop
 /-- A node layout: `sz` a multiple of 8 below `2^63`, its fields within `sz` bytes and pairwise
 disjoint (per problem: `decide`). -/
 def NodeLayoutOk (spec : NodeSpec) (sz : Nat) : Prop :=
-  sz % 8 = 0 ∧ sz < 9223372036854775808 ∧ (spec.map fun f => (f.1, nodeFieldTy sz f.2)).Pairwise Disj ∧
+  sz % 8 = 0 ∧ sz < TWO_POW_63 ∧ (spec.map fun f => (f.1, nodeFieldTy sz f.2)).Pairwise Disj ∧
     ∀ f ∈ spec, f.1 + (nodeFieldTy sz f.2).sizeN ≤ sz
 
 /-- The cell can be placed: its integers representable, of a valid size. -/
@@ -94,7 +94,7 @@ def CellSpec.Ok : CellSpec → Prop
   | .int it x => it.can_represent x = true ∧ T.valid_size it.size = true
   | .bool _ => True
   | .node _ spec sz xs cs => NodeLayoutOk spec sz ∧ NodeFits spec xs cs
-  | .box sz _ => sz % 8 = 0 ∧ sz < 9223372036854775808
+  | .box sz _ => sz % 8 = 0 ∧ sz < TWO_POW_63
   | .any _ ty _ => ∃ sz a, sizeAlign ty = .ok (sz, a) ∧ T.valid_size sz = true
 
 /-- `c` is null or the index of a node cell of `sz` bytes. -/
@@ -116,7 +116,7 @@ def CellSpec.KidsIn (ss : List CellSpec) : CellSpec → Prop
   | .any _ ty f => ValOk ss ty f
   | _ => True
 
-theorem valid_size_of_lt {n : Nat} (h : n < 9223372036854775808) : T.valid_size n = true := by
+theorem valid_size_of_lt {n : Nat} (h : n < TWO_POW_63) : T.valid_size n = true := by
   simp only [Target.valid_size, Int.inBounds_eq_fast, Int.inBoundsFast, Size.pow2Bits_eq, T, x86_64,
     Size.bits]
   simp only [Nat.reduceMul, Int.reducePow, Int.reduceDiv, Nat.succ_ne_zero, ite_false, Bool.and_eq_true,
@@ -222,7 +222,7 @@ theorem node_val_cellPtrs (n : Nat) (addrs : List Int) (kind : AllocationKind) (
 theorem isAligned8 {a : Int} : Align.isAligned 8 a = true ↔ a % 8 = 0 := by
   simp [Align.isAligned]
 
-theorem addrFit_lt {s al : Nat} {a : Int} (h : AddrFit s al a) : 0 < a ∧ a + s < 18446744073709551616 := by
+theorem addrFit_lt {s al : Nat} {a : Int} (h : AddrFit s al a) : 0 < a ∧ a + s < U64_MOD := by
   obtain ⟨h0, -, hb⟩ := h
   rw [Int.inBounds_eq_fast] at hb
   simp only [Int.inBoundsFast, Size.pow2Bits_eq, T, x86_64, Size.bits, Nat.reduceMul, Int.reducePow,
@@ -265,7 +265,7 @@ theorem encode_child {p : PtrType} (hp : p.meta_kind = .None) (c : Option (Nat �
   | some (k, a), ⟨h0, h1⟩ => exact optPtr_encode_some hp h0 h1
 
 theorem check_child (M : Machine BasicMemory) {p : PtrType} {sz : Nat} (hp : SafePtr p sz 8) (c : Option (Nat × Int))
-    (hc : ChildOk M sz c) (hsz : sz < 9223372036854775808) :
+    (hc : ChildOk M sz c) (hsz : sz < TWO_POW_63) :
     M.check_value (optBoxVal (childPtr c)) (optPtrTy p) = .ok () := by
   match c, hc with
   | none, _ => exact check_optPtr_none M p
@@ -298,7 +298,7 @@ theorem nodeVals_enc (sz : Nat) :
     | some (k, a) => rfl
 
 /-- A node's fields are well-formed where its children are. -/
-theorem nodeVals_check (M : Machine BasicMemory) (sz : Nat) (hsz : sz < 9223372036854775808) :
+theorem nodeVals_check (M : Machine BasicMemory) (sz : Nat) (hsz : sz < TWO_POW_63) :
     ∀ (spec : NodeSpec) (xs : List Int) (cs : List (Option (Nat × Int))), NodeFits spec xs cs →
     (∀ c ∈ cs, ChildOk M sz c) →
     ∀ p ∈ (spec.map fun f => (f.1, nodeFieldTy sz f.2)).zip (nodeVals spec xs cs),
@@ -418,7 +418,7 @@ def SliceArg (ss : List CellSpec) (ps : List (ThinPointer BasicProvenance)) (ty 
   (∃ (c : Nat) (s : CellSpec) (mu : Mutability) (pt : PointeeInfo),
     ss[c]? = some s ∧ ty = .Ptr (.Ref mu pt) ∧ pt.layout = .Sized (cellSize s.cell.1) (cellAlign s.cell.1) ∧
     pt.inhabited = true ∧ v = .Ptr ⟨ps.getD c default, none⟩) ∨
-  (∃ (p : PtrType) (sz : Nat) (root : Option Nat), ty = optPtrTy p ∧ SafePtr p sz 8 ∧ sz % 8 = 0 ∧ sz < 9223372036854775808 ∧
+  (∃ (p : PtrType) (sz : Nat) (root : Option Nat), ty = optPtrTy p ∧ SafePtr p sz 8 ∧ sz % 8 = 0 ∧ sz < TWO_POW_63 ∧
     KidRef ss sz root ∧ v = optBoxVal (cellChild ps root)) ∨
   (∃ f, ValOk ss ty f ∧ v = f ps)
 

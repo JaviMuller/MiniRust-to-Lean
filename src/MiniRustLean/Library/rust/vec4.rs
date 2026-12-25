@@ -1,4 +1,4 @@
-//! `Vec`s whose elements need a drop, for `src/MiniRustLean/Library/BundlesVec.lean` (as `vec3.rs`):
+//! `Vec`s whose elements need a drop, for `src/MiniRustLean/Library/Bundles/Vec.lean` (as `vec3.rs`):
 //! the drops of `Vec<Option<Box<_>>>` and `Vec<Vec<_>>` and of nodes with a `Vec` field, and `collect`
 //! from a range. `main` only has to reach every function; what it computes does not matter.
 extern crate intrinsics;

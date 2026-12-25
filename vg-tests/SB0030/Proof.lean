@@ -3,16 +3,15 @@ import Problems.SB0030.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.SliceSwap
-import MiniRustLean.Library.VecIndex
-import MiniRustLean.Library.VecDeref
+import MiniRustLean.Library.Slice.Swap
+import MiniRustLean.Library.Vec.Index
+import MiniRustLean.Library.Vec.Deref
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Frontend.Elab
 
-/-! SB-0030's `Impl.Correct` for `rust/sort_three.rs` (a test of the proof tools, as `vg-tests/CL0159/Proof.lean`, which says how to
-check it): three elements of a `Vec<i64>` in the order of their indices' arguments, by three calls of a function that exchanges two of
+/-! SB-0030's `Impl.Correct` for `rust/sort_three.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): three elements of a `Vec<i64>` in the order of their indices' arguments, by three calls of a function that exchanges two of
 them with `slice::swap`. No loop; the `Vec` goes through the calls by value, its buffer stays where it is. -/
 
 namespace MiniRust.VGTest.SB0030
@@ -208,7 +207,7 @@ theorem sort_three_summary (o : Oracle) (prog : Program) (gp : Map GlobalName (T
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
     b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
-  have hcap : 8 * cap ≤ 9223372036854775807 := hB.2.1
+  have hcap : 8 * cap ≤ I64_MAX := hB.2.1
   have hlen : (i64Data xs ++ sp).length = 8 * cap := hB.2.2.2.2
   simp only [List.length_append, i64Data_length] at hlen
   obtain ⟨hab1, hab2, hab3⟩ := hB.2.2.2.1
@@ -240,15 +239,15 @@ theorem sort_three_summary (o : Oracle) (prog : Program) (gp : Map GlobalName (T
   generalize i64Data zs ++ sp = d3 at *
   have hcn : n ≤ cap := by omega
   have c0 : (0 : Int) ≤ cap := by omega
-  have c1 : (cap : Int) < 18446744073709551616 := by omega
+  have c1 : (cap : Int) < U64_MOD := by omega
   have n0 : (0 : Int) ≤ n := by omega
-  have n1 : (n : Int) < 18446744073709551616 := by omega
+  have n1 : (n : Int) < U64_MOD := by omega
   have i0 : (0 : Int) ≤ i := by omega
-  have i1 : (i : Int) < 18446744073709551616 := by omega
+  have i1 : (i : Int) < U64_MOD := by omega
   have j0 : (0 : Int) ≤ j := by omega
-  have j1 : (j : Int) < 18446744073709551616 := by omega
+  have j1 : (j : Int) < U64_MOD := by omega
   have t0 : (0 : Int) ≤ l := by omega
-  have t1 : (l : Int) < 18446744073709551616 := by omega
+  have t1 : (l : Int) < U64_MOD := by omega
   generalize (cap : Int) = ci at S1 S2 S3 c0 c1 ⊢
   generalize (n : Int) = ni at S1 S2 S3 n0 n1 ⊢
   generalize (i : Int) = ii at S1 S2 S3 i0 i1 ⊢
@@ -296,7 +295,7 @@ def ve : VecEnc vt := vec_enc
 abbrev toV (xs : List Int) : VG.Val := .seq (xs.map .int)
 abbrev pl (xs : List Int) : Pl := Pl.vec i64T 8 ((EE.of .int intR (fun i => Pl.leaf (.int i)) xs).map (EE.it i64T))
 
-theorem encs {xs : List Int} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ 9223372036854775807) :
+theorem encs {xs : List Int} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ I64_MAX) :
     Encs types 0 none (.vec (.int .i64)) V vecTy (vecR xs) (toV xs) (pl xs) :=
   encs_vec_of (n := 0) ve (by decide) rfl rfl rfl (by decide) (by decide) hs fun i hi => encs_int (h i hi)
 
@@ -323,13 +322,13 @@ theorem facts : EntryFacts program impl.prog.types.entry fe vecTy lts := by
     rcases hc with rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 /-- The arguments as the adapter places them. -/
-abbrev es (xs : List Int) (i j k : Nat) (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ 9223372036854775807) : List SliceSpec :=
+abbrev es (xs : List Int) (i j k : Nat) (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ I64_MAX) : List SliceSpec :=
   [.obj (valueArg (toV xs) (pl xs) (encs h hs).good), .scalar (.int i), .scalar (.int j), .scalar (.int k)]
 
-theorem scalar_u64 {i : Nat} (h : i < 18446744073709551616) : SliceSpec.LocalOk u64T (.scalar (.int i)) :=
+theorem scalar_u64 {i : Nat} (h : i < U64_MOD) : SliceSpec.LocalOk u64T (.scalar (.int i)) :=
   .inl ⟨_, _, rfl, rfl, (U64_iff_can_represent _).mp ((U64_iff _).mpr (by omega))⟩
 
-theorem setup {xs : List Int} {i j k : Nat} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ 9223372036854775807)
+theorem setup {xs : List Int} {i j k : Nat} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ I64_MAX)
     (hi : i < xs.length) (hj : j < xs.length) (hk : k < xs.length) :
     ∃ info, SharedSetup impl (xs, i, j, k) (es xs i j k h hs) fe vecTy lts info := by
   refine ⟨_, EntrySetup.shared ⟨facts, rfl, rfl, rfl, ?_, .cons (ownedArg_localOk sizeAlign_vecTy)
@@ -354,7 +353,7 @@ def Post (ys : List Int) (ps : List (ThinPointer BasicProvenance)) (v : Val Basi
     (∀ k ∈ ids, (After.mk ps cells n junk).Has k) ∧ vecR ys A ids bs ∧ ∀ al ∈ junk, al.live = false
 
 /-- `Impl.Total` from the entry function's summary. -/
-theorem total {xs ys : List Int} {i j k : Nat} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ 9223372036854775807)
+theorem total {xs ys : List Int} {i j k : Nat} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ I64_MAX)
     (hi : i < xs.length) (hj : j < xs.length) (hk : k < xs.length) (ok : VG.Val → List VG.Val → Prop)
     (hsum : EntrySummaryH program fe vecTy lts (sliceImage (es xs i j k h hs)) (Post ys))
     (hok : ok (toV ys) [toV xs, .int i, .int j, .int k]) : impl.Total (xs, i, j, k) ok := by
@@ -398,11 +397,11 @@ theorem owned_at {h : p.Good τ r} (hP : CellsPlaced (specSS es 0) n₀ addrs A)
 
 end
 
-theorem encode_u64 {n : Nat} (h : n < 18446744073709551616) : u64T.encode (P := BasicProvenance) (.Int n) = .ok (u64Bytes n).toList := by
+theorem encode_u64 {n : Nat} (h : n < U64_MOD) : u64T.encode (P := BasicProvenance) (.Int n) = .ok (u64Bytes n).toList := by
   simpa only [Ty.encode] using encodeInt_u64 (x := n) (by omega) (by omega)
 
 /-- **The entry function on the arguments' image**: the returned `Vec` holds `sort3 xs i j k`. -/
-theorem entry {xs : List Int} {i j k : Nat} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ 9223372036854775807)
+theorem entry {xs : List Int} {i j k : Nat} (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ I64_MAX)
     (hi : i < xs.length) (hj : j < xs.length) (hk : k < xs.length) :
     EntrySummaryH program fe vecTy lts (sliceImage (es xs i j k h hs)) (Post (sort3 xs i j k)) := by
   obtain ⟨_, hS⟩ := setup h hs hi hj hk
@@ -439,8 +438,8 @@ theorem entry {xs : List Int} {i j k : Nat} (h : ∀ i ∈ xs, IntTy.i64.Fits i)
   have hm : argLocals lts [x1, x2, x3, x4] [w, .Int i, .Int j, .Int k] =
       [⟨(vecHdr cap (ptrBytes kb ab) xs.length).toArray, x1, 8, .Stack, true, ()⟩, ⟨u64Bytes i, x2, 8, .Stack, true, ()⟩,
        ⟨u64Bytes j, x3, 8, .Stack, true, ()⟩, ⟨u64Bytes k, x4, 8, .Stack, true, ()⟩] := by
-    simp only [argLocals, encBytes, k2, encode_u64 (show i < 18446744073709551616 by omega), encode_u64 (show j < 18446744073709551616 by omega),
-      encode_u64 (show k < 18446744073709551616 by omega)]; rfl
+    simp only [argLocals, encBytes, k2, encode_u64 (show i < U64_MOD by omega), encode_u64 (show j < U64_MOD by omega),
+      encode_u64 (show k < U64_MOD by omega)]; rfl
   rw [hm]
   have hbody := program.SortThree_body
   have hsum := sort_three_summary o program gp fp vp program.SortThree_names hbody (SortThree.ptrs_of_fns hbody hfn) xs hxs
@@ -604,7 +603,7 @@ theorem correct : impl.Correct := by
   simp only [Val.weightL, Val.weight, weightL_ints] at hw'
   have hpre' : sort_three_precond xs i j k := hpre
   obtain ⟨l, e, ⟨-, h1⟩, ⟨-, h2⟩, ⟨-, h3⟩, -, -, -, h4⟩ := id hpre'
-  have hs : 8 * xs.length ≤ 9223372036854775807 := by omega
+  have hs : 8 * xs.length ≤ I64_MAX := by omega
   have hi : i < xs.length := by omega
   have hj : j < xs.length := by omega
   have hk : k < xs.length := by omega

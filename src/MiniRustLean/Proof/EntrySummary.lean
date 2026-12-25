@@ -530,7 +530,7 @@ theorem ArgsSummary.entry {prog : Program} {fe : Function} {rty : Ty} {lts : Lis
 /-- What `AddrFit` says, in the form the call tactics use: the address is positive, aligned, and
 the allocation ends below `2^64`. -/
 theorem AddrFit.bounds {size align : Nat} {a : Int} (h : AddrFit size align a) :
-    a % align = 0 ∧ 0 < a ∧ a + size < 18446744073709551616 := by
+    a % align = 0 ∧ 0 < a ∧ a + size < U64_MOD := by
   obtain ⟨h0, ha, hb⟩ := h
   rw [Int.inBounds_eq_fast] at hb
   simp only [Int.inBoundsFast, Size.pow2Bits_eq, Bool.and_eq_true, decide_eq_true_eq] at hb

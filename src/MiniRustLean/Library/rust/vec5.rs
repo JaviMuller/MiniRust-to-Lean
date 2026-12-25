@@ -1,5 +1,5 @@
 //! Slices, their iterators and the ranges of `for` loops, for the bundles of
-//! `src/MiniRustLean/Library/BundlesSlice.lean`: the functions VerificationGym's translations call on
+//! `src/MiniRustLean/Library/Bundles/Slice.lean`: the functions VerificationGym's translations call on
 //! `&[T]`, `&mut [T]` and `Vec<T>` besides those of `vec3.rs`, each for elements of different kinds,
 //! sizes and alignments (`i64`, `u16`, `Option<usize>`), and `for` loops over ranges of several integer
 //! types. `main` only has to reach every function; what it computes does not matter.

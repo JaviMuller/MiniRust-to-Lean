@@ -1,5 +1,5 @@
 //! Iterators without an exact length (`TrustedLen`) that are collected into a `Vec` (`next` in a loop), for the bundles of
-//! `src/MiniRustLean/Library/BundlesNext.lean`. `main` only has to reach every function; what it computes does not matter.
+//! `src/MiniRustLean/Library/Bundles/Next.lean`. `main` only has to reach every function; what it computes does not matter.
 extern crate intrinsics;
 use intrinsics::*;
 

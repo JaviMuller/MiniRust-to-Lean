@@ -3,7 +3,7 @@ import Problems.VE0185.rust.Impl
 import VGRustAdapterEntry
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6): a result delivered in a parameter, VE-0185 (`swap(arr: &mut [i64], i, j)`, whose
+/-! Test of the entry lemma: a result delivered in a parameter, VE-0185 (`swap(arr: &mut [i64], i, j)`, whose
 specification returns the swapped array). `total` is the problem's `Impl.Total` from a summary of `swap`. -/
 
 open VG VG.Rust
@@ -23,7 +23,7 @@ theorem encs {xs : List Int} (h : ∀ i ∈ xs, IntTy.i64.Fits i) :
     ∀ i ∈ xs, Encs tt 1 none (.int .i64) "i64" i64 (fun A => intR A i) (.int i) (Pl.leaf (.int i)) := fun i hi => (encs_int (h i hi)).mono (by decide)
 
 /-- The arguments. -/
-def args (xs : List Int) (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ 9223372036854775807) (i j : Int) {m : MiniRust.Mutability}
+def args (xs : List Int) (h : ∀ i ∈ xs, IntTy.i64.Fits i) (hs : 8 * xs.length ≤ I64_MAX) (i j : Int) {m : MiniRust.Mutability}
     {pt : MiniRust.PointeeInfo} (hl : pt.layout = .Slice 8 8) (hinh : pt.inhabited = true) : List SliceSpec :=
   [.obj (seqArg tt 1 (.int .i64) "i64" i64 true .int intR (fun i => Pl.leaf (.int i)) xs (seq_good (m := m) hl hinh rfl (by decide) hs (encs h))),
    .scalar (.int i), .scalar (.int j)]
@@ -35,7 +35,7 @@ def impl (prog : MiniRust.Program) : VG.Impl VG.Rust.adapter problem where
 theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln li lj : MiniRust.LocalName} {m : MiniRust.Mutability}
     {pt : MiniRust.PointeeInfo} (hlay : pt.layout = .Slice 8 8) (hinh : pt.inhabited = true)
     (hF : EntryFacts prog tt.entry fe MiniRust.unit_type [(ln, .Ptr (.Ref m pt)), (li, u64), (lj, u64)])
-    (arr : Array Int) (h : ∀ i ∈ arr.toList, IntTy.i64.Fits i) (hs : 8 * arr.toList.length ≤ 9223372036854775807) (i j : Int)
+    (arr : Array Int) (h : ∀ i ∈ arr.toList, IntTy.i64.Fits i) (hs : 8 * arr.toList.length ≤ I64_MAX) (i j : Int)
     (hi : IntTy.usize.Fits i) (hj : IntTy.usize.Fits j) (ok : VG.Val → List VG.Val → Prop)
     (hsum : EntrySummaryH prog fe MiniRust.unit_type [(ln, .Ptr (.Ref m pt)), (li, u64), (lj, u64)] (sliceImage (args arr.toList h hs i j (m := m) hlay hinh))
       fun ps v cells n junk => v = .Tuple [] ∧ ∃ (ys : List Int) (A : List MiniRust.Allocation) (a : Int) (k : Nat) (bs : MiniRust.Bytes),

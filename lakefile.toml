@@ -6,6 +6,10 @@ defaultTargets = ["MiniRustLean", "Examples", "minirust-lean"]
 # relies on, so we keep classic files and say so (Lake's opt-out for that warning).
 allowNonModules = true
 
+[leanOptions]
+# An undeclared name in a statement is an error, not a new variable.
+autoImplicit = false
+
 # Mathlib is pinned to its v4.36.0 tag (PINS.toml [lean]); lake-manifest.json records the commit.
 # Only the proof layer and the examples import it, module by module. The executable core
 # (MiniRustLean.Prelude/Mem/Lang/Interp/Frontend) uses Lean core and Std only.

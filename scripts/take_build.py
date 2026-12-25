@@ -36,7 +36,8 @@ interrupted copy leaves the module stale, never wrongly fresh.
 Usage:
   python3 -I scripts/take_build.py SRC_TREE [DST_TREE] [--dry-run] [--no-lake]
 
-SRC_TREE is a built worktree; DST_TREE defaults to the repository containing this
+SRC_TREE is a built worktree of the same or a newer proof layer (copying from an older one replaces
+fresh products by stale ones); DST_TREE defaults to the repository containing this
 script. Prints one line per differing, not-built or copied module, then
 `copied N, same N, differs N, not built N`, and unless --dry-run or --no-lake checks
 with `lake build --no-build` in DST_TREE that nothing is stale (`nothing stale`, exit

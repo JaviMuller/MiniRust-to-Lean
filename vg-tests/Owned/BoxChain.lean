@@ -3,7 +3,7 @@ import Problems.LS0015.rust.Impl
 import VGRustAdapterEntry.BoxChain
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on a chain of boxes, LS-0015 (`insert(x: &mut LList<i64>, item: i64, pos: u32)`, `LList<T> =
+/-! Test of the entry lemma on a chain of boxes, LS-0015 (`insert(x: &mut LList<i64>, item: i64, pos: u32)`, `LList<T> =
 Option<Box<Node<T>>>`). `total` is the problem's `Impl.Total` from a summary of `insert`, `entry` what that function gets, in
 `Rep.boxList`, which for this node is `ListAt` (`Rep.boxList_listAt`). -/
 

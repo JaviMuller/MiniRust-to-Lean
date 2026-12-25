@@ -53,7 +53,7 @@ theorem add_cons_cons (ns : AddAux.Names) (hb : AddAux.Body prog ns) (hp : AddAu
     have hI := fun (L : List Allocation) (k' r' : Nat) (ra' x0' x1' x2' x3' : Int) (acc' : List Access) (cf' : StackFrame BasicMemory)
         (cs' : List (StackFrame BasicMemory)) (nb' : BbName) (ub' : Option BbName) (c' : Nat) (out' : String) (dd : Array (AbstractByte BasicProvenance)) (a4 : Int)
         i1 i2 i3 i4 i5 i6 i7 (i8 : j1 ≠ r') (i9 : j2 ≠ r') (i10 : L[60]? = some ⟨dd, a4, 8, .Stack, true, ()⟩) (i11 : dd.size = 32) (i12 : Fresh pre a4 32)
-        (i13 : 0 ≤ a4) (i14 : a4 + 32 ≤ 18446744073709551616) =>
+        (i13 : 0 ≤ a4) (i14 : a4 + 32 ≤ U64_MOD) =>
       ih ((a + b + cy) / 10) (pre ++ L) k' r' ra' x0' x1' x2' x3' acc' cf' cs' nb' ub' c' out' j1 _ j2 _ (32 + s) i1 i2 i3 i4 i5 i6 i7 (by omega)
         hd1' hd2' (ht1.append L) (ht2.append L) (fun _ => i8) (fun _ => i9)
         (by have h := hroom.push i10 (by rw [i11]; exact i12) i13 (by rw [i11]; exact i14); rwa [i11] at h)

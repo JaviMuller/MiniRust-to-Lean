@@ -275,7 +275,7 @@ theorem Reads.fields {M : Machine BasicMemory} {head : TupleHeadLayout} {bs : By
 theorem Reads.ptr {M : Machine BasicMemory} {p : PtrType} {sz al : Nat} (hp : SafePtr p sz al) {k : Nat}
     {a : Int} {alloc : Allocation} (hk : M.mem.memory.allocations.arr[k]? = some alloc) (hlive : alloc.live = true)
     (haddr : alloc.addr = a) (hsz : sz ≤ alloc.size) (hal : a % al = 0) (h0 : 0 < a)
-    (h1 : a < 18446744073709551616) (hsz2 : sz < 9223372036854775808) :
+    (h1 : a < U64_MOD) (hsz2 : sz < TWO_POW_63) :
     Reads M (.Ptr p) (ptrBytes k a) (.Ptr ⟨⟨a, some (⟨k⟩, ())⟩, none⟩) := by
   have hmk := hp.meta_kind
   refine ⟨?_, ?_, ?_⟩
@@ -294,8 +294,8 @@ theorem Reads.ptr {M : Machine BasicMemory} {p : PtrType} {sz al : Nat} (hp : Sa
 
 /-- **A `Vec`** from its header's bytes. -/
 theorem Reads.vec {M : Machine BasicMemory} {p : ThinPointer BasicProvenance} {pb : Bytes} {cap n : Int}
-    (hp : encode_ptr p = .ok pb) (hpl : pb.length = 8) (hc0 : 0 ≤ cap) (hc1 : cap < 18446744073709551616)
-    (hn0 : 0 ≤ n) (hn1 : n < 18446744073709551616) : Reads M vecTy (vecHdr cap pb n) (vecVal p cap n) :=
+    (hp : encode_ptr p = .ok pb) (hpl : pb.length = 8) (hc0 : 0 ≤ cap) (hc1 : cap < U64_MOD)
+    (hn0 : 0 ≤ n) (hn1 : n < U64_MOD) : Reads M vecTy (vecHdr cap pb n) (vecVal p cap n) :=
   RoundTrips.reads roundTrips_vecTy (encode_vecVal hp hpl hc0 hc1 hn0 hn1)
 
 /-- **Reading memory**: the value `w` at the start of a live, aligned allocation. -/
@@ -592,7 +592,7 @@ theorem cell_facts {kind : AllocationKind} {ty : Ty} {f : List (ThinPointer Basi
     {r : RepV} (ha : AddrsOk ss addrs) (hc : ss[lo]? = some (.any kind ty f)) (hsa : sizeAlign ty = .ok (ty.sizeN, al))
     (h : PlacedAt ss n addrs ty (f (cellPtrs n addrs)) (lo + 1) sz r) :
     ∃ a bs, (cellPtrs n addrs).getD lo default = ⟨a, some (⟨n + lo⟩, ())⟩ ∧ 0 < a ∧ a % al = 0 ∧
-      a + ty.sizeN < 18446744073709551616 ∧ bs.length = ty.sizeN ∧
+      a + ty.sizeN < U64_MOD ∧ bs.length = ty.sizeN ∧
       (∀ M : Machine BasicMemory, CellsIn M n ss addrs → ∃ alloc, M.mem.memory.allocations.arr[n + lo]? = some alloc ∧
         alloc.live = true ∧ alloc.addr = a ∧ ty.sizeN ≤ alloc.size) ∧
       ∀ A, CellsHere ss n addrs A → A[n + lo]? = some ⟨bs.toArray, a, al, kind, true, ()⟩ ∧
@@ -615,12 +615,12 @@ theorem cell_facts {kind : AllocationKind} {ty : Ty} {f : List (ThinPointer Basi
 
 /-- **A `Box`**: its target, placed after the cell that holds it. -/
 theorem placedAt_box {p : PtrType} {τ : Ty} {al : Nat} (hp : SafePtr p τ.sizeN al) (hsa : sizeAlign τ = .ok (τ.sizeN, al))
-    (hsz : τ.sizeN < 9223372036854775808) {f : List (ThinPointer BasicProvenance) → Val BasicMemory} {lo sz : Nat} {r : RepV}
+    (hsz : τ.sizeN < TWO_POW_63) {f : List (ThinPointer BasicProvenance) → Val BasicMemory} {lo sz : Nat} {r : RepV}
     (ha : AddrsOk ss addrs) (hc : ss[lo]? = some (.any .Heap τ f)) (h : PlacedAt ss n addrs τ (f (cellPtrs n addrs)) (lo + 1) sz r) :
     PlacedAt ss n addrs (.Ptr p) (.Ptr ⟨(cellPtrs n addrs).getD lo default, none⟩) lo (1 + sz)
       (fun A => Rep.box τ.sizeN al evalR A r) := by
   obtain ⟨a, bs, hpt, h0, hal, hlt, hbl, hM, hA⟩ := cell_facts ha hc hsa h
-  have hlt' : a < 18446744073709551616 := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
+  have hlt' : a < U64_MOD := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
   rw [hpt]
   refine ⟨ptrBytes (n + lo) a, ?_, ?_, fun M h => ?_, fun A h => ?_⟩
   · simp [Ty.encode, encodePtr, PtrType.as_wide_pair, hp.meta_kind, encode_ptr_bytes (k := n + lo) (Int.le_of_lt h0) (by omega)]
@@ -633,7 +633,7 @@ theorem placedAt_box {p : PtrType} {τ : Ty} {al : Nat} (hp : SafePtr p τ.sizeN
 /-- **A `Vec`**, its elements placed after the cell of its buffer. -/
 theorem placedAt_vec {τ : Ty} {al : Nat} (hsa : sizeAlign τ = .ok (τ.sizeN, al)) (h0 : 0 < τ.sizeN)
     {f : List (ThinPointer BasicProvenance) → Val BasicMemory} {lo : Nat} {ps : List PPart} (hne : ps ≠ [])
-    (hsz : τ.sizeN * ps.length ≤ 9223372036854775807) (hτ : ∀ p ∈ ps, p.τ = τ)
+    (hsz : τ.sizeN * ps.length ≤ I64_MAX) (hτ : ∀ p ∈ ps, p.τ = τ)
     (ha : AddrsOk ss addrs) (hc : ss[lo]? = some (.any .Heap (.Array τ ps.length) f))
     (hf : f (cellPtrs n addrs) = .Tuple (ps.map (·.w))) (h : PlacedL ss n addrs ps (lo + 1)) :
     PlacedAt ss n addrs vecTy (vecVal ((cellPtrs n addrs).getD lo default) ps.length ps.length) lo (1 + PPart.total ps)
@@ -644,7 +644,7 @@ theorem placedAt_vec {τ : Ty} {al : Nat} (hsa : sizeAlign τ = .ok (τ.sizeN, a
   rw [← hf] at hP
   obtain ⟨a, bs, hpt, ha0, hal, hlt, hbl, hM, hA⟩ := cell_facts ha hc hsa' hP
   rw [(sizeN_array τ _).2] at hlt hbl
-  have hlt' : a < 18446744073709551616 := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
+  have hlt' : a < U64_MOD := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
   rw [hpt]
   have hle : ps.length ≤ τ.sizeN * ps.length := Nat.le_mul_of_pos_left _ h0
   have hR : ∀ M, Reads M vecTy (vecHdr ps.length (ptrBytes (n + lo) a) ps.length) (vecVal ⟨a, some (⟨n + lo⟩, ())⟩ ps.length ps.length) :=
@@ -658,7 +658,7 @@ theorem placedAt_vec {τ : Ty} {al : Nat} (hsa : sizeAlign τ = .ok (τ.sizeN, a
   · rw [List.length_map, List.take_of_length_le (Nat.le_of_eq hbl)]; exact g2
 
 /-- An empty `Vec`, never allocated. -/
-theorem placedAt_vec_nil {e al : Nat} (hal : al < 18446744073709551616) {lo : Nat} {α : Type} {r : Rep α} :
+theorem placedAt_vec_nil {e al : Nat} (hal : al < U64_MOD) {lo : Nat} {α : Type} {r : Rep α} :
     PlacedAt ss n addrs vecTy (vecVal ⟨al, none⟩ 0 0) lo 0 (fun A => Rep.vec e al r A []) := by
   have hR : ∀ M, Reads M vecTy (vecHdr 0 (u64Bytes al).toList 0) (vecVal ⟨al, none⟩ 0 0) :=
     fun M => Reads.vec (encode_ptr_none (by omega) (by omega)) rfl (by decide) (by decide) (by decide) (by decide)
@@ -668,7 +668,7 @@ theorem placedAt_vec_nil {e al : Nat} (hal : al < 18446744073709551616) {lo : Na
 /-- **A slice reference** to the whole array in cell `c` is placeable. -/
 theorem valOk_slicePtr {c k : Nat} {τ : Ty} {al : Nat} {kind : AllocationKind} {f : List (ThinPointer BasicProvenance) → Val BasicMemory}
     (hc : ss[c]? = some (.any kind (.Array τ k) f)) (hsa : sizeAlign τ = .ok (τ.sizeN, al)) (h0 : 0 < τ.sizeN)
-    (hsz : τ.sizeN * k ≤ 9223372036854775807) {mu : Mutability} {pt : PointeeInfo}
+    (hsz : τ.sizeN * k ≤ I64_MAX) {mu : Mutability} {pt : PointeeInfo}
     (hl : pt.layout = .Slice τ.sizeN al) (hinh : pt.inhabited = true) :
     ValOk ss (.Ptr (.Ref mu pt)) (fun ps => .Ptr ⟨ps.getD c default, some (.ElementCount k)⟩) := by
   intro n addrs ha
@@ -706,12 +706,12 @@ theorem valOk_slicePtr {c k : Nat} {τ : Ty} {al : Nat} {kind : AllocationKind} 
 
 /-- **A reference** to a cell holding a placed value (the caller's local). -/
 theorem placedAt_ref {p : PtrType} {τ : Ty} {al : Nat} {kind : AllocationKind} (hp : SafePtr p τ.sizeN al) (hsa : sizeAlign τ = .ok (τ.sizeN, al))
-    (hsz : τ.sizeN < 9223372036854775808) {f : List (ThinPointer BasicProvenance) → Val BasicMemory} {lo sz : Nat} {r : RepV}
+    (hsz : τ.sizeN < TWO_POW_63) {f : List (ThinPointer BasicProvenance) → Val BasicMemory} {lo sz : Nat} {r : RepV}
     (ha : AddrsOk ss addrs) (hc : ss[lo]? = some (.any kind τ f)) (h : PlacedAt ss n addrs τ (f (cellPtrs n addrs)) (lo + 1) sz r) :
     PlacedAt ss n addrs (.Ptr p) (.Ptr ⟨(cellPtrs n addrs).getD lo default, none⟩) lo (1 + sz)
       (fun A => Rep.ref τ.sizeN al evalR A r) := by
   obtain ⟨a, bs, hpt, h0, hal, hlt, hbl, hM, hA⟩ := cell_facts ha hc hsa h
-  have hlt' : a < 18446744073709551616 := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
+  have hlt' : a < U64_MOD := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
   rw [hpt]
   refine ⟨ptrBytes (n + lo) a, ?_, ?_, fun M h => ?_, fun A h => ?_⟩
   · simp [Ty.encode, encodePtr, PtrType.as_wide_pair, hp.meta_kind, encode_ptr_bytes (k := n + lo) (Int.le_of_lt h0) (by omega)]
@@ -724,7 +724,7 @@ theorem placedAt_ref {p : PtrType} {τ : Ty} {al : Nat} {kind : AllocationKind} 
 
 /-- The encoding of a slice reference: the pointer, then the length. -/
 theorem encode_slicePtr {mu : Mutability} {pt : PointeeInfo} {es al : Nat} (hl : pt.layout = .Slice es al) {k : Nat} {a : Int} {m : Nat}
-    (h0 : 0 ≤ a) (h1 : a < 18446744073709551616) (hm : m < 18446744073709551616) :
+    (h0 : 0 ≤ a) (h1 : a < U64_MOD) (hm : m < U64_MOD) :
     (Ty.Ptr (.Ref mu pt)).encode (P := BasicProvenance) (.Ptr ⟨⟨a, some (⟨k⟩, ())⟩, some (.ElementCount m)⟩) =
       .ok (ptrBytes k a ++ (u64Bytes m).toList) := by
   have hmb : encodeInt (P := BasicProvenance) (IntType.usize_ty T) m = .ok (u64Bytes m).toList :=
@@ -738,7 +738,7 @@ theorem encode_slicePtr {mu : Mutability} {pt : PointeeInfo} {es al : Nat} (hl :
 /-- **A slice reference** to a whole array cell. -/
 theorem placedAt_slice {c k : Nat} {τ : Ty} {al : Nat} {kind : AllocationKind} {f : List (ThinPointer BasicProvenance) → Val BasicMemory}
     (ha : AddrsOk ss addrs) (hc : ss[c]? = some (.any kind (.Array τ k) f)) (hsa : sizeAlign τ = .ok (τ.sizeN, al)) (h0 : 0 < τ.sizeN)
-    (hsz : τ.sizeN * k ≤ 9223372036854775807) {mu : Mutability} {pt : PointeeInfo}
+    (hsz : τ.sizeN * k ≤ I64_MAX) {mu : Mutability} {pt : PointeeInfo}
     (hl : pt.layout = .Slice τ.sizeN al) (hinh : pt.inhabited = true) {sz : Nat} {rs : List RepV} (hk : rs.length = k)
     (h : PlacedAt ss n addrs (.Array τ k) (f (cellPtrs n addrs)) (c + 1) sz (fun A => Rep.seq τ.sizeN evalR A rs)) :
     PlacedAt ss n addrs (.Ptr (.Ref mu pt)) (.Ptr ⟨(cellPtrs n addrs).getD c default, some (.ElementCount k)⟩) c (1 + sz)
@@ -746,7 +746,7 @@ theorem placedAt_slice {c k : Nat} {τ : Ty} {al : Nat} {kind : AllocationKind} 
   obtain ⟨⟨bs', he, hl'⟩, hM⟩ := valOk_slicePtr hc hsa h0 hsz (mu := mu) hl hinh n addrs ha
   obtain ⟨a, bs, hpt, ha0, hal, hlt, hbl, -, hA⟩ := cell_facts ha hc (sizeAlign_array hsa k) h
   rw [(sizeN_array τ _).2] at hlt hbl
-  have hlt' : a < 18446744073709551616 := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
+  have hlt' : a < U64_MOD := Int.lt_of_le_of_lt (Int.le_add_of_nonneg_right (Int.natCast_nonneg _)) hlt
   have hle : k ≤ τ.sizeN * k := Nat.le_mul_of_pos_left _ h0
   simp only [hpt] at he hM ⊢
   have he' := encode_slicePtr (mu := mu) hl (k := n + c) (m := k) (Int.le_of_lt ha0) hlt' (by omega)

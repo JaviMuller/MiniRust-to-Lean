@@ -50,7 +50,7 @@ abbrev rowR : Rep (List (Nat × Int)) := Rep.vec 16 8 edgeR
 abbrev rowV (es : List (Nat × Int)) : VG.Val := .seq (es.map edgeV)
 abbrev rowPl (es : List (Nat × Int)) : Pl := Pl.vec edgeTy 8 ((EE.of edgeV edgeR edgePl es).map (EE.it edgeTy))
 
-def RowFits (es : List (Nat × Int)) : Prop := (∀ e ∈ es, EdgeFits e) ∧ 16 * es.length ≤ 9223372036854775807
+def RowFits (es : List (Nat × Int)) : Prop := (∀ e ∈ es, EdgeFits e) ∧ 16 * es.length ≤ I64_MAX
 
 theorem encs_row {es : List (Nat × Int)} (h : RowFits es) : Encs types 0 none (.vec edgeL) RN vecTy (fun A => rowR A es) (rowV es) (rowPl es) :=
   encs_vec_of (n := 0) ve (by decide) rfl rfl rfl (by decide) (by decide) h.2 fun e he => encs_edge (h.1 e he)
@@ -66,12 +66,12 @@ theorem toVal_g (g : WeightedGraph) : VG.Abstract.toVal g = .seq ((rowsG g).map 
 abbrev sliceTy : Ty := .Ptr (.Ref .Immutable ⟨.Slice 24 8, true, .Slice [], true, true⟩)
 example : (types.get? (types.args[0]!)).map (·.ty) = some sliceTy := rfl
 
-theorem row_good {R : List (List (Nat × Int))} (h : ∀ es ∈ R, RowFits es) (hs : 24 * R.length ≤ 9223372036854775807) :
+theorem row_good {R : List (List (Nat × Int))} (h : ∀ es ∈ R, RowFits es) (hs : 24 * R.length ≤ I64_MAX) :
     (seqPl vecTy rowV rowR rowPl R).Good sliceTy (fun A => Rep.slice 24 8 rowR A R) :=
   seq_good (types := types) (n := 0) (l := .vec edgeL) (elem := RN) rfl rfl rfl (by decide) (by exact hs) fun es he => encs_row (h es he)
 
 /-- The arguments as the adapter places them. -/
-abbrev es (R : List (List (Nat × Int))) (s : Nat) (h : ∀ es ∈ R, RowFits es) (hs : 24 * R.length ≤ 9223372036854775807) : List SliceSpec :=
+abbrev es (R : List (List (Nat × Int))) (s : Nat) (h : ∀ es ∈ R, RowFits es) (hs : 24 * R.length ≤ I64_MAX) : List SliceSpec :=
   [.obj (seqArg types 0 (.vec edgeL) RN vecTy false rowV rowR rowPl R (row_good h hs)), .scalar (.int s)]
 
 abbrev lts : List (LocalName × Ty) := [(⟨1⟩, sliceTy), (⟨2⟩, u64T)]
@@ -168,10 +168,10 @@ theorem facts : EntryFacts program impl.prog.types.entry fe optVecTy lts := by
     simp only [localCells, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl | rfl <;> decide +kernel
 
-theorem scalar_u64 {i : Nat} (h : i < 18446744073709551616) : SliceSpec.LocalOk u64T (.scalar (.int i)) :=
+theorem scalar_u64 {i : Nat} (h : i < U64_MOD) : SliceSpec.LocalOk u64T (.scalar (.int i)) :=
   .inl ⟨_, _, rfl, rfl, (U64_iff_can_represent _).mp ((U64_iff _).mpr (by omega))⟩
 
-theorem setup {g : WeightedGraph} {s : Nat} (h : ∀ es ∈ rowsG g, RowFits es) (hs : 24 * (rowsG g).length ≤ 9223372036854775807) (hi : s < (rowsG g).length) :
+theorem setup {g : WeightedGraph} {s : Nat} (h : ∀ es ∈ rowsG g, RowFits es) (hs : 24 * (rowsG g).length ≤ I64_MAX) (hi : s < (rowsG g).length) :
     ∃ info, SharedSetup impl (g, s) (es (rowsG g) s h hs) fe optVecTy lts info := by
   refine ⟨_, EntrySetup.shared ⟨facts, rfl, rfl, rfl, ?_, .cons (ownedArg_localOk (al := 8) rfl) (.cons (scalar_u64 (by omega)) .nil), ?_, ?_, rfl, rfl, ?_⟩⟩
   · intro n p v e t hp hv he ht
@@ -199,7 +199,7 @@ def Post (r : Option (List (Option Int))) (ps : List (ThinPointer BasicProvenanc
     (∀ k ∈ ids, (After.mk ps cells n junk).Has k) ∧ resR r A ids bs ∧ ∀ j a, junk[j]? = some a → a.live = false ∨ n + j ∈ ids
 
 /-- `Impl.Total` from the entry function's summary. -/
-theorem total {g : WeightedGraph} {s : Nat} (r : Option (List (Option Int))) (h : ∀ es ∈ rowsG g, RowFits es) (hs : 24 * (rowsG g).length ≤ 9223372036854775807)
+theorem total {g : WeightedGraph} {s : Nat} (r : Option (List (Option Int))) (h : ∀ es ∈ rowsG g, RowFits es) (hs : 24 * (rowsG g).length ≤ I64_MAX)
     (hi : s < (rowsG g).length) (ok : VG.Val → List VG.Val → Prop)
     (hsum : EntrySummaryH program fe optVecTy lts (sliceImage (es (rowsG g) s h hs)) (Post r)) (hok : ok (resV r) [.seq ((rowsG g).map rowV), .int s]) :
     impl.Total (g, s) ok := by

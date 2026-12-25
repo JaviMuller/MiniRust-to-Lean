@@ -6,11 +6,9 @@ If it isn't listed here, the Lean code is meant to match the spec exactly.
 
 The Lean sources are in `src/MiniRustLean/` (one module per spec file; see the module docstrings).
 
-## Semantic gaps (not ported yet)
+## Semantic gaps
 
-| Spec file / item | Lean definition | Difference | Why | Plan |
-| --- | --- | --- | --- | --- |
-| — | — | none | `int2ptr` is ported since 2026-12-04 (angelic `predict`, see "Representation choices") | — |
+None: the whole spec is ported. (`int2ptr` runs with the angelic `predict`, see "Representation choices".)
 
 ## Performance reformulations (proved equivalent)
 

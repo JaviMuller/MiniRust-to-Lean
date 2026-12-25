@@ -1,5 +1,5 @@
 //! The `Rc<RefCell<_>>` library paths that VerificationGym's translations of shared chains call,
-//! for the bundles of `src/MiniRustLean/Library/BundlesRc.lean`, as `lib.rs` for `Box` and `Vec`.
+//! for the bundles of `src/MiniRustLean/Library/Bundles/Rc.lean`, as `lib.rs` for `Box` and `Vec`.
 //! A body depends on its node type's layout, so there is one node type per layout the
 //! translations use: `Node` (an `i64` and `next`), `DNode` (an `i64`, `next` and a `Weak` back
 //! link `prev`), `INode` (an `i32` and `next`; rustc puts `next` first). `main` only has to reach

@@ -2,7 +2,7 @@ import MiniRustLean.Proof.Step
 import MiniRustLean.Proof.Bytes
 
 /-!
-# The curated simp set `minirust_simps` (plan step 4.1)
+# The curated simp set `minirust_simps`
 
 The general lemmas symbolic execution needs, collected from every step of the example proofs with
 `set_option minirust.collectSimp true` (`simp?` in `minirust_exec`), minus the definitions and
@@ -20,7 +20,7 @@ namespace MiniRust
 attribute [minirust_simps] u64Bytes_toList_length u64Bytes_size Array.size_append
 
 attribute [minirust_simps]
-  -- order/arithmetic normalisers used by factorial_spec (harvest of 2026-12-01)
+  -- order/arithmetic normalisers used by factorial_spec
   zero_lt_one sub_neg Nat.cast_one  Nat.cast_ite Nat.cast_mul
   not_le not_lt add_zero Nat.cast_zero inf_of_le_left or_true
   tsub_self lt_self_iff_false sub_self add_pos_iff lt_add_iff_pos_left mul_one
@@ -79,7 +79,7 @@ attribute [minirust_simps]
   Option.getD_none false_implies Bool.false_or Bool.or_false Bool.or_true
   Int.compare_eq_gt Int.sub_zero List.any_append Nat.div_self Nat.one_mod
   UInt8.ofNat_one imp_false not_exists
-  -- pointer values (collected from swap_spec, 2026-12-02): decoding the provenance of pointer
+  -- pointer values (collected from swap_spec): decoding the provenance of pointer
   -- bytes (`head?`, `getLast?`), stack frames as arrays
   List.head?_cons List.head?_nil List.getLast?_cons_cons List.getLast?_nil List.getLast?_singleton
   Array.back?_push List.back?_toArray Int.zero_le_ofNat Nat.ofNat_lt_cast zero_lt_four
@@ -88,7 +88,7 @@ attribute [minirust_simps]
   List.all_cons List.all_nil List.length_drop List.length_take id_eq inf_eq_left ite_mul
   List.append_nil List.find?_cons_of_pos List.find?_cons_of_neg StateT.run_bind StateT.run_modify
   StateT.run_get StateT.run_set StateT.run_pure StateT.run_monadLift
-  -- found by scripts/proof_probe.py on suite programs (2026-12-02): array stores, failed loads,
+  -- from programs of the test suites: array stores, failed loads,
   -- the first allocation's address hint
   List.flatten_cons List.flatten_nil List.range_zero List.isEmpty_cons Option.map_none
   not_lt_zero getElem!_neg IsEmpty.forall_iff UInt64.ofNat_one UInt64.one_mul

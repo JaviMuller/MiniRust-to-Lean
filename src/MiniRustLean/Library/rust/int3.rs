@@ -1,5 +1,5 @@
 //! The integer methods, comparisons, conversions and `Option`s of integers that VerificationGym's
-//! translations call, for the bundles of `src/MiniRustLean/Library/` (`BundlesInt.lean`), as `int2.rs`. `main` only has to
+//! translations call, for the bundles of `src/MiniRustLean/Library/` (`Bundles/Int.lean`), as `int2.rs`. `main` only has to
 //! reach every function; what it computes does not matter. The generic functions are called at two or
 //! three types, so that a bundle can abstract the type (`minirust_generic_library`).
 use std::hint::black_box;

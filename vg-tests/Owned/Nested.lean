@@ -8,7 +8,7 @@ import Problems.SV0006.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the owned layouts (plan C6), arguments and results inside containers: AV-0070 (`&[Vec<usize>]`, a result
+/-! Test of the owned layouts, arguments and results inside containers: AV-0070 (`&[Vec<usize>]`, a result
 `Option<Vec<usize>>`), LS-0003 (`&mut [Node]` with `Option<usize>` fields), SV-0005 (`&mut Node` whose subtrees are the
 wrapper struct `Tree { node: Option<Box<Node>> }`, with a field-less enum), SV-0006 (the node returned as `&mut Node`). -/
 
@@ -34,13 +34,13 @@ def ve : VecEnc vt := vec_enc
 
 example : (tt.get? tt.ret).map (·.ty) = some optVecTy := rfl
 
-theorem encs_row {xs : List Int} (h : ∀ i ∈ xs, IntTy.usize.Fits i) (hs : 8 * xs.length ≤ 9223372036854775807) :
+theorem encs_row {xs : List Int} (h : ∀ i ∈ xs, IntTy.usize.Fits i) (hs : 8 * xs.length ≤ I64_MAX) :
     Encs tt 0 none (.vec (.int .usize)) V vecTy (fun A => vecR A xs) (vecV xs) (vecPl xs) :=
   encs_vec_of (n := 0) ve (by decide) rfl rfl rfl (by decide) (by decide) hs fun i hi => encs_int (h i hi)
 
 /-- The graph, a slice of `Vec`s: the argument matches the binding. -/
-theorem arg_matches {g : List (List Int)} (h : ∀ xs ∈ g, (∀ i ∈ xs, IntTy.usize.Fits i) ∧ 8 * xs.length ≤ 9223372036854775807)
-    (hs : 24 * g.length ≤ 9223372036854775807) {m : MiniRust.Mutability} {pt : MiniRust.PointeeInfo} (hl : pt.layout = .Slice 24 8)
+theorem arg_matches {g : List (List Int)} (h : ∀ xs ∈ g, (∀ i ∈ xs, IntTy.usize.Fits i) ∧ 8 * xs.length ≤ I64_MAX)
+    (hs : 24 * g.length ≤ I64_MAX) {m : MiniRust.Mutability} {pt : MiniRust.PointeeInfo} (hl : pt.layout = .Slice 24 8)
     (hinh : pt.inhabited = true) :
     (seqArg tt 0 (.vec (.int .usize)) V vecTy false vecV vecR vecPl g
       (seq_good (m := m) hl hinh rfl (by decide) hs fun xs hx => encs_row (h xs hx).1 (h xs hx).2)).Matches tt "&[std::vec::Vec<usize>]"
@@ -94,7 +94,7 @@ theorem decs (x : NodeV) : Decs tt 3 none node N nodeTy (fun A => nodeR A x) (no
     decs_optWord (w := .usize) (wt := "usize") _ rfl (by decide +kernel) (by decide +kernel) rfl rfl rfl⟩
 
 /-- The heap, `&mut [Node]`: the argument, and its final value `ys` from the cell's bytes `bs`. -/
-theorem arg_matches {xs : List NodeV} (h : ∀ x ∈ xs, Fits x) (hs : 40 * xs.length ≤ 9223372036854775807) {m : MiniRust.Mutability}
+theorem arg_matches {xs : List NodeV} (h : ∀ x ∈ xs, Fits x) (hs : 40 * xs.length ≤ I64_MAX) {m : MiniRust.Mutability}
     {pt : MiniRust.PointeeInfo} (hl : pt.layout = .Slice 40 8) (hinh : pt.inhabited = true) :
     (seqArg tt 3 node N nodeTy true nodeV nodeR (fun x => Pl.fields (fields x)) xs
       (seq_good (m := m) hl hinh rfl (by decide) hs fun x hx => encs x (h x hx))).Matches tt "&mut [translation::Node]" (binding.params[0])
@@ -174,7 +174,7 @@ def Fits : Tree → Prop
   | .node l _ k v r => Fits l ∧ IntTy.i64.Fits k ∧ IntTy.i64.Fits v ∧ Fits r
 
 theorem safe : SafePtr ptr nodeTy.sizeN 8 := MiniRust.Entry.safePtr_box 40 8
-theorem size_lt : nodeTy.sizeN < 9223372036854775808 := by decide +kernel
+theorem size_lt : nodeTy.sizeN < TWO_POW_63 := by decide +kernel
 
 theorem encs_tree : ∀ (t : Tree) (o : Ctx), Fits t → ∃ p, Encs tt 1 o tree T treeTy (treeR t) (Tree.toV t) p
   | .nil, o, _ => by

@@ -10,53 +10,61 @@ Rust ──rustc──► MIR ──minimize──► MiniRust JSON ──import
                                          tests vs. minirun / Miri / native ◄──────┴──────► proofs of {P} s {Q}
 ```
 
-**Status (2026-12-04):** plan steps 1–7 of [`docs/BRIEF.md`](docs/BRIEF.md) are done. The
-whole spec is ported (both memory models, threads, locks and atomics, well-formedness,
-`int2ptr`); [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) lists where the Lean code differs from it,
-and no semantic gap is left. On every suite the interpreter disagrees with `minirun` nowhere (the
-one exception, `long-while`, has no `minirun` result: it ran for more than an hour). 16 example
-programs are proved correct about the same `interp` the tests run. Details:
-[`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/COVERAGE.md`](docs/COVERAGE.md).
+- **The interpreter is complete:** the whole specification is ported (both memory models, threads, locks, atomics, well-formedness).
+  [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) lists where the Lean code is written differently.
+- **It is tested against `minirun`**, MiniRust's own interpreter, on six test suites: 6,217 programs, no disagreement
+  ([`docs/COVERAGE.md`](docs/COVERAGE.md)).
+- **It is made for proofs:** a proof layer for partial and total correctness, summaries of the functions of `std` that VerificationGym's
+  programs call ([`docs/LIBRARY.md`](docs/LIBRARY.md)), and the lemma that reduces a VerificationGym problem to a summary of its entry
+  function. 18 problems are proved from end to end ([`vg-tests/`](vg-tests/README.md)).
+
+Where the work stands and what comes next: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| [`docs/BRIEF.md`](docs/BRIEF.md) | Implementation brief: goals, design requirements, plan, definition of done |
-| [`CLAUDE.md`](CLAUDE.md) | Operational instructions for the coding agent |
-| [`PROMPT.md`](PROMPT.md) | Kickoff and resume prompts for a new agent session |
-| [`PINS.toml`](PINS.toml) | Exact upstream commits and toolchain versions |
-| [`upstream/minirust/`](upstream/README.md) | MiniRust (spec + tooling), vendored read-only |
-| [`tests/`](tests/README.md) | One directory per test suite: vendored sources (`upstream/`), exported MiniRust programs (`json/`), expected results (`manifest.json`) |
-| [`src/`](src/) | The Lean implementation: `MiniRustLean/` (spec port, `interp`, JSON importer, proof layer), `Examples/` (programs and proofs), `Harness/` (`lake exe minirust-lean`) |
-| `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | The Lake project (Mathlib pinned to `v4.36.0`) |
-| `scripts/` | `setup_toolchain.py` (install + verify the pinned nightly), `vendor_upstream.py` (re-vendor from pins), `export_*_tests.py` (one exporter per suite, shared code in `exportlib.py`), `coverage_report.py` (run every suite, write `docs/COVERAGE.md`), `check_trusted.sh` (trusted base), `check_constructs.sh` (every construct has its equation), `proof_probe.py`, `bench_proofs.py`, `compare_results.py`, `construct_census.py`, `minimize.sh` (run minimize on any file) |
-| `patches/` | Patches applied to copies of upstream tools under `build/` (the minitest exporter) |
-| `docs/DECISIONS.md`, `docs/DEVIATIONS.md` | Design decision log; deviations from the spec |
-| `docs/COVERAGE.md`, `docs/coverage.json` | Per-suite results of the last run (generated) |
-| [`docs/COMPARISON.md`](docs/COMPARISON.md) | How this project compares with Anneal and lean-miri |
-| `docs/PERFORMANCE.md`, `docs/perf/` | Plan step 4: profiles, run-time and proof-time benchmarks and their history |
-| `LICENSES/` | Upstream license files not already inside a vendored tree |
+| [`src/MiniRustLean/`](src/MiniRustLean) | the port of the spec, `interp`, the JSON importer, the proof layer (`Proof/`), the library of `std` summaries (`Library/`) |
+| [`src/Examples/`](src/Examples), [`src/Harness/`](src/Harness) | example programs with their proofs; the test runner `lake exe minirust-lean` |
+| [`vg-tests/`](vg-tests/README.md) | proofs of whole VerificationGym problems, as tests of the proof layer |
+| [`tests/`](tests/README.md) | the test suites: upstream sources, exported MiniRust programs, expected results |
+| [`upstream/minirust/`](upstream/README.md) | MiniRust (spec and tooling), vendored read-only |
+| [`patches/`](patches/minimize/README.md) | our changes to upstream's tools, applied to copies under `build/` |
+| `scripts/`, `tools/` | see [Scripts](#scripts) and [`tools/mir-census`](tools/mir-census/README.md), [`tools/idiom-probes`](tools/idiom-probes/README.md) |
+| [`PINS.toml`](PINS.toml), `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` | upstream commits and toolchain versions; the Lake project |
+| `LICENSES/` | upstream licenses that are not inside a vendored tree |
+
+Documents:
+
+| Document | What |
+| --- | --- |
+| [`docs/UPSTREAM-AND-OURS.md`](docs/UPSTREAM-AND-OURS.md) | what comes from MiniRust and what is ours, what each tool supports, the patches and their upstream status |
+| [`docs/PROOF-TACTICS.md`](docs/PROOF-TACTICS.md) | how to write a proof: which tactic when |
+| [`docs/LIBRARY.md`](docs/LIBRARY.md) | the functions of `std` with a proved summary |
+| [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md), `docs/perf/` | how to write proofs that check fast, how to measure; the log of measurements |
+| [`docs/COVERAGE.md`](docs/COVERAGE.md), [`docs/FEATURES.md`](docs/FEATURES.md) | generated: results per suite, Rust features and the tests they block |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md), [`docs/PLAN-VG-SUPPORT.md`](docs/PLAN-VG-SUPPORT.md) | the state of the work, the plan |
+| [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md), [`docs/DECISIONS.md`](docs/DECISIONS.md), [`docs/UPSTREAM-BUGS.md`](docs/UPSTREAM-BUGS.md) | logs: differences from the spec, design decisions, bugs found upstream |
+| [`docs/COMPARISON.md`](docs/COMPARISON.md) | this project beside Anneal and lean-miri |
+| [`docs/BRIEF.md`](docs/BRIEF.md), [`CLAUDE.md`](CLAUDE.md), [`PROMPT.md`](PROMPT.md) | the brief, and the instructions for coding agents |
 
 ## Test suites
 
-All six suites are exported and run by `lake exe minirust-lean test` (numbers from
-[`docs/COVERAGE.md`](docs/COVERAGE.md); *agreement* is `interp` = `minirun` on outcome, UB message
-and stdout, among the programs `minimize` translates).
+*Translated* is the share of the tests that `minimize` accepts, which measures MiniRust and not this project. The other columns count
+among the translated tests.
 
-| Suite | Source | Translated by `minimize` | `minirun` = suite | `interp` = `minirun` | `interp` = suite |
-| --- | --- | --- | --- | --- | --- |
-| [`tests/minirust`](tests/minirust/README.md) | MiniRust's Rust-level tests | 141/141 | 141/141 | 141/141 | 141/141 |
-| [`tests/minitest`](tests/minitest/README.md) | MiniRust's spec-level tests | 344/344 | 333/333 | 343/344 (1 skipped) | 333/344 |
-| [`tests/miri`](tests/miri/README.md) | Miri's test suite | 298/1032 | 180/298 | 254/298 (44 without a `minirun` result: `int2ptr`) | 218/298 |
-| [`tests/rustc-ui`](tests/rustc-ui/README.md) | rustc UI tests (run-pass / run-fail subset, adapted) | 1021/3575 | 946/1021 | 1012/1021 (8 `int2ptr`, `long-while`) | 951/1021 |
-| [`tests/rustc-mir-opt`](tests/rustc-mir-opt/README.md) | rustc MIR tests | 183/268 | 172/183 | 177/183 (1 `int2ptr`, 5 non-terminating) | 173/183 |
-| [`tests/miri-test-libstd`](tests/miri-test-libstd/README.md) | coretests/alloctests, one program per `#[test]` | 369/3369 | 369/369 | 369/369 | 369/369 |
+| Suite | Translated by `minimize` | `minirun` = suite | `interp` = `minirun` | `interp` = suite |
+| --- | --- | --- | --- | --- |
+| [MiniRust's Rust-level tests](tests/minirust/README.md) | 141/141 | 141/141 | 141/141 | 141/141 |
+| [MiniRust's spec-level tests](tests/minitest/README.md) | 344/344 | 333/333 | 343/344 | 333/344 |
+| [Miri](tests/miri/README.md) | 573/1032 | 390/573 | 504/573 | 448/573 |
+| [rustc UI](tests/rustc-ui/README.md) | 2379/3575 | 2221/2379 | 2362/2379 | 2231/2379 |
+| [rustc MIR](tests/rustc-mir-opt/README.md) | 224/268 | 212/224 | 218/224 | 213/224 |
+| [`core` and `alloc`](tests/miri-test-libstd/README.md) | 2556/3368 | 2391/2556 | 2508/2556 | 2435/2556 |
 
-`minirun` cannot run `int2ptr` (libspecr's `predict` is unimplemented); those tests are compared
-with the suite's expectation only. Where `minirun` differs from a suite (Stacked Borrows tests,
-`rustc` run-time checks that MiniRust reports as UB, `minimize` gaps), the suite's README
-classifies the difference.
+`interp` and `minirun` disagree on no test. Where the third column is below the number translated, `minirun` has no result (it crashes on
+integer-to-pointer casts, or runs out of time), the program does not end, or its result depends on random choices. Where `minirun`
+differs from a suite, the suite's README says why.
 
 ## Pins
 
@@ -72,20 +80,37 @@ classifies the difference.
 
 ## Getting started
 
-```bash
-# Requires rustup (the pinned nightly installs on first use), python3 >= 3.11, elan.
-python3 -I scripts/setup_toolchain.py                  # install + verify the pinned Rust nightly
-python3 -I scripts/export_minirust_tests.py --verify   # build minimize + minirun, re-export, check
-scripts/minimize.sh tests/minirust/upstream/pass/calls.rs   # run any Rust file through MiniRust
+Needed: rustup, Python 3.11 or later, elan. Heavy commands go through `scripts/capped.sh`, which gives a run a memory cap (`MEM`) and a time
+limit (`SECS`) and waits until the machine has room for it.
 
-# Lean (elan picks up lean-toolchain)
-lake exe cache get                                      # Mathlib build cache
-lake build                                              # interpreter, examples, runner
-lake exe minirust-lean test tests/minirust/manifest.json  # compare with minirun
-python3 -I scripts/coverage_report.py                   # run every suite, write docs/COVERAGE.md
-scripts/check_trusted.sh                                # trusted-base check
-scripts/check_constructs.sh                             # every construct has its equation
+```bash
+# The interpreter and the proofs (elan installs the pinned Lean)
+lake exe cache get                                          # Mathlib's build
+MEM=10G SECS=7200 scripts/capped.sh lake build minirust-lean   # interpreter and runner only
+python3 -I scripts/parallel_build.py                        # everything, proofs included: several hours the first time
+lake exe minirust-lean test tests/minirust/manifest.json    # run a suite, compare with minirun
+lake exe minirust-lean run tests/minirust/json/pass/bool.json
+
+# Rust programs to MiniRust
+python3 -I scripts/setup_toolchain.py                       # install and verify the pinned Rust nightly
+SECS=7200 scripts/capped.sh python3 -I scripts/export_minirust_tests.py --verify --out build/trial   # build minimize and minirun, try them
+scripts/minimize.sh file.rs                                 # run any Rust file through MiniRust
 ```
+
+## Scripts
+
+Every script has `--help`.
+
+| Script | What |
+| --- | --- |
+| `capped.sh` | run a command with a memory cap and a time limit |
+| `parallel_build.py`, `rebuild_impact.py`, `take_build.py` | build what is stale in parallel; what a change makes stale; copy the build of identical modules from another worktree |
+| `check_trusted.sh`, `check_constructs.sh`, `check_imports.py` | no `sorry`, no extra axioms; an equation for every construct; every module in the build |
+| `setup_toolchain.py`, `vendor_upstream.py` | the pinned nightly; the vendored sources |
+| `minimize.sh` | the patched `minimize` on any file |
+| `export_*_tests.py`, `exportlib.py` | one exporter per suite, and what they share |
+| `feature_filter.py`, `coverage_report.py` | write `docs/FEATURES.md`; run every suite and write `docs/COVERAGE.md` |
+| `compare_results.py`, `bench_proofs.py` | compare two runs of a suite; time the example proofs |
 
 Lean dependencies:
 
@@ -118,12 +143,20 @@ Outside the spec:
 | Module | What |
 | --- | --- |
 | `Frontend/Json.lean`, `Frontend/Elab.lean` | JSON importer (mirrors `miniutil`'s serde format); `minirust_program s from "f.json"` |
+| `Frontend/Function.lean`, `Frontend/Types*.lean` | Bundles of functions (`minirust_library`, `minirust_generic_library`); type tables (`minirust_types`) |
 | `Proof/Monad.lean`, `Proof/Unfold.lean`, `Proof/SimpSet.lean`, `Proof/Bytes.lean` | `run'` equations, the `minirust_unfold` set (one equation per construct, checked by `scripts/check_constructs.sh`), the curated `minirust_simps` |
 | `Proof/Exec.lean`, `Proof/Triple.lean`, `Proof/Step.lean`, `Proof/Tactic.lean` | Step logic (`Exec`, `Leads`, loop rule `Exec.of_cycle`), per-step lemmas, symbolic-execution tactics |
-| `Proof/WP.lean` | The `Std.WP` instance of the interpreter's monad, proved adequate; `Leads.of_triple` (`vcgen` is not used) |
-| `Proof/Call.lean` | Function summaries (`minirust_call`, `minirust_return`) |
+| `Proof/WP.lean` | The `Std.WP` instance of the interpreter's monad, proved adequate; `Leads.of_triple` |
+| `Proof/Total.lean`, `Proof/Recursive.lean` | Total correctness (`Reaches`, `TotallyCorrect`), loops with a variant, recursion |
+| `Proof/Call*.lean`, `Proof/Compose.lean` | Function summaries (`minirust_call`, `minirust_return`), with new heap allocations (`CallExitH`) |
+| `Proof/Layout*.lean`, `Proof/Heap.lean`, `Proof/Slice.lean` | How slices, `Vec`s, lists, trees and shared nodes of any size lie in memory |
+| `Proof/Drop*.lean` | What drops do to the memory |
+| `Entry.lean`, `Proof/Init.lean`, `Proof/Entry*.lean` | `Entry.call`, which runs one function on given arguments, and the lemma that derives a statement about it from the function's summary |
+| `Proof/Constants.lean` | Names of the integer bounds in statements (`U64_MOD`, `I64_MAX`, …) |
+| `Library/<Topic>/` | Summaries of the functions of `std` ([`docs/LIBRARY.md`](docs/LIBRARY.md)); `Library/<Topic>.lean` imports a whole topic |
+| `Proof.lean`, `Library.lean` | Import the whole proof layer, the whole library |
 | `Proof/Fuel.lean`, `Proof/Angelic.lean`, `Proof/TreeBorrows.lean` | Fuel monotonicity; the angelic meaning of `predict`; Tree Borrows equations |
-| `src/Examples/` | Example programs (`rust/*.rs` + JSON) and their proofs (`Triples/`) |
+| `src/Examples/` | Example programs (`rust/*.rs` and JSON) and their proofs: `Triples/` (partial correctness), `Total/`, `Slice/`, `Heap/` |
 | `src/Harness/Main.lean` | `lake exe minirust-lean` (run one program, or a suite against its manifest) |
 
 Every deviation from the spec is listed in [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md).

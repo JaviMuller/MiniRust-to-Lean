@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Feature filter: which tests use only features the pipeline supports? (docs/FEATURES.md)
 
 For every test of the Rust-level suites, runs tools/mir-census with exactly the command the
@@ -26,12 +27,11 @@ import subprocess
 import sys
 import time
 import tomllib
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exportlib as xl  # noqa: E402
-from exportlib import mr  # noqa: E402
 
 REPO = xl.REPO
 BUILD = xl.BUILD
@@ -91,7 +91,7 @@ def classify(rec: dict, catalog: list[dict], cache: dict[str, str | None]) -> di
 # -------------------------------------------------------------------- census ---
 
 def build_census() -> None:
-    env = dict(os.environ, RUSTUP_TOOLCHAIN=mr.toolchain(), CARGO_TARGET_DIR=str(CENSUS_TARGET))
+    env = dict(os.environ, RUSTUP_TOOLCHAIN=xl.toolchain(), CARGO_TARGET_DIR=str(CENSUS_TARGET))
     subprocess.run(["cargo", "build", "--release", "--manifest-path", str(CENSUS_DIR / "Cargo.toml")],
                    env=env, check=True)
 
@@ -152,12 +152,12 @@ class CensusTranslate:
 def suite_runner(suite: str, env: dict[str, str]):
     """`(cases, one)`: the suite's manifest entries that were sent to `minimize`, and a function
     giving one entry's census record."""
-    minimize = mr.TARGET / "release" / "minimize"
+    minimize = xl.built_tools()[0]
     manifest = json.loads((REPO / "tests" / suite / "manifest.json").read_text())["tests"]
     cases = [dict(e) for e in manifest if e.get("translation") in ("ok", "failed")]
     xl.translate = CensusTranslate()  # exporters call `xl.translate(...)` at run time
     if suite == "minirust":
-        deps = mr.build_deps(minimize, env)
+        deps = xl.build_deps(minimize, env)
         tests = REPO / "tests" / "minirust" / "upstream"
 
         def one(c):
@@ -171,7 +171,7 @@ def suite_runner(suite: str, env: dict[str, str]):
         import export_miri_tests as ex
 
         def one(c):
-            return ex.export_one(c, minimize, env, 120, 8).get("_census") or {"error": "not run"}
+            return ex.export_one(c, minimize, env, 120, 8, REPO / "tests" / suite).get("_census") or {"error": "not run"}
         return cases, one
     if suite in ("rustc-ui", "rustc-mir-opt"):
         import export_rustc_ui_tests as ui
@@ -199,7 +199,7 @@ def suite_runner(suite: str, env: dict[str, str]):
 
 
 def census_suite(suite: str, jobs: int, flt: str | None) -> None:
-    env = dict(mr.env_base(), MINIRUST_SYSROOT=str(mr.SYSROOT))
+    env = dict(xl.env_base(), MINIRUST_SYSROOT=str(xl.SYSROOT))
     cases, one = suite_runner(suite, env)
     if flt:
         cases = [c for c in cases if flt in c["id"]]
@@ -217,7 +217,7 @@ def census_suite(suite: str, jobs: int, flt: str | None) -> None:
 
 def write_census(path: Path, tests: dict[str, dict]) -> None:
     """One line per test (compact, still diffable)."""
-    head = json.dumps({"generated_at": mr.now(), "tool": "tools/mir-census",
+    head = json.dumps({"generated_at": xl.now(), "tool": "tools/mir-census",
                        "note": "census facts per test; classified with docs/features.toml by "
                                "scripts/feature_filter.py"})[:-1]
     body = ",\n".join(f" {json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}"

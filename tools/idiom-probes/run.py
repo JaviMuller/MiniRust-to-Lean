@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Idiom probes: which Rust idioms a VerificationGym translation may use reach a missing feature.
 
 Each `probes/<name>.rs` is a small `main` that uses one idiom and checks it with `assert!`. For
@@ -19,7 +20,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -27,23 +27,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO / "scripts"))
+import exportlib as xl  # noqa: E402
 import feature_filter as ff  # noqa: E402
 
-TOOLCHAIN = "nightly-2026-05-01"
 EDITION = "2024"
 CENSUS = REPO / "build/mir-census-target/release/mir-census"
-MINIMIZE = REPO / "build/minirust-target/release/minimize"
-MINIRUN = REPO / "build/minirust-target/release/minirun"
 INTERP = REPO / ".lake/build/bin/minirust-lean"
 OUT = REPO / "build/idiom-probes"
-
-
-def tool_env() -> dict[str, str]:
-    env = dict(os.environ, RUSTUP_TOOLCHAIN=TOOLCHAIN, MINIRUST_SYSROOT=str(REPO / "build/minirust-sysroot"))
-    sysroot = subprocess.run(["rustc", "--print", "sysroot"], env=env, capture_output=True, text=True,
-                             check=True).stdout.strip()
-    env["LD_LIBRARY_PATH"] = sysroot + "/lib"
-    return env
 
 
 def last_line(s: str) -> str:
@@ -56,7 +46,7 @@ def first_error(stderr: str) -> str:
     return (lines[0] if lines else stderr.strip()[-200:])[:200]
 
 
-def probe(src: Path, env: dict, catalog: list) -> dict:
+def probe(src: Path, minimize: Path, minirun: Path, env: dict, catalog: list) -> dict:
     out = OUT / src.stem
     out.mkdir(parents=True, exist_ok=True)
     rec: dict = {"name": src.stem}
@@ -75,14 +65,14 @@ def probe(src: Path, env: dict, catalog: list) -> dict:
                      if ff.feature_of(k, catalog) in rec["blockers"] or k in cl["unclassified"]}
     except (json.JSONDecodeError, KeyError):
         rec["census"] = "error: " + first_error(p.stderr)
-    p = run([MINIMIZE, *base, "--minimize-dump=json"], env=env)
+    p = run([minimize, *base, "--minimize-dump=json"], env=env)
     if p.returncode != 0:
         rec["minimize"] = "FAIL: " + first_error(p.stderr)
         return rec
     rec["minimize"] = "ok"
     prog = out / "program.json"
     prog.write_text(p.stdout)
-    p = run([MINIRUN, prog], env=env)
+    p = run([minirun, prog], env=env)
     rec["minirun"] = "stop" if p.returncode == 0 else last_line(p.stderr)
     p = run([INTERP, "run", prog])
     rec["interp"] = "stop" if p.returncode == 0 else last_line(p.stdout + p.stderr)
@@ -91,14 +81,15 @@ def probe(src: Path, env: dict, catalog: list) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--filter", default="")
-    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--filter", default="", help="only probes whose name contains this substring")
+    ap.add_argument("--jobs", type=int, default=4, help="probes run in parallel")
     a = ap.parse_args()
     catalog = ff.load_catalog()
-    env = tool_env()
+    minimize, minirun = xl.built_tools()
+    env = xl.env_base()
     srcs = sorted(p for p in (HERE / "probes").glob("*.rs") if a.filter in p.stem)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        res = list(ex.map(lambda s: probe(s, env, catalog), srcs))
+        res = list(ex.map(lambda s: probe(s, minimize, minirun, env, catalog), srcs))
     path = HERE / "results.json"
     old = {r["name"]: r for r in json.loads(path.read_text())} if path.exists() and a.filter else {}
     old.update({r["name"]: r for r in res})

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression gate for plan step 4 (docs/PERFORMANCE.md, rule 2): compare two result files of
+"""Regression gate (docs/PERFORMANCE.md, "Rules"): compare two result files of
 `lake exe minirust-lean test … --out F`, test by test.
 
   python3 -I scripts/compare_results.py docs/perf/baseline-minirust.json build/results-minirust.json
@@ -11,6 +11,7 @@ totals. Also prints the change in interp's import+run time.
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -23,9 +24,11 @@ def load(p: str) -> dict[str, dict]:
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    base, new = load(sys.argv[1]), load(sys.argv[2])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("baseline", type=load, help="results to compare with")
+    ap.add_argument("results", type=load, help="new results")
+    args = ap.parse_args()
+    base, new = args.baseline, args.results
     problems = []
     for tid, b in base.items():
         n = new.get(tid)

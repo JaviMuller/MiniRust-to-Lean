@@ -1,7 +1,7 @@
 import MiniRustLean.Proof.Layout
 
 /-!
-# Layouts over shared chains (plan C5)
+# Layouts over shared chains
 
 The layouts whose nodes are `Rc<RefCell<n>>`, `struct n { val, next: Option<Rc<RefCell<n>>>,
 prev?: Option<Weak<RefCell<n>>> }`, and whose nodes a single path does not own: a `chain`
@@ -25,7 +25,7 @@ a node of it, two halves of one chain), or a list and a cursor's position, name 
   lemmas `count_linkTargets_none`, `count_linkTargets_circ`, `count_prevTargets`;
 * one predicate per layout with the nodes explicit (`RcChainL`, `RcHeaderL`, `RcSentinelL`,
   `RcRingL`, `RcCursorL`; `at_`: the positions of handles held elsewhere), its `Rep` (`∃ ns`),
-  and the predicates of two parameters over one chain (`RcNodeAt`, `RcJoins`);
+  and the predicates of two parameters over one chain (`RcNodeAt`; two chains that share a tail: `RcJoined`, `Proof/LayoutRcJoined.lean`);
 * their frame property (`GoodL`, `Rep.Good`).
 -/
 
@@ -77,7 +77,7 @@ theorem rcNodeBytes_eq (s : RcState) (v : Int) (nx : Option (Nat × Int)) :
   simp only [rcNodeBytes, rcBytes, List.append_assoc]
 
 /-- A non-negative `i64` below `2^63` (a borrow flag, a count) has the bytes of the same `u64`. -/
-theorem i64Bytes_of_nonneg {v : Int} (h0 : 0 ≤ v) (h1 : v < 18446744073709551616) :
+theorem i64Bytes_of_nonneg {v : Int} (h0 : 0 ≤ v) (h1 : v < U64_MOD) :
     i64Bytes v = (u64Bytes v).toList := by
   simp only [i64Bytes, i64LE, u64Bytes, Int.emod_eq_of_lt h0 h1, List.map_cons, List.map_nil]
 
@@ -381,7 +381,7 @@ circular chain of `cap` nodes: the `len` nodes from `active` hold the list, the 
 def RcRingL {α : Type} (c : RcCfg) (r : Rep α) (size activeOff inactiveOff lenOff capOff : Nat)
     (cap : Nat) (a : List Allocation) (ns : List (Nat × Int)) (xs : List α) (ids : List Nat)
     (bs : Bytes) : Prop :=
-  ∃ ys, bs.length = size ∧ cap < 18446744073709551616 ∧ ns.length = cap ∧ xs.length + ys.length = cap ∧
+  ∃ ys, bs.length = size ∧ cap < U64_MOD ∧ ns.length = cap ∧ xs.length + ys.length = cap ∧
     at8 bs activeOff = optPtrBytes ns.head? ∧
     at8 bs inactiveOff = optPtrBytes ns[xs.length % cap]? ∧
     at8 bs lenOff = (u64Bytes xs.length).toList ∧ at8 bs capOff = (u64Bytes cap).toList ∧
@@ -443,15 +443,6 @@ def RcNodeAt {α : Type}
     (lay : List Nat → List Allocation → List (Nat × Int) → List α → List Nat → Bytes → Prop)
     (a : List Allocation) (xs : List α) (p : Nat) (ids : List Nat) (bk bs : Bytes) : Prop :=
   ∃ ns n, ns[p]? = some n ∧ bs = ptrBytes n.1 n.2 ∧ lay [p] a ns xs ids bk
-
-/-- **`joins k`**: parameters `k` and `j` are one (non-circular) chain, `k`'s nodes `ns₁`
-(holding `xs₁`) first and `j`'s `ns₂` (holding `xs₂`) after them; `bk` is `k`'s
-`Option<Rc<…>>`, and `bj` is `j`'s, the first node of `ns₂`. Both count as strong handles. -/
-def RcJoins {α : Type} (c : RcCfg) (r : Rep α) (a : List Allocation) (xs₁ xs₂ : List α)
-    (ids : List Nat) (bk bj : Bytes) : Prop :=
-  ∃ ns₁ ns₂, bk = optPtrBytes (ns₁ ++ ns₂).head? ∧ bj = optPtrBytes ns₂.head? ∧
-    RcChainAt c r a false (ns₁ ++ ns₂) (xs₁ ++ xs₂)
-      ((ns₁ ++ ns₂).head?.toList.map (·.1) ++ ns₂.head?.toList.map (·.1)) ids
 
 /-! ## Frame lemmas -/
 
@@ -531,12 +522,6 @@ theorem RcNodeAt.local_
     {ids : List Nat} {bk bs : Bytes} (hf : ∀ k ∈ ids, a'[k]? = a[k]?) :
     RcNodeAt lay a xs p ids bk bs → RcNodeAt lay a' xs p ids bk bs :=
   fun ⟨ns, n, h1, h2, h3⟩ => ⟨ns, n, h1, h2, (hl _).local_ _ _ _ _ _ _ hf h3⟩
-
-/-- **Frame** for `joins`. -/
-theorem RcJoins.local_ (hr : r.Good) {a a' : List Allocation} {xs₁ xs₂ : List α}
-    {ids : List Nat} {bk bj : Bytes} (hf : ∀ k ∈ ids, a'[k]? = a[k]?) :
-    RcJoins c r a xs₁ xs₂ ids bk bj → RcJoins c r a' xs₁ xs₂ ids bk bj :=
-  fun ⟨ns₁, ns₂, h1, h2, h3⟩ => ⟨ns₁, ns₂, h1, h2, h3.local_ hr hf⟩
 
 end
 

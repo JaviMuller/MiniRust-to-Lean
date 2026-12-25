@@ -206,8 +206,8 @@ theorem run'_pick_start1 (e a : Int) (hint : Int) (pred : Int → Bool) :
 
 /-! ### Loops
 
-`for x in l do …` (`forIn`) and `List.mapM` on a list, one element at a time, as lazy `bindK`s
-(plan step 4): applied top-down, so that `simp` runs each iteration with its element instead of
+`for x in l do …` (`forIn`) and `List.mapM` on a list, one element at a time, as lazy `bindK`s:
+applied top-down, so that `simp` runs each iteration with its element instead of
 first simplifying the loop body generically (with the element as a bound variable), which
 doubled the cost of `create_frame`'s and `Return`'s loops. -/
 

@@ -1,10 +1,10 @@
 import MiniRustLean.Proof.Heap
 
 /-!
-# Layout predicates for every binding layout (plan C5)
+# Layout predicates for every binding layout
 
-VerificationGym's Rust adapter places each input as its binding lays it out (VerificationGym
-`docs/API.md`, §8). A summary states its input through a predicate on the caller's allocations,
+VerificationGym's Rust adapter places each input as its binding lays it out (`docs/API.md`, §8,
+in VerificationGym's repository). A summary states its input through a predicate on the caller's allocations,
 by recursion on the abstract value, as `ListAt` does. This file gives such predicates for every
 layout, built from a few combinators, with the frame lemmas every summary needs.
 
@@ -37,6 +37,9 @@ namespace MiniRust
 
 /-- The bytes of a value in memory. -/
 abbrev Bytes := List (AbstractByte BasicProvenance)
+
+/-- The byte of a `bool`. -/
+def boolBytes (b : Bool) : Bytes := [.Init (if b then 1 else 0) none]
 
 /-- **A layout of values of `α`**: `r allocs v ids bs` when the bytes `bs` represent `v` in the
 allocations `allocs`, reading the allocations `ids` (its footprint). -/
@@ -188,7 +191,7 @@ in the footprint. -/
 def box (size align : Nat) (r : Rep α) : Rep α := fun a v ids bs =>
   ∃ k addr d ids', ids = k :: ids' ∧ bs = ptrBytes k addr ∧
     a[k]? = some ⟨d.toArray, addr, align, .Heap, true, ()⟩ ∧
-    addr % align = 0 ∧ 0 < addr ∧ addr + size < 18446744073709551616 ∧ d.length = size ∧
+    addr % align = 0 ∧ 0 < addr ∧ addr + size < U64_MOD ∧ d.length = size ∧
     r a v ids' d
 
 theorem box_good {size align : Nat} {r : Rep α} (h : r.Good) : (box size align r).Good where
@@ -210,7 +213,7 @@ def ref (size align : Nat) (r : Rep α) : Rep α := fun a v ids bs =>
   ∃ (k : Nat) (base : Int) (off : Nat) (d : Bytes) (al : Nat) (kind : AllocationKind)
     (ids' : List Nat), ids = k :: ids' ∧ bs = ptrBytes k (base + off) ∧
     a[k]? = some ⟨d.toArray, base, al, kind, true, ()⟩ ∧
-    (base + off) % align = 0 ∧ 0 < base ∧ base + d.length < 18446744073709551616 ∧
+    (base + off) % align = 0 ∧ 0 < base ∧ base + d.length < U64_MOD ∧
     off + size ≤ d.length ∧ r a v ids' ((d.drop off).take size)
 
 theorem ref_good {size align : Nat} {r : Rep α} (h : r.Good) : (ref size align r).Good where
@@ -285,10 +288,10 @@ theorem seq_good {esize : Nat} {r : Rep α} (h : r.Good) : Good (seq esize r) wh
 buffer comes first in the footprint. -/
 def vec (esize align : Nat) (r : Rep α) : Rep (List α) := fun a xs ids bs =>
   (xs = [] ∧ ids = [] ∧ bs = vecHdr 0 (u64Bytes align).toList 0) ∨
-  ∃ (cap : Nat) (kb : Nat) (ab : Int) (d : Bytes) (ids' : List Nat), 0 < cap ∧ xs.length ≤ cap ∧ esize * cap ≤ 9223372036854775807 ∧
+  ∃ (cap : Nat) (kb : Nat) (ab : Int) (d : Bytes) (ids' : List Nat), 0 < cap ∧ xs.length ≤ cap ∧ esize * cap ≤ I64_MAX ∧
     ids = kb :: ids' ∧ bs = vecHdr cap (ptrBytes kb ab) xs.length ∧
     a[kb]? = some ⟨d.toArray, ab, align, .Heap, true, ()⟩ ∧
-    ab % align = 0 ∧ 0 < ab ∧ ab + d.length < 18446744073709551616 ∧ d.length = esize * cap ∧
+    ab % align = 0 ∧ 0 < ab ∧ ab + d.length < U64_MOD ∧ d.length = esize * cap ∧
     seq esize r a xs ids' (d.take (esize * xs.length))
 
 theorem vec_good {esize align : Nat} {r : Rep α} (h : r.Good) : (vec esize align r).Good where
@@ -315,7 +318,7 @@ def slice (esize align : Nat) (r : Rep α) : Rep (List α) := fun a xs ids bs =>
     (ids' : List Nat), ids = k :: ids' ∧
     bs = ptrBytes k (base + off) ++ (u64Bytes xs.length).toList ∧
     a[k]? = some ⟨d.toArray, base, al, kind, true, ()⟩ ∧
-    (base + off) % align = 0 ∧ 0 < base ∧ base + d.length < 18446744073709551616 ∧
+    (base + off) % align = 0 ∧ 0 < base ∧ base + d.length < U64_MOD ∧
     off + esize * xs.length ≤ d.length ∧ seq esize r a xs ids' ((d.drop off).take (esize * xs.length))
 
 theorem slice_good {esize align : Nat} {r : Rep α} (h : r.Good) : (slice esize align r).Good where

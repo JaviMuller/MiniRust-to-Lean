@@ -69,7 +69,7 @@ def Int.bringInBounds (i : Int) (signed : Signedness) (size : Size) : Int :=
 def Int.inBounds (i : Int) (signed : Signedness) (size : Size) : Bool :=
   i == Int.bringInBounds i signed size
 
-/-! ## Integer bounds for the compiled interpreter (plan step 4, run time)
+/-! ## Integer bounds for the compiled interpreter
 
 `Int.bringInBounds`/`Int.inBounds` as the spec writes them take a remainder by `2 ^ (8 * size)`,
 recomputed with big-number arithmetic at every integer operation, load and store (~30% of the run
@@ -215,7 +215,7 @@ def Int.remEuclid (a b : Int) : Int := a % b
 
 /-- Two's complement bitwise `&`, `|`, `^` on unbounded integers, computed in a finite width
 `w` that is large enough for both operands (libspecr uses `BigInt`'s two's complement ops). -/
-def Int.bitwise (f : BitVec w → BitVec w → BitVec w) (a b : Int) : Int :=
+def Int.bitwise {w : Nat} (f : BitVec w → BitVec w → BitVec w) (a b : Int) : Int :=
   (f (BitVec.ofInt w a) (BitVec.ofInt w b)).toInt
 
 /-- A width in which the two's complement representation of `a` and `b` fits. -/

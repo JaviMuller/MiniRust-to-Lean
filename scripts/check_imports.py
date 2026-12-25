@@ -22,11 +22,13 @@ exits 1 otherwise.
     python3 -I scripts/check_imports.py --root DIR    # check another tree (for tests)
     python3 -I scripts/check_imports.py --self-test   # run the built-in tests
 
-Called by scripts/check_trusted.sh; listed in CLAUDE.md ("Commands").
+Called by scripts/check_trusted.sh. scripts/rebuild_impact.py and scripts/parallel_build.py use its
+functions to read the import graph.
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 import tempfile
@@ -101,6 +103,28 @@ def header_imports(path: Path) -> list[str]:
             continue
         break
     return imports
+
+
+def importers(files: dict[str, Path]) -> dict[str, set[str]]:
+    """{module: the modules of `files` that import it directly}."""
+    users: dict[str, set[str]] = {m: set() for m in files}
+    for m, f in files.items():
+        for i in header_imports(f):
+            if i in files:
+                users[i].add(m)
+    return users
+
+
+def with_importers(start: set[str], users: dict[str, set[str]]) -> set[str]:
+    """`start` and every module that imports one of them, directly or not."""
+    seen: set[str] = set()
+    todo = list(start)
+    while todo:
+        m = todo.pop()
+        if m not in seen:
+            seen.add(m)
+            todo += users.get(m, ())
+    return seen
 
 
 def check(root: Path) -> tuple[list[tuple[str, Path]], set[tuple[str, Path]], list[str], dict[str, Path]]:
@@ -205,15 +229,16 @@ def self_test() -> None:
 
 
 def main() -> None:
-    args = sys.argv[1:]
-    if "--self-test" in args:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent,
+                    help="the tree to check (default: this repository)")
+    ap.add_argument("--self-test", action="store_true", help="run the built-in tests")
+    args = ap.parse_args()
+    if args.self_test:
         self_test()
         print("self-test ok")
         return
-    if "--root" in args:
-        root = Path(args[args.index("--root") + 1])
-    else:
-        root = Path(__file__).resolve().parent.parent
+    root = args.root
     unreachable, missing, missing_roots, files = check(root)
     for module, f in unreachable:
         print(f"not in the build: {module} ({f.relative_to(root)})", file=sys.stderr)

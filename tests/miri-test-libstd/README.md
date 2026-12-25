@@ -12,8 +12,8 @@
   `MIRI_LIB_SRC=$PWD/upstream/library ./upstream/harness/run-test.sh core`). Miri comes with the
   pinned nightly (`scripts/setup_toolchain.py`). The tests check themselves with `assert!`, so
   the expected outcome is "stop" unless Miri says otherwise.
-- **Export:** `scripts/export_libstd_tests.py` (Javier, 2026-12-03: `coretests` and
-  `alloctests` only; no `std` unit tests, no doctests). libtest is not translatable (threads,
+- **Export:** `python3 -I scripts/export_libstd_tests.py`, `coretests` and `alloctests` only (no `std`
+  unit tests, no doctests). libtest is not translatable (threads,
   panic catching), so every `#[test]` becomes its own program. The upstream tree is not
   edited; a copy of `library/<crate>` under `build/libstd-export/` is adapted (its `tests/` and
   `testing/`): `#[test]` becomes `#[cfg_attr(minirust_list, test)]`, and tests and modules

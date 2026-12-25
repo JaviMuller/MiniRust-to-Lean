@@ -114,7 +114,7 @@ def FactInv (n : Int) (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_2
       vtable_ptrs := [], stdout := "", stderr := "", choices := c }
 
 /-- `20!` is the largest factorial that fits in a `u64`. -/
-theorem factorial_le_u64 {j : Nat} (h : j ≤ 20) : Nat.factorial j < 18446744073709551616 :=
+theorem factorial_le_u64 {j : Nat} (h : j ≤ 20) : Nat.factorial j < U64_MOD :=
   Nat.lt_of_le_of_lt (Nat.factorial_le h) (by decide)
 
 /-- `Q` holds when the program stops after printing `n!`. Irreducible on purpose: symbolic
@@ -132,8 +132,8 @@ established when the locals were allocated. -/
 theorem fact_loop (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
     (a_0 a_1 a_2 a_3 a_5 a_8 a_10 a_12 a_13 a_15 a_17 a_19 a_21 a_23 a_26 a_29 a_32 : Int)
     (h10 : a_10 % 8 = 0) (h12 : a_12 % 8 = 0) (h17 : a_17 % 8 = 0) (h19 : a_19 % 8 = 0)
-    (h17' : 0 < a_17) (h19' : 0 < a_19) (h17'' : a_17 + 16 < 18446744073709551616)
-    (h19'' : a_19 + 16 < 18446744073709551616)
+    (h17' : 0 < a_17) (h19' : 0 < a_19) (h17'' : a_17 + 16 < U64_MOD)
+    (h19'' : a_19 + 16 < U64_MOD)
     (Q : Outcome → Machine BasicMemory → Prop)
     (hQ : PrintsFactorial n Q)
     (m : Machine BasicMemory)
@@ -144,14 +144,14 @@ theorem fact_loop (o : Oracle) (n : Int) (hn0 : 0 ≤ n) (hn : n ≤ 20)
   obtain ⟨j, nb, rb, ib, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15,
     q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, tail, c,
     hj, rfl, rfl, rfl, htail, rfl⟩ := hm
-  have hf : ((Nat.factorial j : Nat) : Int) < 18446744073709551616 := by
+  have hf : ((Nat.factorial j : Nat) : Int) < U64_MOD := by
     have := factorial_le_u64 (show j ≤ 20 by omega)
     omega
   by_cases hjn : (j : Int) < n
   · -- One iteration: `r *= i` cannot overflow because `(j + 1)! ≤ 20!`.
     clear hQ
-    have hf1 : ((Nat.factorial j : Nat) : Int) * ((j : Int) + 1) < 18446744073709551616 := by
-      have h1 : (j + 1) * Nat.factorial j < 18446744073709551616 := by
+    have hf1 : ((Nat.factorial j : Nat) : Int) * ((j : Int) + 1) < U64_MOD := by
+      have h1 : (j + 1) * Nat.factorial j < U64_MOD := by
         have := factorial_le_u64 (show j + 1 ≤ 20 by omega)
         rwa [Nat.factorial_succ] at this
       have : ((Nat.factorial j : Nat) : Int) * ((j : Int) + 1) =

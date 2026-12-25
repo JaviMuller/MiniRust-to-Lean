@@ -1,7 +1,8 @@
 # Design decisions
 
 One entry per decision that departs from, or refines, a "Recommended" item in `docs/BRIEF.md`,
-or answers a question the brief leaves open. Newest last.
+or answers a question the brief leaves open. Newest last. An entry describes the day it was written: the scripts, and the sections of `PROGRESS.md` and
+`PERFORMANCE.md` it names, may be gone since (measurements: `docs/perf/HISTORY.md`).
 
 Template:
 
@@ -1238,3 +1239,25 @@ proved.
 - Why: a program that is only matched against bundles needs nothing else. AV0055's 625 functions take 206 s and 2.9 GB.
 - Consequences: a program that is stepped through directly still needs `minirust_program`. Everything is checked by the kernel
   (`addDecl`), so the trusted base is unchanged.
+
+## 2026-12-25: two deliveries to VerificationGym
+- Decision (Javier): once the missing library theorems and sample proofs are done, the cleanup and the delivery come first. The proof
+  optimisation (A8) and the remaining interpreter and `minimize` features (A5 items 4-7, S1, S2) go into a second delivery.
+- Why: all 307 translations already translate and run, so neither changes which problems can be proved.
+- Consequences: the proof layer's names and statements that VerificationGym uses should be settled in the cleanup, before the first
+  delivery.
+
+## 2026-12-25: The library's folders, names and constants
+- Context: the cleanup before the first delivery. `Library/` had about 250 modules in one folder, bounds such as `18446744073709551616`
+  were written out in statements, and two misspelt or unbound names had become implicit variables without a message.
+- Decision:
+  - `Library/` has one folder per topic (`Memory`, `Option`, `Drop`, `Vec`, `Slice`, `Iter`, `Int`, `Str`, `Rc`, `Bundles`). `Library/<Topic>.lean`
+    imports a whole topic, `MiniRustLean.Library` everything, `MiniRustLean.Proof` the proof layer. The dumps stay in `Library/rust/`.
+  - The bounds are notations (`Proof/Constants.lean`: `U64_MOD`, `I64_MAX`, `VEC_BYTES_MAX`, …), not definitions.
+  - The three facts about a local's address are one hypothesis, `LocalAddr x size align`, in every statement.
+  - `f_summary` is the theorem to use for the function `f`; a variant has a suffix that says what differs.
+  - `autoImplicit = false` for the whole Lake project (`lakefile.toml`).
+- Why: a notation is the same term as the literal, so `simp`, `omega` and the kernel see no difference and no proof has to unfold it; a
+  definition would have needed that in every arithmetic side goal.
+- Consequences: a proof written against the old layout needs new imports, the renamed theorems, and one `LocalAddr` where it gave three facts.
+  `lake env lean <file>` does not read the options in `lakefile.toml`: a missing binder shows only in `lake build`.

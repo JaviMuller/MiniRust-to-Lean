@@ -14,6 +14,7 @@ installed from has the pinned hashes.
 
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 import sys
@@ -24,18 +25,21 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true", help="verify only, install nothing")
+    args = ap.parse_args()
     pins = tomllib.loads((REPO / "PINS.toml").read_text())
     tc = pins["rust_toolchain"]
     with open(REPO / "upstream" / "minirust" / "rust-toolchain.toml", "rb") as f:
-        mr = tomllib.load(f)["toolchain"]
+        minirust = tomllib.load(f)["toolchain"]
     errors = []
-    if mr["channel"] != tc["channel"]:
-        errors.append(f"PINS.toml channel {tc['channel']} != MiniRust's rust-toolchain.toml {mr['channel']}")
-    missing = set(mr.get("components", [])) - set(tc["components"])
+    if minirust["channel"] != tc["channel"]:
+        errors.append(f"PINS.toml channel {tc['channel']} != MiniRust's rust-toolchain.toml {minirust['channel']}")
+    missing = set(minirust.get("components", [])) - set(tc["components"])
     if missing:
         errors.append(f"components required by MiniRust but not pinned: {sorted(missing)}")
 
-    if "--check" not in sys.argv:
+    if not args.check:
         subprocess.run(["rustup", "toolchain", "install", tc["channel"], "--profile", "minimal",
                         "--no-self-update",
                         "--component", ",".join(tc["components"])], check=True)

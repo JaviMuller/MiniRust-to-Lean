@@ -7,7 +7,6 @@ import MiniRustLean.Proof.BoxPayload
 closures: `(x,)`, and `((), x)` and `(a, x)` for the closure of a `fold`.
 -/
 
-set_option autoImplicit false
 
 namespace MiniRust
 

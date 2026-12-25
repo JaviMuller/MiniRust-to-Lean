@@ -1,3 +1,4 @@
+import MiniRustLean.Proof.Constants
 import MiniRustLean.Lang.Types
 
 /-!
@@ -13,7 +14,7 @@ target the tools here use (`x86_64`).
 * `I32_iff` & co. (`@[simp]`): the bounds as numerals, the form `omega` reads.
 * `I32_iff_can_represent` & co.: the predicate is the spec's `IntType::can_represent` for that
   type (`spec/lang/types.md`), so a hypothesis says exactly that the value is one of the type's.
-* `I32.bounds` & co.: the bounds in the form `-2147483648 ≤ i ∧ i < 2147483648` (strict upper
+* `I32.bounds` & co.: the bounds in the form `I32_MIN ≤ i ∧ i < TWO_POW_31` (strict upper
   bound), the form the example proofs work with.
 -/
 
@@ -48,21 +49,21 @@ abbrev Usize (i : Int) : Prop := 0 ≤ i ∧ i ≤ 2^64 - 1
 
 @[simp] theorem I8_iff (i : Int) : I8 i ↔ -128 ≤ i ∧ i ≤ 127 := Iff.rfl
 @[simp] theorem I16_iff (i : Int) : I16 i ↔ -32768 ≤ i ∧ i ≤ 32767 := Iff.rfl
-@[simp] theorem I32_iff (i : Int) : I32 i ↔ -2147483648 ≤ i ∧ i ≤ 2147483647 := Iff.rfl
-@[simp] theorem I64_iff (i : Int) : I64 i ↔ -9223372036854775808 ≤ i ∧ i ≤ 9223372036854775807 :=
+@[simp] theorem I32_iff (i : Int) : I32 i ↔ I32_MIN ≤ i ∧ i ≤ I32_MAX := Iff.rfl
+@[simp] theorem I64_iff (i : Int) : I64 i ↔ I64_MIN ≤ i ∧ i ≤ I64_MAX :=
   Iff.rfl
 @[simp] theorem I128_iff (i : Int) : I128 i ↔
     -170141183460469231731687303715884105728 ≤ i ∧ i ≤ 170141183460469231731687303715884105727 :=
   Iff.rfl
 @[simp] theorem Isize_iff (i : Int) : Isize i ↔
-    -9223372036854775808 ≤ i ∧ i ≤ 9223372036854775807 := Iff.rfl
+    I64_MIN ≤ i ∧ i ≤ I64_MAX := Iff.rfl
 @[simp] theorem U8_iff (i : Int) : U8 i ↔ 0 ≤ i ∧ i ≤ 255 := Iff.rfl
 @[simp] theorem U16_iff (i : Int) : U16 i ↔ 0 ≤ i ∧ i ≤ 65535 := Iff.rfl
-@[simp] theorem U32_iff (i : Int) : U32 i ↔ 0 ≤ i ∧ i ≤ 4294967295 := Iff.rfl
-@[simp] theorem U64_iff (i : Int) : U64 i ↔ 0 ≤ i ∧ i ≤ 18446744073709551615 := Iff.rfl
+@[simp] theorem U32_iff (i : Int) : U32 i ↔ 0 ≤ i ∧ i ≤ U32_MAX := Iff.rfl
+@[simp] theorem U64_iff (i : Int) : U64 i ↔ 0 ≤ i ∧ i ≤ U64_MAX := Iff.rfl
 @[simp] theorem U128_iff (i : Int) : U128 i ↔
     0 ≤ i ∧ i ≤ 340282366920938463463374607431768211455 := Iff.rfl
-@[simp] theorem Usize_iff (i : Int) : Usize i ↔ 0 ≤ i ∧ i ≤ 18446744073709551615 := Iff.rfl
+@[simp] theorem Usize_iff (i : Int) : Usize i ↔ 0 ≤ i ∧ i ≤ U64_MAX := Iff.rfl
 
 /-! ### The same as the spec's `IntType::can_represent` -/
 
@@ -109,9 +110,9 @@ theorem Usize_iff_can_represent (i : Int) :
 
 /-! ### With a strict upper bound -/
 
-theorem I32.bounds {i : Int} (h : I32 i) : -2147483648 ≤ i ∧ i < 2147483648 := by
+theorem I32.bounds {i : Int} (h : I32 i) : I32_MIN ≤ i ∧ i < TWO_POW_31 := by
   simp only [I32_iff] at h; omega
-theorem I64.bounds {i : Int} (h : I64 i) : -9223372036854775808 ≤ i ∧ i < 9223372036854775808 := by
+theorem I64.bounds {i : Int} (h : I64 i) : I64_MIN ≤ i ∧ i < TWO_POW_63 := by
   simp only [I64_iff] at h; omega
 
 end MiniRust

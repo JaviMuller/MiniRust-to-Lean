@@ -3,24 +3,23 @@ import Problems.W30263.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Frontend.TypesElab
-import MiniRustLean.Library.Vec
-import MiniRustLean.Library.PtrCopyMem
-import MiniRustLean.Library.VecPush
-import MiniRustLean.Library.VecTryRemove
-import MiniRustLean.Library.VecRemove
-import MiniRustLean.Library.PtrCopyMem1
-import MiniRustLean.Library.RcWeakCounts
+import MiniRustLean.Library.Vec.Basic
+import MiniRustLean.Library.Memory.PtrCopyMem
+import MiniRustLean.Library.Vec.Push
+import MiniRustLean.Library.Vec.TryRemove
+import MiniRustLean.Library.Vec.Remove
+import MiniRustLean.Library.Memory.PtrCopyMem1
+import MiniRustLean.Library.Rc.WeakCounts
 import MiniRustLean.Proof.Compose
 import MiniRustLean.Proof.Recursive
 import MiniRustLean.Proof.Return
 import MiniRustLean.Proof.Tidy
 import MiniRustLean.Frontend.Elab
-import MiniRustLean.Library.VecRemove1
+import MiniRustLean.Library.Vec.Remove1
 
-/-! W3-0263's `Impl.Correct` for `rust/astate1.rs` (plan A8, a test of the proof tools, as `vg-tests/CL0159/Proof.lean`,
-which says how to check it; 5 min, 26 GB): two mutually recursive functions that consume a `&mut Vec<Char>` with `remove(0)`.
+/-! W3-0263's `Impl.Correct` for `rust/astate1.rs` (a test of the proof tools, checked as `vg-tests/README.md` says; 5 min, 26 GB): two mutually recursive functions that consume a `&mut Vec<Char>` with `remove(0)`.
 
-* `charRemove_summary`: `Vec::<Char>::remove(xs, 0)`, the general function (`Library/VecRemove1.lean`) at an element type whose
+* `charRemove_summary`: `Vec::<Char>::remove(xs, 0)`, the general function (`Library/Vec/Remove1.lean`) at an element type whose
   `Option` keeps `None` in the third value of the tag.
 * `get`: `Some` of the first letter, which is then gone, or `None`.
 * `astate1` and `astate2` together, by induction on the letters left: the result is `run`, and the `Vec` is empty.
@@ -71,7 +70,7 @@ section
 variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance))
 
-/-- `Vec::<Char>::remove`: the general function (`Library/VecRemove1.lean`) at `Char`, whose `Option` keeps `None` in the tag's third value. -/
+/-- `Vec::<Char>::remove`: the general function (`Library/Vec/Remove1.lean`) at `Char`, whose `Option` keeps `None` in the tag's third value. -/
 abbrev removeF (ns : VecRemove1.Names) (M M2 : Int) : Function :=
   VecRemove1.Vec_remove ns charTy 1 2 [(0, charTy)] [] (.Known 1) 3 [((3, 256), .Invalid)] M 1 M2
 abbrev RemoveBody (prog : Program) (ns : VecRemove1.Names) (M M2 : Int) : Prop :=
@@ -88,7 +87,7 @@ theorem some_tag (c : char) : TagIs 0 ⟨.Unsigned, 1⟩ (.Known 1) [((2, 3), .K
 
 /-- `Vec::<Char>::remove(xs, 0)`. -/
 theorem charRemove_summary (ns : VecRemove1.Names) (M M2 : Int) (hb : RemoveBody prog ns M M2) (hp : VecRemove1.Ptrs fp ns)
-    (hM : 9223372036854775807 ≤ M) (hM2 : 9223372036854775807 ≤ M2) (c : char) :
+    (hM : I64_MAX ≤ M) (hM2 : I64_MAX ≤ M2) (c : char) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (ch : Nat) (out : String)
@@ -168,12 +167,12 @@ theorem get_some (ns : Get.Names) (hb : Get.Body prog ns) (hp : Get.Ptrs fp ns) 
   minirust_open hb hp
   delta Get.c0 Get.c1 Get.c2 Get.c3 Get.c4 Get.c5 Get.c6 Get.c7 Get.c8 Get.c9 Get.c10 Get.c11 at *
   obtain ⟨b0, hrl, hR, hR'⟩ := hslot.elim1
-  have hc : cap ≤ 9223372036854775807 := by have := hB.2.1; omega
+  have hc : cap ≤ I64_MAX := by have := hB.2.1; omega
   have hkb : kb ≠ r := by
     rintro rfl
     have := hB.2.2.1
     rw [hR] at this; simp at this
-  have hc0 : (n : Int) + 1 ≤ 9223372036854775807 := by omega
+  have hc0 : (n : Int) + 1 ≤ I64_MAX := by omega
   have hE := fun pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' a0 a1 a2 a3 a4 a5 a6 a7 a8 =>
     vecIsEmpty_summary o prog gp fp vp ns.VecIsEmpty _ h_VecIsEmpty p_VecIsEmpty 1 pre' k' r'' raddr' x0' x1' acc' cf' callers' nb' ub' c' out' kx ax kd [] [] (some (kb, ab)) cap (n + 1)
       a0 a1 a2 a3 a4 a5 a6 a7 a8 (by omega) hc0 (by omega)
@@ -430,7 +429,7 @@ abbrev vecR (xs : List char) : RepV := fun A => Rep.vec 1 1 charRep A xs
 abbrev toV (xs : List char) : VG.Val := .seq (xs.map char.toV)
 abbrev pl (xs : List char) : Pl := Pl.vec charTy 1 ((EE.of char.toV charRep charPl xs).map (EE.it charTy))
 
-theorem encs {xs : List char} (hs : xs.length ≤ 9223372036854775807) : Encs types 0 none (.vec rust.char) V vecTy (vecR xs) (toV xs) (pl xs) :=
+theorem encs {xs : List char} (hs : xs.length ≤ I64_MAX) : Encs types 0 none (.vec rust.char) V vecTy (vecR xs) (toV xs) (pl xs) :=
   encs_vec_of (n := 0) ve (by decide) rfl rfl rfl (by decide) (by decide) (by show 1 * _ ≤ _; omega) fun c _ => encs_char c none
 
 theorem decs (xs : List char) : Decs types 1 none (.vec rust.char) V vecTy (vecR xs) (toV xs) :=
@@ -460,10 +459,10 @@ theorem facts : EntryFacts program impl.prog.types.entry fe .Bool lts := by
     rcases hc with rfl | rfl <;> decide +kernel
 
 /-- The argument, `&mut xs`. -/
-abbrev es (xs : List char) (hs : xs.length ≤ 9223372036854775807) : List SliceSpec :=
+abbrev es (xs : List char) (hs : xs.length ≤ I64_MAX) : List SliceSpec :=
   [.obj (refArg types 1 (.vec rust.char) V vecTy true (toV xs) (pl xs) (good_ref safeV sizeAlign_vecTy (by decide +kernel) (encs hs).good))]
 
-theorem setup {xs : List char} (hs : xs.length ≤ 9223372036854775807) : SharedSetup impl xs (es xs hs) fe .Bool lts { ty := .Bool } := by
+theorem setup {xs : List char} (hs : xs.length ≤ I64_MAX) : SharedSetup impl xs (es xs hs) fe .Bool lts { ty := .Bool } := by
   refine EntrySetup.shared ⟨facts, rfl, rfl, rfl, ?_, .cons (ownedArg_localOk (sizeAlign_thin safeV)) .nil, ?_, ?_, rfl, rfl, rfl⟩
   · intro k p v e t hp hv he ht
     match k with
@@ -482,7 +481,7 @@ def Post (b : Bool) (ps : List (ThinPointer BasicProvenance)) (v : Val BasicMemo
     ids.Nodup ∧ (∀ k ∈ ids, (After.mk ps cells n junk).Has k) ∧ vecR [] A ids bs ∧ ∀ al ∈ junk, al.live = false
 
 /-- `Impl.Total` from the entry function's summary. -/
-theorem total {xs : List char} {b : Bool} (hs : xs.length ≤ 9223372036854775807) (ok : VG.Val → List VG.Val → Prop)
+theorem total {xs : List char} {b : Bool} (hs : xs.length ≤ I64_MAX) (ok : VG.Val → List VG.Val → Prop)
     (hsum : EntrySummaryH program fe .Bool lts (sliceImage (es xs hs)) (Post b)) (hok : ok (.bool b) [toV []]) : impl.Total xs ok := by
   refine total_of_summary_bool_slices impl xs ok (setup hs) (by decide +kernel) rfl (hsum.mono ?_)
   rintro ps v cells nj junk ⟨rfl, A, a, k, bs, ids, hA, hp, ha, hc, hnd, hids, hrep, hj⟩
@@ -537,7 +536,7 @@ theorem setBuf_append {A L : List Allocation} {p : Option (Nat × Int)} {d : Byt
   · exact List.set_append_left _ _ (hp _ _ rfl)
 
 /-- **The entry function on the argument's image**: the argument's cell then holds the empty `Vec`. -/
-theorem entry {xs : List char} (hs : xs.length ≤ 9223372036854775807) :
+theorem entry {xs : List char} (hs : xs.length ≤ I64_MAX) :
     EntrySummaryH program fe .Bool lts (sliceImage (es xs hs)) (Post (run false xs)) := by
   have hS := setup hs
   refine EntrySummaryH.of_call (fun ps => by simp [sliceImage]) ?_
@@ -565,7 +564,7 @@ theorem entry {xs : List char} (hs : xs.length ≤ 9223372036854775807) :
     simpa using g2
   rw [Nat.add_zero] at g7 g9
   rw [hargs]
-  have g5 : addrs[0] + 24 < 18446744073709551616 := g5
+  have g5 : addrs[0] + 24 < U64_MOD := g5
   obtain ⟨cap, p, d, ids', hc, hB, rfl, rfl, hsq⟩ := Rep.vec_iff.mp g8
   obtain ⟨rfl, hd⟩ := letters_of_seq hsq
   rw [Nat.one_mul] at hd
@@ -582,7 +581,7 @@ theorem entry {xs : List char} (hs : xs.length ≤ 9223372036854775807) :
   have hm : argLocals lts [x1] [.Ptr ⟨⟨addrs[0], some (⟨pre.length⟩, ())⟩, none⟩] = [⟨(ptrBytes pre.length addrs[0]).toArray, x1, 8, .Stack, true, ()⟩] := by
     have e1 : tyV.encode (P := BasicProvenance) (.Ptr ⟨⟨addrs[0], some (⟨pre.length⟩, ())⟩, none⟩) = .ok (ptrBytes pre.length addrs[0]) := by
       have h1 : (0 : Int) ≤ addrs[0] := by omega
-      have h2 : addrs[0] < 18446744073709551616 := by omega
+      have h2 : addrs[0] < U64_MOD := by omega
       simp [Ty.encode, encodePtr, PtrType.as_wide_pair, PtrType.meta_kind, LayoutStrategy.meta_kind, encode_ptr_bytes h1 h2]
     simp only [argLocals, encBytes, e1]; rfl
   rw [hm]
@@ -658,7 +657,7 @@ theorem correct : impl.Correct := by
       rw [List.map_cons, Val.weightL, List.length_cons]; omega
   have := hl xs
   simp only [Val.weightL, Val.weight] at hw'
-  have hs : xs.length ≤ 9223372036854775807 := by omega
+  have hs : xs.length ≤ I64_MAX := by omega
   refine total hs _ (entry hs) ⟨run false xs, [], rfl, problem.args.ofVals_toVals (α := _) [], ?_, ?_⟩
   · intro k p hk hm _ _
     match k with

@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Run the Lean interpreter on every exported suite and write docs/COVERAGE.md (+ docs/coverage.json).
 
-  python3 -I scripts/coverage_report.py            # runs `lake exe minirust-lean test` per suite
+  SECS=43200 scripts/capped.sh python3 -I scripts/coverage_report.py [--timeout 300] [--fuel 100000000]
   python3 -I scripts/coverage_report.py --no-run   # only rebuild the report from build/results-*.json
-  python3 -I scripts/coverage_report.py --timeout 300 --fuel 100000000
 
 Each suite runs with the same number of parallel jobs as its `minirun` reference run
 (`reference_jobs` in the manifest), so that the two wall times are comparable.
 
-A suite is included once tests/<suite>/manifest.json exists. Columns (CLAUDE.md, "Report"):
+A suite is included once tests/<suite>/manifest.json exists. Columns:
 translation coverage (minimize), minirun = suite expectation, interp = minirun (agreement, the main
 metric), interp = suite expectation, counts per category, and the total wall time of interp
 against minirun (each test's process, start to exit, on the tests both ran).
@@ -72,7 +71,7 @@ def feature_filter_section(rows: list[dict]) -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--no-run", action="store_true")
+    ap.add_argument("--no-run", action="store_true", help="only rebuild the report from build/results-*.json")
     ap.add_argument("--timeout", type=int, default=120, help="seconds per test")
     ap.add_argument("--fuel", type=int, help="fuel per test (default: the runner's)")
     args = ap.parse_args()

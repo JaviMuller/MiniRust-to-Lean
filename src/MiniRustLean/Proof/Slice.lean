@@ -67,14 +67,14 @@ theorem foldl_setIfInBounds_range {α : Type} [Inhabited α] (L : List α) (x : 
 /-- Little-endian bytes of an `i64` (two's complement), in the form symbolic execution produces
 when it encodes an 8-byte integer (as `u64Bytes`/`i32Bytes` of `Proof/Bytes.lean`). -/
 def i64LE (x : Int) : List UInt8 :=
-  [UInt8.ofNat ((x % 18446744073709551616).toNat % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 256 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 65536 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 16777216 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 4294967296 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 1099511627776 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 281474976710656 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 72057594037927936)]
+  [UInt8.ofNat ((x % U64_MOD).toNat % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 256 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 65536 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 16777216 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / U32_MOD % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 1099511627776 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 281474976710656 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 72057594037927936)]
 
 theorem i64LE_length (x : Int) : (i64LE x).length = 8 := rfl
 
@@ -166,14 +166,14 @@ theorem set_append_mid0 {α : Type} (A B C : List α) (x : α) (h : 0 < B.length
 /-- Storing the 8 bytes of `v` (in the form symbolic execution produces) at element `k`. -/
 theorem i64Data_set (ys : List Int) (k : Nat) (hk : k < ys.length) (v : Int) :
     ((((((((i64Data ys).set ((k : Int) * 8).toNat
-      (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat % 256)) none)).set
-      (((k : Int) * 8).toNat + 1) (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat / 256 % 256)) none)).set
-      (((k : Int) * 8).toNat + 2) (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat / 65536 % 256)) none)).set
-      (((k : Int) * 8).toNat + 3) (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat / 16777216 % 256)) none)).set
-      (((k : Int) * 8).toNat + 4) (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat / 4294967296 % 256)) none)).set
-      (((k : Int) * 8).toNat + 5) (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat / 1099511627776 % 256)) none)).set
-      (((k : Int) * 8).toNat + 6) (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat / 281474976710656 % 256)) none)).set
-      (((k : Int) * 8).toNat + 7) (.Init (UInt8.ofNat ((v % 18446744073709551616).toNat / 72057594037927936)) none) =
+      (.Init (UInt8.ofNat ((v % U64_MOD).toNat % 256)) none)).set
+      (((k : Int) * 8).toNat + 1) (.Init (UInt8.ofNat ((v % U64_MOD).toNat / 256 % 256)) none)).set
+      (((k : Int) * 8).toNat + 2) (.Init (UInt8.ofNat ((v % U64_MOD).toNat / 65536 % 256)) none)).set
+      (((k : Int) * 8).toNat + 3) (.Init (UInt8.ofNat ((v % U64_MOD).toNat / 16777216 % 256)) none)).set
+      (((k : Int) * 8).toNat + 4) (.Init (UInt8.ofNat ((v % U64_MOD).toNat / U32_MOD % 256)) none)).set
+      (((k : Int) * 8).toNat + 5) (.Init (UInt8.ofNat ((v % U64_MOD).toNat / 1099511627776 % 256)) none)).set
+      (((k : Int) * 8).toNat + 6) (.Init (UInt8.ofNat ((v % U64_MOD).toNat / 281474976710656 % 256)) none)).set
+      (((k : Int) * 8).toNat + 7) (.Init (UInt8.ofNat ((v % U64_MOD).toNat / 72057594037927936)) none) =
     i64Data (ys.set k v) := by
   have hsplit : ys = ys.take k ++ ys[k] :: ys.drop (k + 1) := by
     simp
@@ -208,15 +208,15 @@ def i64Arr (v : Int) : Array (AbstractByte (BasicProvenance Unit)) :=
   ((i64LE v).map fun b => AbstractByte.Init b none).toArray
 
 /-- `z` wrapped to `i64` (two's complement), as `wrapping_add` and friends compute it. -/
-def toI64 (z : Int) : Int := (z + 9223372036854775808) % 18446744073709551616 - 9223372036854775808
+def toI64 (z : Int) : Int := (z + TWO_POW_63) % U64_MOD - TWO_POW_63
 
-theorem toI64_bounds (z : Int) : -9223372036854775808 ≤ toI64 z ∧ toI64 z < 9223372036854775808 := by
+theorem toI64_bounds (z : Int) : I64_MIN ≤ toI64 z ∧ toI64 z < TWO_POW_63 := by
   unfold toI64; omega
 
 /-- `toI64` in the form the signed decode produces (`decode_signed64_emod`). -/
 theorem toI64_eq_emod (z : Int) :
-    toI64 z = (if 9223372036854775808 ≤ z % 18446744073709551616 then
-      z % 18446744073709551616 - 18446744073709551616 else z % 18446744073709551616) := by
+    toI64 z = (if TWO_POW_63 ≤ z % U64_MOD then
+      z % U64_MOD - U64_MOD else z % U64_MOD) := by
   unfold toI64; split <;> omega
 
 end MiniRust

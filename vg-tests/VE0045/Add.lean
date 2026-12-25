@@ -75,7 +75,7 @@ theorem addTwo_summary (ns : AddTwo.Names) (hb : AddTwo.Body prog ns) (hp : AddT
     simp only [dig_zero, List.length_cons, List.length_nil] at hA
     minirust_call_h hA entering 4
     obtain ⟨hsz, p, cap, d, junk, accs, chs, hcap, hd, hbuf, rfl⟩ := hexit
-    have hcl : cap ≤ 9223372036854775807 := hbuf.cap_le
+    have hcl : cap ≤ I64_MAX := hbuf.cap_le
     simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hbuf
     generalize hn : R.length = n at hsz hcap hd hbuf ⊢
     rcases p with _ | ⟨kb, ab⟩

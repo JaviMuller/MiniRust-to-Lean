@@ -1,5 +1,5 @@
 // The small `Rc`/`RefCell` functions of VerificationGym's translations that `rc.rs`, `rc2.rs` and
-// `rc3.rs` do not call (plan C4.3): `Option::map` over `Rc::downgrade` and `Option::and_then` over
+// `rc3.rs` do not call: `Option::map` over `Rc::downgrade` and `Option::and_then` over
 // `Weak::upgrade` (a function name as the argument, SV-0024, SV-0031, SV-0038), `RefMut`'s shared
 // `deref` and `mem::drop` of a `RefMut` (LS-0023) and of an `Rc` (SV-0034, SV-0037). Three payload
 // layouts, two doubly linked and one tree, so that the generic bundles take the payload's fields

@@ -28,9 +28,7 @@ panic aborts a MiniRust program: nothing catches it). stdout is not compared.
 
 from __future__ import annotations
 
-import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -40,20 +38,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exportlib as xl  # noqa: E402
-from exportlib import mr  # noqa: E402
 
 REPO = xl.REPO
 BUILD = xl.BUILD
-OUT = REPO / "tests" / "miri-test-libstd"
-LIBRARY = OUT / "upstream" / "library"
+LIBRARY = REPO / "tests" / "miri-test-libstd" / "upstream" / "library"
 WORK = BUILD / "libstd-export"
 CRATES = ["coretests", "alloctests"]
 # As `run-test.sh` (upstream/harness): sysroot-style flags; `--cfg miri` as under Miri.
 # `--cfg test` as libtest's `--test` sets it (some tests use `cfg(test)`; `#[test]` itself is
 # rewritten, so no harness is generated). `--cap-lints=allow`: a module's own `#![deny(warnings)]`
 # (alloctests' fmt.rs) overrides `-Awarnings`, and a one-test crate root leaves the module's
-# other tests unused, so `dead_code` would reject the program (lints do not change the MIR; added
-# 2026-12-04, after the last full export, found by the feature census).
+# other tests unused, so `dead_code` would reject the program (lints do not change the MIR).
 BASE_FLAGS = ["--edition=2024", "--crate-type=bin", "--cfg", "miri", "--cfg", "test",
               "-Zforce-unstable-if-unmarked", "-Aunexpected_cfgs", "-Awarnings", "--cap-lints=allow"]
 ADAPTATION = ("libtest replaced by one program per test: a `main` calls the test (a `Result` "
@@ -114,7 +109,7 @@ rand_core = { version = "=0.9.3", default-features = false }
 
 
 def build_deps(minimize: Path, env: dict[str, str]) -> list[str]:
-    """Build `rand` and `rand_xorshift` with `minimize` as rustc (as export_minirust_tests.py
+    """Build `rand` and `rand_xorshift` with `minimize` as rustc (as `exportlib.build_deps`
     builds `intrinsics`); every fetched package must have the version and checksum of the
     vendored `library/Cargo.lock`. Returns the `--extern`/`-L` flags."""
     (DEPS / "src").mkdir(parents=True, exist_ok=True)
@@ -249,7 +244,7 @@ def collect(lister: list[str], env: dict[str, str], flt: str | None) -> list[dic
 
 
 def export_one(c: dict, dep_flags: list[str], minimize: Path, env: dict[str, str],
-               timeout: float, memory_gib: float) -> dict:
+               timeout: float, memory_gib: float, out: Path) -> dict:
     if c.get("skipped"):
         c["translation"] = "skipped"
         c["json"] = None
@@ -259,106 +254,44 @@ def export_one(c: dict, dep_flags: list[str], minimize: Path, env: dict[str, str
     tmp.mkdir(parents=True, exist_ok=True)
     cmd = [str(minimize), "--minimize-dump=json", *BASE_FLAGS, *dep_flags, "--out-dir", str(tmp),
            root_file(c)]
-    return xl.translate(c, cmd, dst, env, OUT / "json" / (c["id"] + ".json"), OUT,
+    return xl.translate(c, cmd, dst, env, out / "json" / (c["id"] + ".json"), out,
                         timeout, memory_gib)
 
 
 def compare(e: dict) -> str | None:
-    """Why minirun's outcome differs from the expected one, or None."""
-    ref, exp = e.get("reference"), e["expected"]
-    if ref is None:
-        return "not translated"
-    if any(a.get("outcome") == exp["outcome"] for a in e.get("reference_alternatives", [])):
-        return None
-    if ref.get("outcome") != exp["outcome"]:
-        return f"outcome {ref.get('outcome')} != expected {exp['outcome']}"
-    return None
+    return xl.compare(e, stdout=False)
 
 
 def mismatch_class(e: dict) -> str:
     ref = e["reference"]
-    if ref.get("outcome") == "minirun_crash":
-        return f"minirun crash: {ref.get('message', '')[:80]}"
-    if ref.get("outcome") == "ill_formed":
-        return "minimize bug: program not well-formed"
+    if why := xl.tool_mismatch(ref):
+        return why
     if ref.get("outcome") == "timeout":
         return "minirun timeout"
     return "MiniRust semantics differ from the test's expectation"
 
 
-def write_manifest(entries: list[dict], args, reference_jobs: int) -> None:
-    rev = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True)
-    pins = tomllib.loads((REPO / "PINS.toml").read_text())
-    manifest = {
-        "corpus": "miri-test-libstd",
-        "generated_at": mr.now(),
-        "reference_generated_at": mr.now(),
-        "reference_jobs": reference_jobs,
-        "repo_commit": rev.stdout.strip() or None,
-        "minirust_commit": pins["minirust"]["commit"],
-        "minimize_patches": mr.minimize_patches(),
-        "rust_toolchain": mr.toolchain(),
+SUITE = xl.Suite(
+    name="miri-test-libstd", tag="libstd", oracle="libtest",
+    resume_keys=("source", "test_path", "rustc_flags", "skipped"),
+    compare=compare, mismatch_class=mismatch_class,
+    manifest={
         "base_rustc_flags": BASE_FLAGS,
         "notes": ("One program per #[test] of coretests and alloctests (" + ADAPTATION + "). "
                   "Expected: stop, or abort for #[should_panic]; stdout is not compared."),
-        "filter": args.filter,
-        "tests": entries,
-    }
-    name = "manifest.json" if not args.filter else "manifest.filtered.json"
-    (OUT / name).write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"wrote {OUT / name}", file=sys.stderr)
+    })
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--filter", help="only tests whose id contains this substring")
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
-    ap.add_argument("--minimize-timeout", type=float, default=300)
-    ap.add_argument("--minimize-memory", type=float, default=8,
-                    help="address-space limit of one minimize process, GiB")
-    ap.add_argument("--timeout", type=float, default=300, help="seconds per minirun run")
-    ap.add_argument("--reference-runs", type=int, default=10,
-                    help="minirun runs per test, to find tests whose result is random")
-    ap.add_argument("--resume", action="store_true",
-                    help="reuse the translations checkpointed by an interrupted export")
-    ap.add_argument("--reference-only", action="store_true",
-                    help="only re-run minirun on the JSON in the manifest")
-    args = ap.parse_args()
-    env = mr.env_base()
-    minimize = mr.TARGET / "release" / "minimize"
-    minirun = mr.TARGET / "release" / "minirun"
-    if not minimize.exists() or not minirun.exists():
-        sys.exit("minimize/minirun not built: run scripts/export_minirust_tests.py first")
-
+    args = xl.suite_parser(__doc__, SUITE, minimize_timeout=300).parse_args()
+    minimize, minirun = xl.built_tools(args.build)
+    env = xl.env_base()
     if args.reference_only:
-        path = OUT / "manifest.json"
-        manifest = json.loads(path.read_text())
-        entries = [e for e in manifest["tests"] if not args.filter or args.filter in e["id"]]
-        xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout,
-                          args.reference_runs, compare, mismatch_class)
-        manifest["reference_generated_at"] = mr.now()
-        manifest["reference_jobs"] = args.jobs
-        path.write_text(json.dumps(manifest, indent=2) + "\n")
-        xl.summary(manifest["tests"], "libtest")
-        return
-
-    xl.check_memory(args.jobs, args.minimize_memory)
-    if not args.resume and not args.filter and (OUT / "json").exists():
-        shutil.rmtree(OUT / "json")
+        return xl.rerun_references(SUITE, args, minirun, env)
     dep_flags = build_deps(minimize, env)
-    cases = collect([str(minimize), *BASE_FLAGS, *dep_flags], env, args.filter)
-    ckpt = xl.Checkpoint(BUILD / "libstd-export-checkpoint.jsonl", OUT, args.resume,
-                         ("source", "test_path", "rustc_flags", "skipped"),
-                         keep=bool(args.filter) and not args.resume)
-    print(f"exporting {len(cases)} cases ({sum(1 for c in cases if c.get('skipped'))} skipped)",
-          file=sys.stderr)
-    entries = xl.run_parallel(cases, args.jobs, lambda c: export_one(
-        c, dep_flags, minimize, env, args.minimize_timeout, args.minimize_memory), ckpt)
-    xl.add_references(entries, OUT, minirun, env, args.jobs, args.timeout, args.reference_runs,
-                      compare, mismatch_class)
-    write_manifest(entries, args, args.jobs)
-    xl.summary(entries, "libtest")
+    xl.export(SUITE, args, lambda: collect([str(minimize), *BASE_FLAGS, *dep_flags], env, args.filter),
+              lambda c: export_one(c, dep_flags, minimize, env, args.minimize_timeout,
+                                   args.minimize_memory, args.out.resolve()), minirun, env)
 
 
 if __name__ == "__main__":

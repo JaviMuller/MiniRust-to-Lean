@@ -7,7 +7,7 @@ import MiniRustLean.Proof.TypedCopy
 For the node types of `Library/rust/rc.rs` and `rc2.rs` with one `Option<Rc<RefCell<_>>>` link, the
 bytes of a node are those of a valid value of its type (`TypedBytes`, `Proof/TypedCopy.lean`): what
 `RefCell::new`, `Box::new` and `Rc::new` ask about the payload they move
-(`Library/RefCellNew.lean`, `Library/RcNew.lean`). Another layout is one more field list and the
+(`Library/Rc/RefCellNew.lean`, `Library/Rc/New.lean`). Another layout is one more field list and the
 same proof.
 -/
 
@@ -43,8 +43,8 @@ def optRcVal : Option (Nat × Int) → Val BasicMemory
 /-- The fields of `struct Node { val: i64, next: Option<Rc<RefCell<Node>>> }` (`rc.rs`). -/
 def nodeFields : List (Offset × Ty) := [(0, .Int ⟨.Signed, 8⟩), (8, optRcTy)]
 
-theorem typedBytes_node (v : Int) (h0 : -9223372036854775808 ≤ v) (h1 : v < 9223372036854775808)
-    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < 18446744073709551616) :
+theorem typedBytes_node (v : Int) (h0 : I64_MIN ≤ v) (h1 : v < TWO_POW_63)
+    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < U64_MOD) :
     TypedBytes (.Tuple nodeFields ⟨16, 8, none⟩ none) (.Tuple [.Int v, optRcVal nx])
       (i64Bytes v ++ optPtrBytes nx) := by
   rcases nx with _ | ⟨k, a⟩
@@ -55,8 +55,8 @@ theorem typedBytes_node (v : Int) (h0 : -9223372036854775808 ≤ v) (h1 : v < 92
 `next` first). -/
 def iNodeFields : List (Offset × Ty) := [(8, .Int ⟨.Signed, 4⟩), (0, optRcTy)]
 
-theorem typedBytes_iNode (v : Int) (h0 : -2147483648 ≤ v) (h1 : v < 2147483648)
-    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < 18446744073709551616) :
+theorem typedBytes_iNode (v : Int) (h0 : I32_MIN ≤ v) (h1 : v < TWO_POW_31)
+    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < U64_MOD) :
     TypedBytes (.Tuple iNodeFields ⟨16, 8, none⟩ none) (.Tuple [.Int v, optRcVal nx])
       (optPtrBytes nx ++ ((i32Bytes v).toList ++ List.replicate 4 .Uninit)) := by
   rcases nx with _ | ⟨k, a⟩
@@ -66,8 +66,8 @@ theorem typedBytes_iNode (v : Int) (h0 : -2147483648 ≤ v) (h1 : v < 2147483648
 /-- The fields of `struct NNode`, the link and then an `i32` (`rc2.rs`). -/
 def nNodeFields : List (Offset × Ty) := [(0, optRcTy), (8, .Int ⟨.Signed, 4⟩)]
 
-theorem typedBytes_nNode (v : Int) (h0 : -2147483648 ≤ v) (h1 : v < 2147483648)
-    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < 18446744073709551616) :
+theorem typedBytes_nNode (v : Int) (h0 : I32_MIN ≤ v) (h1 : v < TWO_POW_31)
+    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < U64_MOD) :
     TypedBytes (.Tuple nNodeFields ⟨16, 8, none⟩ none) (.Tuple [optRcVal nx, .Int v])
       (optPtrBytes nx ++ ((i32Bytes v).toList ++ List.replicate 4 .Uninit)) := by
   rcases nx with _ | ⟨k, a⟩
@@ -77,8 +77,8 @@ theorem typedBytes_nNode (v : Int) (h0 : -2147483648 ≤ v) (h1 : v < 2147483648
 /-- The fields of `struct UNode`, a `u64` and then the link (`rc2.rs`). -/
 def uNodeFields : List (Offset × Ty) := [(0, .Int ⟨.Unsigned, 8⟩), (8, optRcTy)]
 
-theorem typedBytes_uNode (v : Int) (h0 : 0 ≤ v) (h1 : v < 18446744073709551616)
-    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < 18446744073709551616) :
+theorem typedBytes_uNode (v : Int) (h0 : 0 ≤ v) (h1 : v < U64_MOD)
+    (nx : Option (Nat × Int)) (h : ∀ p ∈ nx, 0 < p.2 ∧ p.2 < U64_MOD) :
     TypedBytes (.Tuple uNodeFields ⟨16, 8, none⟩ none) (.Tuple [.Int v, optRcVal nx])
       ((u64Bytes v).toList ++ optPtrBytes nx) := by
   rcases nx with _ | ⟨k, a⟩

@@ -1,4 +1,4 @@
-//! Enums whose variants own memory, for `src/MiniRustLean/Library/BundlesEnum.lean`: the drop glue of an
+//! Enums whose variants own memory, for `src/MiniRustLean/Library/Bundles/Enum.lean`: the drop glue of an
 //! enum by the number of fields that need a drop in each variant (`drop_in_place` switches on the
 //! discriminant, then drops the variant's fields in a row). Several enums per shape, so that the enum's
 //! layout is a parameter of the bundle: one with a tag of its own, one whose tag is in the niche of a field with one

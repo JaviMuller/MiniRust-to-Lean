@@ -1,8 +1,8 @@
 import Problems.AV0009.Problem
 import Problems.AV0009.rust.Impl
 import VGRustAdapterEntry
-import MiniRustLean.Library.OptionDeref
-import MiniRustLean.Library.RcWeakCounts
+import MiniRustLean.Library.Option.BoxDeref
+import MiniRustLean.Library.Rc.WeakCounts
 import MiniRustLean.Proof.LayoutBoxTree
 import MiniRustLean.Proof.EntryCall
 import MiniRustLean.Proof.Return
@@ -10,8 +10,7 @@ import MiniRustLean.Proof.Recursive
 import MiniRustLean.Frontend.TypesElab
 import MiniRustLean.Frontend.Elab
 
-/-! AV-0009's `Impl.Correct` for `rust/search.rs` (plan A8, a test of the proof tools, as
-`vg-tests/CL0159/Proof.lean`, which says how to check it): `search` on a binary search tree of any
+/-! AV-0009's `Impl.Correct` for `rust/search.rs` (a test of the proof tools, checked as `vg-tests/README.md` says): `search` on a binary search tree of any
 shape, borrowed as `Option<&Node>`. `search_summary` is by induction on the tree in memory
 (`TreeAt`), with the library's summary of `Option::<Box<Node>>::as_deref` at the two calls;
 `tree_placed` gives the tree on the entry machine, and `search_iff` is the specification half. -/
@@ -325,7 +324,7 @@ theorem cells_placed {es : List SliceSpec} (hs : SharesOk es 0 (outs es)) (hfit 
 
 /-- The address of a cell of the image fits. -/
 theorem kidOf_range {ss : List CellSpec} {addrs : List Int} (h : AddrsOk ss addrs) {n : Nat} {k : Option Nat} :
-    ∀ i a, Entry.kidOf n addrs k = some (i, a) → 0 < a ∧ a < 18446744073709551616 := by
+    ∀ i a, Entry.kidOf n addrs k = some (i, a) → 0 < a ∧ a < U64_MOD := by
   intro i a h1
   simp only [Entry.kidOf, Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq] at h1
   obtain ⟨c, -, a', ha, -, rfl⟩ := h1

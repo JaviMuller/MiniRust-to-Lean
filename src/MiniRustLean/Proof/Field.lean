@@ -90,15 +90,15 @@ theorem List.set8_zero {α} (l : List α) (h : 8 ≤ l.length) (b0 b1 b2 b3 b4 b
 encoding of the value: a stored `i64` written back unchanged. In the executor's simp set, so that
 a machine that stored a decoded `i64` matches a summary's entry machine with `i64Bytes v`. -/
 @[minirust_simps] theorem signed64_emod_emod (z : Int) :
-    (if 9223372036854775808 ≤ z % 18446744073709551616 then
-      z % 18446744073709551616 - 18446744073709551616 else z % 18446744073709551616) %
-        18446744073709551616 = z % 18446744073709551616 := by
+    (if TWO_POW_63 ≤ z % U64_MOD then
+      z % U64_MOD - U64_MOD else z % U64_MOD) %
+        U64_MOD = z % U64_MOD := by
   split <;> omega
 
 /-- `signed64_emod_emod` for `i32`. -/
 @[minirust_simps] theorem signed32_emod_emod (z : Int) :
-    (if 2147483648 ≤ z % 4294967296 then z % 4294967296 - 4294967296 else z % 4294967296) %
-        4294967296 = z % 4294967296 := by
+    (if TWO_POW_31 ≤ z % U32_MOD then z % U32_MOD - U32_MOD else z % U32_MOD) %
+        U32_MOD = z % U32_MOD := by
   split <;> omega
 
 namespace Simps.Field

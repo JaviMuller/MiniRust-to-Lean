@@ -3,7 +3,7 @@ import Problems.W31322.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the owned layouts (plan C6): W3-1322, `&mut Buffer { data: Vec<char>, l: usize, r: usize }`, the class of the
+/-! Test of the owned layouts: W3-1322, `&mut Buffer { data: Vec<char>, l: usize, r: usize }`, the class of the
 structs with `Vec` fields behind a reference. `total` is the problem's `Impl.Total` from a summary of `left` about the
 buffer only, `entry` what the summary gets. -/
 
@@ -36,7 +36,7 @@ abbrev bufTy : MiniRust.Ty := structTy [⟨"", .unit, "", "", 0, vecTy, fun _ _ 
 /-- A `Buffer`'s bytes. -/
 def bufRep (b : Buffer) : RepV := structR ((fields b).map FE.toFD) head
 
-theorem encs (b : Buffer) (hs : 4 * b.data.size ≤ 9223372036854775807) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r) :
+theorem encs (b : Buffer) (hs : 4 * b.data.size ≤ I64_MAX) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r) :
     Encs tt 0 none (binding.params[0].layout) B bufTy (bufRep b) (Abstract.toVal b) (Pl.fields (fields b)) := by
   refine encs_struct (n := 0) (gs := fields b) (head := head) (by decide) rfl rfl (by shape [fields]) (by shape [fields]) ?_
   intro g hg
@@ -59,7 +59,7 @@ theorem decs (b : Buffer) : Decs tt 2 none (binding.params[0].layout) B bufTy (b
 theorem sizeAlign_buf : sizeAlign bufTy = .ok (bufTy.sizeN, 8) := rfl
 
 /-- The argument, `&mut b`. -/
-def arg (b : Buffer) (hs : 4 * b.data.size ≤ 9223372036854775807) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r)
+def arg (b : Buffer) (hs : 4 * b.data.size ≤ I64_MAX) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r)
     {p : MiniRust.PtrType} (hp : SafePtr p 40 8) : List SliceSpec :=
   [.obj (refArg tt 2 (binding.params[0].layout) B bufTy true (Abstract.toVal b) (Pl.fields (fields b))
     (good_ref hp sizeAlign_buf (by decide +kernel) (encs b hs hl hr).good))]
@@ -73,7 +73,7 @@ def impl (prog : MiniRust.Program) : VG.Impl VG.Rust.adapter problem where
 theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln : MiniRust.LocalName} {m : MiniRust.Mutability}
     {pt : MiniRust.PointeeInfo} (hlay : pt.layout = .Sized 40 8) (hinh : pt.inhabited = true)
     (hF : EntryFacts prog tt.entry fe MiniRust.unit_type [(ln, .Ptr (.Ref m pt))])
-    (b : Buffer) (hs : 4 * b.data.size ≤ 9223372036854775807) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r)
+    (b : Buffer) (hs : 4 * b.data.size ≤ I64_MAX) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r)
     (ok : VG.Val → List VG.Val → Prop)
     (hsum : EntrySummaryH prog fe MiniRust.unit_type [(ln, .Ptr (.Ref m pt))] (sliceImage (arg b hs hl hr (MiniRust.Entry.safePtr_ref (mu := m) hlay hinh)))
       fun ps v cells n junk => v = .Tuple [] ∧ ∃ (b' : Buffer) (A : List MiniRust.Allocation) (a : Int) (k : Nat) (bs : MiniRust.Bytes) (ids : List Nat),
@@ -109,7 +109,7 @@ theorem total (prog : MiniRust.Program) {fe : MiniRust.Function} {ln : MiniRust.
       simpa [specIds, arg, ownedArg] using hj j a h
 
 /-- **What `left` gets**: a pointer to a cell that holds the buffer `b`. -/
-theorem entry (b : Buffer) (hs : 4 * b.data.size ≤ 9223372036854775807) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r)
+theorem entry (b : Buffer) (hs : 4 * b.data.size ≤ I64_MAX) (hl : IntTy.usize.Fits b.l) (hr : IntTy.usize.Fits b.r)
     {p : MiniRust.PtrType} (hp : SafePtr p 40 8) {n : Nat} {addrs : List Int} {A : List MiniRust.Allocation}
     (hP : CellsPlaced (specSS (arg b hs hl hr hp) 0) n addrs A) :
     ∃ (N : Nat) (a : Int) (bs : MiniRust.Bytes) (ids : List Nat),

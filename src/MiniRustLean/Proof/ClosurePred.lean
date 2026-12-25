@@ -10,9 +10,6 @@ environment and that local lie behind the memory `pre` the caller speaks about, 
 
 namespace MiniRust
 
-/-- The byte of a `bool`. -/
-def boolBytes (b : Bool) : Bytes := [.Init (if b then 1 else 0) none]
-
 section
 variable (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
   (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance))

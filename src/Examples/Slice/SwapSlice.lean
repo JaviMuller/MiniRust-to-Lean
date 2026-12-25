@@ -43,12 +43,12 @@ def swapSliceProg (xs : List Int) (i j : Int) : Program := { swapSlice0 with glo
 (VE-0185's precondition) and `i64` elements, every run ends normally and the slice then holds
 `(xs.set i xs[j]).set j xs[i]`. -/
 theorem swapSlice_total (xs : List Int) (i j : Int)
-    (hxs : 8 * xs.length < 9223372036854775808)
+    (hxs : 8 * xs.length < TWO_POW_63)
     (hi0 : 0 ≤ i) (hi : i < xs.length) (hj0 : 0 ≤ j) (hj : j < xs.length)
     (hb : ∀ x ∈ xs, I64 x) :
     TotallyCorrect BasicMemory () (swapSliceProg xs i j) (fun r m => r = .term .MachineStop ∧
       globalData m ⟨1⟩ = some (i64Data ((xs.set i.toNat xs[j.toNat]!).set j.toNat xs[i.toNat]!)).toArray) := by
-  replace hb : ∀ x ∈ xs, -9223372036854775808 ≤ x ∧ x < 9223372036854775808 :=
+  replace hb : ∀ x ∈ xs, I64_MIN ≤ x ∧ x < TWO_POW_63 :=
     fun x h => I64.bounds (hb x h)
   have hwf : (swapSliceProg xs i j).check_wf = .ok () := by rfl
   have hg : (swapSliceProg xs i j).globals = swapGlobals xs i j := rfl
@@ -66,16 +66,16 @@ theorem swapSlice_total (xs : List Int) (i j : Int)
         (Array.replicate n x) (List.range m) = L.toArray :=
     fun L x n m h1 h2 => h2 ▸ foldl_setIfInBounds_range L x n h1
   have hflne : (xs.flatMap i64LE = []) = False := propext ⟨fun h => by rw [flatMap_i64LE_eq_nil] at h; subst h; simp at hi; omega, False.elim⟩
-  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % 18446744073709551616).toNat % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 256 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 65536 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 16777216 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 4294967296 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 1099511627776 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 281474976710656 % 256),
-   UInt8.ofNat ((x % 18446744073709551616).toNat / 72057594037927936)] := fun _ => rfl
-  have hiN : (i % 18446744073709551616) = i := Int.emod_eq_of_lt hi0 (by omega)
-  have hjN : (j % 18446744073709551616) = j := Int.emod_eq_of_lt hj0 (by omega)
+  have hi64 : ∀ x, i64LE x = [UInt8.ofNat ((x % U64_MOD).toNat % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 256 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 65536 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 16777216 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / U32_MOD % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 1099511627776 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 281474976710656 % 256),
+   UInt8.ofNat ((x % U64_MOD).toNat / 72057594037927936)] := fun _ => rfl
+  have hiN : (i % U64_MOD) = i := Int.emod_eq_of_lt hi0 (by omega)
+  have hjN : (j % U64_MOD) = j := Int.emod_eq_of_lt hj0 (by omega)
   obtain ⟨i, rfl⟩ := Int.eq_ofNat_of_zero_le hi0
   obtain ⟨j, rfl⟩ := Int.eq_ofNat_of_zero_le hj0
   have hi' : i < xs.length := by omega
@@ -101,7 +101,7 @@ theorem swapSlice_total (xs : List Int) (i j : Int)
 
 /-- Partial correctness of `swap`, from `swapSlice_total`. -/
 theorem swapSlice_partial (xs : List Int) (i j : Int)
-    (hxs : 8 * xs.length < 9223372036854775808)
+    (hxs : 8 * xs.length < TWO_POW_63)
     (hi0 : 0 ≤ i) (hi : i < xs.length) (hj0 : 0 ≤ j) (hj : j < xs.length)
     (hb : ∀ x ∈ xs, I64 x) (o : Oracle) (fuel : Nat) :
     PartialCorrect (fun r m => r = .term .MachineStop ∧

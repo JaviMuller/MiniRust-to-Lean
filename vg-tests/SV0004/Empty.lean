@@ -12,9 +12,9 @@ theorem ins_empty {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointe
     {fp : Map FnName (ThinPointer BasicProvenance)} {vp : Map VTableName (ThinPointer BasicProvenance)} {ns : Ins.Names}
     {nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT} (lib : Lib prog fp ns nI nC nN nK nO nU nA nV nE nW nD nM nX nY nB nF nR nZ nH nG nT)
     (hb : Ins.Body prog ns) (hp : Ins.Ptrs fp ns) (G : RcGlue o prog gp fp vp links 48 ns.ptr_drop_in_place_26 ns.ptr_drop_in_place ns.ptr_drop_in_place_18)
-    (hg : ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < 18446744073709551616)
+    (hg : ∃ (ag : Int) (kg : Nat), List.lookup nN.BoxNewRcInner.BoxNewUninit.g0 gp = some ⟨ag, some (⟨kg⟩, ())⟩ ∧ 0 < ag ∧ ag < U64_MOD)
     {ls : Map LocalName Ty} {bl : Map BbName BasicBlock} {st : Nat} (f8 : FnIn prog ns.ptr_drop_in_place (glueFn ls bl st)) (q8 : ∃ p, FnAt fp ns.ptr_drop_in_place p)
-    {kx kl : Nat} {ax al v : Int} {pre : List Allocation} (hv : -9223372036854775808 ≤ v ∧ v < 9223372036854775808)
+    {kx kl : Nat} {ax al v : Int} {pre : List Allocation} (hv : I64_MIN ≤ v ∧ v < TWO_POW_63)
     (hX : pre[kx]? = some (cursor kl al none ax)) (bx : LocalAddr ax 8 16)
     (hL : pre[kl]? = some (list none none al)) (bL : LocalAddr al 8 16) (hxl : kx ≠ kl) :
     InsTo o prog gp fp vp ns kx ax v pre (fun kh ah => (pre.set kl (list (some (kh, ah)) (some (kh, ah)) al)).set kx (cursor kl al (some (kh, ah)) ax)) 3 1 none none := by

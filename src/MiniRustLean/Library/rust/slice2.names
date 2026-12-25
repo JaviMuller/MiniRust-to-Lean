@@ -1,7 +1,7 @@
 0	main
-1	slices::<i64, {closure@src/MiniRustLean/Library/rust/slice2.rs:25:24: 25:27}>
-2	slices::<u16, {closure@src/MiniRustLean/Library/rust/slice2.rs:26:24: 26:27}>
-3	slices::<std::option::Option<usize>, {closure@src/MiniRustLean/Library/rust/slice2.rs:27:35: 27:38}>
+1	slices::<i64, {closure@slice2.rs:25:24: 25:27}>
+2	slices::<u16, {closure@slice2.rs:26:24: 26:27}>
+3	slices::<std::option::Option<usize>, {closure@slice2.rs:27:35: 27:38}>
 4	eqs::<i64>
 5	eqs::<char>
 6	eqs::<u16>
@@ -13,20 +13,20 @@
 12	std::hint::black_box::<&i64>
 13	std::hint::black_box::<&[i64]>
 14	core::slice::<impl [i64]>::iter
-15	<std::slice::Iter<'_, i64> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/slice2.rs:12:33: 12:36}>
+15	<std::slice::Iter<'_, i64> as std::iter::Iterator>::position::<{closure@slice2.rs:12:33: 12:36}>
 16	std::hint::black_box::<std::option::Option<usize>>
 17	core::slice::<impl [u16]>::split_first
 18	std::option::Option::<(&u16, &[u16])>::unwrap
 19	std::hint::black_box::<&u16>
 20	std::hint::black_box::<&[u16]>
 21	core::slice::<impl [u16]>::iter
-22	<std::slice::Iter<'_, u16> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/slice2.rs:12:33: 12:36}>
+22	<std::slice::Iter<'_, u16> as std::iter::Iterator>::position::<{closure@slice2.rs:12:33: 12:36}>
 23	core::slice::<impl [std::option::Option<usize>]>::split_first
 24	std::option::Option::<(&std::option::Option<usize>, &[std::option::Option<usize>])>::unwrap
 25	std::hint::black_box::<&std::option::Option<usize>>
 26	std::hint::black_box::<&[std::option::Option<usize>]>
 27	core::slice::<impl [std::option::Option<usize>]>::iter
-28	<std::slice::Iter<'_, std::option::Option<usize>> as std::iter::Iterator>::position::<{closure@src/MiniRustLean/Library/rust/slice2.rs:12:33: 12:36}>
+28	<std::slice::Iter<'_, std::option::Option<usize>> as std::iter::Iterator>::position::<{closure@slice2.rs:12:33: 12:36}>
 29	std::cmp::impls::<impl std::cmp::PartialEq for &[i64]>::eq
 30	std::hint::black_box::<bool>
 31	std::cmp::impls::<impl std::cmp::PartialEq for &[char]>::eq
@@ -54,18 +54,18 @@
 53	std::ptr::const_ptr::<impl *const i64>::addr
 54	std::ptr::NonNull::<i64>::offset_from_unsigned
 55	<std::slice::Iter<'_, i64> as std::iter::Iterator>::next
-56	slices::<i64, {closure@src/MiniRustLean/Library/rust/slice2.rs:25:24: 25:27}>::{closure#0}
+56	slices::<i64, {closure@slice2.rs:25:24: 25:27}>::{closure#0}
 57	std::hint::assert_unchecked
 58	std::slice::Iter::<'_, u16>::new
 59	std::ptr::const_ptr::<impl *const u16>::addr
 60	std::ptr::NonNull::<u16>::offset_from_unsigned
 61	<std::slice::Iter<'_, u16> as std::iter::Iterator>::next
-62	slices::<u16, {closure@src/MiniRustLean/Library/rust/slice2.rs:26:24: 26:27}>::{closure#0}
+62	slices::<u16, {closure@slice2.rs:26:24: 26:27}>::{closure#0}
 63	std::slice::Iter::<'_, std::option::Option<usize>>::new
 64	std::ptr::const_ptr::<impl *const std::option::Option<usize>>::addr
 65	std::ptr::NonNull::<std::option::Option<usize>>::offset_from_unsigned
 66	<std::slice::Iter<'_, std::option::Option<usize>> as std::iter::Iterator>::next
-67	slices::<std::option::Option<usize>, {closure@src/MiniRustLean/Library/rust/slice2.rs:27:35: 27:38}>::{closure#0}
+67	slices::<std::option::Option<usize>, {closure@slice2.rs:27:35: 27:38}>::{closure#0}
 68	core::slice::cmp::<impl std::cmp::PartialEq for [i64]>::eq
 69	core::slice::cmp::<impl std::cmp::PartialEq for [char]>::eq
 70	core::slice::cmp::<impl std::cmp::PartialEq for [u16]>::eq

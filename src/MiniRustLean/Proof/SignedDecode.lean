@@ -7,7 +7,7 @@ Loading a signed integer whose bytes encode a symbolic value `v` (the bytes `enc
 `UInt8.ofNat ((v % 2^N).toNat / 256^k % 256)`) used to be decoded byte by byte: `simp` asked the
 `omega` simprocs about every byte piece and about the sign of the top byte. With many address
 facts in the context (a loop over a slice: dozens of allocations), each such `omega` call took
-over a second, and one load of an `i64` over 100 s (`docs/PERFORMANCE.md`, 2026-12-05).
+over a second, and one load of an `i64` over 100 s.
 
 For each width (1, 2, 4, 8, 16 bytes: every signed Rust integer, and signed enum discriminants):
 * `decode_signedN_emod` (a pre-rewrite, `↓`): the whole `Endianness.decode` fold over those bytes
@@ -73,18 +73,18 @@ theorem signed16_emod_of_bounds (v : Int) (h0 : -32768 ≤ v) (h1 : v < 32768) :
 /-- The signed decode of the 4 bytes of `v % 2^32` (see the module doc). -/
 theorem decode_signed32_emod (v : Int) :
     List.foldl (fun acc (b : UInt8) => acc * 256 + (b.toNat : Int))
-      (if 128 ≤ (UInt8.ofNat ((v % 4294967296).toNat / 16777216)).toNat
-        then ((UInt8.ofNat ((v % 4294967296).toNat / 16777216)).toNat : Int) - 256
-        else ((UInt8.ofNat ((v % 4294967296).toNat / 16777216)).toNat : Int))
-      [UInt8.ofNat ((v % 4294967296).toNat / 65536 % 256),
-       UInt8.ofNat ((v % 4294967296).toNat / 256 % 256),
-       UInt8.ofNat ((v % 4294967296).toNat % 256)] =
-    if 2147483648 ≤ v % 4294967296 then v % 4294967296 - 4294967296 else v % 4294967296 := by
-  have h0 : 0 ≤ v % 4294967296 := Int.emod_nonneg _ (by decide)
-  have h1 : v % 4294967296 < 4294967296 := Int.emod_lt_of_pos _ (by decide)
-  generalize v % 4294967296 = y at *
+      (if 128 ≤ (UInt8.ofNat ((v % U32_MOD).toNat / 16777216)).toNat
+        then ((UInt8.ofNat ((v % U32_MOD).toNat / 16777216)).toNat : Int) - 256
+        else ((UInt8.ofNat ((v % U32_MOD).toNat / 16777216)).toNat : Int))
+      [UInt8.ofNat ((v % U32_MOD).toNat / 65536 % 256),
+       UInt8.ofNat ((v % U32_MOD).toNat / 256 % 256),
+       UInt8.ofNat ((v % U32_MOD).toNat % 256)] =
+    if TWO_POW_31 ≤ v % U32_MOD then v % U32_MOD - U32_MOD else v % U32_MOD := by
+  have h0 : 0 ≤ v % U32_MOD := Int.emod_nonneg _ (by decide)
+  have h1 : v % U32_MOD < U32_MOD := Int.emod_lt_of_pos _ (by decide)
+  generalize v % U32_MOD = y at *
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h0
-  have hn : n < 4294967296 := by omega
+  have hn : n < U32_MOD := by omega
   have lvl : ∀ c : Nat, 0 < c → n / (c * 256) * 256 + n / c % 256 = n / c := by
     intro c _
     rw [← Nat.div_div_eq_div_mul]
@@ -108,29 +108,29 @@ theorem decode_signed32_emod (v : Int) :
   split <;> split <;> omega
 
 /-- `decode_signed32_emod` of a value that fits in an `i32` is the value. -/
-theorem signed32_emod_of_bounds (v : Int) (h0 : -2147483648 ≤ v) (h1 : v < 2147483648) :
-    (if 2147483648 ≤ v % 4294967296 then v % 4294967296 - 4294967296 else v % 4294967296) = v := by
+theorem signed32_emod_of_bounds (v : Int) (h0 : I32_MIN ≤ v) (h1 : v < TWO_POW_31) :
+    (if TWO_POW_31 ≤ v % U32_MOD then v % U32_MOD - U32_MOD else v % U32_MOD) = v := by
   split <;> omega
 
 /-- The signed decode of the 8 bytes of `v % 2^64` (see the module doc). -/
 theorem decode_signed64_emod (v : Int) :
     List.foldl (fun acc (b : UInt8) => acc * 256 + (b.toNat : Int))
-      (if 128 ≤ (UInt8.ofNat ((v % 18446744073709551616).toNat / 72057594037927936)).toNat
-        then ((UInt8.ofNat ((v % 18446744073709551616).toNat / 72057594037927936)).toNat : Int) - 256
-        else ((UInt8.ofNat ((v % 18446744073709551616).toNat / 72057594037927936)).toNat : Int))
-      [UInt8.ofNat ((v % 18446744073709551616).toNat / 281474976710656 % 256),
-       UInt8.ofNat ((v % 18446744073709551616).toNat / 1099511627776 % 256),
-       UInt8.ofNat ((v % 18446744073709551616).toNat / 4294967296 % 256),
-       UInt8.ofNat ((v % 18446744073709551616).toNat / 16777216 % 256),
-       UInt8.ofNat ((v % 18446744073709551616).toNat / 65536 % 256),
-       UInt8.ofNat ((v % 18446744073709551616).toNat / 256 % 256),
-       UInt8.ofNat ((v % 18446744073709551616).toNat % 256)] =
-    if 9223372036854775808 ≤ v % 18446744073709551616 then v % 18446744073709551616 - 18446744073709551616 else v % 18446744073709551616 := by
-  have h0 : 0 ≤ v % 18446744073709551616 := Int.emod_nonneg _ (by decide)
-  have h1 : v % 18446744073709551616 < 18446744073709551616 := Int.emod_lt_of_pos _ (by decide)
-  generalize v % 18446744073709551616 = y at *
+      (if 128 ≤ (UInt8.ofNat ((v % U64_MOD).toNat / 72057594037927936)).toNat
+        then ((UInt8.ofNat ((v % U64_MOD).toNat / 72057594037927936)).toNat : Int) - 256
+        else ((UInt8.ofNat ((v % U64_MOD).toNat / 72057594037927936)).toNat : Int))
+      [UInt8.ofNat ((v % U64_MOD).toNat / 281474976710656 % 256),
+       UInt8.ofNat ((v % U64_MOD).toNat / 1099511627776 % 256),
+       UInt8.ofNat ((v % U64_MOD).toNat / U32_MOD % 256),
+       UInt8.ofNat ((v % U64_MOD).toNat / 16777216 % 256),
+       UInt8.ofNat ((v % U64_MOD).toNat / 65536 % 256),
+       UInt8.ofNat ((v % U64_MOD).toNat / 256 % 256),
+       UInt8.ofNat ((v % U64_MOD).toNat % 256)] =
+    if TWO_POW_63 ≤ v % U64_MOD then v % U64_MOD - U64_MOD else v % U64_MOD := by
+  have h0 : 0 ≤ v % U64_MOD := Int.emod_nonneg _ (by decide)
+  have h1 : v % U64_MOD < U64_MOD := Int.emod_lt_of_pos _ (by decide)
+  generalize v % U64_MOD = y at *
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h0
-  have hn : n < 18446744073709551616 := by omega
+  have hn : n < U64_MOD := by omega
   have lvl : ∀ c : Nat, 0 < c → n / (c * 256) * 256 + n / c % 256 = n / c := by
     intro c _
     rw [← Nat.div_div_eq_div_mul]
@@ -139,7 +139,7 @@ theorem decode_signed64_emod (v : Int) :
     Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (by omega))
   have l6 := lvl 281474976710656 (by decide)
   have l5 := lvl 1099511627776 (by decide)
-  have l4 := lvl 4294967296 (by decide)
+  have l4 := lvl U32_MOD (by decide)
   have l3 := lvl 16777216 (by decide)
   have l2 := lvl 65536 (by decide)
   have l1 := lvl 256 (by decide)
@@ -149,7 +149,7 @@ theorem decode_signed64_emod (v : Int) :
   generalize n / 72057594037927936 = q7 at *
   generalize n / 281474976710656 = q6 at *
   generalize n / 1099511627776 = q5 at *
-  generalize n / 4294967296 = q4 at *
+  generalize n / U32_MOD = q4 at *
   generalize n / 16777216 = q3 at *
   generalize n / 65536 = q2 at *
   generalize n / 256 = q1 at *
@@ -170,8 +170,8 @@ theorem decode_signed64_emod (v : Int) :
   split <;> split <;> omega
 
 /-- `decode_signed64_emod` of a value that fits in an `i64` is the value. -/
-theorem signed64_emod_of_bounds (v : Int) (h0 : -9223372036854775808 ≤ v) (h1 : v < 9223372036854775808) :
-    (if 9223372036854775808 ≤ v % 18446744073709551616 then v % 18446744073709551616 - 18446744073709551616 else v % 18446744073709551616) = v := by
+theorem signed64_emod_of_bounds (v : Int) (h0 : I64_MIN ≤ v) (h1 : v < TWO_POW_63) :
+    (if TWO_POW_63 ≤ v % U64_MOD then v % U64_MOD - U64_MOD else v % U64_MOD) = v := by
   split <;> omega
 
 /-- The signed decode of the 16 bytes of `v % 2^128` (see the module doc). -/
@@ -186,11 +186,11 @@ theorem decode_signed128_emod (v : Int) :
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 309485009821345068724781056 % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 1208925819614629174706176 % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 4722366482869645213696 % 256),
-       UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 18446744073709551616 % 256),
+       UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / U64_MOD % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 72057594037927936 % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 281474976710656 % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 1099511627776 % 256),
-       UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 4294967296 % 256),
+       UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / U32_MOD % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 16777216 % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 65536 % 256),
        UInt8.ofNat ((v % 340282366920938463463374607431768211456).toNat / 256 % 256),
@@ -213,11 +213,11 @@ theorem decode_signed128_emod (v : Int) :
   have l11 := lvl 309485009821345068724781056 (by decide)
   have l10 := lvl 1208925819614629174706176 (by decide)
   have l9 := lvl 4722366482869645213696 (by decide)
-  have l8 := lvl 18446744073709551616 (by decide)
+  have l8 := lvl U64_MOD (by decide)
   have l7 := lvl 72057594037927936 (by decide)
   have l6 := lvl 281474976710656 (by decide)
   have l5 := lvl 1099511627776 (by decide)
-  have l4 := lvl 4294967296 (by decide)
+  have l4 := lvl U32_MOD (by decide)
   have l3 := lvl 16777216 (by decide)
   have l2 := lvl 65536 (by decide)
   have l1 := lvl 256 (by decide)
@@ -231,11 +231,11 @@ theorem decode_signed128_emod (v : Int) :
   generalize n / 309485009821345068724781056 = q11 at *
   generalize n / 1208925819614629174706176 = q10 at *
   generalize n / 4722366482869645213696 = q9 at *
-  generalize n / 18446744073709551616 = q8 at *
+  generalize n / U64_MOD = q8 at *
   generalize n / 72057594037927936 = q7 at *
   generalize n / 281474976710656 = q6 at *
   generalize n / 1099511627776 = q5 at *
-  generalize n / 4294967296 = q4 at *
+  generalize n / U32_MOD = q4 at *
   generalize n / 16777216 = q3 at *
   generalize n / 65536 = q2 at *
   generalize n / 256 = q1 at *

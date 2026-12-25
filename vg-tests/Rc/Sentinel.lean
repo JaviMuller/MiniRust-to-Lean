@@ -3,7 +3,7 @@ import Problems.SV0036.rust.Impl
 import VGRustAdapterEntry.RcSentinel
 import MiniRustLean.Frontend.TypesElab
 
-/-! Test of the entry lemma (plan C6) on a sentinel list, SV-0036 (`llist_add(list: &mut LList, x: i32)`, `LList
+/-! Test of the entry lemma on a sentinel list, SV-0036 (`llist_add(list: &mut LList, x: i32)`, `LList
 { first, last }` over `Rc<RefCell<Node>>`, `last` a dummy node that ends the list). `total` is the problem's `Impl.Total` from a summary of
 `llist_add`, `entry` what that function gets, in the predicates of `Proof/LayoutRc.lean`. -/
 

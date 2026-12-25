@@ -114,7 +114,7 @@ theorem set_lnk {p : Option (Nat × Int)} {l : Bytes} {n : Nat} {b} (h : 8 ≤ n
 theorem set_ptr_lnk {l : Bytes} (h : l.length = 8) (k : Nat) (a : Int) :
     (((((((l.set 0 (.Init (UInt8.ofNat (a.toNat % 256)) (some ⟨(⟨k⟩, ()), 0⟩))).set 1 (.Init (UInt8.ofNat (a.toNat / 256 % 256)) (some ⟨(⟨k⟩, ()), 1⟩))).set 2
       (.Init (UInt8.ofNat (a.toNat / 65536 % 256)) (some ⟨(⟨k⟩, ()), 2⟩))).set 3 (.Init (UInt8.ofNat (a.toNat / 16777216 % 256)) (some ⟨(⟨k⟩, ()), 3⟩))).set 4
-      (.Init (UInt8.ofNat (a.toNat / 4294967296 % 256)) (some ⟨(⟨k⟩, ()), 4⟩))).set 5 (.Init (UInt8.ofNat (a.toNat / 1099511627776 % 256)) (some ⟨(⟨k⟩, ()), 5⟩))).set 6
+      (.Init (UInt8.ofNat (a.toNat / U32_MOD % 256)) (some ⟨(⟨k⟩, ()), 4⟩))).set 5 (.Init (UInt8.ofNat (a.toNat / 1099511627776 % 256)) (some ⟨(⟨k⟩, ()), 5⟩))).set 6
       (.Init (UInt8.ofNat (a.toNat / 281474976710656 % 256)) (some ⟨(⟨k⟩, ()), 6⟩))).set 7 (.Init (UInt8.ofNat (a.toNat / 72057594037927936)) (some ⟨(⟨k⟩, ()), 7⟩)) =
       lnk (some (k, a)) := set_eight h _ _ _ _ _ _ _ _
 

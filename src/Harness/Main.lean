@@ -80,8 +80,8 @@ def unresolvedPrediction? {M : Type} [Memory M] (known : List (Nat × Nat)) :
     else none
   | _ => none
 
-/-- The spec's angelic `predict` for one execution of the test oracle (`docs/DECISIONS.md`
-2026-12-04): depth-first over the predictions, in candidate order, the first run without UB;
+/-- The spec's angelic `predict` for one execution of the test oracle (`docs/DECISIONS.md`):
+depth-first over the predictions, in candidate order, the first run without UB;
 if every prediction leads to UB, the run with the first ones. At most `budget` runs; the
 harness is not trusted code, so this may be `partial`. -/
 partial def angelicRun {M : Type} [Memory M] (run : Oracle → Outcome × Machine M)

@@ -1,4 +1,4 @@
-import MiniRustLean.Library.DropOwned
+import MiniRustLean.Library.Drop.Owned
 
 /-! The drop of a whole `Rope { data: Vec<char>, weight: usize, left, right: Option<Box<Rope>> }` of SB-0038: a node
 with a `Vec` of plain elements and children; and of a pair of them. `SB0038.json` has the drop glue's functions of the problem's translation (`prune.py`). -/
