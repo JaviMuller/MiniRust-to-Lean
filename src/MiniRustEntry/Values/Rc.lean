@@ -21,7 +21,7 @@ abbrev TP := ThinPointer BasicProvenance
 
 /-- What a pointer `⟨a, k⟩` to a target of `sz` bytes aligned to `al` needs in the machine `M` (a `Box` is
 checked; a raw pointer, so an `Rc`, is not). -/
-def Target (M : Machine BasicMemory) (sz al k : Nat) (a : Int) : Prop :=
+def Target (M : Machine BasicMemory) (sz _al k : Nat) (a : Int) : Prop :=
   ∃ alloc, M.mem.memory.allocations.arr[k]? = some alloc ∧ alloc.live = true ∧ alloc.addr = a ∧ sz ≤ alloc.size
 
 /-- An address for a target of `sz` bytes aligned to `al`. -/
@@ -56,7 +56,7 @@ theorem ptrTy_raw {sz al : Nat} : PtrTy sz al rawTy fun p => .Ptr ⟨p, none⟩ 
     simp [Ty.encode, encodePtr, PtrType.as_wide_pair, PtrType.meta_kind, encode_ptr_bytes (k := k) (Int.le_of_lt h.1) h.lt]
   reads M k a h _ := by
     have hd := (decode_ptr_of_encode (encode_ptr_bytes (k := k) (Int.le_of_lt h.1) h.lt)).1
-    refine ⟨by rw [length_ptrBytes]; rfl, ?_, ?_⟩
+    refine ⟨by rw [ptrBytes_length]; rfl, ?_, ?_⟩
     · simp only [Ty.decode, decodePtr, PtrType.as_wide_pair, PtrType.meta_kind, hd, bind, Except.bind]; rfl
     · have hb1 : Int.inBounds a Signedness.Unsigned T.PTR_SIZE = true := by
         have h0 := h.1; have h1 := h.lt
@@ -82,7 +82,7 @@ theorem PtrTy.struct {sz al : Nat} {τ : Ty} {mk : TP → Val BasicMemory} (h : 
       (mk ⟨a, some (⟨k⟩, ())⟩ :: List.replicate n (.Tuple [])) (by simp) (by
         rw [hz]; intro p hp
         rcases List.mem_cons.mp hp with rfl | hp
-        · exact ⟨by rw [h.size]; exact Nat.le_refl 8, _, h.enc k a ha, by rw [length_ptrBytes, h.size]⟩
+        · exact ⟨by rw [h.size]; exact Nat.le_refl 8, _, h.enc k a ha, by rw [ptrBytes_length, h.size]⟩
         · obtain ⟨-, rfl⟩ := List.mem_replicate.mp hp
           exact ⟨by decide, [], by simp [Ty.encode]; rfl, rfl⟩) (by
         refine List.pairwise_cons.mpr ⟨fun p hp => ?_, List.pairwise_replicate.mpr (.inr ?_)⟩
@@ -94,14 +94,14 @@ theorem PtrTy.struct {sz al : Nat} {τ : Ty} {mk : TP → Val BasicMemory} (h : 
     simp only [subsliceWithLength, h.size, List.drop_zero] at hs
     rw [he, ← hs, List.take_of_length_le (by rw [hl]; decide)]
   reads M k a ha ht := by
-    refine Reads.tuple (by simp) (by rw [length_ptrBytes]; rfl) fun p hp => ?_
+    refine Reads.tuple (by simp) (by rw [ptrBytes_length]; rfl) fun p hp => ?_
     have hz : ((0, τ) :: List.replicate n ((8 : Nat), zstTy)).zip (mk ⟨a, some (⟨k⟩, ())⟩ :: List.replicate n (.Tuple [])) =
         ((0, τ), mk ⟨a, some (⟨k⟩, ())⟩) :: List.replicate n (((8 : Nat), zstTy), (.Tuple [] : Val BasicMemory)) := by simp
     rw [hz] at hp
     rcases List.mem_cons.mp hp with rfl | hp
     · refine ⟨h.szd, ?_⟩
       simp only [h.size, List.drop_zero]
-      rw [List.take_of_length_le (by rw [length_ptrBytes])]
+      rw [List.take_of_length_le (by rw [ptrBytes_length])]
       exact h.reads M k a ha ht
     · obtain ⟨-, rfl⟩ := List.mem_replicate.mp hp
       exact ⟨rfl, Reads.tuple rfl (by rfl) (by simp)⟩
@@ -294,7 +294,7 @@ theorem placedAt_opt {kind : AllocationKind} {ty τ : Ty} {al lo : Nat} {mk : Op
   | some c =>
     obtain ⟨h1, h2, h3⟩ := cell_addr (n := n) ha (hq c rfl) hsa
     simp only [Option.map_some, h1]
-    exact ⟨_, h.enc_some _ _ h2, by rw [h.size, length_ptrBytes], fun M hM => (h.reads_some M _ _ h2 (h3 M hM)).chk,
+    exact ⟨_, h.enc_some _ _ h2, by rw [h.size, ptrBytes_length], fun M hM => (h.reads_some M _ _ h2 (h3 M hM)).chk,
       fun A _ => ⟨[], ⟨rfl, rfl⟩, by simp [InR]⟩⟩
 
 /-- **A pointer to a cell.** -/
@@ -303,7 +303,7 @@ theorem placedAt_ptrTo {kind : AllocationKind} {ty τ : Ty} {al lo : Nat} {mk : 
     PlacedAt ss n addrs τ (mk ((cellPtrs n addrs).getD c default)) lo 0 (ptrR (some (cellNode n addrs c))) := by
   obtain ⟨h1, h2, h3⟩ := cell_addr (n := n) ha hq hsa
   rw [h1]
-  exact ⟨_, h.enc _ _ h2, by rw [h.size, length_ptrBytes], fun M hM => (h.reads M _ _ h2 (h3 M hM)).chk,
+  exact ⟨_, h.enc _ _ h2, by rw [h.size, ptrBytes_length], fun M hM => (h.reads M _ _ h2 (h3 M hM)).chk,
     fun A _ => ⟨[], ⟨rfl, rfl⟩, by simp [InR]⟩⟩
 
 end
@@ -472,7 +472,7 @@ abbrev rcInnerVal (s w f : Int) (v : Val BasicMemory) : Val BasicMemory :=
 theorem rcInner_head {m : Nat} (h : m % 8 = 0) : (headL (24 + m) 8).head_size_and_align = (24 + m, 8) := headL_sz8 (by omega)
 theorem refCell_head {m : Nat} (h : m % 8 = 0) : (headL (8 + m) 8).head_size_and_align = (8 + m, 8) := headL_sz8 (by omega)
 
-theorem sizeAlign_rcInner {τ : Ty} {m : Nat} (h : m % 8 = 0) (hτ : Szd τ) (hm : τ.sizeN = m) :
+theorem sizeAlign_rcInner {τ : Ty} {m : Nat} (h : m % 8 = 0) (_hτ : Szd τ) (_hm : τ.sizeN = m) :
     sizeAlign (rcInnerTy τ m) = .ok ((rcInnerTy τ m).sizeN, 8) ∧ (rcInnerTy τ m).sizeN = 24 + m := by
   have h1 : (rcInnerTy τ m).sizeN = 24 + m := by rw [sizeN_tuple, rcInner_head h]
   exact ⟨by rw [h1, sizeAlign_tuple, rcInner_head h], h1⟩
@@ -483,7 +483,7 @@ theorem slice_slice {bs : Bytes} {a b m k : Nat} (h : b + k ≤ m) : ((((bs.drop
 
 theorem sizeN_one {τ : Ty} {m : Nat} (h : m % 8 = 0) : (one τ m).sizeN = m := by rw [sizeN_tuple, headL_sz8 h]
 
-theorem at8_take {d : Bytes} (h : d.length = 24) (o : Nat) : (d.drop o).take 8 = at8 d o := rfl
+theorem at8_take {d : Bytes} (_h : d.length = 24) (o : Nat) : (d.drop o).take 8 = at8 d o := rfl
 
 /-- The configuration `MiniRustEntry/Layout/Rc.lean` reads a node by: offsets in the `RcInner`. -/
 def NodeCfg.rc (K : NodeCfg) (no : Nat) (po : Option Nat) : RcCfg := ⟨24 + K.nsz, 24 + K.vo, K.τe.sizeN, 24 + no, po.map (24 + ·)⟩

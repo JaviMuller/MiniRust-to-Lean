@@ -161,20 +161,20 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
   simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [CheckedAdd.num_checked_add]
   minirust_call2 (checkedAdd_summary o prog gp fp vp ns.CheckedAdd h_CheckedAdd p_CheckedAdd len add (by omega) (by omega) (by omega)) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [CmpMax.cmp_max]
   minirust_call2 (cmpMax_summary o prog gp fp vp ns.CmpMax h_CmpMax p_CmpMax (cap * 2) (len + add) (by omega) (by omega) (by omega) (by omega)) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [MinNonZeroCap.raw_vec_min_non_zero_cap]
   minirust_call2 (minNonZeroCap_summary o prog gp fp vp ns.MinNonZeroCap h_MinNonZeroCap p_MinNonZeroCap sz (by omega)) entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [CmpMax.cmp_max]
   minirust_call2 (cmpMax_summary o prog gp fp vp ns.CmpMax h_CmpMax p_CmpMax (minCap sz) (max (cap * 2) (len + add)) (by omega) (by omega) (by omega) (by omega)) entering 3
   have hn1 : len + add ≤ growCap sz cap (len + add) := le_growCap ..
   have hn2 : growCap sz cap (len + add) ≤ U64_MAX := by have := hz2 (); unfold growCap; omega
   rw [show max (minCap sz) (max ((cap : Int) * 2) (len + add)) = growCap sz cap (len + add) from rfl]
   generalize growCap sz cap (len + add) = n at *
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [FinishGrow.RawVecInner_finish_grow]
   have hC := fun pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out => finishGrow_summary o prog gp fp vp ns.FinishGrow h_FinishGrow p_FinishGrow sz al hsz hsz2 hal n hsg pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out kx ax kd dl dr p cap d
   minirust_call_h hC entering 4
@@ -194,18 +194,18 @@ theorem growAmortized_summary (o : Oracle) (prog : Program)
   generalize vecFree pre al p d = m1 at *
   simp only [← hlen1] at *
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SetPtrAndCap.RawVecInner_set_ptr_and_cap]
   minirust_call2 (setPtrAndCap_summary o prog gp fp vp ns.SetPtrAndCap h_SetPtrAndCap p_SetPtrAndCap n (sz * n) (by omega) (by omega) (u64Bytes cap).toList (vecPtr al p) (by simp [u64Bytes]) (by simp [vecPtr_length])) entering 4
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
-  case hk => (try simp only [List.length_append, List.length_cons, List.length_nil] at hkn ⊢); omega
+  case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
-  case cj => (try simp only [vecFree_length, List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj ⊢); minirust_call_junk hcj
+  case cj => (simp only [vecFree_length, List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj ⊢); minirust_call_junk hcj
   case post => minirust_lookup_close hpost
 
 end MiniRust.Library

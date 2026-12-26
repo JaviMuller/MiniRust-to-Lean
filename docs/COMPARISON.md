@@ -4,11 +4,11 @@ All three projects give Rust programs a formal meaning in Lean 4, so that theore
 can be proved and checked by Lean's kernel. They differ in where that meaning comes from, how much of
 Rust it covers, and what a finished theorem says.
 
-This describes the state on 23 December 2026:
+The other two projects were read on 23 December 2026; this repository's part is current as of 26 December 2026:
 
 | Project | Version compared |
 | --- | --- |
-| MiniRust-to-Lean (this repository) | `main` at `a4a2064b`; branches are named where they are used |
+| MiniRust-to-Lean (this repository) | the present one |
 | [google/anneal](https://github.com/google/anneal) | `67c96c4`, version 0.2.0-alpha |
 | [proofs-rs/lean-miri](https://github.com/proofs-rs/lean-miri) | `70c2a1f` |
 
@@ -42,7 +42,7 @@ from Anneal (see [Ideas to borrow](#ideas-to-borrow)).
 | A theorem says | Always returns, with a correct result | No undefined behaviour, plus an optional stated property | No undefined behaviour, plus an optional stated property |
 | Pointer aliasing in proofs | No | Only in an experimental profile | Yes (Tree Borrows) |
 | Lean version | 4.36.0 | 4.35.0 | 4.35.0 |
-| Maturity | Working on benchmark problems, incomplete library | Alpha | Under development, experimental interfaces |
+| Maturity | 18 benchmark problems proved; the library covers what the benchmark's programs call most | Alpha | Under development, experimental interfaces |
 
 ## What each project does
 
@@ -83,6 +83,7 @@ Rust ──rustc──▶ MIR ──minimize──▶ MiniRust program (JSON) �
 - Running out of address space counts as "no execution", so theorems say nothing about running out of
   memory.
 - Proofs are slow and need a lot of memory.
+- Program proofs cover one thread.
 
 ### Anneal
 
@@ -201,8 +202,7 @@ Proved library theorems cost work for every function and add nothing.
 | Weak point | A mistake in the specification or in `minimize` | Rules outside profile v1 | Rare cases that no test reaches |
 
 Of our remaining 141 tests, most (127) have no `minirun` result to compare with. The others depend on random
-choices or stop at a step or time limit. The figures are from the coverage report on branch `suites`
-(`3f190656`).
+choices, stop at a step limit or are skipped. The figures are from [COVERAGE.md](COVERAGE.md).
 
 `minimize` translates 56% of the Miri tests we give it, 67% of the rustc UI tests, 84% of the rustc MIR
 tests and 76% of the standard-library tests. That share measures how much of Rust our approach reaches.
@@ -211,13 +211,13 @@ tests and 76% of the standard-library tests. That share measures how much of Rus
 
 | Project | Programs |
 | --- | --- |
-| MiniRust-to-Lean | 7 VerificationGym problems on `main`: integer arithmetic, sorting three numbers, search trees, deletion from a doubly linked list. 5 more are proved on branches (`SV0001`, `SB0027`, `ACSL0036`, `SV0034`, `W30263`) |
+| MiniRust-to-Lean | 18 VerificationGym problems ([`vg-tests/`](../vg-tests/README.md)): integer arithmetic, loops over slices and `Vec`s, Bellman-Ford, search trees, a splay tree, a rope, insertion into and deletion from doubly linked lists |
 | Anneal | Byte-order code from Starnix, `split_at` from zerocopy, and test programs for each feature |
 | lean-miri | An empty function, `1 + 1`, and separate cases of a function that copies a slice prefix, each with conditions on the starting state |
 
 ### Cost
 
-- **Ours:** checking one program proof takes from 1 to 62 minutes and up to 26 GB of memory. Running
+- **Ours:** checking one program proof takes from a minute to four hours, in one case 12 hours, and up to 27 GB of memory. Running
   tests is fast: the interpreter needs less total time than `minirun` on all five Rust test suites.
 - **Anneal:** we found no comparable figures. Its design aims at cheap proofs, but it carries more than
   500,000 lines of proof libraries.
@@ -273,7 +273,7 @@ In order of value for the effort:
 ## Sources
 
 - **Ours:** [DEVIATIONS.md](DEVIATIONS.md), [COVERAGE.md](COVERAGE.md),
-  [PLAN-VG-SUPPORT.md](PLAN-VG-SUPPORT.md), and `patches/minimize/README.md`.
+  [`patches/minimize/README.md`](../patches/minimize/README.md) and [`vg-tests/README.md`](../vg-tests/README.md).
 - **Anneal:** `README.md`, `docs/alpha.md`, `docs/trust-model.md`, `docs/mir-correspondence-strategy.md`,
   `docs/semantics/PROFILE_CARD.md`, and the Lean sources of the main theorems. Its overview pages lag
   behind its code, which gains features almost daily.

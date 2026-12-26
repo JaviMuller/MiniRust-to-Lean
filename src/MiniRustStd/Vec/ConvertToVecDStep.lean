@@ -92,7 +92,7 @@ theorem convertToVecD_step {α : Type} (o : Oracle) (prog : Program)
   obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, l6, K6, K6'⟩ := h34.elim16
   obtain ⟨r0, r1, r2, r3, r4, r5, r6, r7, l7, K7, K7'⟩ := h35.elim8
   obtain ⟨s0, l8, K8, K8'⟩ := h36.elim1
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at h1 h3 h7 h10
+  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at h1 h3 h7 h10
   replace hsp := hsp.symm
   minirust_facts
   simp only [soloMachine, cloneFrame] at ⊢
@@ -104,7 +104,7 @@ theorem convertToVecD_step {α : Type} (o : Oracle) (prog : Program)
       pre k r raddr x0 x1 acc cf callers nb ub c out i20 a20 .Stack ks (sp + (sz * j : Nat)) (sp + (sz * n : Nat)) j t' t' g1 g2 g3 g4 g5 g6 hend (Int.natCast_nonneg _) hjb (Int.natCast_nonneg _) htb
   minirust_call2 hC entering 2
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   have hadr : sa + (((sl ++ S.take (sz * j)).length : Nat) : Int) = sp + ((sz * j : Nat) : Int) := by rw [hl1]; push_cast; omega
   have hla : LocalAddr sa 1 ((sl ++ S.take (sz * j)).length + sx.length + (S.drop (sz * j + sz) ++ sr).length) := by
@@ -121,12 +121,12 @@ theorem convertToVecD_step {α : Type} (o : Oracle) (prog : Program)
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
   have hne : res ≠ [] := List.ne_nil_of_length_pos (by omega)
   subst hrl
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_assoc, List.cons_append] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_store
   minirust_steps_to [MaybeUninitWrite.MaybeUninit_write]
   simp only [hjI'] at ⊢
   minirust_call2 (maybeUninitWrite_summary o prog gp fp vp ns.MaybeUninitWrite pt res.length h_MaybeUninitWrite p_MaybeUninitWrite hpt0 hsz hsz2 hsa v res rfl (res.length * j)) entering 3
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, Array.replicate] at ⊢
   minirust_steps_to_block 9 0
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨_, _, _, d.take (res.length * j) ++ (res ++ d.drop (res.length * j + res.length)), t', j, ids ++ ids', rfl, ?_, ?_⟩
@@ -138,9 +138,9 @@ theorem convertToVecD_step {α : Type} (o : Oracle) (prog : Program)
     case hkbl => simp; omega
 
     all_goals first
-      | (unfold RetSlot; minirust_lookup; (try rfl); done)
+      | (unfold RetSlot; minirust_lookup_rfl)
       | (unfold RetSlot; minirust_lookup; assumption)
-      | (minirust_lookup; (try rfl); done)
+      | (minirust_lookup; done)
       | (minirust_lookup; assumption)
 
   · have e1 : sp + ((res.length * (j + 1) : Nat) : Int) = sp + ((res.length * j : Nat) : Int) + res.length := by rw [hof]; push_cast; omega
@@ -156,10 +156,10 @@ theorem convertToVecD_step {α : Type} (o : Oracle) (prog : Program)
     case h13 =>
       apply slot32
       · minirust_lookup
-        first | done | rfl | assumption
-      · first | rfl | exact hw13
+        first | done | assumption
+      · exact hw13
     case h20i => omega
-    case h20l => simp <;> omega
+    case h20l => simp; omega
     case hs =>
       rw [take_write_succ rfl (by omega)]
       refine Rep.seq_take_succ hx ((Rep.seq_good hg).local_ _ _ _ _ _ ?_ hs) (hg.local_ _ _ _ _ _ ?_ hpost) rfl
@@ -171,10 +171,10 @@ theorem convertToVecD_step {α : Type} (o : Oracle) (prog : Program)
         have h2 := hbd i hi
         simp only [List.length_append, List.length_cons, List.length_set, List.length_nil] at h1 h2
         minirust_lookup
-        first | done | rfl | (congr 1; omega)
+        first | done | (congr 1; omega)
     case hids =>
       intro i hi
-      simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]
+      simp only [List.length_append, List.length_cons, List.length_set]
       rcases List.mem_append.mp hi with hi | hi
       · have := hids i hi
         omega
@@ -186,16 +186,13 @@ theorem convertToVecD_step {α : Type} (o : Oracle) (prog : Program)
       refine List.nodup_append.mpr ⟨hnd, hnd', fun a ha b hb' => ?_⟩
       have h1 := hge b hb'
       have h2 := hids a ha
-      try simp only [List.length_append, List.length_cons, List.length_set, List.length_nil] at h1
       omega
-    case h20 => rw [e1, e2]; minirust_lookup; try rfl
+    case h20 => rw [e1, e2]; minirust_lookup; rfl
     case hnew =>
       minirust_new_but cloneSlots hnew
 
     all_goals first
-      | (unfold RetSlot; minirust_lookup; (try rfl); done)
-      | (unfold RetSlot; minirust_lookup; assumption)
-      | (minirust_lookup; (try rfl); done)
+      | minirust_lookup_rfl
       | (minirust_lookup; assumption)
 
 end MiniRust.Library

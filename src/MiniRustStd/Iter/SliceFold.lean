@@ -60,8 +60,8 @@ theorem sliceFoldUnit_nil (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : SliceFoldUnit.Names) (tot : Nat) (pt : Ty) (sz al : Nat) (fl : List (Nat × Ty)) (fs fa : Nat) (xt rt : Ty) (rs ral : Nat)
-    (hb : SliceFoldUnit.Body prog ns tot pt sz al fl fs fa sz xt rt rs ral rs) (hp : SliceFoldUnit.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (hsz : 0 < sz)
-    (hsa : sz % al = 0) (hal : ElemAlign al) (htot8 : tot % 8 = 0) (htot : tot ≤ I64_MAX) (h24 : 24 ≤ tot)
+    (hb : SliceFoldUnit.Body prog ns tot pt sz al fl fs fa sz xt rt rs ral rs) (hp : SliceFoldUnit.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (_hsz : 0 < sz)
+    (_hsa : sz % al = 0) (hal : ElemAlign al) (htot8 : tot % 8 = 0) (htot : tot ≤ I64_MAX) (h24 : 24 ≤ tot)
     (q : Option (Nat × Int)) (hq : 0 < vecAddr al q ∧ vecAddr al q < U64_MOD) (eb : Bytes) (pre post : List Allocation) (heb : eb.length = tot)
     (vE : Val BasicMemory) (hE : TypedAt pre (mapFoldV tot fl fs fa).ty vE eb)
     (hdrop : EnvDropsTo o prog gp fp vp ns.MapFoldDrop.ptr_drop_in_place 8 eb pre post) :
@@ -96,7 +96,7 @@ theorem sliceFoldUnit_nil (o : Oracle) (prog : Program)
   all_goals
     simp only [vecAddr] at hq1 hq2
     minirust_facts
-    simp only [callFrame3, soloMachine, vecPtr, u64Bytes, ptrBytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_zero,
+    simp only [callFrame3, soloMachine, vecPtr, u64Bytes, ptrBytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_zero,
       List.toList_toArray] at ⊢
     minirust_steps_to_top [MiniRust.glueFn]
     minirust_call' hD entering 2
@@ -174,8 +174,7 @@ theorem sliceFoldUnit_cons (o : Oracle) (prog : Program)
   clear hN hrow hSl0 hszn
   dsimp only [unitV, iterV, mapFoldV, forEachV, writerV] at hr h0 h1 h2 h3 hslot hdec henc hchk habi hret
   minirust_facts
-  simp only [callFrame3, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_zero,
-    List.toList_toArray] at ⊢
+  simp only [callFrame3, soloMachine, ptrBytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_zero] at ⊢
   minirust_steps_to_block 13 0
   have hN := hNs ()
   subst hN
@@ -189,6 +188,6 @@ theorem sliceFoldUnit_cons (o : Oracle) (prog : Program)
   case hd1 =>
     simp only [List.drop_succ_cons, List.drop_zero, List.take_succ_cons, List.take_zero]
     minirust_junk_parts
-  all_goals first | (minirust_call_side; done) | simp
+  all_goals (solve | minirust_call_side)
 
 end MiniRust.Library

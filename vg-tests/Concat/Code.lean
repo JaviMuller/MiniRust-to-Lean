@@ -1,5 +1,5 @@
 import MiniRustStd.Concat.Concat
-import MiniRustTools.Bundles.Instance
+import MiniRustTools.Bundles.Command
 
 /-! The code that `concat`'s summary asks for (`ConcatCode`) is the code of a real translation: the program of `src/MiniRustStd/rust/concat.rs` (`concat.json`: cut to these functions with `../Drop/prune.py`), for `[&[i64]]::concat`
 and `[Vec<i64>]::concat`. Without an instance, a wrong number in `ConcatCode` would make the summary true but useless. -/

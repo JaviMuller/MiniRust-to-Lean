@@ -46,12 +46,13 @@ Documents:
 | [`docs/SETUPS.md`](docs/SETUPS.md) | which libraries a proof needs and which only help; the setups to compare in VerificationGym |
 | [`docs/PROOF-TACTICS.md`](docs/PROOF-TACTICS.md) | how to write a proof: which tactic when |
 | [`docs/LIBRARY.md`](docs/LIBRARY.md) | the functions of `std` with a proved summary |
-| [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md), `docs/perf/` | how to write proofs that check fast, how to measure; the log of measurements |
+| [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | how to write proofs that check fast, what was measured, how to measure and to rebuild quickly (`docs/perf/`: the data the scripts use) |
 | [`docs/COVERAGE.md`](docs/COVERAGE.md), [`docs/FEATURES.md`](docs/FEATURES.md) | generated: results per suite, Rust features and the tests they block |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md), [`docs/PLAN-VG-SUPPORT.md`](docs/PLAN-VG-SUPPORT.md) | the state of the work, the plan |
-| [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md), [`docs/DECISIONS.md`](docs/DECISIONS.md), [`docs/UPSTREAM-BUGS.md`](docs/UPSTREAM-BUGS.md) | logs: differences from the spec, design decisions, bugs found upstream |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | the state of the work, what comes next, open questions |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | the goal, and the design decisions with their reasons |
+| [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md), [`docs/UPSTREAM-BUGS.md`](docs/UPSTREAM-BUGS.md) | logs: differences from the spec, bugs found upstream |
 | [`docs/COMPARISON.md`](docs/COMPARISON.md) | this project beside Anneal and lean-miri |
-| [`docs/BRIEF.md`](docs/BRIEF.md), [`CLAUDE.md`](CLAUDE.md), [`PROMPT.md`](PROMPT.md) | the brief, and the instructions for coding agents |
+| [`CLAUDE.md`](CLAUDE.md) | the instructions for coding agents |
 
 ## Test suites
 
@@ -121,7 +122,7 @@ Lean dependencies:
 
 | Package | Why |
 | --- | --- |
-| Mathlib `v4.36.0` (brings Batteries) | Required by the brief for the proof layer; the executable core does not import it |
+| Mathlib `v4.36.0` (brings Batteries) | for the proof layer; the executable core does not import it |
 
 ## Lean modules and the spec
 

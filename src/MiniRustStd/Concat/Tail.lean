@@ -23,7 +23,7 @@ theorem sliceConcat_tail (o : Oracle) (prog : Program)
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : SliceConcat.Names) (pt ptT : Ty) (es sz al : Nat)
     (hb : SliceConcat.Body prog ns pt es ptT sz al 8 es concatMapF 16 sliceIterF [] 0 1 sz al) (hp : SliceConcat.Ptrs fp ns)
-    (hpt : pt.layout T = .Sized es 8) (hes : 0 < es) (hesa : es % 8 = 0) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
+    (_hpt : pt.layout T = .Sized es 8) (_hes : 0 < es) (_hesa : es % 8 = 0) (_hsz : 0 < sz) (_hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
     (pre L : List Allocation) (r : Nat) (raddr : Int) (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24)
     (k0 k1 k13 k18 k19 k2 k7 k9 k10 k12 : Nat) (x0 x1 x13 x18 x19 x2 x7 x9 x10 x12 : Int) (d1 d18 d2 d10 d12 : Array (AbstractByte BasicProvenance)) (p : Option (Nat × Int)) (N len : Nat)
     (ho : pre.length ≤ k0 ∧ k0 < k1 ∧ k1 < k13 ∧ k13 < k18 ∧ k18 < k19 ∧ k19 < k2 ∧ k2 < k7 ∧ k7 < k9 ∧ k9 < k10 ∧ k10 < k12)
@@ -72,17 +72,17 @@ theorem sliceConcat_tail (o : Oracle) (prog : Program)
   obtain ⟨n0, hn0⟩ : ∃ n0, n0 = pre.length := ⟨_, rfl⟩
   rw [← hB] at hl12 hlr eR e0 e1 e13 e18 e19 e2 e7 e9 e10 e12 ⊢
   have hU : Unit → _ := fun _ => And.intro hcl (And.intro hR (And.intro hrl hB))
-  clear hB hn0 hcl hR hR' hnk hslot hpt hes hesa
+  clear hB hn0 hcl hR hR' hnk hslot _hpt _hes _hesa
   rcases p with _ | ⟨kb, ab⟩
+  on_goal 2 => obtain ⟨p1, p2⟩ := hp0 _ _ rfl
   all_goals
-    first | (obtain ⟨p1, p2⟩ := hp0 _ _ rfl) | skip
     clear hp0
     have e00 : (0 : Int) < al := by exact_mod_cast hal.pos
     have e01 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
     have ep := hal.pow2
-    try simp only [vecHdr, vecPtr, u64Bytes_align hal] at e7 fin
+    simp only [vecHdr, vecPtr, u64Bytes_align hal] at e7 fin
     try simp only [alignBytes] at e7 fin
-    simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero, Int.toNat_natCast] at e0 e7 fin
+    simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero, Int.toNat_natCast] at e0 e7 fin
     minirust_facts
     simp only [concatFrame, soloMachine] at ⊢
 

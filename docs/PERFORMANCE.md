@@ -2,8 +2,7 @@
 
 Two things are kept fast: **checking a proof** (symbolic execution of a program's steps) and **running the interpreter** on tests. This
 document says how to write proofs that check fast, the rules for a change that makes something faster, what the proof layer and the
-interpreter do today, and how to measure. The measurements behind each choice are in [`perf/HISTORY.md`](perf/HISTORY.md) (a log, by
-date), the interpreter's run time at scale in [`perf/RUNTIME.md`](perf/RUNTIME.md).
+interpreter do today and what did not help, and how to measure and to build everything quickly.
 
 ## Writing proofs that check fast
 
@@ -36,7 +35,7 @@ date), the interpreter's run time at scale in [`perf/RUNTIME.md`](perf/RUNTIME.m
 3. **No proof regresses.** Theorem statements stay as they are; only proofs change.
 4. **Only general changes.** Nothing is tuned to the measured programs.
 5. **Measure before and after**, both at the same time on the same machine: other builds distort times by up to a factor of two. The
-   numbers go to `perf/HISTORY.md`, together with what a change *is* (next section).
+   numbers go into the commit message, the change into the lists of the next section, and a failed attempt into "Tried without gain".
 
 ## Optimisations and proof enablers
 
@@ -55,7 +54,8 @@ that are part of a simp set or that shape the term of a step.
 | facts that no later step can use are cleared | `MiniRustTools/Calls/Walk.lean` |
 | curated simp set instead of Mathlib's default one (about 4 times faster per step) | `MiniRustCore/Equations/SimpSet.lean` |
 | `omega` gets only facts that share variables with the question | `MiniRustCore/Step/Omega.lean` |
-| list lookups, updates and lengths by `dsimproc`s | `MiniRustCore/Equations/Literals.lean` |
+| list lookups, updates, lengths and `++` by `dsimproc`s, also when only the front of the list is written out | `MiniRustCore/Equations/Literals.lean` |
+| the interpreter and the `simproc`s of a step are native code | `lakefile.toml` (`MiniRustNative`, `precompileModules`) |
 
 | Proof enablers | Where |
 | --- | --- |
@@ -72,6 +72,30 @@ that are part of a simp set or that shape the term of a step.
 `Speed/Stage`, `Speed/Seal` and `Speed/ProgramDefs` count as optimisations because nothing depends on them in principle; in practice the largest proofs
 exceed the memory of the machine without them.
 
+## What a step costs
+
+- **The machine in the goal.** Every local of every executed call adds an allocation that the specification never removes. In a run of 324 steps, a
+  step took 0.9 s with 20 to 39 allocations and 2.1 s with 120 to 139, with the same lemmas firing. Summaries keep the callee's allocations out.
+- **Lazy evaluation** is the largest single gain (minutes against seconds per proof, [`SETUPS.md`](SETUPS.md)), then the curated simp set: 16.1 s to
+  3.9 s for one step.
+- **`omega` with many address facts** in the context takes over a second per question. One load of an `i64` asked about every byte: 110 s, now 0.6 s with the
+  decode in one rewrite.
+- **The kernel** checks one proof term nested under the variables of every step. Checkpoints made the longest example 2,038 s to 1,354 s.
+- **`Machine.init`** grows faster than the number of functions in the program.
+
+### Tried without gain
+
+Measured, each with both versions at the same time; no need to try them again in this form:
+
+| Attempt | Result |
+| --- | --- |
+| comparison hypotheses as rewrite rules; `decide := true`; lazy binds of `Except` | no effect |
+| clearing the facts that allocations do not overlap | about 5%, and the next allocation needs them |
+| the data of dead allocations as variables at each checkpoint | no effect: the goal shares those terms already |
+| an index of the hypotheses by the memory cell they speak about | 5 to 18% slower |
+| `vcgen` as the executor | stops at the program's data; it would need a specification for every evaluation function |
+| a congruence lemma for `MachineM.run'` instead of the `lazyRun'` procedure | as fast, but it also stops `simp` inside the proofs of the step lemmas |
+
 ## The interpreter
 
 A run is linear in the number of steps. Three things make it so, each with a proof that nothing changes: memory is updated in place, the
@@ -80,6 +104,16 @@ test oracle finds the next free address in constant time, and a new allocation a
 `Prelude/Main.lean`). `interp` needs less total time than `minirun` on
 every suite of Rust programs (`docs/COVERAGE.md`). What remains is spread over
 frame updates, the encoding of integers as bytes, and allocation of Lean objects.
+
+The programs of `tests/bench/`, import and run (`minirun`'s time grows with the square of the length of the run):
+
+| Program | `interp` | `minirun` |
+| --- | --- | --- |
+| `loop_1e6`: a loop of 10^6 iterations | 72 s | over 600 s |
+| `fib_iter_1e5`: 10^5 Fibonacci iterations | 8.2 s | over 600 s |
+| `alloc_1e4`: 10^4 allocations and deallocations | 0.78 s | 165 s |
+| `recursion_1e4`: recursion 10^4 deep | 0.58 s | over 600 s |
+| `array_1e4`: 10^4 updates of an array of 1,024 elements | 0.84 s | 65 s |
 
 ## Measuring
 
@@ -92,9 +126,30 @@ frame updates, the encoding of integers as bytes, and allocation of Lean objects
 | build time and peak memory of a module | `scripts/parallel_build.py` writes them to `perf/build-costs.json`; `scripts/rebuild_impact.py` adds them up for a change |
 | the interpreter | the result file of `lake exe minirust-lean test … --out F`; long runs: the programs of `tests/bench/` with `lake exe minirust-lean run` |
 
+`perf` works under WSL with the binary of the installed version (`/usr/lib/linux-tools-<version>/perf record --call-graph dwarf`).
+
+## Proving against statements
+
+The longest chain of imports in the library takes about four hours to prove, and no number of machines makes that shorter in an ordinary build. After a
+change that makes everything stale, a rebuild in three steps does not wait for the chain:
+
+1. **Statements:** build all modules with `debug.proofAsSorry = true` in the `leanOptions` of `lakefile.toml`, in a scratch worktree whose `lakefile.toml`
+   is never merged. That checks definitions, tactics and statements and leaves every proof out (about 15 minutes).
+2. **Proofs:** check every module once more with its proofs, all at the same time and in any order, each against the files of step 1 (`lake env lean <file>`
+   does not read that option). A result counts if none of its own constants mentions `sorryAx` or is an axiom, and if it has exactly the
+   constants, types and definitions that step 1 promised (`Lean.readModuleData`). The axiom lists that Lean stores in a file do not help here: they repeat
+   what the imports had.
+3. **Assembly:** an ordinary `lake build` in which a stand-in for `lean` hands over the results of step 2, then `scripts/check_trusted.sh`, which follows
+   every proof from the interpreter and the theorems down to the axioms. It also imports everything together, which finds two modules that
+   declare the same theorem; step 2 cannot see those.
+
+481 of 495 modules were done 45 minutes after the start of step 2, on ten machines with up to 104 proofs at a time. A proof that breaks is redone alone, and
+correcting it makes no other module stale. The least time is that of the longest modules, the string searches `SimdContainsThree` and `SimdContainsFour`: two
+and a half hours each. Step 1 alone also shows quickly what a change of a shared module breaks in statements.
+
 ## Open
 
-- **Proof time and memory of the VerificationGym sample** (step A8 of `docs/PLAN-VG-SUPPORT.md`, which lists the candidates with their
-  measurements). The largest proofs need up to 27 GB.
+- **Proof time and memory of whole problems.** The largest proofs of [`vg-tests/`](../vg-tests/README.md) need up to 27 GB. `docs/PROGRESS.md`, "Second delivery", has the
+  sample to measure on and the candidates.
 - **Cost per step on a large machine:** the same rewrites cost more on a larger term. Shorter lists of dead allocations are the lever.
 - **Stacks and locals** are association lists, which bounds the interpreter's speed. Another structure is a refinement (rule 1).

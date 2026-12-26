@@ -63,10 +63,10 @@ theorem sliceAsMutPtrRange_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr, Int.mul_zero, Int.add_zero, Int.sub_zero] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr, vecPtrAt, Int.mul_zero, Int.add_zero] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -82,8 +82,8 @@ theorem sliceAsMutPtrRange_summary (o : Oracle) (prog : Program)
     clear hnI
     simp only [vecPtr, vecPtrAt] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then ((simp only [Int.mul_comm nI (sz : Int)] at ⊢); minirust_exit)
 /-- **`p.sub(n)`** of the pointer behind the `nN` elements of a slice, `n ≤ nN`. -/
 theorem mutPtrSub_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
@@ -130,10 +130,10 @@ theorem mutPtrSub_summary (o : Oracle) (prog : Program)
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
     obtain rfl : m = 0 := by omega
-    simp only [vecPtr, vecPtrAt, vecAddr, Int.mul_zero, Int.add_zero, Int.sub_zero] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtrAt, Int.mul_zero, Int.add_zero, Int.sub_zero] at *
+    simp only [u64Bytes_align hal, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_run 24 then minirust_exit
   · obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -147,7 +147,7 @@ theorem mutPtrSub_summary (o : Oracle) (prog : Program)
     have hkr : ks ≠ r := hqr _ _ rfl
     have m0 : (0 : Int) ≤ sz * nI := Int.mul_nonneg (by omega) hnI0
     clear hnI
-    simp only [vecPtr, vecPtrAt] at *
+    simp only [vecPtrAt] at *
     have m1 : (sz : Int) * m ≤ sz * nI := Int.mul_le_mul_of_nonneg_left g1 (by omega)
     have m2 : (0 : Int) ≤ sz * m := Int.mul_nonneg (by omega) g0
     have m3 : (0 - m) * (sz : Int) = - (sz * m) := by rw [Int.zero_sub, Int.neg_mul, Int.mul_comm]
@@ -155,8 +155,8 @@ theorem mutPtrSub_summary (o : Oracle) (prog : Program)
     have m5 : m * (sz : Int) = sz * m := Int.mul_comm _ _
     have m6 : sa + sl.length + (sz : Int) * nI + -(sz * m) = sa + sl.length + (sz * nI - sz * m) := by omega
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [m3, m4, m5, m6] at ⊢); minirust_exit)
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then ((simp only [m3, m6] at ⊢); minirust_exit)
 /-- **`slice::from_raw_parts_mut(p, n)`**: the slice of `n` elements at `p`. -/
 theorem fromRawPartsMut_summary (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
@@ -201,10 +201,10 @@ theorem fromRawPartsMut_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr, Int.mul_zero, Int.add_zero, Int.sub_zero] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -218,11 +218,11 @@ theorem fromRawPartsMut_summary (o : Oracle) (prog : Program)
     have hkr : ks ≠ r := hqr _ _ rfl
     have m0 : (0 : Int) ≤ sz * nI := Int.mul_nonneg (by omega) hnI0
     clear hnI
-    simp only [vecPtr, vecPtrAt] at *
+    simp only [vecPtr] at *
     have ha0 := hq0 _ _ rfl
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_exit
 /-- `sliceAsMutPtrRange_summary` of a slice in an allocation. -/
 theorem sliceAsMutPtrRange_at (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))

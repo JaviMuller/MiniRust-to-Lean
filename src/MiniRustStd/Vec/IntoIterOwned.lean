@@ -55,10 +55,10 @@ theorem vecIntoIterOwned_deref (o : Oracle) (prog : Program)
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
   rcases p with _ | ⟨kb, ab⟩
   all_goals
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
-    minirust_run 24 then (minirust_exit)
+    simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then minirust_exit
 
 /-- `into_iter` step: `Vec::allocator`, a reference to the zero-sized field behind the pointer. -/
 theorem vecIntoIterOwned_allocator (o : Oracle) (prog : Program)
@@ -96,10 +96,10 @@ theorem vecIntoIterOwned_allocator (o : Oracle) (prog : Program)
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
   rcases p with _ | ⟨kb, ab⟩
   all_goals
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
-    minirust_run 24 then (minirust_exit)
+    simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then minirust_exit
 
 /-- `into_iter` step: `RawVec::non_null`. -/
 theorem vecIntoIterOwned_nonNull (o : Oracle) (prog : Program)
@@ -138,10 +138,10 @@ theorem vecIntoIterOwned_nonNull (o : Oracle) (prog : Program)
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
   rcases p with _ | ⟨kb, ab⟩
   all_goals
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [vecHdr, vecPtr, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
-    minirust_run 24 then (minirust_exit)
+    simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then minirust_exit
 
 /-- `into_iter` step: `RawVec::capacity`. -/
 theorem vecIntoIterOwned_capacity (o : Oracle) (prog : Program)
@@ -180,10 +180,10 @@ theorem vecIntoIterOwned_capacity (o : Oracle) (prog : Program)
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
   rcases p with _ | ⟨kb, ab⟩
   all_goals
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [emod_top_byte_cap cap (by omega) (by omega)] at ⊢); minirust_exit)
+    simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then minirust_exit
 
 /-- **`<Vec<T> as IntoIterator>::into_iter(self)`**: the iterator takes over the buffer; the memory does not change. -/
 theorem vecIntoIterOwned_none (o : Oracle) (prog : Program)
@@ -233,65 +233,65 @@ theorem vecIntoIterOwned_none (o : Oracle) (prog : Program)
   rcases p with _ | ⟨kb, ab⟩
   · obtain ⟨rfl, rfl⟩ := hB
     obtain rfl : n = 0 := by omega
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none ((0 : Nat) : Int) ((0 : Nat) : Int)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.Vec_allocator]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_allocator o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none ((0 : Nat) : Int) ((0 : Nat) : Int)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none ((0 : Nat) : Int) ((0 : Nat) : Int)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.RawVec_non_null]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd g1 g2 g3 g4 g5 g6 g7 g8 => vecIntoIterOwned_nonNull o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none ((0 : Nat) : Int) ((0 : Nat) : Int) g1 g2 g3 g4 g5 g6 g7 g8 (by simp only [vecAddr]; omega) (by simp only [vecAddr]; omega)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none ((0 : Nat) : Int) ((0 : Nat) : Int)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecLen.Vec_len]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd a1 a2 a3 a4 a5 a6 a7 a8 a9 => vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen al pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd [] [] none ((0 : Nat) : Int) ((0 : Nat) : Int) a1 a2 a3 a4 a5 a6 a7 a8 a9 (by omega) (by omega) (by omega)
-    (try simp only [vecHdr, vecPtr, vecPtrAt, List.length_nil, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero] at hC)
-    simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.length_nil, Int.natCast_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, List.length_nil, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [ptrBytes, u64Bytes, Int.add_zero, List.nil_append, List.append_nil, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none ((0 : Nat) : Int) ((0 : Nat) : Int)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.RawVec_capacity]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd g1 g2 g3 g4 g5 g6 g7 g8 => vecIntoIterOwned_capacity o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none ((0 : Nat) : Int) ((0 : Nat) : Int) g1 g2 g3 g4 g5 g6 g7 g8 (by omega) (by omega)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [u64Bytes, ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
-    minirust_run 24 then ((try simp only [e6] at ⊢); minirust_exit)
+    simp only [soloMachine] at ⊢
+    minirust_run 24 then minirust_exit
   · cases hpc
 
 /-- **`<Vec<T> as IntoIterator>::into_iter(self)`**: the iterator takes over the buffer; the memory does not change. -/
@@ -342,58 +342,58 @@ theorem vecIntoIterOwned_some (o : Oracle) (prog : Program)
   rcases p with _ | ⟨kb, ab⟩
   · exact absurd rfl hpc
   · obtain ⟨hc0, hc1, hK, ⟨hab1, hab2, hab3⟩, hdl'⟩ := hB
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (kb, ab)) (cap : Int) (n : Int)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.Vec_allocator]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_allocator o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (kb, ab)) (cap : Int) (n : Int)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (kb, ab)) (cap : Int) (n : Int)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.RawVec_non_null]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd g1 g2 g3 g4 g5 g6 g7 g8 => vecIntoIterOwned_nonNull o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (kb, ab)) (cap : Int) (n : Int) g1 g2 g3 g4 g5 g6 g7 g8 (by simp only [vecAddr]; omega) (by simp only [vecAddr]; omega)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (kb, ab)) (cap : Int) (n : Int)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecLen.Vec_len]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd a1 a2 a3 a4 a5 a6 a7 a8 a9 => vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen al pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd [] [] (some (kb, ab)) (cap : Int) (n : Int) a1 a2 a3 a4 a5 a6 a7 a8 a9 (by omega) (by omega) (by omega)
-    (try simp only [vecHdr, vecPtr, vecPtrAt, List.length_nil, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero] at hC)
-    simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.length_nil, Int.natCast_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, List.length_nil, Int.natCast_zero] at hC
+    simp only [ptrBytes, u64Bytes, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.ManuallyDrop_deref]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd => vecIntoIterOwned_deref o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (kb, ab)) (cap : Int) (n : Int)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecIntoIterOwned.RawVec_capacity]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd g1 g2 g3 g4 g5 g6 g7 g8 => vecIntoIterOwned_capacity o prog gp fp vp ns sz al M hb0 hp0 hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (kb, ab)) (cap : Int) (n : Int) g1 g2 g3 g4 g5 g6 g7 g8 (by omega) (by omega)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
-    minirust_run 24 then ((try simp only [e6] at ⊢); minirust_exit)
+    simp only [soloMachine] at ⊢
+    minirust_run 24 then ((simp only [e6] at ⊢); minirust_exit)
 
 /-- **`<Vec<T> as IntoIterator>::into_iter(self)`**: the iterator takes over the buffer; the memory does not change. -/
 theorem vecIntoIterOwned_summary (o : Oracle) (prog : Program)

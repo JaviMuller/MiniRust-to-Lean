@@ -266,7 +266,7 @@ theorem RcForest.map {r' : Rep β} {f : α → β} {allocs : List Allocation} (h
     ∀ {ts : List (KTree (TNode α))} {p : Option (Nat × Int)} {ids : List Nat}, RcForest c r allocs p ts ids →
       RcForest c r' allocs p (KTree.mapL (fun n => ⟨n.id, n.addr, n.st, f n.val⟩) ts) ids
   | [], _, _, h => h
-  | t :: ts, _, _, ⟨i₁, i₂, hids, h1, h2⟩ => ⟨i₁, i₂, hids, RcTree.map hf h1, RcForest.map hf h2⟩
+  | _t :: _ts, _, _, ⟨i₁, i₂, hids, h1, h2⟩ => ⟨i₁, i₂, hids, RcTree.map hf h1, RcForest.map hf h2⟩
 end
 
 mutual
@@ -361,7 +361,7 @@ theorem RcTreeAt.ext_cons {allocs : List Allocation} {p : Option (Nat × Int)} {
   refine and_congr_right fun h => ?_
   have hc : ∀ n ∈ t.labels, (k :: ext).count n.id = ext.count n.id := fun n hn => by
     have hne : k ≠ n.id := fun e => hk (e ▸ h.nodes_sublist.subset (List.mem_map_of_mem hn))
-    simp [List.count_cons, hne]
+    simp [hne]
   exact ⟨fun h => h.congr hc, fun h => h.congr fun n hn => (hc n hn).symm⟩
 
 /-- **The root of a tree as Rust keeps it, taken off**: the node with its header, and its children, each again such a tree

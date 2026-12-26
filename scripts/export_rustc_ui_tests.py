@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Export rustc's UI tests (tests/rustc-ui/upstream = rust-lang/rust tests/ui @ f53b654a8) that
-run a program, to MiniRust programs for the Lean interpreter (plan step 6).
+run a program, to MiniRust programs for the Lean interpreter.
 
 Selection: every test case (one per `//@ revisions` entry) whose mode is `run-pass`, `run-fail`,
 `run-crash` or `run-fail-or-crash` (compiletest's directives, global or per revision). The rest of

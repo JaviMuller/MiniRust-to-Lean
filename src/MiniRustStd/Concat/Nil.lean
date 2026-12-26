@@ -79,33 +79,33 @@ theorem sliceConcat_nil (o : Oracle) (prog : Program)
   simp only [alignBytes] at hWc
   have hz8 : (u64Bytes ((8 : Nat) : Int)) = #[.Init 8 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none] := rfl
   simp only [vecPtr, Nat.cast_zero, hz0, hz8] at hIt hIi hMp hSu hNn
-  simp only [ptrBytes, u64Bytes, Int.toNat_natCast, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at hIt hIi hMp hSu hWc hNn
+  simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hIt hIi hMp hSu hWc hNn
   minirust_facts
   simp only [callFrame1, vecPtr, Nat.cast_zero, hz0, hz8] at ⊢
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_walk_to [SliceIter.slice_iter]
   minirust_call' hIt entering 2
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_tidy
   minirust_walk_to [IterMap.Range_map]
   minirust_call2 hMp entering 3
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_tidy
   minirust_walk_to [MiniRust.refFn]
   minirust_call2 hSu entering 2
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_tidy
   rename List Allocation => jk
   minirust_walk_to [VecWithCapacity.Vec_with_capacity]
   minirust_call' hWc entering 2
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_walk_to [SliceIntoIter.iter_into_iter]
   minirust_call' hIi entering 2
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_walk_to [SliceIterNext.Iter_next]
   minirust_call' hNn entering 2
   simp only [optPtrBytes_none] at ⊢
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_tidy
   minirust_walk_to_block 10 4
   obtain ⟨hb0, hp0, hpt0⟩ := hU0 ()
@@ -130,7 +130,7 @@ theorem sliceConcat_nil (o : Oracle) (prog : Program)
   case e10 => minirust_lookup; rfl
   case ho => omega
   case hcl =>
-    simp only [EachAt.append_iff, EachAt.cons_iff, EachAt.nil, and_true]
+    simp only [EachAt.append_iff, EachAt.cons_iff, and_true]
     repeat' apply And.intro
     all_goals first
       | exact EachAt.of_dead (by assumption) (fun _ _ h => .inl h)
@@ -138,7 +138,7 @@ theorem sliceConcat_nil (o : Oracle) (prog : Program)
       | (refine .inr (.inr ?_); omega)
   case e7 =>
     simp only [Nat.cast_zero, vecHdr, vecPtr, u64Bytes_align hal, hz0]
-    simp only [alignBytes, ptrBytes, u64Bytes, Int.toNat_natCast, List.toList_toArray, List.cons_append, List.nil_append, Nat.cast_zero]; minirust_lookup; try rfl
+    simp only [alignBytes, List.cons_append, List.nil_append]; minirust_lookup
   case e12 => minirust_lookup; rfl
   all_goals first
     | rfl

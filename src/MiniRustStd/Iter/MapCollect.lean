@@ -152,7 +152,7 @@ theorem fromIterNested_summary (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call2 HH entering 2
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   rename List Allocation => jk
   minirust_steps_to [VecWithCapacity.Vec_with_capacity]
   minirust_call_h (vecWithCapacity_summary o prog gp fp vp ns.VecWithCapacity rs ral hrs hrs2 hral h_VecWithCapacity p_VecWithCapacity cnt (by omega) hcs) entering 2
@@ -166,14 +166,14 @@ theorem fromIterNested_summary (o : Oracle) (prog : Program)
   have hnoheap₂ := CallExit.junk_noHeap hd₂
   replace hkn : kn = pre.length + (jk.length + (j₁.length + 2) + 8) := by omega
   subst hkn
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_store
   minirust_steps_to [ExtendTrusted.Vec_spec_extend]
   have hloc : LocalAddr an ral (rs * cnt) := ⟨ha0, ha1, by rw [Int.natCast_mul]; exact ha2⟩
   minirust_call_vec (specExtend_some o prog gp fp vp ns.ExtendTrusted mf _ rs ral h_ExtendTrusted p_ExtendTrusted hrs hrs2 hral hsz8 hsz hsz0 mb rfl vM pre hM0 cnt d hcnt
     (by exact_mod_cast (show (rs : Int) * cnt ≤ I64_MAX by omega)) hh2 hfe
     (kb := pre.length + (jk.length + (j₁.length + 2) + 8)) (ab := an)) entering 3
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_store
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
@@ -227,7 +227,7 @@ theorem fromIterNested_zero_summary (o : Oracle) (prog : Program)
     rcases hral with rfl | rfl | rfl | rfl <;> rfl
   have hS := specExtend_none o prog gp fp vp ns.ExtendTrusted mf _ rs ral h_ExtendTrusted p_ExtendTrusted hrs hrs2 hral hsz8 hsz hsz0 mb rfl vM pre hM0 d hh2 hfe
   have hW := vecWithCapacity_zero_summary o prog gp fp vp ns.VecWithCapacity rs ral hrs hrs2 hral h_VecWithCapacity p_VecWithCapacity
-  simp only [hv, List.toList_toArray] at hS hW ⊢
+  simp only [hv] at hS hW ⊢
   clear hv
   obtain ⟨⟨ph, hph⟩, _, lsh, blh, sth, rfl, hnh, HH⟩ := hh1.call
   dsimp only [mapV, hintV] at *
@@ -236,13 +236,13 @@ theorem fromIterNested_zero_summary (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call2 HH entering 2
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, hintBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [VecWithCapacity.Vec_with_capacity]
   minirust_call2 hW entering 2
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [ExtendTrusted.Vec_spec_extend]
   minirust_call2 hS entering 3
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, Array.replicate] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
@@ -307,7 +307,7 @@ theorem collect_summary (o : Oracle) (prog : Program)
     (hh1.append _) (hh2.append _) (hfe.append _)) entering 2
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
@@ -360,7 +360,7 @@ theorem collect_zero_summary (o : Oracle) (prog : Program)
   minirust_steps_to [FromIterNested.Vec_from_iter]
   minirust_call2 (fromIterNested_zero_summary o prog gp fp vp ns.FromIterNested _ mf rs ral h_FromIterNested p_FromIterNested hrs hrs2 hral hsz8 hsz hsz0 mb rfl vM _ (hM0.append _) d
     (hh1.append _) (hh2.append _) (hfe.append _)) entering 2
-  simp only [soloMachine, hintBytes, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit

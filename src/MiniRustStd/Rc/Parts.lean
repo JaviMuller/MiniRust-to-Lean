@@ -315,12 +315,12 @@ theorem layoutForValueRc_summary (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ,
     List.replicate_zero] at ⊢
   have hround : ((↑sI + 7 : Int) / 8 * 8).toNat = sI := by omega
-  minirust_run 400 then (simp only [hround]; skip)
+  minirust_run 400 then (simp only [hround])
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
   refine ⟨?_, ?_, ?_, ?hj, ?heq⟩
   case heq => rfl
-  case hj => first | minirust_junk_parts | minirust_junk_dead
+  case hj => minirust_junk_parts
 
 /-- **`<WeakInner<'_> as RcInnerPtr>::dec_weak(&self)`**: the node `kn`'s weak count goes from
 `w + 1` to `w`. -/

@@ -14,7 +14,8 @@ depends on is visited once; the check fails if that includes
 
 * an axiom other than `propext`, `Quot.sound` and `Classical.choice` (`sorry` is the axiom `sorryAx`, `native_decide` the axiom
   `Lean.ofReduceBool`);
-* a constant of `MiniRust` that is `opaque`: this is how `partial def` and some derived instances compile, and proofs cannot unfold them.
+* an `opaque` constant declared in one of our modules, private or not: this is how `partial def` and some derived instances compile, and
+  proofs cannot unfold them.
 
 A finding is reported with a chain of constants from a root to it.
 -/
@@ -33,6 +34,13 @@ def roots (env : Environment) : Array Name := Id.run do
       let mod := (env.header.moduleNames[idx.toNat]!).toString
       if rootModules.any (fun l => mod.startsWith l) && !n.isInternal then rs := rs.push n
   return rs
+
+/-- Is `n` declared in one of our modules (or in this file)? Told by the module and not by the name: private names start with `_private`. -/
+def isOurs (env : Environment) (n : Name) : Bool :=
+  match env.getModuleIdxFor? n with
+  | none => true
+  | some idx => let mod := env.header.moduleNames[idx.toNat]!.toString
+    mod.startsWith "MiniRust" || mod.startsWith "Examples"
 
 /-- Everything reachable from `rs`: each constant with the one it was reached from (a root: itself). -/
 def reachable (env : Environment) (rs : Array Name) : Std.HashMap Name Name := Id.run do
@@ -79,7 +87,7 @@ elab "#check_trusted" : command => do
         logError m!"disallowed axiom: {chain seen c}"
         bad := true
     | some (.opaqueInfo _) =>
-      if c.getRoot == `MiniRust then
+      if isOurs env c then
         logError m!"opaque constant (partial def or opaque instance?): {chain seen c}"
         bad := true
     | _ => pure ()

@@ -202,6 +202,14 @@ elab "minirust_walk_to " "[" fs:ident,* "]" : tactic => do
     out := out ++ (← walk (fun tgt => return (← countFrames stops tgt) > n) g)
   setGoals out
 
+/-- `minirust_walk_to_top [f, …]`: `minirust_steps_to_top`, with `minirust_tidy` after every step: up to where one of `f, …` is the running
+function (a loop whose body calls closures that call further functions). -/
+elab "minirust_walk_to_top " "[" fs:ident,* "]" : tactic => do
+  let stops ← fs.getElems.mapM fun f => realizeGlobalConstNoOverloadWithInfo f
+  let mut out := []
+  for g in ← getGoals do out := out ++ (← walk (fun tgt => pure (topFrameIs stops tgt)) g)
+  setGoals out
+
 /-- `minirust_walk_to_block b s`: `minirust_steps_to_block`, with `minirust_tidy` after every step: at least one step, up to
 statement `s` of block `b` of the running function. -/
 elab "minirust_walk_to_block " b:num ppSpace s:num : tactic => do

@@ -102,8 +102,8 @@ theorem realloc_loop_step (o : Oracle) (prog : Program)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (hK : pre[kh]? = some ⟨d.toArray, ah, al, .Heap, true, ()⟩)
-    (hh0 : ah % al = 0) (hh1 : 0 < ah) (hh2 : ah + d.length < U64_MOD)
-    (hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + nsz < U64_MOD)
+    (_hh0 : ah % al = 0) (hh1 : 0 < ah) (hh2 : ah + d.length < U64_MOD)
+    (_hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + nsz < U64_MOD)
     (i : Nat) (hi : i < d.length) (m : Machine BasicMemory)
     (hm : ReallocInv prog gp fp vp ns pre al kh ah d nsz x0 x1 x2 x3 x4 an a5 a6 cf callers nb ub r
       raddr out i m) :
@@ -142,8 +142,8 @@ theorem realloc_loop_exit (o : Oracle) (prog : Program)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (hslot : RetSlot pre r raddr 8 8) (hrk : r ≠ kh) (hr : raddr % 8 = 0) (h0 : x0 % 8 = 0)
     (hK : pre[kh]? = some ⟨d.toArray, ah, al, .Heap, true, ()⟩)
-    (hh0 : ah % al = 0) (hh1 : 0 < ah) (hh2 : ah + d.length < U64_MOD)
-    (hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + nsz < U64_MOD)
+    (_hh0 : ah % al = 0) (hh1 : 0 < ah) (hh2 : ah + d.length < U64_MOD)
+    (_hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + nsz < U64_MOD)
     (m : Machine BasicMemory)
     (hm : ReallocInv prog gp fp vp ns pre al kh ah d nsz x0 x1 x2 x3 x4 an a5 a6 cf callers nb ub r
       raddr out d.length m) :
@@ -242,7 +242,7 @@ theorem realloc_summary (o : Oracle) (prog : Program)
     List.replicate_zero] at ⊢
   -- `Allocate`, then the loop's bound and counter: at the loop head, nothing copied
   iterate 8 minirust_step
-  have hfr : Fresh pre a_c_1 nsz := Fresh.of_noOverlap (by assumption) (by first | omega | assumption)
+  have hfr : Fresh pre a_c_1 nsz := Fresh.of_noOverlap (by assumption) (by omega)
   -- the copy loop (`ReallocInv`, variant: the bytes left), then the exit
   refine Reaches.cycleEx (ReallocInv prog gp fp vp ns pre al kh ah d nsz x0 x1 x2 x3 x4 a_c_1 a_c_3 a_c_8
     cf callers nb ub r raddr out) (fun j => d.length - j) ?_ (by minirust_inv_depth ReallocInv)
@@ -250,14 +250,14 @@ theorem realloc_summary (o : Oracle) (prog : Program)
   · intro j m hm
     by_cases hj : j < d.length
     · exact (realloc_loop_step o prog gp fp vp ns hb' hp' al hal kh ah d nsz hd0 hdn hn pre x0 x1 x2 x3 x4
-        a_c_1 a_c_3 a_c_8 cf callers nb ub r raddr out hK hh0 hh1 hh2 (by first | omega | assumption) (by first | omega | assumption)
-        (by first | omega | assumption) j hj m hm).mono (fun _ h => .inl h) (fun _ _ h => h)
+        a_c_1 a_c_3 a_c_8 cf callers nb ub r raddr out hK hh0 hh1 hh2 (by omega) (by omega)
+        (by omega) j hj m hm).mono (fun _ h => .inl h) (fun _ _ h => h)
     · have hjd : j = d.length := by obtain ⟨_, _, h, _⟩ := hm; omega
       subst hjd
       exact (realloc_loop_exit o prog gp fp vp ns hb' hp' al hal kh ah d nsz hd0 hdn hn pre x0 x1 x2 x3 x4
-        a_c_1 a_c_3 a_c_8 cf callers nb ub r raddr out hslot hrk hr h0 hK hh0 hh1 hh2 (by first | omega | assumption)
-        (by first | omega | assumption) (by first | omega | assumption) _ hm).mono
-        (fun _ h => .inr ⟨a_c_1, ⟨by first | omega | assumption, by omega, by omega, hfr⟩, h⟩) (fun _ _ h => h)
+        a_c_1 a_c_3 a_c_8 cf callers nb ub r raddr out hslot hrk hr h0 hK hh0 hh1 hh2 (by omega)
+        (by omega) (by omega) _ hm).mono
+        (fun _ h => .inr ⟨a_c_1, ⟨by omega, by omega, by omega, hfr⟩, h⟩) (fun _ _ h => h)
   · exact ⟨_, _, Nat.zero_le _, rfl⟩
 
 end MiniRust.Library

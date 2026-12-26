@@ -68,19 +68,19 @@ theorem tryAllocateInZ_summary (o : Oracle) (prog : Program)
     have := Int.mul_le_mul_of_nonneg_left (show (1 : Int) ≤ n by omega) (show (0 : Int) ≤ sz by omega)
     omega
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [LayoutArray.raw_vec_layout_array]
   minirust_call2 (layoutArray_summary o prog gp fp vp ns.LayoutArray h_LayoutArray p_LayoutArray sz al (by omega) hal n (by omega) (by omega) n0 (by omega)) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [GlobalAllocateZ.Global_allocate_zeroed]
   minirust_call_h (globalAllocateZAl_summary o prog gp fp vp ns.GlobalAllocateZ h_GlobalAllocateZ p_GlobalAllocateZ al hal (sz * n) (by omega) (by omega)) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
-  case hk => (try simp only [List.length_append, List.length_cons, List.length_nil] at hkn ⊢); omega
+  case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
@@ -127,11 +127,11 @@ theorem tryAllocateInZ_zero_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [LayoutArray.raw_vec_layout_array]
   minirust_call2 (layoutArray_summary o prog gp fp vp ns.LayoutArray h_LayoutArray p_LayoutArray sz al (by omega) hal 0 (by omega) (by omega) (by simp) (by simp)) entering 3
   simp only [Int.mul_zero] at ⊢
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 /-- **`RawVecInner::with_capacity_zeroed_in(n, Global, elem_layout)`**, `0 < n`: the capacity and the pointer to a new live heap
@@ -182,16 +182,16 @@ theorem withCapacityZeroedInner_summary (o : Oracle) (prog : Program)
     have := Int.mul_le_mul_of_nonneg_left (show (1 : Int) ≤ n by omega) (show (0 : Int) ≤ sz by omega)
     omega
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [TryAllocateInZ.RawVecInner_try_allocate_in]
   minirust_call_h (tryAllocateInZ_summary o prog gp fp vp ns.TryAllocateInZ h_TryAllocateInZ p_TryAllocateInZ sz al hsz hsz2 hal n hn0 hn) entering 5
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
-  case hk => (try simp only [List.length_append, List.length_cons, List.length_nil] at hkn ⊢); omega
+  case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
@@ -234,10 +234,10 @@ theorem withCapacityZeroedInner_zero_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [TryAllocateInZ.RawVecInner_try_allocate_in]
   minirust_call2 (tryAllocateInZ_zero_summary o prog gp fp vp ns.TryAllocateInZ h_TryAllocateInZ p_TryAllocateInZ sz al hsz hsz2 hal) entering 5
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 end MiniRust.Library

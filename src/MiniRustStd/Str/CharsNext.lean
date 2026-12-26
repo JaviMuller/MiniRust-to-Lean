@@ -92,13 +92,13 @@ theorem nextCodePoint_ascii (o : Oracle) (prog : Program)
     sliceIterNext_some_summary o prog gp fp vp ns.SliceIterNext (.Int ⟨.Unsigned, 1⟩) 1 1 h_SliceIterNext p_SliceIterNext rfl (by decide) rfl (.inl rfl)
       pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd [] [] ks (sa + sl.length) m
   simp only [List.length_nil, Nat.cast_zero, Nat.cast_one, Int.one_mul, Int.add_zero, List.nil_append, List.append_nil] at hC
-  simp only [ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
+  simp only [ptrBytes, List.cons_append, List.nil_append] at hX
   minirust_facts
-  simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, callFrame1, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SliceIterNext.Iter_next]
   minirust_call2 hC entering 2
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
   have hS1 : pre[ks]? = some ⟨(sl ++ [(AbstractByte.Init (UInt8.ofNat (v.toNat % 256)) none : AbstractByte BasicProvenance)] ++ sr).toArray, sa, als, kks, true, ()⟩ := by rw [hS]; simp
   clear hS hQ
   minirust_facts
@@ -151,15 +151,15 @@ theorem charsNext_ascii_summary (o : Oracle) (prog : Program)
   have hX0 := hX
   obtain ⟨has0, has1, has2⟩ := has
   obtain ⟨hax0, hax1, hax2⟩ := id hax
-  simp only [ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
+  simp only [ptrBytes, List.cons_append, List.nil_append] at hX
   minirust_facts
-  simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, callFrame1, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [CharsNext.validations_next_code_point]
   have hX2 := hX0
   minirust_call2 (nextCodePoint_ascii o prog gp fp vp ns hb0 hp0) entering 2
   clear hX2 hX0 hb0 hp0
   simp only [u32Bytes_ascii hv0 hv1] at ⊢
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
   clear hS hQ
   minirust_facts
   minirust_run 120 then chars_return
@@ -202,12 +202,12 @@ theorem charsNext_none_summary (o : Oracle) (prog : Program)
       pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd [] [] q
   simp only [List.length_nil, Nat.cast_zero, Int.add_zero, List.nil_append, List.append_nil] at hC
   minirust_facts
-  simp only [soloMachine, callFrame1, vecHdr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, callFrame1, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [SliceIterNext.Iter_next]
   minirust_call2 hC entering 2
   clear hC
   simp only [optPtrBytes] at ⊢
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_facts
   minirust_run 120 then (first | minirust_return | minirust_return_junk)
 

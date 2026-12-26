@@ -52,9 +52,9 @@ theorem rangeInclusiveNext_some_summary (o : Oracle) (prog : Program)
   subst hk
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
-  simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at hX
+  simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_false, Bool.false_eq_true] at hX
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`RangeInclusive<usize>::next`** of an empty range: `None`, nothing changes. -/
@@ -93,14 +93,14 @@ theorem rangeInclusiveNext_none_summary (o : Oracle) (prog : Program)
   rcases x with _ | _
   · have g5 : e < s := by simpa using g4
     clear g4
-    simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at hX
+    simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_false, Bool.false_eq_true] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · clear g4
-    simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false] at hX
+    simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_true] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- **`RangeInclusive<usize>::next`** of `s..=s`: `Some(s)`, the range exhausted. -/
@@ -137,9 +137,9 @@ theorem rangeInclusiveNext_last_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
   subst g4
-  simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at hX
+  simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_false, Bool.false_eq_true] at hX
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`RangeInclusive<u64>::next`** of `s..=e`, `s < e`: `Some(s)`, the range `s + 1..=e`. -/
@@ -175,9 +175,9 @@ theorem rangeInclusiveNextU64_some_summary (o : Oracle) (prog : Program)
   subst hk
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
-  simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at hX
+  simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_false, Bool.false_eq_true] at hX
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`RangeInclusive<u64>::next`** of an empty range: `None`, nothing changes. -/
@@ -216,14 +216,14 @@ theorem rangeInclusiveNextU64_none_summary (o : Oracle) (prog : Program)
   rcases x with _ | _
   · have g5 : e < s := by simpa using g4
     clear g4
-    simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at hX
+    simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_false, Bool.false_eq_true] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · clear g4
-    simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false] at hX
+    simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_true] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- **`RangeInclusive<u64>::next`** of `s..=s`: `Some(s)`, the range exhausted. -/
@@ -260,9 +260,9 @@ theorem rangeInclusiveNextU64_last_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
   subst g4
-  simp only [List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at hX
+  simp only [List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_false, Bool.false_eq_true] at hX
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 end MiniRust.Library

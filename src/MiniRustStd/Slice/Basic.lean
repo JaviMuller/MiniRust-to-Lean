@@ -58,11 +58,11 @@ theorem sliceLen_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_exit
   · have hQ0 := hQ
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -76,10 +76,10 @@ theorem sliceLen_summary (o : Oracle) (prog : Program)
     have hkr : ks ≠ r := hqr _ _ rfl
     have hnIs : Unit → _ := fun _ => hnI
     clear hnI
-    simp only [vecPtr, vecPtrAt] at *
+    simp only [vecPtr] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_exit
 
 /-- **`<[T]>::is_empty(&self)`** of a slice of `n` elements. -/
 theorem sliceIsEmpty_summary (o : Oracle) (prog : Program)
@@ -118,17 +118,17 @@ theorem sliceIsEmpty_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceLen.slice_len]
     have hC := sliceLen_summary o prog gp fp vp ns.SliceLen pt sz al h_SliceLen p_SliceLen hpt0 hsz hal (q := none) (n := 0) (nI := 0)
-    simp only [vecPtr, vecPtrAt, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, u64Bytes] at ⊢
+    minirust_run 24 then minirust_exit
   · have hQ0 := hQ
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -142,25 +142,25 @@ theorem sliceIsEmpty_summary (o : Oracle) (prog : Program)
     have hkr : ks ≠ r := hqr _ _ rfl
     have hnIs : Unit → _ := fun _ => hnI
     clear hnI
-    simp only [vecPtr, vecPtrAt] at *
+    simp only [vecPtr] at *
     by_cases hn0 : nI = 0
     · subst hn0
       minirust_facts
-      simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to [SliceLen.slice_len]
       have hnI := hnIs ()
       minirust_call2 (sliceLen_summary o prog gp fp vp ns.SliceLen pt sz al h_SliceLen p_SliceLen hpt0 hsz hal (q := some (ks, sa + sl.length)) (n := n) (nI := 0)) entering 2
       clear hnI
-      simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-      minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+      simp only [soloMachine, u64Bytes] at ⊢
+      minirust_run 24 then minirust_exit
     · minirust_facts
-      simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to [SliceLen.slice_len]
       have hnI := hnIs ()
       minirust_call2 (sliceLen_summary o prog gp fp vp ns.SliceLen pt sz al h_SliceLen p_SliceLen hpt0 hsz hal (q := some (ks, sa + sl.length)) (n := n) (nI := nI)) entering 2
       clear hnI
-      simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-      minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+      simp only [soloMachine, u64Bytes] at ⊢
+      minirust_run 24 then minirust_exit
 
 /-- **`<[T]>::iter(&self)`** of a slice of `n` elements: its start and end pointers. -/
 theorem sliceIter_summary (o : Oracle) (prog : Program)
@@ -199,17 +199,17 @@ theorem sliceIter_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr, vecPtrAt] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceLen.slice_len]
     have hC := sliceLen_summary o prog gp fp vp ns.SliceLen pt sz al h_SliceLen p_SliceLen hpt0 hsz hal (q := none) (n := 0) (nI := 0)
-    simp only [vecPtr, vecPtrAt, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, u64Bytes] at ⊢
+    minirust_run 24 then minirust_exit
   · have hQ0 := hQ
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -225,13 +225,13 @@ theorem sliceIter_summary (o : Oracle) (prog : Program)
     clear hnI
     simp only [vecPtr, vecPtrAt] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceLen.slice_len]
     have hnI := hnIs ()
     minirust_call2 (sliceLen_summary o prog gp fp vp ns.SliceLen pt sz al h_SliceLen p_SliceLen hpt0 hsz hal (q := some (ks, sa + sl.length)) (n := n) (nI := nI)) entering 2
     clear hnI
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, u64Bytes] at ⊢
+    minirust_run 24 then ((simp only [Int.mul_comm nI (sz : Int)] at ⊢); minirust_exit)
 
 /-- **`<&[T] as IntoIterator>::into_iter(self)`**: `sliceIter_summary`. -/
 theorem sliceIntoIter_summary (o : Oracle) (prog : Program)
@@ -270,17 +270,17 @@ theorem sliceIntoIter_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr, vecPtrAt] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIter.slice_iter]
     have hC := sliceIter_summary o prog gp fp vp ns.SliceIter pt sz al h_SliceIter p_SliceIter hpt0 hsz hal (q := none) (n := 0) (nI := 0)
     simp only [vecPtr, vecPtrAt, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_exit
   · have hQ0 := hQ
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -296,12 +296,12 @@ theorem sliceIntoIter_summary (o : Oracle) (prog : Program)
     clear hnI
     simp only [vecPtr, vecPtrAt] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIter.slice_iter]
     have hnI := hnIs ()
     minirust_call2 (sliceIter_summary o prog gp fp vp ns.SliceIter pt sz al h_SliceIter p_SliceIter hpt0 hsz hal (q := some (ks, sa + sl.length)) (n := n) (nI := nI)) entering 2
     clear hnI
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, vecPtr, vecPtrAt, ptrBytes, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_exit
 
 end MiniRust.Library

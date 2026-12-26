@@ -48,7 +48,7 @@ theorem vecNew_summary (o : Oracle) (prog : Program)
   have e4 : (0 : Int) < al := by exact_mod_cast hal.pos
   have e5 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   minirust_facts
-  simp only [soloMachine, vecHdr, vecPtr, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_return
 
 /-- **`Vec::<T>::len(&self)`**: the length; nothing else changes. `M` is the bound of the `Vec`'s invariant that

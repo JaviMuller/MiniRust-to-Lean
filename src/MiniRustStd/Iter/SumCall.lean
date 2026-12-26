@@ -1,11 +1,11 @@
 import MiniRustStd.Bundles.Fold
 import MiniRustStd.Iter.MapAdaptor
+import MiniRustStd.Int64
 /-!
 # The closure of `Iterator::sum`, and the sum
 
 `sumFrom g i j` is `g i + … + g (i + j - 1)`.
 -/
-
 
 namespace MiniRust.Library
 open MiniRust
@@ -39,7 +39,7 @@ theorem sumCallU64 (o : Oracle) (prog : Program)
   obtain ⟨r0, r1, r2, r3, r4, r5, r6, r7, hrl', hRR, hRR'⟩ := hslot.elim8
   simp only [List.length_nil, List.nil_append] at *
   minirust_facts
-  simp only [callFrame3, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray] at ⊢
+  simp only [callFrame3, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
@@ -72,7 +72,7 @@ theorem sumCallI64 (o : Oracle) (prog : Program)
   obtain ⟨r0, r1, r2, r3, r4, r5, r6, r7, hrl', hRR, hRR'⟩ := hslot.elim8
   simp only [List.length_nil, List.nil_append] at *
   minirust_facts
-  simp only [callFrame3, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray] at ⊢
+  simp only [callFrame3, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
@@ -112,31 +112,6 @@ theorem sumRow (o : Oracle) (prog : Program)
     refine ⟨trivial, ⟨_, TypedAt.int pre (Entry.encodeInt_u64 (Int.natCast_nonneg i) (by omega)) (by decide)⟩, _, _, pre, sumCallU64 o prog gp fp vp ns hb hp a i h0 (Int.natCast_nonneg i) (by omega) pre,
       ⟨_, TypedAt.int pre (Entry.encodeInt_u64 (by omega) (by omega)) (by decide)⟩, rfl, ?_⟩
     exact sumRow o prog gp fp vp ns hb hp pre j (i + 1) (a + i) (by omega) h
-
-/-- The 8 bytes of a zero. -/
-def zero8 : Bytes := [.Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none]
-
-/-- `v` is a value of `i64` or of `u64` (`usize`). -/
-def IntIn : Signedness → Int → Prop
-  | .Unsigned, v => 0 ≤ v ∧ v < U64_MOD
-  | .Signed, v => I64 v
-
-/-- Its 8 bytes. -/
-def intBytes : Signedness → Int → Bytes
-  | .Unsigned, v => (u64Bytes v).toList
-  | .Signed, v => i64Bytes v
-
-theorem intBytes_length : ∀ (sg : Signedness) (v : Int), (intBytes sg v).length = 8
-  | .Unsigned, _ => rfl
-  | .Signed, _ => rfl
-
-theorem intBytes_zero : ∀ sg : Signedness, intBytes sg 0 = zero8
-  | .Unsigned => rfl
-  | .Signed => rfl
-
-theorem IntIn.typed {v : Int} (pre : List Allocation) : ∀ {sg : Signedness}, IntIn sg v → TypedAt pre (.Int ⟨sg, 8⟩) (.Int v) (intBytes sg v)
-  | .Unsigned, h => TypedAt.int pre (Entry.encodeInt_u64 h.1 h.2) (by decide)
-  | .Signed, h => TypedAt.int pre (encodeInt_i64 h) (by decide)
 
 /-- `g i + g (i + 1) + …`, `j` terms, from the end. -/
 theorem sumFrom_succ (g : Nat → Int) : ∀ (j i : Nat), sumFrom g i (j + 1) = sumFrom g i j + g (i + j)

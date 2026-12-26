@@ -12,14 +12,14 @@ namespace MiniRust
 
 theorem alignTo_self {sz al : Nat} (hal : 0 < al) (hsa : sz % al = 0) : Size.alignTo sz al = sz := by
   obtain ⟨q, rfl⟩ := Nat.dvd_of_mod_eq_zero hsa
-  simp only [Size.alignTo, if_neg (Nat.pos_iff_ne_zero.mp hal)]
+  simp only [Size.alignTo, ite_eq_right (Nat.pos_iff_ne_zero.mp hal)]
   rw [show al * q + al - 1 = al - 1 + al * q by omega, Nat.add_mul_div_left _ _ hal, Nat.div_eq_of_lt (by omega), Nat.zero_add,
     Nat.mul_comm]
 
 /-- The size of a struct whose fields end at a multiple of its alignment, as the executor computes it. -/
 theorem size_padded {s a : Nat} (h : s % a = 0) (ha : 0 < a) : (s + a - 1) / a * a = s := by
   have := alignTo_self ha h
-  simpa only [Size.alignTo, if_neg (Nat.pos_iff_ne_zero.mp ha)] using this
+  simpa only [Size.alignTo, ite_eq_right (Nat.pos_iff_ne_zero.mp ha)] using this
 
 namespace Simps.TypedTuple
 attribute [scoped minirust_simps] size_padded

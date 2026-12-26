@@ -46,10 +46,9 @@ theorem optU64Unwrap_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
   minirust_facts
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+  simp only [callFrame1, soloMachine, optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_return_eq
 
 /-- **`Option::<i64>::unwrap(Some(v))`** returns `v`. `None` panics and has no summary. -/
 theorem optI64Unwrap_summary (o : Oracle) (prog : Program)
@@ -79,10 +78,9 @@ theorem optI64Unwrap_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
   minirust_facts
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+  simp only [callFrame1, soloMachine, optI64Bytes, u64Bytes, i64Bytes, i64LE, Array.replicate, List.replicate_succ,
+      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil] at ⊢
+  minirust_run 24 then minirust_return_eq
 
 /-- **`Option::<u64>::is_some(&self)`**, the option at any offset of any allocation. -/
 theorem optU64IsSome_summary (o : Oracle) (prog : Program)
@@ -119,18 +117,14 @@ theorem optU64IsSome_summary (o : Oracle) (prog : Program)
   · clear g0
     simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, Option.isSome] at *
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+    simp only [callFrame1, soloMachine, ptrBytes] at ⊢
+    minirust_run 24 then minirust_return_eq
   · obtain ⟨g1, g2⟩ := g0 v rfl
     clear g0
     simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, Option.isSome] at *
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+    simp only [callFrame1, soloMachine, ptrBytes] at ⊢
+    minirust_run 24 then minirust_return_eq
 
 /-- **`Option::<u64>::is_none(&self)`**. -/
 theorem optU64IsNone_summary (o : Oracle) (prog : Program)
@@ -165,19 +159,15 @@ theorem optU64IsNone_summary (o : Oracle) (prog : Program)
   obtain ⟨b0, hrl, hR, hR'⟩ := hslot.elim1
   rcases x with _ | v
   · clear g0
-    simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, Option.isSome] at *
+    simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+    simp only [callFrame1, soloMachine, ptrBytes] at ⊢
+    minirust_run 24 then minirust_return_eq
   · obtain ⟨g1, g2⟩ := g0 v rfl
     clear g0
-    simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, Option.isSome] at *
+    simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+    simp only [callFrame1, soloMachine, ptrBytes] at ⊢
+    minirust_run 24 then minirust_return_eq
 
 end MiniRust.Library

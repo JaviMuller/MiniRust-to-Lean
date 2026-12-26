@@ -30,13 +30,13 @@ theorem sliceFoldVec_front (o : Oracle) (prog : Program)
     (n : Nat) (ks : Nat) (a : Int) (a0 eb : Bytes) (ha0 : a0.length = 24) (heb : eb.length = es) (pre P0 : List Allocation) (ids0 : List Nat) (Own : Nat → Owns)
     (hOk : ∀ i, OwnsOk vecV (Own i)) (hTy : ∀ i M a ids, Own i M a ids → ∃ v, ∀ L, TypedAt L vecV.ty v a)
     (htk : P0.take pre.length = pre) (hpl : pre.length ≤ P0.length) (hids0 : ∀ i ∈ ids0, pre.length ≤ i) (hS : SliceRef sz al pre n (some (ks, a)))
-    (J0 J1 : List Allocation) (hJ0 : ∀ a ∈ J0, a.live = false ∧ a.kind = .Stack) (hJ1 : ∀ a ∈ J1, a.live = false ∧ a.kind = .Stack)
+    (J0 J1 : List Allocation) (_hJ0 : ∀ a ∈ J0, a.live = false ∧ a.kind = .Stack) (_hJ1 : ∀ a ∈ J1, a.live = false ∧ a.kind = .Stack)
     (k r : Nat) (raddr x0 x1 x2 x3 a14 a26 a42 a43 a44 a45 a15 a16 a17 a25 : Int)
     (hr : LocalAddr raddr 8 24) (hx0 : LocalAddr x0 8 24) (hx1 : LocalAddr x1 8 16) (hx2 : LocalAddr x2 8 24) (hx3 : LocalAddr x3 ea es)
     (h14 : LocalAddr a14 1 0) (h26 : LocalAddr a26 1 0) (h42 : LocalAddr a42 1 0) (h43 : LocalAddr a43 1 1) (h44 : LocalAddr a44 1 1)
     (h45 : LocalAddr a45 1 1) (h15 : LocalAddr a15 8 24) (h16 : LocalAddr a16 8 8) (h17 : LocalAddr a17 8 8) (h25 : LocalAddr a25 1 0)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (out : String)
-    (hslot : RetSlot P0 r raddr 24 8) (hr0 : r ∉ ids0) (hprl : pre.length ≤ r)
+    (_hslot : RetSlot P0 r raddr 24 8) (_hr0 : r ∉ ids0) (_hprl : pre.length ≤ r)
     (i : Nat) (P junk : List Allocation) (ids : List Nat) (ab : Bytes) (acc : List Access) (c : Nat) (hij : i < n) (hk : P0.length = k)
     (hm : FoldMem P0 ids0 (J0.length + J1.length + 14) P junk ids) (hO : OwnAt (Own i) P junk (J0.length + J1.length + 14) ab ids) (hab : ab.length = 24)
     (hrow : (∃ vx, TypedAt pre (sharedRefTy sz al) vx (ptrBytes ks (a + sz * (i : Nat)))) ∧
@@ -123,21 +123,20 @@ theorem sliceFoldVec_front (o : Oracle) (prog : Program)
   obtain ⟨has0, has1, has2⟩ := has
   have hksl : ks < P.length := (List.getElem?_eq_some_iff.mp hS).1
   dsimp only [vecV, Entry.vecTy] at *
-  try simp only [FnIn, FnAt, Map.get?] at *
   subst hLc
-  simp only [sliceFoldVecLocals, List.set_cons_succ, List.set_cons_zero, Array.replicate, List.replicate_succ, List.replicate_zero, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc, ← hPl] at hC
+  simp only [sliceFoldVecLocals, List.set_cons_succ, List.set_cons_zero, Array.replicate, List.replicate_succ, List.replicate_zero, u64Bytes, ptrBytes, List.cons_append, List.nil_append, List.append_assoc, ← hPl] at hC
   clear hLl
   minirust_facts
-  simp only [sliceFoldVecLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc, ← hPl] at ⊢
+  simp only [sliceFoldVecLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.cons_append, List.nil_append, List.append_assoc, ← hPl] at ⊢
   minirust_steps_to_top [MiniRust.fn3]
   minirust_call_h hC entering 4
   obtain ⟨P', J', J2, a', ids', acc', c', hP'l, hJ'l, hkeep, ha'l, hnext, ⟨M', hOM⟩, rfl⟩ := hexit
   have hva' := hOks () M' a' ids' hOM
   clear hC hOM hOks
   replace hnext : Unit → _ := fun _ => hnext
-  simp only [soloMachine, List.set_cons_zero, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, List.set_cons_zero, List.cons_append, List.nil_append] at ⊢
   refine hK () P' J' J2 [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _] a' _ _ _ _ ids' _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (hP'l.trans hPl) hkeep ha'l hva' ?g1 ?g2 ?g3 ?g4 ?h1 ?h2 ?h3 ?h4 ?h5 ?dl ?dd ?nx ?e0 ?e1 ?e2 ?e3 ?e4 ?e5 ?e6 ?e7 ?e8 ?e9 ?e10 ?e11 ?e12 ?e13 ?e14 ?e15 ?e16 ?e17 ?e18
-  case g1 | g2 | g3 | g4 | dl => first | rfl | (simp only [List.length_cons, List.length_nil, List.length_replicate, List.length_append]; omega)
+  case g1 | g2 | g3 | g4 | dl => rfl
   case h1 | h2 | h3 | h4 | h5 => exact ⟨by omega, by omega, by omega⟩
   case dd => minirust_junk_parts
   case nx => exact fun T2 T3 g1 g2 g3 => hnext () T2 T3 (by simp only [List.length_cons, List.length_nil]; exact g1) g2 g3

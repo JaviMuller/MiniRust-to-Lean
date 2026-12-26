@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Export rustc's MIR tests (tests/rustc-mir-opt/upstream = rust-lang/rust tests/mir-opt @
-f53b654a8) that have a `fn main`, as programs, to MiniRust programs for the Lean interpreter
-(plan step 6).
+f53b654a8) that have a `fn main`, as programs, to MiniRust programs for the Lean interpreter.
 
 These tests check rustc's MIR optimisations; the MIR dumps (`*.mir`, `*.diff`), `// EMIT_MIR`
 lines and `//@ test-mir-pass` are ignored. Here they are only programs, run like the rustc UI

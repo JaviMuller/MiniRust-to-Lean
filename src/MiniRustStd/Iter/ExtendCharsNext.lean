@@ -28,7 +28,7 @@ theorem extendChars_none (o : Oracle) (prog : Program)
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : ExtendChars.Names) (hb : ExtendChars.Body prog ns) (hp : ExtendChars.Ptrs fp ns)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k) (kv kb0 ks : Nat)
-    (hsv : ks < kv) (hvb : kv < kb0) (hbk : kb0 < k) (av : Int) (kd : AllocationKind) (hav : LocalAddr av 8 24)
+    (_hsv : ks < kv) (hvb : kv < kb0) (hbk : kb0 < k) (av : Int) (kd : AllocationKind) (hav : LocalAddr av 8 24)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String) (a0 a1 a2 a3 a6 a32 a34 a35 : Int) (hA : ExtAddrs a0 a1 a2 a3 a6 a32 a34 a35)
     (hslot : RetSlot pre r raddr 0 1) (hr : LocalAddr raddr 1 0) (hrv : r ≠ kv) (hrb : r ≠ kb0)
@@ -54,7 +54,7 @@ theorem extendChars_none (o : Oracle) (prog : Program)
   have hkvb : kv < kb := by rcases hkb with h | h <;> omega
   clear hkb
   have hvs : Unit → _ := fun _ => hv
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at h1 h2 hv
+  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at h1 h2 hv
   minirust_facts
   simp only [soloMachine, extFrame] at ⊢
   rcases hkb2 with e | hkb2
@@ -66,7 +66,7 @@ theorem extendChars_none (o : Oracle) (prog : Program)
     simp only [vecPtr, vecAddr, ptrBytes, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_run 48
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨_, _, _, cap, kb, ab, d, ids, rfl, ?_, hlc, hcN, hD, ?_, ?_⟩
@@ -83,17 +83,16 @@ theorem extendChars_none (o : Oracle) (prog : Program)
         have h6 := hidk i hi
         exact ⟨b, by ext_old, h4'⟩
       all_goals first
-        | (minirust_lookup; (try rfl); done)
+        | (minirust_lookup; done)
         | (minirust_lookup; assumption)
     · minirust_new_but extSlots hnew
-  · skip
-    minirust_steps_to [CharsNext.Chars_next]
+  · minirust_steps_to [CharsNext.Chars_next]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       charsNext_none_summary o prog gp fp vp ns.CharsNext h_CharsNext p_CharsNext p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ (k + 2) a2 .Stack (some (ks, sa + sl.length))
     simp only [vecPtr, vecAddr, ptrBytes, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_run 48
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨_, _, _, cap, kb, ab, d, ids, rfl, ?_, hlc, hcN, hD, ?_, ?_⟩
@@ -110,7 +109,7 @@ theorem extendChars_none (o : Oracle) (prog : Program)
         have h6 := hidk i hi
         exact ⟨b, by ext_old, h4'⟩
       all_goals first
-        | (minirust_lookup; (try rfl); done)
+        | (minirust_lookup; done)
         | (minirust_lookup; assumption)
     · minirust_new_but extSlots hnew
 
@@ -119,7 +118,7 @@ theorem extendChars_next (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : ExtendChars.Names) (hb : ExtendChars.Body prog ns) (hp : ExtendChars.Ptrs fp ns)
-    (pre : List Allocation) (k : Nat) (hk : pre.length = k) (kv kb0 ks : Nat)
+    (pre : List Allocation) (k : Nat) (_hk : pre.length = k) (kv kb0 ks : Nat)
     (hsv : ks < kv) (hvb : kv < kb0) (hbk : kb0 < k) (av : Int) (kd : AllocationKind) (hav : LocalAddr av 8 24)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String) (a0 a1 a2 a3 a6 a32 a34 a35 : Int) (hA : ExtAddrs a0 a1 a2 a3 a6 a32 a34 a35)
@@ -144,7 +143,7 @@ theorem extendChars_next (o : Oracle) (prog : Program)
   have hkvb : kv < kb := by rcases hkb with h | h <;> omega
   clear hkb
   have hvs : Unit → _ := fun _ => hv
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at h1 h2 hv
+  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at h1 h2 hv
   minirust_facts
   simp only [soloMachine, extFrame] at ⊢
   rcases hkb2 with e | hkb2
@@ -158,28 +157,28 @@ theorem extendChars_next (o : Oracle) (prog : Program)
     minirust_call2 hC entering 2
     clear hC
     simp only [u32Bytes_ascii hv0 hv1] at ⊢
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecLen.Vec_len]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       fun a300 a301 a302 a303 a304 a305 a306 a307 a308 => vecLen_summary o prog gp fp vp ns.VecLen 2305843009213693951 h_VecLen p_VecLen 4 p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ kv av kd [] [] (some (kb, ab)) cap len a300 a301 a302 a303 a304 a305 a306 a307 a308 (by omega) (by omega) (by omega)
-    simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
+    simp only [List.length_nil, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
     minirust_call_vec hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_steps_to [RawVecCapacity.RawVec_capacity]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity 4 (by decide) (by decide) h_RawVecCapacity p_RawVecCapacity (ptrBytes kb ab) rfl p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ kv av kd [] (u64Bytes len).toList cap
-    simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
+    simp only [List.length_nil, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append] at hC
     minirust_call_vec hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_step
     minirust_step
     minirust_steps_to_block 11 0
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨_, _, _, kb, ab, d, ids, _, _, _, _, _, _, _, _, _, _, rfl, ?_, ?_, ?_, by omega, hD, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · constructor <;> exact ⟨by omega, by omega, by omega⟩
-    · simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]
+    · simp only [List.length_append, List.length_cons, List.length_set]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
     rotate_left
     · ext_vec
@@ -194,57 +193,53 @@ theorem extendChars_next (o : Oracle) (prog : Program)
         have h6 := hidk i hi
         exact ⟨b, by ext_old, h4'⟩
       all_goals first
-        | (minirust_lookup; (try rfl); done)
+        | (minirust_lookup; done)
         | (minirust_lookup; assumption)
     · constructor <;> first
-        | (unfold RetSlot; minirust_lookup; (try rfl); done)
-        | (minirust_lookup; (try rfl); done)
+        | (solve | unfold RetSlot; minirust_lookup; (rfl))
+        | minirust_lookup_rfl
         | (minirust_lookup; assumption)
-        | (unfold RetSlot; minirust_lookup; assumption)
-        | (unfold RetSlot; minirust_lookup; rw [K6]; rfl)
-        | (unfold RetSlot at h6 ⊢; minirust_lookup; exact h6)
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+    · minirust_lookup
     · apply slot_size
-      · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+      · minirust_lookup; rfl
       · rfl
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+    · minirust_lookup; (solve | rw [u32Bytes_ascii hv0 hv1])
+    · minirust_lookup; rfl
+    · minirust_lookup
     · apply slot_size
-      · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+      · minirust_lookup; rfl
       · rfl
     · minirust_new_but extSlots hnew
     exact .inl (es ())
-  · skip
-    minirust_steps_to [CharsNext.Chars_next]
+  · minirust_steps_to [CharsNext.Chars_next]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       charsNext_ascii_summary o prog gp fp vp ns.CharsNext h_CharsNext p_CharsNext p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ (k + 2) a2 .Stack ks sa als kks sl sr v m'
     simp only [hse] at hC
     minirust_call2 hC entering 2
     clear hC
     simp only [u32Bytes_ascii hv0 hv1] at ⊢
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecLen.Vec_len]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       fun a300 a301 a302 a303 a304 a305 a306 a307 a308 => vecLen_summary o prog gp fp vp ns.VecLen 2305843009213693951 h_VecLen p_VecLen 4 p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ kv av kd [] [] (some (kb, ab)) cap len a300 a301 a302 a303 a304 a305 a306 a307 a308 (by omega) (by omega) (by omega)
-    simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
+    simp only [List.length_nil, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
     minirust_call_vec hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_steps_to [RawVecCapacity.RawVec_capacity]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity 4 (by decide) (by decide) h_RawVecCapacity p_RawVecCapacity (ptrBytes kb ab) rfl p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ kv av kd [] (u64Bytes len).toList cap
-    simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
+    simp only [List.length_nil, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append] at hC
     minirust_call_vec hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_step
     minirust_step
     minirust_steps_to_block 11 0
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨_, _, _, kb, ab, d, ids, _, _, _, _, _, _, _, _, _, _, rfl, ?_, ?_, ?_, by omega, hD, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · constructor <;> exact ⟨by omega, by omega, by omega⟩
-    · simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]
+    · simp only [List.length_append, List.length_cons, List.length_set]
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
     rotate_left
     · ext_vec
@@ -259,26 +254,23 @@ theorem extendChars_next (o : Oracle) (prog : Program)
         have h6 := hidk i hi
         exact ⟨b, by ext_old, h4'⟩
       all_goals first
-        | (minirust_lookup; (try rfl); done)
+        | (minirust_lookup; done)
         | (minirust_lookup; assumption)
     · constructor <;> first
-        | (unfold RetSlot; minirust_lookup; (try rfl); done)
-        | (minirust_lookup; (try rfl); done)
+        | (solve | unfold RetSlot; minirust_lookup; (rfl))
+        | minirust_lookup_rfl
         | (minirust_lookup; assumption)
-        | (unfold RetSlot; minirust_lookup; assumption)
-        | (unfold RetSlot; minirust_lookup; rw [K6]; rfl)
-        | (unfold RetSlot at h6 ⊢; minirust_lookup; exact h6)
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+    · minirust_lookup
     · apply slot_size
-      · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+      · minirust_lookup; rfl
       · rfl
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
-    · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+    · minirust_lookup; (solve | rw [u32Bytes_ascii hv0 hv1])
+    · minirust_lookup; rfl
+    · minirust_lookup
     · apply slot_size
-      · minirust_lookup; try first | rfl | (rw [u32Bytes_ascii hv0 hv1]; done) | (rw [u32Bytes_ascii hv0 hv1]; rfl)
+      · minirust_lookup; rfl
       · rfl
     · minirust_new_but extSlots hnew
-    exact .inr (.inl ⟨by omega, by (try simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]); omega⟩)
+    exact .inr (.inl ⟨by omega, by omega⟩)
 
 end MiniRust.Library

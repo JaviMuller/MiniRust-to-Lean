@@ -15,7 +15,6 @@ import MiniRustStd.Slice.IndexRangeFrom
 import MiniRustStd.Slice.IndexRangeTo
 import MiniRustStd.Slice.IterAsSlice
 import MiniRustStd.Slice.IterNext
-import MiniRustStd.Slice.IterNextAt
 import MiniRustStd.Slice.Position
 import MiniRustStd.Slice.PositionLoop
 import MiniRustStd.Slice.PositionNil

@@ -74,7 +74,7 @@ theorem globalDealloc_summary (o : Oracle) (prog : Program)
   obtain ⟨hrl, hR⟩ := hslot.elim0
   have hrk : r ≠ kh := by rintro rfl; rw [hR] at hH; simp at hH
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (
     refine Reaches.here (M := BasicMemory) ?_
     unfold CallExit

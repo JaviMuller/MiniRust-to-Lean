@@ -93,7 +93,7 @@ theorem memSwapIn_summary (o : Oracle) (prog : Program)
     rw [this, show dx ++ (pw ++ (dm ++ (pw ++ l))) = (dx ++ (pw ++ (dm ++ pw))) ++ l by simp only [List.append_assoc], List.drop_left]
   clear hD
   minirust_facts
-  simp only [soloMachine, callFrame2, ptrBytes, List.append_assoc] at *
+  simp only [soloMachine, callFrame2, ptrBytes] at *
   minirust_run 24 then minirust_return_unit
 
 end MiniRust.Library

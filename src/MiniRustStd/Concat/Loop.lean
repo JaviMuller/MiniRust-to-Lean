@@ -24,7 +24,7 @@ theorem sliceConcat_loop (o : Oracle) (prog : Program)
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : SliceConcat.Names) (pt ptT : Ty) (es sz al : Nat)
     (hb : SliceConcat.Body prog ns pt es ptT sz al 8 es concatMapF 16 sliceIterF [] 0 1 sz al) (hp : SliceConcat.Ptrs fp ns)
-    (hpt : pt.layout T = .Sized es 8) (hes : 0 < es) (hesa : es % 8 = 0) (hsz : 0 < sz) (hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
+    (hpt : pt.layout T = .Sized es 8) (hes : 0 < es) (hesa : es % 8 = 0) (hsz : 0 < sz) (_hsz2 : sz ≤ 9223372036854775807) (hal : ElemAlign al)
     (P L0 : List Allocation) (k7 k12 k18 : Nat) (a7 a12 a18 : Int) (h7 : LocalAddr a7 8 24) (h12 : LocalAddr a12 8 16) (h18 : LocalAddr a18 8 8)
     (g7 : P.length ≤ k7 ∧ k7 < P.length + L0.length) (g12 : P.length ≤ k12 ∧ k12 < P.length + L0.length) (g18 : P.length ≤ k18 ∧ k18 < P.length + L0.length)
     (n1 : k7 ≠ k12) (n2 : k7 ≠ k18) (n3 : k12 ≠ k18)
@@ -82,15 +82,14 @@ theorem sliceConcat_loop (o : Oracle) (prog : Program)
     rw [← ha1] at hq1 e12 hNn
     obtain ⟨hq10, hq11, hq12⟩ := hq1
     have hU : Unit → _ := fun _ => And.intro hM (And.intro hB (And.intro ha1 (And.intro hJ hR)))
-    clear hM hB hMl ha1 hJ hR hs hbor hext hq hpt hsz hsz2 hal hes hesa gb hS0 hSl0 hae0 hsal0 has0 hszn0
-    try simp only [FnIn, FnAt, Map.get?] at *
+    clear hM hB hMl ha1 hJ hR hs hbor hext hq hpt hsz _hsz2 hal hes hesa gb hS0 hSl0 hae0 hsal0 has0 hszn0
     minirust_facts
-    simp only [concatFrame, soloMachine, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at e12 ⊢
-    try simp only [ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at hNn
+    simp only [concatFrame, soloMachine, ptrBytes, List.cons_append, List.nil_append] at e12 ⊢
+    simp only [ptrBytes, List.cons_append, List.nil_append] at hNn
     minirust_walk_to [SliceIterNext.Iter_next]
     minirust_call' hNn entering 2
     simp only [optPtrBytes_none] at ⊢
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_tidy
     minirust_walk_to_block 10 4
     obtain ⟨hM, hB, -, hJ, hR⟩ := hU ()
@@ -151,7 +150,6 @@ theorem sliceConcat_loop (o : Oracle) (prog : Program)
     replace e7 : (M1 ++ J)[k7]? = _ := (List.getElem?_append_left (by omega)).trans e7
     replace e18n : (M1 ++ J)[k18]? = _ := (List.getElem?_append_left (by omega)).trans e18n
     replace hM1 := congrArg (· ++ J) hM1
-    try dsimp only at hM1
     rw [← List.set_append_left _ _ (by simp; omega), ← List.set_append_left _ _ (by omega)] at hM1
     replace hSq := hSq.append J
     replace hSq1 := hSq1.append J
@@ -207,16 +205,15 @@ theorem sliceConcat_loop (o : Oracle) (prog : Program)
     have hU : Unit → _ := fun _ => And.intro hij (And.intro hJ (And.intro hB2 ih))
     have hmk := Ty.meta_kind_of_sized hpt
     simp only [T, x86_64] at hpt
-    clear hsame hSq1 hs hbor hext hq hS0 hSl0 hae0 hsal0 has0 hszn0 hq1 hai hai1 han q1 q2 hL1 hL2 hSl1 hszn1 gb gb' hij hJ hB2 hR ih hsz2 hes hesA
+    clear hsame hSq1 hs hbor hext hq hS0 hSl0 hae0 hsal0 has0 hszn0 hq1 hai hai1 han q1 q2 hL1 hL2 hSl1 hszn1 gb gb' hij hJ hB2 hR ih _hsz2 hes hesA
     simp only [FnIn, FnAt, Map.get?] at *
-    simp only [concatFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at e12 hN hM1 ⊢
+    simp only [concatFrame, soloMachine, ptrBytes, List.cons_append, List.nil_append] at e12 hN hM1 ⊢
     minirust_facts
     minirust_walk_to [SliceIterNext.Iter_next]
     minirust_call' hN entering 2
     rw [List.set_append_left _ _ l12] at ⊢
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_walk_to_block 9 0
-    try rw [hM1] at ⊢
     rw [show B.length = B1.length by omega] at ⊢
     clear hN hM1 e12 e18 e18n hSq
     have fin : ∀ L : List Allocation, (∀ a ∈ L, a.live = false ∧ a.kind = .Stack) → ∀ acc c, _ := fun L hL acc c => by
@@ -229,21 +226,21 @@ theorem sliceConcat_loop (o : Oracle) (prog : Program)
       rw [← List.append_assoc, ← hB2] at h
       exact h
     clear hU
-    simp only [concatFrame, soloMachine, u64Bytes, List.cons_append, List.nil_append] at fin
+    simp only [concatFrame, soloMachine] at fin
     rcases hqi : q i with _ | ⟨kq, pq⟩
     · rw [hqi] at hSs hBo hE
       have hm0 : m i = 0 := hSs
       simp only [hm0] at hBo hE
       minirust_facts
       simp only [vecPtr, Nat.cast_zero, u64Bytes_align hal, u64Bytes_zero] at hBo hE
-      simp only [alignBytes, List.replicate_succ, List.replicate_zero, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at hBo hE
+      simp only [alignBytes, List.replicate_succ, List.replicate_zero, ptrBytes, List.cons_append, List.nil_append] at hBo hE
       minirust_walk_to [MiniRust.refFn]
       minirust_call2 hBo entering 2
-      simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       minirust_walk_to [MiniRust.fn2]
       minirust_call2 hE entering 3
       rw [hBl ()] at ⊢
-      simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       minirust_walk_to_block 6 0
       refine fin _ ?_ _ _
       minirust_junk_parts
@@ -254,14 +251,14 @@ theorem sliceConcat_loop (o : Oracle) (prog : Program)
       have hS2m : (S2.length : Int) ≤ (m i : Int) * sz ∧ (m i : Int) * sz ≤ S2.length := by rw [hS2l, Int.mul_comm]; exact ⟨Int.le_refl _, Int.le_refl _⟩
       obtain ⟨hS2m1, hS2m2⟩ := hS2m
       minirust_facts
-      simp only [vecPtr, u64Bytes, ptrBytes, Int.toNat_natCast, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at hBo hE
+      simp only [vecPtr, u64Bytes, ptrBytes, Int.toNat_natCast, List.toList_toArray, List.cons_append, List.nil_append] at hBo hE
       minirust_walk_to [MiniRust.refFn]
       minirust_call2 hBo entering 2
-      simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       minirust_walk_to [MiniRust.fn2]
       minirust_call2 hE entering 3
       rw [hBl ()] at ⊢
-      simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       minirust_walk_to_block 6 0
       refine fin _ ?_ _ _
       minirust_junk_parts

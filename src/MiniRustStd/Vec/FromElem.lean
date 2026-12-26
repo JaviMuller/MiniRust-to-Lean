@@ -82,24 +82,24 @@ theorem fromElem_zeroed_summary (o : Oracle) (prog : Program)
   obtain ⟨⟨pz, hpz⟩, _, lsz, blz, stz, rfl, hfz, hzc⟩ := hz.whole
   simp only [FnIn, FnAt, Map.get?] at hpz hfz
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call2 hzc entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [WithCapacityZeroedInner.RawVecInner_with_capacity_zeroed_in]
   minirust_call_h (withCapacityZeroedInner_summary o prog gp fp vp ns.WithCapacityZeroedInner h_WithCapacityZeroedInner p_WithCapacityZeroedInner pl.length al hsz hsz2 hal n hn0 hn) entering 4
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
   simp only [vecHdr, vecPtr] at ⊢
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
-  case hk => (try simp only [List.length_append, List.length_cons, List.length_nil] at hkn ⊢); omega
+  case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
-  case cj => (try simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj ⊢); minirust_call_junk hcj
+  case cj => (simp only [List.length_append, List.length_cons, List.length_nil] at hcj ⊢); minirust_call_junk hcj
   case post => minirust_lookup_close hpost
 
 /-- **`vec![elem; 0]`** of a value whose `is_zero` returns `true`: the empty `Vec`, without a buffer. -/
@@ -149,13 +149,13 @@ theorem fromElem_zeroed_zero_summary (o : Oracle) (prog : Program)
   obtain ⟨⟨pz, hpz⟩, _, lsz, blz, stz, rfl, hfz, hzc⟩ := hz.whole
   simp only [FnIn, FnAt, Map.get?] at hpz hfz
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call2 hzc entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [WithCapacityZeroedInner.RawVecInner_with_capacity_zeroed_in]
   minirust_call2 (withCapacityZeroedInner_zero_summary o prog gp fp vp ns.WithCapacityZeroedInner h_WithCapacityZeroedInner p_WithCapacityZeroedInner pl.length al hsz hsz2 hal) entering 4
-  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`vec![elem; n]`**, `n > 0`, of a value whose `is_zero` returns `false`: `n` copies of `elem`, by `extend_with`. -/
@@ -218,10 +218,10 @@ theorem fromElem_summary (o : Oracle) (prog : Program)
   obtain ⟨⟨pz, hpz⟩, _, lsz, blz, stz, rfl, hfz, hzc⟩ := hz.whole
   simp only [FnIn, FnAt, Map.get?] at hpz hfz
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call2 hzc entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   rename List Allocation => jk
   minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
   minirust_call_h (vecWithCapacityIn_summary o prog gp fp vp ns.VecWithCapacityIn pl.length al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn n (by omega) (by omega)) entering 3
@@ -235,13 +235,13 @@ theorem fromElem_summary (o : Oracle) (prog : Program)
   have hnoheap₂ := CallExit.junk_noHeap hd₂
   replace hkn : kn = pre.length + (jk.length + (j₁.length + 3) + 10) := by omega
   subst hkn
-  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_store
   minirust_steps_to [ExtendWith.Vec_extend_with]
   have hloc : LocalAddr an al (pl.length * n) := ⟨ha0, ha1, by rw [Int.natCast_mul]; exact ha2⟩
   minirust_call_vec (extendWith_fresh_summary o prog gp fp vp ns.ExtendWith pt pl.length al M h_ExtendWith p_ExtendWith hsz hsz2 hal hpt0 hsa v pl rfl hT0
     hcl n hM hn0 (by omega) (kd := .Stack) (kb := pre.length + (jk.length + (j₁.length + 3) + 10)) (ab := an)) entering 4
-  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_store
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_

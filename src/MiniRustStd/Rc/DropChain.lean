@@ -105,7 +105,7 @@ theorem _root_.MiniRust.RcNode.recount (hr : r.Good) {A : List Allocation} {K : 
   · by_cases hs : 16 ≤ d.length
     · refine ⟨countBytes (f k) d, ?_, h1, by rw [countBytes_length _ hs, h2], ?_, ?_, ?_, ?_, ?_, ?_⟩
       · simp [getElem?_recount, h0, hk, withCounts, hf hk]
-      · simp [hk, at8, countBytes, RcState.recount, List.take_append_of_le_length, u64Bytes_size, List.take_of_length_le]
+      · simp [hk, at8, countBytes, RcState.recount, u64Bytes_size]
       · simp only [hk, ite_true, at8, countBytes, RcState.recount]
         rw [List.drop_left' (by simp [u64Bytes_size]), List.take_left' (by simp [u64Bytes_size])]
       · rw [at8_countBytes _ _ (Nat.le_refl 16), h5]; simp [hk, RcState.recount]
@@ -182,7 +182,7 @@ theorem _root_.MiniRust.RcLinked.recount (hr : r.Good) {size : Nat} {A : List Al
     · simp only [recountTree, hk, ite_true]
       refine ⟨countBytes (f n.id) d, ?_, h1, by rw [countBytes_length _ hs, h2], ?_, ?_, ?_, ?_, ?_⟩
       · simp [getElem?_recount, h0, hk, withCounts, hf hk]
-      · simp [at8, countBytes, RcState.recount, List.take_append_of_le_length, u64Bytes_size, List.take_of_length_le]
+      · simp [at8, countBytes, RcState.recount, u64Bytes_size]
       · simp only [at8, countBytes, RcState.recount]
         rw [List.drop_left' (by simp [u64Bytes_size]), List.take_left' (by simp [u64Bytes_size])]
       · rw [at8_countBytes _ _ (Nat.le_refl 16), h5]; rfl

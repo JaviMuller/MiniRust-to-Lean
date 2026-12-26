@@ -49,7 +49,7 @@ theorem iterCopied (ns : IterCopied.Names) (hb : IterCopied.Body prog ns) (hp : 
   obtain ⟨hdecM, hencM, hchkM, habiM, hretM⟩ := hM
   dsimp only [iterV] at *
   minirust_facts
-  simp only [callFrame1, soloMachine, List.cons_append, List.nil_append] at ⊢
+  simp only [callFrame1, soloMachine] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`Iterator::filter(self, f)`**: the iterator and the closure behind it. -/
@@ -88,10 +88,10 @@ theorem iterFilter (ns : IterFilter.Names) (fl : List (Nat × Ty)) (fs fa sz : N
   rcases (show fb = [] ∨ fb ≠ [] by exact Classical.em _) with rfl | hfne
   · simp only [List.length_nil] at *
     minirust_facts
-    simp only [callFrame2, soloMachine, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine] at ⊢
     minirust_run 24 then minirust_exit
   · minirust_facts
-    simp only [callFrame2, soloMachine, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- A list up to the first element for which `p` says yes. -/
@@ -136,7 +136,7 @@ theorem filterRow (g : Nat → Int) (ks : Nat) (e : Int) (sr : Bytes) (sa : Int)
       pre[ks]? = some ⟨(sl ++ (i64sBytes ws ++ sr)).toArray, sa, als, kks, true, ()⟩ →
       sl.length + 8 * ws.length + sr.length = tot → a = sa + sl.length → e = a + 8 * (ws.length : Int) → a % 8 = 0 →
       (∀ m, (ws.filter p).getD m 0 = g (i + m)) →
-      GrowRow o prog gp fp vp ns.Filter_next nh.Filter_size_hint (16 + es) (mapV (filterF fl es ea) (16 + es)).ty g pre (ws.filter p).length i
+      GrowRow .Signed o prog gp fp vp ns.Filter_next nh.Filter_size_hint (16 + es) (mapV (filterF fl es ea) (16 + es)).ty g pre (ws.filter p).length i
         (ptrBytes ks a ++ (ptrBytes ks e ++ eb)) := by
   intro m
   induction m with
@@ -180,7 +180,7 @@ theorem filterRow (g : Nat → Int) (ks : Nat) (e : Int) (sr : Bytes) (sa : Int)
         · intro m; have := hg (m + 1); rw [h3] at this; rw [show i + 1 + m = i + (m + 1) by omega, ← this]; rfl
 
 /-- **`filter(p).collect::<Vec<i64>>()`**: the vector of the elements for which the predicate says yes, in order. -/
-theorem filterCollect_summary (nc : CollectNext.Names) (hbc : CollectNext.Body prog nc (16 + es) (filterF fl es ea) VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩))
+theorem filterCollect_summary (nc : CollectNext.Names) (hbc : CollectNext.Body prog nc (16 + es) (filterF fl es ea) .Signed 8 (.Int ⟨.Signed, 8⟩) VEC_WORDS_MAX)
     (hpc : CollectNext.Ptrs fp nc) (hn1 : nc.FromIterNext.StepBy_next = ns.Filter_next) (hn2 : nc.FromIterNext.StepBy_size_hint = nh.Filter_size_hint)
     (hn3 : nc.FromIterNext.ExtendNext.StepBy_next = ns.Filter_next) (hn4 : nc.FromIterNext.ExtendNext.StepBy_size_hint = nh.Filter_size_hint)
     (xs : List Int) (hxs : ∀ v ∈ xs, I64 v ∧ RefPredTo o prog gp fp vp ns.FilterTryFold.none__closure_0_ es ea ⟨.Int ⟨.Signed, 8⟩, 8, 8⟩ eb (i64Bytes v) pre (p v))
@@ -199,14 +199,14 @@ theorem filterCollect_summary (nc : CollectNext.Names) (hbc : CollectNext.Body p
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩, ⟨(ptrBytes ks a ++ (ptrBytes ks (a + 8 * xs.length) ++ eb)).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (callFrame1 (CollectNext.StepBy_collect nc (16 + es) (filterF fl es ea) VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+          acc (callFrame1 (CollectNext.StepBy_collect nc (16 + es) (filterF fl es ea) .Signed 8 (.Int ⟨.Signed, 8⟩) VEC_WORDS_MAX) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
   have hq : SliceRef 8 8 pre xs.length (some (ks, a)) :=
     ⟨sa, als, kks, sl, i64sBytes xs, sr, by rw [hS]; simp only [List.append_assoc], i64sBytes_length xs, ha, hal, by rw [i64sBytes_length]; exact hsa, by omega⟩
   obtain ⟨vI, hI⟩ := filter_typed es ea fl hea hesa hes8 hes pre eb heb vE hE xs.length ks a hq
   have hrow := filterRow o prog gp fp vp ns nh es ea fl hb hp hbh hph hea hesa hes8 hes pre eb heb vE hE p (fun i => (xs.filter p).getD i 0) ks (a + 8 * xs.length) sr sa als kks _ htot hsa
     xs.length xs 0 a sl (Nat.le_refl _) hxs hS rfl ha rfl hal (fun m => by simp)
   exact collectGrow_summary o prog gp fp vp nc (16 + es) (filterF fl es ea) hbc hpc (by omega) hes (by omega) (hn3.trans hn1.symm) (hn4.trans hn2.symm) pre _ _ _
-    (by simp only [List.length_append, ptrBytes, u64Bytes, List.length_map, List.length_cons, List.length_nil, heb]; omega) vI hI (by rw [hn1, hn2]; exact hrow)
+    (by simp only [List.length_append, ptrBytes, List.length_cons, List.length_nil, heb]; omega) vI hI (by rw [hn1, hn2]; exact hrow)
     (by have := List.length_filter_le p xs; omega)
 end
 end

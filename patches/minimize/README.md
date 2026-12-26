@@ -1,9 +1,9 @@
-# Fixes for upstream `minimize` bugs
+# Our patches of `minimize`
 
 `minimize` (MiniRust's Rust-to-MiniRust translator) has bugs that give valid programs a wrong
-verdict, crash it, or make it produce ill-formed programs (`docs/UPSTREAM-BUGS.md`). Each one is
-reported upstream with a fix. Until they are merged, this repository builds `minimize` (and
-`minirun`) with the fixes applied:
+verdict, crash it, or make it produce ill-formed programs (`docs/UPSTREAM-BUGS.md`), and it rejects
+features that VerificationGym's programs need. This repository builds `minimize` (and `minirun`) with
+patches for both; the table says which fixes are reported upstream:
 
 - `scripts/export_minirust_tests.py` copies `upstream/minirust` to `build/minimize-src` and
   applies these patches with `patch -p1`, in file-name order. Every other exporter and
@@ -12,8 +12,7 @@ reported upstream with a fix. Until they are merged, this repository builds `min
 - Every manifest records the applied patches in `minimize_patches`, next to `minirust_commit`.
 
 The patches are a stack against MiniRust `d55ab41`: a later patch can depend on an earlier one,
-since several fixes touch the same code (M1 and M9, M2 and M3, M5, M6 and M11). Each was made from
-the diff of its upstream branch, and the whole stack passes MiniRust's own tests
+since several fixes touch the same code (M1 and M9, M2 and M3, M5, M6 and M11). The whole stack passes MiniRust's own tests
 (`./mini test`, with `RUSTFLAGS=-D warnings` and `cargo fmt --check`, as CI runs them). The
 regression tests the fixes add (in `tooling/minimize/tests`) are part of the patches. The
 `tests/minirust` suite still exports only upstream's own tests.
@@ -38,14 +37,14 @@ regression tests the fixes add (in `tooling/minimize/tests`) are part of the pat
 | `16-A5-2-slice-patterns` | (feature) slice patterns: `ConstantIndex` becomes an `Index` (from the end: the length minus the offset), `Subslice` a dereference of the first element's address at the subslice's type (with the remaining length for a slice) | not reported yet |
 | `17-M15-union-wide-ptr` | a wide pointer in a union (`MaybeUninit<&dyn Trait>`, `MaybeUninit<&[T]>`) loses its metadata when the union is copied: the union's chunks cover only the pointer's first 8 bytes | not reported yet |
 | `18-A5-3-custom-dst` | (feature) structs with an unsized last field become tuples with an unsized tail (field access, `size_of_val`, drops, `Rc<[T]>`, `Rc<str>`, `Cell<[T]>`, `array::IntoIter`); unsizing such a struct unsizes its tail (`struct_lockstep_tails_for_codegen`) | not reported yet (#258) |
-| `19-C4-deterministic-output` | (feature) the same program gives the same JSON: functions are translated in the order of their names and blocks in MIR order (fresh blocks, locals, vtables and globals get the same names every time), every map is written sorted by key; `MINIMIZE_FN_NAMES=<file>` writes each function's Rust name. A library function then has the same body in every program, up to the names of the functions and globals it refers to, which is what a summary proved once for every program needs (plan C4) | ours, not a bug |
-| `20-C6-type-dump` | (feature) `MINIMIZE_TYPES=<file>` with `MINIMIZE_ENTRY=<function>` writes the types of that function's signature and every type they reach, as JSON: each type's MiniRust `Type`, with what a `Type` leaves out, the names of fields and variants, each enum variant's discriminant, the type a pointer points to and an ADT's generic arguments. The program's JSON does not change. VerificationGym's Rust adapter lays the entry function's arguments out in memory with it, and reads the results back (plan C6) | ours, not a bug |
+| `19-C4-deterministic-output` | (feature) the same program gives the same JSON: functions are translated in the order of their names and blocks in MIR order (fresh blocks, locals, vtables and globals get the same names every time), every map is written sorted by key; `MINIMIZE_FN_NAMES=<file>` writes each function's Rust name. A library function then has the same body in every program, up to the names of the functions and globals it refers to, which is what a summary proved once for every program needs | ours, not a bug |
+| `20-C6-type-dump` | (feature) `MINIMIZE_TYPES=<file>` with `MINIMIZE_ENTRY=<function>` writes the types of that function's signature and every type they reach, as JSON: each type's MiniRust `Type`, with what a `Type` leaves out, the names of fields and variants, each enum variant's discriminant, the type a pointer points to and an ADT's generic arguments. The program's JSON does not change. VerificationGym's Rust adapter lays the entry function's arguments out in memory with it, and reads the results back | ours, not a bug |
 | `21-A5-8-simd` | (feature) SIMD on integer vectors: a vector type (`#[repr(simd)]`) becomes a tuple whose only field is the array of its lanes at offset 0, with the size and alignment of rustc's vector layout; the platform-independent intrinsics (list: feature `simd` of `docs/features.toml`) become MiniRust functions that work lane by lane. `str::contains(&str)` uses them on x86-64 (`simd_contains`), and `str::contains(char)` reaches that code | not reported yet |
 | `22-M16-dyn-auto-trait-drop` | dropping a trait object without a principal trait (`Box<dyn Send>`) is ill-formed (its vtable has no drop glue) | not reported yet |
 | `23-M17-niche-discriminant` | niche-encoded enums with uninhabited variants: a variant is read as an uninhabited one, or `minimize` panics (more than 256 variants) | not reported yet |
 | `24-M18-wrapping-offset` | `wrapping_offset`/`wrapping_add`/`wrapping_sub` is UB when the offset in bytes overflows `isize`; now it wraps | not reported yet |
 
-Patches 11-13, 15, 16 and 18-21 add missing features rather than fix bugs (`docs/PLAN-VG-SUPPORT.md`, part A):
+Patches 11-13, 15, 16 and 18-21 add missing features rather than fix bugs (`docs/DECISIONS.md`, "`minimize`"):
 `minimize` provides functions that have no MIR as MiniRust code built from existing operations
 and intrinsics, or translates MIR constructs it rejected, without spec changes. Their regression
 tests are in the patches too. Where the translation checks less than Miri:

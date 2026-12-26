@@ -121,13 +121,13 @@ theorem sliceFoldUnit_loop (o : Oracle) (prog : Program)
     dsimp only [unitV] at *
     simp only [FnIn, FnAt, Map.get?] at *
     minirust_facts
-    simp only [sliceFoldLocals, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [sliceFoldLocals, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 hC entering 4
-    simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+    simp only [soloMachine, ← hl1] at ⊢
     minirust_steps_to_top [MiniRust.glueFn]
     minirust_call' hD entering 2
-    simp only [soloMachine, ← hl2, ← hl1] at ⊢
+    simp only [soloMachine, ← hl2] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine CallExit.unit_junk hR ?_
@@ -169,12 +169,12 @@ theorem sliceFoldUnit_loop (o : Oracle) (prog : Program)
     dsimp only [unitV] at *
     simp only [FnIn, FnAt, Map.get?] at *
     minirust_facts
-    simp only [sliceFoldLocals, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [sliceFoldLocals, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 hC entering 4
-    simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+    simp only [soloMachine, ← hl1] at ⊢
     minirust_steps_to_block 13 0
-    simp only [sliceFoldLocals, sliceFoldFrame, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
+    simp only [sliceFoldLocals, sliceFoldFrame, u64Bytes, ptrBytes, List.cons_append, List.nil_append,
       Int.natCast_add, Int.cast_ofNat_Int] at ih
     simp only [hl1] at ⊢
     refine ih (junk ++ _) _ _ ?hj

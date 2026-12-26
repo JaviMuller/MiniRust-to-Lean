@@ -77,7 +77,7 @@ theorem rustAllocZeroedAl_loop_step (o : Oracle) (prog : Program)
     (pre : List Allocation) (x0 x1 x2 an a3 : Int)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
-    (hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + sz < U64_MOD)
+    (_hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + sz < U64_MOD)
     (i : Nat) (hi : i < sz.toNat) (m : Machine BasicMemory)
     (hm : AllocZeroedAlInv prog gp fp vp ns al pre sz x0 x1 x2 an a3 cf callers nb ub r raddr out i m) :
     Reaches o (fun (m' : Machine BasicMemory) => ∃ j, AllocZeroedAlInv prog gp fp vp ns al pre sz x0 x1 x2
@@ -108,7 +108,7 @@ theorem rustAllocZeroedAl_loop_exit (o : Oracle) (prog : Program)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (hslot : RetSlot pre r raddr 8 8) (hr : raddr % 8 = 0) (h0 : x0 % 8 = 0)
-    (hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + sz < U64_MOD)
+    (_hn0 : an % al = 0) (hn1 : 0 < an) (hn2 : an + sz < U64_MOD)
     (m : Machine BasicMemory)
     (hm : AllocZeroedAlInv prog gp fp vp ns al pre sz x0 x1 x2 an a3 cf callers nb ub r raddr out
       sz.toNat m) :
@@ -186,7 +186,7 @@ theorem rustAllocZeroedAl_summary (o : Oracle) (prog : Program)
     List.replicate_succ, List.replicate_zero] at ⊢
   -- `Allocate`, then the counter: at the loop head, nothing written
   iterate 4 minirust_step
-  have hfr : Fresh pre a_c_1 sz := Fresh.of_noOverlap (by assumption) (by first | omega | assumption)
+  have hfr : Fresh pre a_c_1 sz := Fresh.of_noOverlap (by assumption) (by omega)
   -- the loop (`AllocZeroedAlInv`, variant: the bytes left), then the exit
   refine Reaches.cycleEx (AllocZeroedAlInv prog gp fp vp ns al pre sz x0 x1 x2 a_c_1 a_c_3
     cf callers nb ub r raddr out) (fun j => sz.toNat - j) ?_ (by minirust_inv_depth AllocZeroedAlInv)
@@ -194,13 +194,13 @@ theorem rustAllocZeroedAl_summary (o : Oracle) (prog : Program)
   · intro j m hm
     by_cases hj : j < sz.toNat
     · exact (rustAllocZeroedAl_loop_step o prog gp fp vp ns hb' hp' al hal sz hsz hsz' pre x0 x1 x2 a_c_1 a_c_3
-        cf callers nb ub r raddr out (by first | omega | assumption) (by first | omega | assumption) (by first | omega | assumption) j hj m hm).mono
+        cf callers nb ub r raddr out (by omega) (by omega) (by omega) j hj m hm).mono
         (fun _ h => .inl h) (fun _ _ h => h)
     · have hjd : j = sz.toNat := by obtain ⟨_, _, h, _⟩ := hm; omega
       subst hjd
       exact (rustAllocZeroedAl_loop_exit o prog gp fp vp ns hb' hp' al hal sz hsz hsz' pre x0 x1 x2 a_c_1 a_c_3
-        cf callers nb ub r raddr out hslot hr h0 (by first | omega | assumption) (by first | omega | assumption) (by first | omega | assumption) _ hm).mono
-        (fun _ h => .inr ⟨a_c_1, ⟨by first | omega | assumption, by omega, by omega, hfr⟩, h⟩) (fun _ _ h => h)
+        cf callers nb ub r raddr out hslot hr h0 (by omega) (by omega) (by omega) _ hm).mono
+        (fun _ h => .inr ⟨a_c_1, ⟨by omega, by omega, by omega, hfr⟩, h⟩) (fun _ _ h => h)
   · exact ⟨_, _, Nat.zero_le _, rfl⟩
 
 end MiniRust.Library

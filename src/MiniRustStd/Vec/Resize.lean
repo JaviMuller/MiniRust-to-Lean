@@ -79,7 +79,7 @@ theorem vecResize_shrink_summary (o : Oracle) (prog : Program)
   obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, hq⟩ : ∃ q0 q1 q2 q3 q4 q5 q6 q7, vecPtr al p = [q0, q1, q2, q3, q4, q5, q6, q7] := by
     match vecPtr al p, vecPtr_length al p with
     | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩
-  simp only [vecHdr, hq, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   subst hl
   have hT0 := hT
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
@@ -87,7 +87,7 @@ theorem vecResize_shrink_summary (o : Oracle) (prog : Program)
   have hne : pl ≠ [] := List.ne_nil_of_length_pos (by omega)
   simp only [T, x86_64] at hpt
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_steps_to [VecLen.Vec_len]
   clear hX
   have hX := hXs ()
@@ -95,8 +95,8 @@ theorem vecResize_shrink_summary (o : Oracle) (prog : Program)
   minirust_call2 hC entering 2
   clear hC hX
   have hX := hXs ()
-  simp only [vecHdr, hq, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [VecTruncate.Vec_truncate]
   clear hX
   have hX := hXs ()
@@ -112,7 +112,7 @@ theorem vecResize_shrink_summary (o : Oracle) (prog : Program)
   clear hm1 hms hsl hB hR hXs
   simp only [← hlen1] at *
   minirust_facts
-  simp only [soloMachine, ptrBytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24
   minirust_return_unit
 
@@ -181,7 +181,7 @@ theorem vecResize_summary (o : Oracle) (prog : Program)
   obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, hq⟩ : ∃ q0 q1 q2 q3 q4 q5 q6 q7, vecPtr al (some (kb, ab)) = [q0, q1, q2, q3, q4, q5, q6, q7] := by
     match vecPtr al (some (kb, ab)), vecPtr_length al (some (kb, ab)) with
     | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩
-  simp only [vecHdr, hq, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   subst hl
   have hT0 := hT
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
@@ -189,7 +189,7 @@ theorem vecResize_summary (o : Oracle) (prog : Program)
   have hne : pl ≠ [] := List.ne_nil_of_length_pos (by omega)
   simp only [T, x86_64] at hpt
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_steps_to [VecLen.Vec_len]
   clear hX
   have hX := hXs ()
@@ -197,8 +197,8 @@ theorem vecResize_summary (o : Oracle) (prog : Program)
   minirust_call2 hC entering 2
   clear hC hX
   have hX := hXs ()
-  simp only [vecHdr, hq, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [ExtendWith.Vec_extend_with]
   rw [show hi - (len : Int) = n by have := hhis (); omega]
   clear hX
@@ -218,7 +218,7 @@ theorem vecResize_summary (o : Oracle) (prog : Program)
   clear hm1 hms hs1 hs2 hB hR hXs
   simp only [← hlen1] at *
   minirust_facts
-  simp only [soloMachine, ptrBytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24
   minirust_return_unit
 
@@ -297,7 +297,7 @@ theorem vecResize_grow_summary (o : Oracle) (prog : Program)
   obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, hq⟩ : ∃ q0 q1 q2 q3 q4 q5 q6 q7, vecPtr al p = [q0, q1, q2, q3, q4, q5, q6, q7] := by
     match vecPtr al p, vecPtr_length al p with
     | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩
-  simp only [vecHdr, hq, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   subst hl
   have hT0 := hT
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
@@ -305,7 +305,7 @@ theorem vecResize_grow_summary (o : Oracle) (prog : Program)
   have hne : pl ≠ [] := List.ne_nil_of_length_pos (by omega)
   simp only [T, x86_64] at hpt
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_steps_to [VecLen.Vec_len]
   clear hX
   have hX := hXs ()
@@ -313,8 +313,8 @@ theorem vecResize_grow_summary (o : Oracle) (prog : Program)
   minirust_call2 hC entering 2
   clear hC hX
   have hX := hXs ()
-  simp only [vecHdr, hq, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [ExtendWith.Vec_extend_with]
   rw [show hi - (len : Int) = n by have := hhis (); omega]
   clear hX
@@ -353,7 +353,7 @@ theorem vecResize_grow_summary (o : Oracle) (prog : Program)
   have hdn' : Unit → _ := fun _ => hdn
   clear hdn
   minirust_facts
-  simp only [soloMachine, ptrBytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn0, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩

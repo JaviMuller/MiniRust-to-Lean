@@ -39,7 +39,7 @@ theorem collectChars_summary (o : Oracle) (prog : Program)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k) (ks : Nat)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
-    (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24) (hkr : ks ≠ r)
+    (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24) (_hkr : ks ≠ r)
     (sa : Int) (als : Nat) (kks : AllocationKind) (sl sr : Bytes) (cs : List Int) (hcs : ∀ v ∈ cs, 0 ≤ v ∧ v < 128)
     (hS : pre[ks]? = some ⟨(sl ++ (asciiBytes cs ++ sr)).toArray, sa, als, kks, true, ()⟩)
     (has : LocalAddr sa 1 (sl.length + cs.length + sr.length)) (hle : sl.length + cs.length + sr.length < TWO_POW_63)
@@ -56,7 +56,7 @@ theorem collectChars_summary (o : Oracle) (prog : Program)
     b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
   obtain ⟨-, has1, has2⟩ := id has
   minirust_facts
-  simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, callFrame1, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [FromIterChars.Vec_from_iter]
   have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ a0 a1 a2 a3 a4 a5 a6 =>
     fromIterChars_summary o prog gp fp vp ns.FromIterChars h_FromIterChars p_FromIterChars p₁ k₁ a0 ks cf₁ cs₁ nb₁ ub₁ r₁ s₁ o₁ a1 a2 a3 sa als kks sl sr cs hcs a4
@@ -69,26 +69,26 @@ theorem collectChars_summary (o : Oracle) (prog : Program)
   rcases p with _ | ⟨kb, ab⟩ <;>
   · (try obtain ⟨-, hab0, hab1, hab2⟩ := hp2 _ _ rfl)
     (try have hkb := hp3 _ _ rfl)
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    (try minirust_store)
+    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    (minirust_store)
     minirust_run 48
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨cap, _, d, ids, hc1, hc2, hd, fun i hi => by have := hge i hi; omega, hp2, ?_⟩
     refine CallExitH.of_bytes' ⟨_, _, _, ?_, ⟨hBf.frame ?_, ?_⟩, rfl⟩ ?_
-    · (try simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj ⊢)
+    · simp only [List.length_append, List.length_cons, List.length_nil] at hcj ⊢
       minirust_call_junk hcj
     · intro k a h
       have h1 := hp3 k a h
       minirust_lookup
-      first | done | rfl | (congr 1; omega)
+      first | done | rfl
     · intro i hi hne
       have h1 := hge i hi
       obtain ⟨b, hb1, hb2⟩ := hdead i hi hne
       refine ⟨b, ?_, hb2⟩
       rw [← hb1]
       minirust_lookup
-      first | done | rfl | (congr 1; omega)
-    · (try simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append])
+      first | done | rfl
+    · simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append]
       minirust_bytes_eq
 
 end MiniRust.Library

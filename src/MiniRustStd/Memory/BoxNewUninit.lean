@@ -181,7 +181,7 @@ theorem boxNewUninitT_summary (o : Oracle) (prog : Program)
   refine ⟨pre.length + (j + 2), ah, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
   unfold CallExitH
   refine ⟨_, _, _, ?_, ?_, rfl⟩
-  · simp only [CallJunk.cons_iff, CallJunk.append_iff, CallJunk.nil, true_and, and_true,
+  · simp only [CallJunk.cons_iff, true_and, and_true,
       reduceCtorEq, false_and, or_false]
     convert hcj using 1
     simp only [List.length_append, List.length_cons, List.length_nil]

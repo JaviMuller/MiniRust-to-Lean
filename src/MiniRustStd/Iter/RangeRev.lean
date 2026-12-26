@@ -40,7 +40,7 @@ theorem rangeRevU64 (o : Oracle) (prog : Program)
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- **`<Range<i64> as Iterator>::rev`**: the range itself. -/
@@ -68,7 +68,7 @@ theorem rangeRevI64 (o : Oracle) (prog : Program)
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+    simp only [callFrame1, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit

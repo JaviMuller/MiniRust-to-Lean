@@ -57,16 +57,14 @@ theorem slicePosition_nil_env_none (o : Oracle) (prog : Program)
   have hep := hea.pow2
   have he0 := hea.pos
   have he1 := hea.le
-  simp only [vecPtr, vecAddr, ptrBytes, u64Bytes, optPtrBytes_none, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append,
+  simp only [vecPtr, vecAddr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append,
     List.append_assoc] at hX hq0 hq1
-  try simp only [FnIn, FnAt, Map.get?] at *
   minirust_facts
-  simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, Array.replicate,
+  simp only [callFrame2, soloMachine, ptrBytes, Array.replicate,
     List.replicate_succ, List.replicate_zero] at ⊢
   minirust_walk_to [SliceIterNext.Iter_next]
   minirust_call' hNx entering 2
-  simp only [soloMachine, optPtrBytes_none, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-    Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, optPtrBytes_none, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- `slicePosition_nil`: an environment, a pointer into an allocation. -/
@@ -110,16 +108,14 @@ theorem slicePosition_nil_env_some (o : Oracle) (prog : Program)
   have hep := hea.pow2
   have he0 := hea.pos
   have he1 := hea.le
-  simp only [vecPtr, vecAddr, ptrBytes, u64Bytes, optPtrBytes_none, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append,
+  simp only [vecPtr, vecAddr, ptrBytes, List.cons_append, List.nil_append,
     List.append_assoc] at hX hq0 hq1
-  try simp only [FnIn, FnAt, Map.get?] at *
   minirust_facts
-  simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, Array.replicate,
+  simp only [callFrame2, soloMachine, ptrBytes, Array.replicate,
     List.replicate_succ, List.replicate_zero] at ⊢
   minirust_walk_to [SliceIterNext.Iter_next]
   minirust_call' hNx entering 2
-  simp only [soloMachine, optPtrBytes_none, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-    Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, optPtrBytes_none, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- `it.position(p)` on an iterator over no elements: `None`; `p` is not called. -/

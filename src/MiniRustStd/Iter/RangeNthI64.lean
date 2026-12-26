@@ -45,9 +45,9 @@ theorem rangeNextI64_in_some (o : Oracle) (prog : Program)
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
     have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-    simp only [List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [i64Bytes, i64LE, List.map_cons, List.map_nil, List.cons_append, List.nil_append] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
@@ -80,9 +80,9 @@ theorem rangeNextI64_in_none (o : Oracle) (prog : Program)
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
     have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-    simp only [List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [i64Bytes, i64LE, List.map_cons, List.map_nil, List.cons_append, List.nil_append] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
@@ -116,22 +116,20 @@ theorem rangeNthI64_none (o : Oracle) (prog : Program)
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
     have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-    simp only [List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [i64Bytes, i64LE, List.map_cons, List.map_nil, List.cons_append, List.nil_append] at hX
     minirust_facts
-    simp only [callFrame2, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     rcases Int.lt_or_le n TWO_POW_63 with hn63 | hn63 <;> rcases Int.lt_or_le (s + n) TWO_POW_63 with hsn | hsn
     all_goals
       minirust_walk_to []
-      all_goals
-        refine Reaches.here (M := BasicMemory) ?_
-        unfold CallExit
-        apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-        on_goal 2 =>
-          (try simp only [soloMachine] at ⊢)
-          (try minirust_simp)
-          (try with_reducible rfl)
-          done
-        on_goal 1 => minirust_junk_parts
+      refine Reaches.here (M := BasicMemory) ?_
+      unfold CallExit
+      apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+      on_goal 2 =>
+        simp only [soloMachine] at ⊢
+        minirust_simp
+        with_reducible rfl
+      on_goal 1 => minirust_junk_parts
 
 /-- The signed decode of the 8 bytes of an unsigned number: `decode_signed64_emod` for a value that is not written as a remainder. -/
 @[local minirust_simps ↓] theorem decode_signed64_unsigned (v : Int) (h0 : 0 ≤ v) (h1 : v < U64_MOD) :
@@ -200,22 +198,20 @@ theorem rangeNthI64_some (o : Oracle) (prog : Program)
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
     have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-    simp only [List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [i64Bytes, i64LE, List.map_cons, List.map_nil, List.cons_append, List.nil_append] at hX
     minirust_facts
-    simp only [callFrame2, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     rcases Int.lt_or_le n TWO_POW_63 with hn63 | hn63
     ·
       minirust_walk_to []
-      all_goals
-        refine Reaches.here (M := BasicMemory) ?_
-        unfold CallExit
-        apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-        on_goal 2 =>
-          (try simp only [soloMachine, if_true, if_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-          (try minirust_simp)
-          (try with_reducible rfl)
-          done
-        on_goal 1 => minirust_junk_parts
+      refine Reaches.here (M := BasicMemory) ?_
+      unfold CallExit
+      apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+      on_goal 2 =>
+        simp only [soloMachine] at ⊢
+        minirust_simp
+        with_reducible rfl
+      on_goal 1 => minirust_junk_parts
     · have k0 : 0 ≤ s + n ∧ s + n < TWO_POW_63 := by omega
       have k1 : (s % U64_MOD - U64_MOD + (n % U64_MOD - U64_MOD)) % U64_MOD = s + n := by omega
       have k2 : (s % U64_MOD - U64_MOD + (n - U64_MOD)) % U64_MOD = s + n := by omega
@@ -223,16 +219,14 @@ theorem rangeNthI64_some (o : Oracle) (prog : Program)
       have k5 : e % U64_MOD = e := by omega
       have k4 : (s + n + 1) % U64_MOD = s + n + 1 := by omega
       minirust_walk_to []
-      all_goals
-        (try simp only [emod_sub_self, emod_emod_self, k1, k2, k3, k4, k5] at ⊢)
-        refine Reaches.here (M := BasicMemory) ?_
-        unfold CallExit
-        apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-        on_goal 2 =>
-          (try simp only [soloMachine, if_true, if_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-          (try minirust_simp)
-          (try with_reducible rfl)
-          done
-        on_goal 1 => minirust_junk_parts
+      simp only [k2, k3, k4, k5] at ⊢
+      refine Reaches.here (M := BasicMemory) ?_
+      unfold CallExit
+      apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+      on_goal 2 =>
+        simp only [soloMachine] at ⊢
+        minirust_simp
+        with_reducible rfl
+      on_goal 1 => minirust_junk_parts
 
 end MiniRust.Library

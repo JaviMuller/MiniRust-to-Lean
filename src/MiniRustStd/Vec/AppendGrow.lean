@@ -105,7 +105,7 @@ theorem appendElements_grow_summary (o : Oracle) (prog : Program)
   have hsgs : Unit → (sz : Int) * growCap sz cap (len + n) ≤ VEC_BYTES_MAX := fun _ => hsg
   clear hsg
   minirust_facts
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame2, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [VecReserve.Vec_reserve]
   have hX2 := hXs ()
   have hsg := hsgs ()
@@ -145,8 +145,8 @@ theorem appendElements_grow_summary (o : Oracle) (prog : Program)
   clear hsgs
   generalize growCap sz (cap : Int) ((len : Int) + (n : Int)) = gc at *
   subst hnc
-  (try simp only [hncI] at ha2)
-  (try simp only [hncI] at hfr)
+  simp only [hncI] at ha2
+  simp only [hncI] at hfr
   have hfrs : Unit → _ := fun _ => hfr
   clear hfr
   simp only [← hlen2] at *
@@ -161,7 +161,6 @@ theorem appendElements_grow_summary (o : Oracle) (prog : Program)
   have hTv : ((sz : Int) * (nc : Int)).toNat = sz * nc := by rw [← Int.natCast_mul]; exact Int.toNat_natCast _
   generalize ((sz : Int) * (nc : Int)).toNat = T at *
   have hT2 : (((sz * nc : Nat) : Int)).toNat = T := by rw [hTv]; exact Int.toNat_natCast _
-  (try simp only [hT2] at ⊢)
   have hnl : (d ++ List.replicate (T - d.length) (AbstractByte.Uninit : AbstractByte BasicProvenance)).length = sz * nc := by
     rw [List.length_append, List.length_replicate]; omega
   generalize hD : d ++ List.replicate (T - d.length) (AbstractByte.Uninit : AbstractByte BasicProvenance) = D at *
@@ -178,12 +177,12 @@ theorem appendElements_grow_summary (o : Oracle) (prog : Program)
   generalize sz * n = L at *
   generalize sz * len = off at *
   minirust_facts
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [VecLen.Vec_len]
   have hX2 := hXs3 ()
   minirust_call2 hLen entering 2
   clear hX2
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs3 ()
   have hpb0 : 0 < vecAddr al (some (kn0, an)) := by simpa only [vecAddr] using hpa0
@@ -194,18 +193,18 @@ theorem appendElements_grow_summary (o : Oracle) (prog : Program)
   minirust_call2 hC entering 2
   clear hC
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   have hP := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out g1 g2 g3 g4 g5 g6 g7 => mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd sz h_MutPtrAdd p_MutPtrAdd al hal len off (by omega) (by omega) hsz2 (by omega) hoff
     pre k r raddr x0 x1 x2 acc cf callers nb ub c out kn0 an .Heap D g1 g2 g3 g4 g5 g6 g7 han (by omega) (by omega)
   rw [hk0] at hP
   minirust_call2 hP entering 3
   clear hP
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [CopyNonoverlapping.ptr_copy_nonoverlapping]
   minirust_call2 (copyNonoverlapping_at o prog gp fp vp ns.CopyNonoverlapping sz al M2 h_CopyNonoverlapping p_CopyNonoverlapping hsz hal n (by omega) hnM L hLc (by omega) a off) entering 4
   minirust_store
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_facts
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
@@ -214,7 +213,7 @@ theorem appendElements_grow_summary (o : Oracle) (prog : Program)
   rw [show ∀ X, (vecFree pre al p d).set kx X = m1.set kx X from fun X => by rw [hm2 (), List.set_set]]
   unfold CallExitH
   rw [List.set_of_getElem?_eq ((List.getElem?_set_ne hrk).trans hR2)]
-  simp only [vecHdr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   refine ⟨_, _, _, ?_, ?_, rfl⟩
   · minirust_junk_split
   · rw [← hTD]

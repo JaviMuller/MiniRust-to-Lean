@@ -81,24 +81,23 @@ theorem finishGrow_summary (o : Oracle) (prog : Program)
   have n4 : (d.length : Int) = sz * cap := by exact_mod_cast hB.length
   have n5 : (0 : Int) ≤ sz * cap := Int.mul_nonneg (by omega) (by omega)
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [LayoutArray.raw_vec_layout_array]
   minirust_call2 (layoutArray_summary o prog gp fp vp ns.LayoutArray h_LayoutArray p_LayoutArray sz al (by omega) hal n (by omega) (by omega) n0 (by omega)) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [CurrentMemory.RawVecInner_current_memory]
   rcases p with _ | ⟨kb, ab⟩
   · obtain ⟨rfl, rfl⟩ := hB
     minirust_call2 (currentMemory_none_summary o prog gp fp vp ns.CurrentMemory h_CurrentMemory p_CurrentMemory sz al hsz hsz2 hal) entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, vecFree, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, vecFree, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [GlobalAllocate.Global_allocate]
     minirust_call_h (globalAllocateAl_summary o prog gp fp vp ns.GlobalAllocate h_GlobalAllocate p_GlobalAllocate al hal (sz * n) (by omega) hn) entering 3
     obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     minirust_fresh hfr
-    simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨kn, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
-    try simp only [List.length_nil, Nat.sub_zero, List.nil_append]
     unfold CallExitH
     refine ⟨_, _, _, ?_, ?_, rfl⟩
     · minirust_call_junk hcj
@@ -111,20 +110,20 @@ theorem finishGrow_summary (o : Oracle) (prog : Program)
     have hd0 : 0 < d.length := by rw [hdl']; exact Nat.mul_pos hsz hc0
     minirust_facts
     minirust_call2 (currentMemory_summary o prog gp fp vp ns.CurrentMemory h_CurrentMemory p_CurrentMemory sz al hsz hsz2 hal) entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, vecFree, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, vecFree, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [LayoutAlign.Layout_align]
     minirust_call2 (layoutAlign_summary o prog gp fp vp ns.LayoutAlign h_LayoutAlign p_LayoutAlign al hal (sz * cap)) entering 2
-    simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, alignBytes] at ⊢
     minirust_steps_to [LayoutAlign.Layout_align]
     minirust_call2 (layoutAlign_summary o prog gp fp vp ns.LayoutAlign h_LayoutAlign p_LayoutAlign al hal (sz * n)) entering 2
-    simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, alignBytes] at ⊢
     minirust_steps_to [GlobalGrow.Global_grow]
     have hGG := globalGrow_summary o prog gp fp vp ns.GlobalGrow h_GlobalGrow p_GlobalGrow al hal kb ab d (sz * n) hd0 (by omega) hn
     rw [n4] at hGG
     minirust_call_h hGG entering 5
     obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     minirust_fresh hfr
-    simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨kn, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩

@@ -74,4 +74,15 @@ theorem flatten_length {sz : Nat} : ∀ {xs : List Bytes}, (∀ x ∈ xs, x.leng
     rw [List.flatten_cons, List.length_append, flatten_length fun a ha => h a (List.mem_cons_of_mem _ ha), h x (List.mem_cons_self ..), List.length_cons, Nat.mul_add]
     omega
 
+/-- The last byte of an `i64` in the form that its decoding takes. -/
+theorem emod_top_byte' (x : Int) :
+    (x % U64_MOD).toNat / 72057594037927936 % 256 = (x % U64_MOD).toNat / 72057594037927936 := Nat.mod_eq_of_lt (by omega)
+
+/-! ## Memory -/
+
+/-- A slot whose bytes the postcondition does not name, only their number. -/
+theorem slot_size {A : List Allocation} {i n al : Nat} {a : Int} {w : Array (AbstractByte BasicProvenance)}
+    (h : A[i]? = some ⟨w, a, al, .Stack, true, ()⟩) (hw : w.size = n) :
+    ∃ w : Array (AbstractByte BasicProvenance), w.size = n ∧ A[i]? = some ⟨w, a, al, .Stack, true, ()⟩ := ⟨w, hw, h⟩
+
 end MiniRust.Library

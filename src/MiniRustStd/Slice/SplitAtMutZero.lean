@@ -64,10 +64,10 @@ theorem splitAtMut_none_summary (o : Oracle) (prog : Program)
   obtain rfl : n = 0 := hQ
   obtain rfl : nI = 0 := hnI
   obtain rfl : m = 0 := by omega
-  simp only [vecPtr, vecPtrAt, vecAddr, Int.mul_zero, Int.add_zero, Int.sub_zero] at *
-  try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+  simp only [vecPtr, vecPtrAt, Int.mul_zero, Int.add_zero, Int.sub_zero] at *
+  simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
   minirust_facts
-  simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 end MiniRust.Library

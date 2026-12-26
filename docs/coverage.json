@@ -22,8 +22,8 @@
    },
    "jobs": 16,
    "timed_tests": 141,
-   "interp_time_ms": 10424,
-   "interp_run_ms": 1457,
+   "interp_time_ms": 12222,
+   "interp_run_ms": 1353,
    "minirun_time_ms": 17432
   },
   {
@@ -48,8 +48,8 @@
    },
    "jobs": 16,
    "timed_tests": 343,
-   "interp_time_ms": 263603,
-   "interp_run_ms": 18892,
+   "interp_time_ms": 27794,
+   "interp_run_ms": 317,
    "minirun_time_ms": 3815
   },
   {
@@ -74,8 +74,8 @@
    },
    "jobs": 3,
    "timed_tests": 573,
-   "interp_time_ms": 184448,
-   "interp_run_ms": 138761,
+   "interp_time_ms": 83340,
+   "interp_run_ms": 61335,
    "minirun_time_ms": 2042200
   },
   {
@@ -100,8 +100,8 @@
    },
    "jobs": 2,
    "timed_tests": 2379,
-   "interp_time_ms": 4375295,
-   "interp_run_ms": 2882119,
+   "interp_time_ms": 696739,
+   "interp_run_ms": 604749,
    "minirun_time_ms": 7023118
   },
   {
@@ -118,16 +118,16 @@
     "disagree": 0,
     "nondeterministic": 0,
     "no-reference": 1,
-    "out-of-fuel": 2,
-    "timeout": 3,
+    "out-of-fuel": 5,
+    "timeout": 0,
     "import-error": 0,
     "skipped": 5,
     "not-translated": 44
    },
    "jobs": 2,
    "timed_tests": 224,
-   "interp_time_ms": 540741,
-   "interp_run_ms": 130564,
+   "interp_time_ms": 248556,
+   "interp_run_ms": 239197,
    "minirun_time_ms": 1559340
   },
   {
@@ -144,16 +144,16 @@
     "disagree": 0,
     "nondeterministic": 0,
     "no-reference": 45,
-    "out-of-fuel": 2,
-    "timeout": 1,
+    "out-of-fuel": 3,
+    "timeout": 0,
     "import-error": 0,
     "skipped": 398,
     "not-translated": 812
    },
    "jobs": 3,
    "timed_tests": 2556,
-   "interp_time_ms": 2576617,
-   "interp_run_ms": 1844286,
+   "interp_time_ms": 1971052,
+   "interp_run_ms": 1850983,
    "minirun_time_ms": 28585126
   }
  ],
@@ -169,29 +169,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     522,
+     494,
      2028,
      "ub/ptr_byte_order_matters"
     ],
     [
-     295,
+     363,
      1776,
      "pass/stdlib_mir"
     ],
     [
-     184,
-     151,
-     "pass/catch_unwind"
+     161,
+     62,
+     "pass/tree_borrows/cell_inside_slice_lazy_write_to_surrounding"
     ],
     [
-     181,
-     811,
-     "pass/closure_iterator_combinator"
+     159,
+     91,
+     "pass/tree_borrows/cell_lazy_write_to_surrounding"
     ],
     [
-     176,
-     193,
-     "pass/calls"
+     149,
+     222,
+     "pass/ptr.tree"
     ]
    ]
   },
@@ -206,29 +206,29 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     3189,
-     9,
-     "compute_size/mismatched_meta_ill_formed.0"
+     158,
+     13,
+     "locks/acquire_non_existent.0"
     ],
     [
-     2642,
-     12,
-     "int/unchecked_sub_ub.1"
-    ],
-    [
-     2633,
-     10,
-     "int/count_ones_works.0"
-    ],
-    [
-     2576,
+     141,
      17,
-     "print/print_wrongreturn.0"
+     "heap_intrinsics/mem_dealloc_stack.0"
     ],
     [
-     2548,
-     12,
-     "int/bit_and_no_int_bool_mixing.0"
+     137,
+     8,
+     "int/rem_zero.0"
+    ],
+    [
+     136,
+     13,
+     "heap_intrinsics/mem_dealloc_wrong_align.0"
+    ],
+    [
+     133,
+     10,
+     "enum_discriminant/discriminant_get_and_set_work.0"
     ]
    ]
   },
@@ -1021,27 +1021,27 @@
    "out_of_fuel": [],
    "slowest": [
     [
-     30723,
+     14419,
      434,
      "pass/align"
     ],
     [
-     6664,
-     300390,
-     "pass/linked-list.tree_implicit_writes"
-    ],
-    [
-     6503,
+     2481,
      300211,
      "pass/linked-list.tree"
     ],
     [
-     4835,
+     2443,
+     300390,
+     "pass/linked-list.tree_implicit_writes"
+    ],
+    [
+     2327,
      2003,
      "pass/intptrcast"
     ],
     [
-     3011,
+     1520,
      300292,
      "pass/binary-heap"
     ]
@@ -1411,29 +1411,29 @@
    ],
    "slowest": [
     [
-     193113,
+     97984,
      300373,
      "iterators/iter-count-overflow-ndebug"
     ],
     [
-     163162,
+     95830,
      300259,
      "generics/issue-94923"
     ],
     [
-     123302,
+     93484,
      300454,
      "iterators/iter-position-overflow-ndebug"
     ],
     [
-     67727,
+     40465,
      300218,
      "for-loop-while/long-while"
     ],
     [
-     51226,
-     300214,
-     "for-loop-while/foreach-external-iterators-nested"
+     15052,
+     300212,
+     "zero-sized/zero-sized-linkedlist-push"
     ]
    ]
   },
@@ -1504,38 +1504,37 @@
     ]
    ],
    "agree_with_another_minirun_run": 0,
-   "timeout": [
-    "inline/cycle",
-    "inline/inline_cycle",
-    "inline/inline_cycle_generic"
-   ],
+   "timeout": [],
    "out_of_fuel": [
     "early_otherwise_branch",
+    "inline/cycle",
+    "inline/inline_cycle",
+    "inline/inline_cycle_generic",
     "inline/issue_106141"
    ],
    "slowest": [
     [
-     120007,
+     84607,
      300222,
      "inline/cycle"
     ],
     [
-     120001,
+     53083,
      300152,
      "inline/inline_cycle"
     ],
     [
-     120001,
+     52771,
      300139,
      "inline/inline_cycle_generic"
     ],
     [
-     73960,
+     29729,
      300111,
      "early_otherwise_branch"
     ],
     [
-     31590,
+     14875,
      300106,
      "inline/issue_106141"
     ]
@@ -1948,36 +1947,35 @@
     ]
    ],
    "agree_with_another_minirun_run": 0,
-   "timeout": [
-    "alloctests/vec/overaligned_allocations"
-   ],
+   "timeout": [],
    "out_of_fuel": [
     "coretests/num/bignum/test_bit_length_32x40",
+    "alloctests/vec/overaligned_allocations",
     "alloctests/vec_deque/test_append_permutations"
    ],
    "slowest": [
     [
-     600001,
+     479819,
      300190,
      "alloctests/vec/overaligned_allocations"
     ],
     [
-     269130,
+     109014,
      300327,
      "alloctests/vec_deque/test_append_permutations"
     ],
     [
-     219357,
+     102993,
      300144,
      "coretests/num/bignum/test_bit_length_32x40"
     ],
     [
-     74343,
+     62606,
      300148,
      "coretests/num/flt2dec/strategy/dragon/test_mul_pow10"
     ],
     [
-     69384,
+     58541,
      300173,
      "coretests/num/test_can_not_overflow"
     ]

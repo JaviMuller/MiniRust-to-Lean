@@ -108,13 +108,13 @@ theorem toVecInD_summary {α : Type} (o : Oracle) (prog : Program)
   have hxl : xs.length ≤ sz * xs.length := Nat.le_mul_of_pos_left _ hsz
   rcases q with _ | ⟨ks, sp⟩
   · obtain ⟨rfl, rfl⟩ := hQ
-    simp only [List.length_nil, Nat.cast_zero, Int.ofNat_zero] at hV ⊢
+    simp only [List.length_nil, Nat.cast_zero] at hV ⊢
     have hQ : SliceVals sz rp pre [] [] none := ⟨rfl, rfl⟩
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ConvertToVecD.Node_to_vec]
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => hV pre k r raddr x0 x1 x2 acc cf callers nb ub c out none []
-    simp only [vecPtr, vecAddr] at hC
+    simp only [vecPtr] at hC
     minirust_call_h hC entering 3
     clear hC
     own_exit
@@ -127,7 +127,7 @@ theorem toVecInD_summary {α : Type} (o : Oracle) (prog : Program)
     generalize hN : xs.length = N at *
     generalize hcb : sz * N = cb at *
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ConvertToVecD.Node_to_vec]
     minirust_call_h (fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => hV pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa + (sl.length : Int))) idsx) entering 3
     own_exit
@@ -170,13 +170,13 @@ theorem sliceToVecD_summary {α : Type} (o : Oracle) (prog : Program)
   have hxl : xs.length ≤ sz * xs.length := Nat.le_mul_of_pos_left _ hsz
   rcases q with _ | ⟨ks, sp⟩
   · obtain ⟨rfl, rfl⟩ := hQ
-    simp only [List.length_nil, Nat.cast_zero, Int.ofNat_zero] at hV ⊢
+    simp only [List.length_nil, Nat.cast_zero] at hV ⊢
     have hQ : SliceVals sz rp pre [] [] none := ⟨rfl, rfl⟩
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, callFrame1, vecPtr, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ToVecInD.slice_to_vec_in]
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => hV pre k r raddr x0 x1 x2 acc cf callers nb ub c out none []
-    simp only [vecPtr, vecAddr] at hC
+    simp only [vecPtr] at hC
     minirust_call_h hC entering 3
     clear hC
     own_exit
@@ -189,7 +189,7 @@ theorem sliceToVecD_summary {α : Type} (o : Oracle) (prog : Program)
     generalize hN : xs.length = N at *
     generalize hcb : sz * N = cb at *
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, callFrame1, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ToVecInD.slice_to_vec_in]
     minirust_call_h (fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => hV pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa + (sl.length : Int))) idsx) entering 3
     own_exit
@@ -225,16 +225,16 @@ theorem vecCloneD_cloneTo {α : Type} (o : Oracle) (prog : Program)
   have hxl : xs.length ≤ sz * xs.length := Nat.le_mul_of_pos_left _ hsz
   rcases q with _ | ⟨kb, ab⟩
   · obtain ⟨rfl, rfl⟩ := hQ
-    simp only [List.length_nil, Nat.cast_zero, Int.ofNat_zero] at hV hX hD ⊢
+    simp only [List.length_nil, Nat.cast_zero] at hV hX hD ⊢
     have hQ : SliceVals sz rp pre [] [] none := ⟨rfl, rfl⟩
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, callFrame1, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to [VecDeref.Vec_deref]
     minirust_call2 hD entering 2
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ToVecInD.slice_to_vec_in]
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => hV pre k r raddr x0 x1 x2 acc cf callers nb ub c out none []
-    simp only [vecPtr, vecAddr] at hC
+    simp only [vecPtr] at hC
     minirust_call_h hC entering 3
     clear hC
     own_exit
@@ -248,10 +248,10 @@ theorem vecCloneD_cloneTo {α : Type} (o : Oracle) (prog : Program)
     generalize hN : xs.length = N at *
     generalize hcb : sz * N = cb at *
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, callFrame1, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to [VecDeref.Vec_deref]
     minirust_call2 hD entering 2
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ToVecInD.slice_to_vec_in]
     minirust_call_h (fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => hV pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (kb, sa + (sl.length : Int))) idsx) entering 3
     own_exit

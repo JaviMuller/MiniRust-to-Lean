@@ -1,0 +1,815 @@
+0	main
+1	down
+2	std::vec::Vec::<i64>::len
+3	above_i64
+4	above_u64
+5	std::vec::Vec::<u64>::len
+6	std::ptr::drop_in_place::<std::vec::Vec<u64>> - shim(Some(std::vec::Vec<u64>))
+7	std::ptr::drop_in_place::<std::vec::Vec<i64>> - shim(Some(std::vec::Vec<i64>))
+8	map_max_i64
+9	map_max_u64
+10	map_max_capture
+11	std::ops::RangeInclusive::<i64>::new
+12	<std::ops::RangeInclusive<i64> as std::iter::Iterator>::rev
+13	<std::iter::Rev<std::ops::RangeInclusive<i64>> as std::iter::Iterator>::step_by
+14	<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>
+15	core::slice::<impl [i64]>::iter
+16	<std::slice::Iter<'_, i64> as std::iter::Iterator>::copied::<'_, i64>
+17	<std::iter::Copied<std::slice::Iter<'_, i64>> as std::iter::Iterator>::filter::<{closure@ints.rs:11:30: 11:33}>
+18	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>
+19	core::slice::<impl [u64]>::iter
+20	<std::slice::Iter<'_, u64> as std::iter::Iterator>::copied::<'_, u64>
+21	<std::iter::Copied<std::slice::Iter<'_, u64>> as std::iter::Iterator>::filter::<{closure@ints.rs:15:30: 15:33}>
+22	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}> as std::iter::Iterator>::collect::<std::vec::Vec<u64>>
+23	<std::vec::Vec<u64> as std::ops::Drop>::drop
+24	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<u64>> - shim(Some(alloc::raw_vec::RawVec<u64>))
+25	<std::vec::Vec<i64> as std::ops::Drop>::drop
+26	std::ptr::drop_in_place::<alloc::raw_vec::RawVec<i64>> - shim(Some(alloc::raw_vec::RawVec<i64>))
+27	<std::slice::Iter<'_, i64> as std::iter::Iterator>::map::<i64, {closure@ints.rs:19:18: 19:22}>
+28	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:19:18: 19:22}> as std::iter::Iterator>::max
+29	std::option::Option::<i64>::unwrap
+30	<std::slice::Iter<'_, u64> as std::iter::Iterator>::map::<u64, {closure@ints.rs:23:18: 23:22}>
+31	<std::iter::Map<std::slice::Iter<'_, u64>, {closure@ints.rs:23:18: 23:22}> as std::iter::Iterator>::max
+32	std::option::Option::<u64>::unwrap
+33	<std::slice::Iter<'_, i64> as std::iter::Iterator>::map::<i64, {closure@ints.rs:27:18: 27:22}>
+34	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:27:18: 27:22}> as std::iter::Iterator>::max
+35	std::iter::Rev::<std::ops::RangeInclusive<i64>>::new
+36	std::iter::StepBy::<std::iter::Rev<std::ops::RangeInclusive<i64>>>::new
+37	<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::Iterator>::size_hint
+38	std::option::Option::<usize>::is_none_or::<{closure@<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::Iterator>::collect<std::vec::Vec<i64>>::{closure#0}}>
+39	core::fmt::rt::Argument::<'_>::new_debug::<(usize, std::option::Option<usize>)>
+40	std::fmt::Arguments::<'_>::new::<23, 1>
+41	<std::vec::Vec<i64> as std::iter::FromIterator<i64>>::from_iter::<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>>>
+42	std::slice::Iter::<'_, i64>::new
+43	std::iter::Copied::<std::slice::Iter<'_, i64>>::new
+44	std::iter::Filter::<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}>::new
+45	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}> as std::iter::Iterator>::size_hint
+46	std::option::Option::<usize>::is_none_or::<{closure@<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}> as std::iter::Iterator>::collect<std::vec::Vec<i64>>::{closure#0}}>
+47	<std::vec::Vec<i64> as std::iter::FromIterator<i64>>::from_iter::<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}>>
+48	std::slice::Iter::<'_, u64>::new
+49	std::iter::Copied::<std::slice::Iter<'_, u64>>::new
+50	std::iter::Filter::<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}>::new
+51	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}> as std::iter::Iterator>::size_hint
+52	std::option::Option::<usize>::is_none_or::<{closure@<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}> as std::iter::Iterator>::collect<std::vec::Vec<u64>>::{closure#0}}>
+53	<std::vec::Vec<u64> as std::iter::FromIterator<u64>>::from_iter::<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}>>
+54	std::vec::Vec::<u64>::as_mut_ptr
+55	std::ptr::slice_from_raw_parts_mut::<u64>
+56	std::ptr::drop_in_place::<[u64]> - shim(None)
+57	<alloc::raw_vec::RawVec<u64> as std::ops::Drop>::drop
+58	std::vec::Vec::<i64>::as_mut_ptr
+59	std::ptr::slice_from_raw_parts_mut::<i64>
+60	std::ptr::drop_in_place::<[i64]> - shim(None)
+61	<alloc::raw_vec::RawVec<i64> as std::ops::Drop>::drop
+62	std::iter::Map::<std::slice::Iter<'_, i64>, {closure@ints.rs:19:18: 19:22}>::new
+63	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:19:18: 19:22}> as std::iter::Iterator>::max_by::<for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+64	std::option::unwrap_failed
+65	std::iter::Map::<std::slice::Iter<'_, u64>, {closure@ints.rs:23:18: 23:22}>::new
+66	<std::iter::Map<std::slice::Iter<'_, u64>, {closure@ints.rs:23:18: 23:22}> as std::iter::Iterator>::max_by::<for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>
+67	std::iter::Map::<std::slice::Iter<'_, i64>, {closure@ints.rs:27:18: 27:22}>::new
+68	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:27:18: 27:22}> as std::iter::Iterator>::max_by::<for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+69	<std::iter::Rev<std::ops::RangeInclusive<i64>> as std::iter::adapters::step_by::SpecRangeSetup<std::iter::Rev<std::ops::RangeInclusive<i64>>>>::setup
+70	<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::adapters::step_by::StepByImpl<std::iter::Rev<std::ops::RangeInclusive<i64>>>>::spec_size_hint
+71	<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>::{closure#0}
+72	std::ptr::NonNull::<(usize, std::option::Option<usize>)>::from_ref
+73	std::ptr::NonNull::<(usize, std::option::Option<usize>)>::cast::<()>
+74	<(usize, std::option::Option<usize>) as std::fmt::Debug>::fmt
+75	<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::IntoIterator>::into_iter
+76	<std::vec::Vec<i64> as std::vec::spec_from_iter::SpecFromIter<i64, std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>>>>::from_iter
+77	core::slice::<impl [i64]>::len
+78	std::ptr::NonNull::<[i64]>::from_ref
+79	std::ptr::NonNull::<[i64]>::cast::<i64>
+80	std::ptr::without_provenance::<i64>
+81	std::ptr::NonNull::<i64>::as_ptr
+82	std::ptr::mut_ptr::<impl *mut i64>::add
+83	<std::iter::Copied<std::slice::Iter<'_, i64>> as std::iter::Iterator>::size_hint
+84	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}> as std::iter::Iterator>::collect::<std::vec::Vec<i64>>::{closure#0}
+85	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}> as std::iter::IntoIterator>::into_iter
+86	<std::vec::Vec<i64> as std::vec::spec_from_iter::SpecFromIter<i64, std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}>>>::from_iter
+87	core::slice::<impl [u64]>::len
+88	std::ptr::NonNull::<[u64]>::from_ref
+89	std::ptr::NonNull::<[u64]>::cast::<u64>
+90	std::ptr::without_provenance::<u64>
+91	std::ptr::NonNull::<u64>::as_ptr
+92	std::ptr::mut_ptr::<impl *mut u64>::add
+93	<std::iter::Copied<std::slice::Iter<'_, u64>> as std::iter::Iterator>::size_hint
+94	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}> as std::iter::Iterator>::collect::<std::vec::Vec<u64>>::{closure#0}
+95	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}> as std::iter::IntoIterator>::into_iter
+96	<std::vec::Vec<u64> as std::vec::spec_from_iter::SpecFromIter<u64, std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}>>>::from_iter
+97	alloc::raw_vec::RawVec::<u64>::ptr
+98	std::ptr::from_raw_parts_mut::<[u64], u64>
+99	alloc::raw_vec::RawVecInner::deallocate
+100	alloc::raw_vec::RawVec::<i64>::ptr
+101	std::ptr::from_raw_parts_mut::<[i64], i64>
+102	std::iter::Iterator::max_by::fold::<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+103	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:19:18: 19:22}> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+104	std::iter::Iterator::max_by::fold::<u64, for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>
+105	<std::iter::Map<std::slice::Iter<'_, u64>, {closure@ints.rs:23:18: 23:22}> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::max_by::fold<u64, for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+106	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:27:18: 27:22}> as std::iter::Iterator>::reduce::<{closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+107	<std::iter::Rev<std::ops::RangeInclusive<i64>> as std::iter::Iterator>::size_hint
+108	std::iter::StepBy::<std::iter::Rev<std::ops::RangeInclusive<i64>>>::original_step
+109	<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::first_size
+110	<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::first_size::{closure#0}
+111	std::option::Option::<usize>::map::<usize, {closure@<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::first_size::{closure#0}}>
+112	<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::other_size
+113	<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::other_size::{closure#0}
+114	std::option::Option::<usize>::map::<usize, {closure@<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::other_size::{closure#0}}>
+115	std::ptr::NonNull::<(usize, std::option::Option<usize>)>::as_ptr
+116	std::fmt::Formatter::<'_>::debug_tuple
+117	std::ptr::drop_in_place::<&usize> - shim(None)
+118	<&usize as std::fmt::Debug>::fmt
+119	std::fmt::DebugTuple::<'_, '_>::field
+120	std::ptr::drop_in_place::<&std::option::Option<usize>> - shim(None)
+121	<&std::option::Option<usize> as std::fmt::Debug>::fmt
+122	std::fmt::DebugTuple::<'_, '_>::finish
+123	<std::vec::Vec<i64> as std::vec::spec_from_iter_nested::SpecFromIterNested<i64, std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>>>>::from_iter
+124	std::ptr::metadata::<[i64]>
+125	std::ptr::NonNull::<[i64]>::as_ptr
+126	std::ptr::without_provenance_mut::<i64>
+127	<std::slice::Iter<'_, i64> as std::iter::Iterator>::size_hint
+128	<std::vec::Vec<i64> as std::vec::spec_from_iter_nested::SpecFromIterNested<i64, std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}>>>::from_iter
+129	std::ptr::metadata::<[u64]>
+130	std::ptr::NonNull::<[u64]>::as_ptr
+131	std::ptr::without_provenance_mut::<u64>
+132	<std::slice::Iter<'_, u64> as std::iter::Iterator>::size_hint
+133	<std::vec::Vec<u64> as std::vec::spec_from_iter_nested::SpecFromIterNested<u64, std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}>>>::from_iter
+134	alloc::raw_vec::RawVecInner::ptr::<u64>
+135	alloc::raw_vec::RawVecInner::current_memory
+136	<std::alloc::Global as std::alloc::Allocator>::deallocate
+137	alloc::raw_vec::RawVecInner::ptr::<i64>
+138	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:19:18: 19:22}> as std::iter::Iterator>::next
+139	<std::option::Option<i64> as std::ops::Try>::branch
+140	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:19:18: 19:22}> as std::iter::Iterator>::fold::<i64, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+141	<std::option::Option<i64> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+142	<std::iter::Map<std::slice::Iter<'_, u64>, {closure@ints.rs:23:18: 23:22}> as std::iter::Iterator>::next
+143	<std::option::Option<u64> as std::ops::Try>::branch
+144	<std::iter::Map<std::slice::Iter<'_, u64>, {closure@ints.rs:23:18: 23:22}> as std::iter::Iterator>::fold::<u64, {closure@std::iter::Iterator::max_by::fold<u64, for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+145	<std::option::Option<u64> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+146	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:27:18: 27:22}> as std::iter::Iterator>::next
+147	<std::iter::Map<std::slice::Iter<'_, i64>, {closure@ints.rs:27:18: 27:22}> as std::iter::Iterator>::fold::<i64, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+148	std::iter::range::<impl std::iter::Iterator for std::ops::RangeInclusive<i64>>::size_hint
+149	std::num::NonZero::<usize>::new_unchecked
+150	core::num::nonzero::<impl std::ops::Div<std::num::NonZero<usize>> for usize>::div
+151	<{closure@<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::first_size::{closure#0}} as std::ops::FnOnce<(usize,)>>::call_once - shim
+152	<{closure@<std::iter::StepBy<I> as std::iter::adapters::step_by::StepByImpl<I>>::spec_size_hint::other_size::{closure#0}} as std::ops::FnOnce<(usize,)>>::call_once - shim
+153	core::fmt::builders::debug_tuple_new
+154	core::fmt::num::<impl std::fmt::Debug for usize>::fmt
+155	std::fmt::DebugTuple::<'_, '_>::field_with::<{closure@std::fmt::DebugTuple<'_, '_>::field::{closure#0}}>
+156	<std::option::Option<usize> as std::fmt::Debug>::fmt
+157	std::result::Result::<(), std::fmt::Error>::and_then::<(), {closure@std::fmt::DebugTuple<'_, '_>::finish::{closure#0}}>
+158	<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::Iterator>::next
+159	std::vec::Vec::<i64>::new
+160	core::num::<impl usize>::saturating_add
+161	std::cmp::max::<usize>
+162	std::vec::Vec::<i64>::with_capacity
+163	std::ptr::write::<i64>
+164	std::vec::Vec::<i64>::set_len
+165	<std::vec::Vec<i64> as std::vec::spec_extend::SpecExtend<i64, std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>>>>::spec_extend
+166	std::ptr::const_ptr::<impl *const i64>::addr
+167	std::ptr::NonNull::<i64>::offset_from_unsigned
+168	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}> as std::iter::Iterator>::next
+169	<std::vec::Vec<i64> as std::vec::spec_extend::SpecExtend<i64, std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}>>>::spec_extend
+170	std::ptr::const_ptr::<impl *const u64>::addr
+171	std::ptr::NonNull::<u64>::offset_from_unsigned
+172	<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}> as std::iter::Iterator>::next
+173	std::vec::Vec::<u64>::new
+174	std::vec::Vec::<u64>::with_capacity
+175	std::ptr::write::<u64>
+176	std::vec::Vec::<u64>::set_len
+177	<std::vec::Vec<u64> as std::vec::spec_extend::SpecExtend<u64, std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}>>>::spec_extend
+178	alloc::raw_vec::RawVecInner::non_null::<u64>
+179	std::alloc::Layout::size
+180	core::num::niche_types::UsizeNoHighBit::as_inner
+181	core::num::<impl usize>::unchecked_mul
+182	std::alloc::Layout::align
+183	std::alloc::Layout::from_size_align_unchecked
+184	<std::ptr::Unique<u8> as std::convert::Into<std::ptr::NonNull<u8>>>::into
+185	std::alloc::Global::deallocate_impl
+186	alloc::raw_vec::RawVecInner::non_null::<i64>
+187	<std::slice::Iter<'_, i64> as std::iter::Iterator>::next
+188	std::option::Option::<&i64>::map::<i64, &mut {closure@ints.rs:19:18: 19:22}>
+189	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@ints.rs:19:18: 19:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+190	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<i64, {closure@std::iter::adapters::map::map_fold<&i64, i64, i64, {closure@ints.rs:19:18: 19:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}}>
+191	<std::slice::Iter<'_, u64> as std::iter::Iterator>::next
+192	std::option::Option::<&u64>::map::<u64, &mut {closure@ints.rs:23:18: 23:22}>
+193	std::iter::adapters::map::map_fold::<&u64, u64, u64, {closure@ints.rs:23:18: 23:22}, {closure@std::iter::Iterator::max_by::fold<u64, for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+194	<std::slice::Iter<'_, u64> as std::iter::Iterator>::fold::<u64, {closure@std::iter::adapters::map::map_fold<&u64, u64, u64, {closure@ints.rs:23:18: 23:22}, {closure@std::iter::Iterator::max_by::fold<u64, for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}}>
+195	std::option::Option::<&i64>::map::<i64, &mut {closure@ints.rs:27:18: 27:22}>
+196	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@ints.rs:27:18: 27:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>
+197	<std::slice::Iter<'_, i64> as std::iter::Iterator>::fold::<i64, {closure@std::iter::adapters::map::map_fold<&i64, i64, i64, {closure@ints.rs:27:18: 27:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}}>
+198	std::ops::RangeInclusive::<i64>::is_empty
+199	<i64 as std::iter::Step>::steps_between
+200	std::option::Option::<usize>::and_then::<usize, {closure@std::iter::range::<impl std::iter::Iterator for std::ops::RangeInclusive<i64>>::size_hint::{closure#0}}>
+201	std::num::NonZero::<usize>::new
+202	core::ub_checks::check_language_ub
+203	std::num::NonZero::<T>::new_unchecked::precondition_check
+204	std::num::NonZero::<usize>::get
+205	std::fmt::Formatter::<'_>::write_str
+206	core::str::<impl str>::is_empty
+207	std::fmt::Formatter::<'_>::debug_lower_hex
+208	core::fmt::num::<impl std::fmt::LowerHex for usize>::fmt
+209	std::fmt::Formatter::<'_>::debug_upper_hex
+210	core::fmt::num::<impl std::fmt::UpperHex for usize>::fmt
+211	core::fmt::num::imp::<impl std::fmt::Display for usize>::fmt
+212	std::result::Result::<(), std::fmt::Error>::and_then::<(), {closure@std::fmt::DebugTuple<'_, '_>::field_with<{closure@std::fmt::DebugTuple<'_, '_>::field::{closure#0}}>::{closure#0}}>
+213	std::fmt::Formatter::<'_>::debug_tuple_field1_finish
+214	std::fmt::DebugTuple::<'_, '_>::finish::{closure#0}
+215	<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>> as std::iter::adapters::step_by::StepByImpl<std::iter::Rev<std::ops::RangeInclusive<i64>>>>::spec_next
+216	alloc::raw_vec::RawVec::<i64>::new
+217	shim Saturating { ty: usize, sub: false }
+218	<usize as std::cmp::Ord>::max
+219	std::vec::Vec::<i64>::with_capacity_in
+220	std::vec::Vec::<i64>::capacity
+221	std::vec::Vec::<T, A>::set_len::precondition_check
+222	std::vec::Vec::<i64>::extend_desugared::<std::iter::StepBy<std::iter::Rev<std::ops::RangeInclusive<i64>>>>
+223	std::ptr::const_ptr::<impl *const i64>::cast::<()>
+224	std::ptr::mut_ptr::<impl *mut i64>::offset_from_unsigned
+225	<std::iter::Copied<std::slice::Iter<'_, i64>> as std::iter::Iterator>::find::<&mut {closure@ints.rs:11:30: 11:33}>
+226	std::vec::Vec::<i64>::extend_desugared::<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, i64>>, {closure@ints.rs:11:30: 11:33}>>
+227	std::ptr::const_ptr::<impl *const u64>::cast::<()>
+228	std::ptr::mut_ptr::<impl *mut u64>::offset_from_unsigned
+229	<std::iter::Copied<std::slice::Iter<'_, u64>> as std::iter::Iterator>::find::<&mut {closure@ints.rs:15:30: 15:33}>
+230	alloc::raw_vec::RawVec::<u64>::new
+231	std::vec::Vec::<u64>::with_capacity_in
+232	std::vec::Vec::<u64>::capacity
+233	std::vec::Vec::<u64>::extend_desugared::<std::iter::Filter<std::iter::Copied<std::slice::Iter<'_, u64>>, {closure@ints.rs:15:30: 15:33}>>
+234	std::ptr::Unique::<u8>::cast::<u64>
+235	std::ptr::Unique::<u64>::as_non_null_ptr
+236	core::num::<impl usize>::unchecked_mul::precondition_check
+237	std::mem::Alignment::as_usize
+238	std::alloc::Layout::from_size_align_unchecked::precondition_check
+239	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+240	std::alloc::Global::deallocate_impl_runtime
+241	std::ptr::Unique::<u8>::cast::<i64>
+242	std::ptr::Unique::<i64>::as_non_null_ptr
+243	core::num::<impl usize>::unchecked_sub
+244	<std::ptr::NonNull<i64> as std::cmp::PartialEq>::eq
+245	std::ptr::NonNull::<i64>::add
+246	std::ptr::NonNull::<i64>::as_ref::<'_>
+247	std::ops::function::impls::<impl std::ops::FnOnce<(&i64,)> for &mut {closure@ints.rs:19:18: 19:22}>::call_once
+248	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@ints.rs:19:18: 19:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}
+249	core::num::<impl usize>::unchecked_add
+250	<std::ptr::NonNull<u64> as std::cmp::PartialEq>::eq
+251	std::ptr::NonNull::<u64>::add
+252	std::ptr::NonNull::<u64>::as_ref::<'_>
+253	std::ops::function::impls::<impl std::ops::FnOnce<(&u64,)> for &mut {closure@ints.rs:23:18: 23:22}>::call_once
+254	std::iter::adapters::map::map_fold::<&u64, u64, u64, {closure@ints.rs:23:18: 23:22}, {closure@std::iter::Iterator::max_by::fold<u64, for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}
+255	std::ops::function::impls::<impl std::ops::FnOnce<(&i64,)> for &mut {closure@ints.rs:27:18: 27:22}>::call_once
+256	std::iter::adapters::map::map_fold::<&i64, i64, i64, {closure@ints.rs:27:18: 27:22}, {closure@std::iter::Iterator::max_by::fold<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}}>::{closure#0}
+257	std::cmp::impls::<impl std::cmp::PartialOrd for i64>::le
+258	core::num::<impl isize>::wrapping_sub
+259	std::iter::range::<impl std::iter::Iterator for std::ops::RangeInclusive<i64>>::size_hint::{closure#0}
+260	core::ub_checks::check_language_ub::runtime
+261	std::fmt::Arguments::<'_>::from_str
+262	core::str::<impl str>::len
+263	std::mem::MaybeUninit::<u8>::uninit
+264	core::slice::<impl [std::mem::MaybeUninit<u8>]>::len
+265	std::hint::assert_unchecked
+266	std::mem::MaybeUninit::<u8>::write
+267	core::fmt::num::slice_buffer_to_str
+268	std::fmt::Formatter::<'_>::pad_integral
+269	core::fmt::num::imp::<impl usize>::_fmt
+270	std::fmt::DebugTuple::<'_, '_>::field_with::<{closure@std::fmt::DebugTuple<'_, '_>::field::{closure#0}}>::{closure#0}
+271	std::fmt::DebugTuple::<'_, '_>::is_pretty
+272	<std::result::Result<(), std::fmt::Error> as std::ops::Try>::branch
+273	<std::result::Result<(), std::fmt::Error> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::fmt::Error>>>::from_residual
+274	<std::iter::Rev<std::ops::RangeInclusive<i64>> as std::iter::Iterator>::nth
+275	alloc::raw_vec::RawVec::<i64>::new_in
+276	std::cmp::impls::<impl std::cmp::PartialOrd for usize>::lt
+277	alloc::raw_vec::RawVec::<i64>::with_capacity_in
+278	alloc::raw_vec::RawVec::<i64>::capacity
+279	std::vec::Vec::<i64>::reserve
+280	std::ptr::const_ptr::<impl *const i64>::offset_from_unsigned
+281	std::iter::Iterator::find::check::<i64, &mut {closure@ints.rs:11:30: 11:33}>
+282	<std::iter::Copied<std::slice::Iter<'_, i64>> as std::iter::Iterator>::try_fold::<(), {closure@std::iter::Iterator::find::check<i64, &mut {closure@ints.rs:11:30: 11:33}>::{closure#0}}, std::ops::ControlFlow<i64>>
+283	std::ops::ControlFlow::<i64>::break_value
+284	std::ptr::const_ptr::<impl *const u64>::offset_from_unsigned
+285	std::iter::Iterator::find::check::<u64, &mut {closure@ints.rs:15:30: 15:33}>
+286	<std::iter::Copied<std::slice::Iter<'_, u64>> as std::iter::Iterator>::try_fold::<(), {closure@std::iter::Iterator::find::check<u64, &mut {closure@ints.rs:15:30: 15:33}>::{closure#0}}, std::ops::ControlFlow<u64>>
+287	std::ops::ControlFlow::<u64>::break_value
+288	alloc::raw_vec::RawVec::<u64>::new_in
+289	alloc::raw_vec::RawVec::<u64>::with_capacity_in
+290	alloc::raw_vec::RawVec::<u64>::capacity
+291	std::vec::Vec::<u64>::reserve
+292	std::ptr::NonNull::<u8>::cast::<u64>
+293	core::num::<impl usize>::overflowing_mul
+294	std::mem::Alignment::as_nonzero_usize
+295	std::alloc::Layout::is_size_align_valid
+296	std::ptr::Unique::<u8>::as_non_null_ptr
+297	alloc::alloc::dealloc_nonnull
+298	std::ptr::NonNull::<u8>::cast::<i64>
+299	core::num::<impl usize>::unchecked_sub::precondition_check
+300	std::ptr::mut_ptr::<impl *mut i64>::cast_const
+301	map_max_i64::{closure#0}
+302	std::iter::Iterator::max_by::fold::<i64, for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::{closure#0}
+303	core::num::<impl usize>::unchecked_add::precondition_check
+304	std::ptr::mut_ptr::<impl *mut u64>::cast_const
+305	map_max_u64::{closure#0}
+306	std::iter::Iterator::max_by::fold::<u64, for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>::{closure#0}
+307	map_max_capture::{closure#0}
+308	core::num::<impl usize>::checked_add
+309	core::str::<impl str>::as_ptr
+310	core::str::<impl str>::as_bytes
+311	core::slice::<impl [u8]>::len
+312	std::ptr::metadata::<[std::mem::MaybeUninit<u8>]>
+313	std::hint::assert_unchecked::precondition_check
+314	std::mem::MaybeUninit::<u8>::new
+315	std::mem::MaybeUninit::<u8>::assume_init_mut
+316	core::slice::<impl [std::mem::MaybeUninit<u8>]>::get_unchecked::<std::ops::RangeFrom<usize>>
+317	<[std::mem::MaybeUninit<u8>]>::assume_init_ref
+318	std::str::from_utf8_unchecked
+319	std::fmt::Formatter::<'_>::sign_plus
+320	std::fmt::Formatter::<'_>::alternate
+321	core::str::<impl str>::chars
+322	<std::str::Chars<'_> as std::iter::Iterator>::count
+323	std::convert::num::<impl std::convert::From<u16> for usize>::from
+324	std::fmt::Formatter::<'a>::pad_integral::write_prefix
+325	std::fmt::Formatter::<'_>::sign_aware_zero_pad
+326	std::fmt::FormattingOptions::fill
+327	std::fmt::FormattingOptions::align
+328	std::fmt::Formatter::<'_>::padding
+329	<std::result::Result<core::fmt::PostPadding, std::fmt::Error> as std::ops::Try>::branch
+330	core::fmt::PostPadding::write
+331	core::fmt::num::imp::<impl usize>::_fmt_inner
+332	<core::fmt::builders::PadAdapterState as std::default::Default>::default
+333	core::fmt::builders::PadAdapter::<'_, '_>::wrap::<'_, '_>
+334	std::fmt::DebugTuple::<'_, '_>::field::{closure#0}
+335	<std::fmt::Error as std::convert::From<std::fmt::Error>>::from
+336	std::iter::range::<impl std::iter::DoubleEndedIterator for std::ops::RangeInclusive<i64>>::nth_back
+337	std::mem::Alignment::of::<i64>
+338	alloc::raw_vec::RawVecInner::new_in
+339	alloc::raw_vec::RawVecInner::with_capacity_in
+340	std::mem::size_of::<i64>
+341	alloc::raw_vec::RawVecInner::capacity
+342	alloc::raw_vec::RawVec::<i64>::reserve
+343	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::precondition_check
+344	std::iter::adapters::copied::copy_try_fold::<i64, (), std::ops::ControlFlow<i64>, {closure@std::iter::Iterator::find::check<i64, &mut {closure@ints.rs:11:30: 11:33}>::{closure#0}}>
+345	<std::slice::Iter<'_, i64> as std::iter::Iterator>::try_fold::<(), {closure@std::iter::adapters::copied::copy_try_fold<i64, (), std::ops::ControlFlow<i64>, {closure@std::iter::Iterator::find::check<i64, &mut {closure@ints.rs:11:30: 11:33}>::{closure#0}}>::{closure#0}}, std::ops::ControlFlow<i64>>
+346	std::mem::size_of::<u64>
+347	std::iter::adapters::copied::copy_try_fold::<u64, (), std::ops::ControlFlow<u64>, {closure@std::iter::Iterator::find::check<u64, &mut {closure@ints.rs:15:30: 15:33}>::{closure#0}}>
+348	<std::slice::Iter<'_, u64> as std::iter::Iterator>::try_fold::<(), {closure@std::iter::adapters::copied::copy_try_fold<u64, (), std::ops::ControlFlow<u64>, {closure@std::iter::Iterator::find::check<u64, &mut {closure@ints.rs:15:30: 15:33}>::{closure#0}}>::{closure#0}}, std::ops::ControlFlow<u64>>
+349	std::mem::Alignment::of::<u64>
+350	alloc::raw_vec::RawVec::<u64>::reserve
+351	std::ptr::NonNull::<u8>::as_ptr
+352	std::mem::Alignment::new
+353	std::alloc::Layout::is_size_alignment_valid
+354	std::alloc::Layout::alignment
+355	alloc::alloc::__rust_dealloc
+356	core::num::<impl usize>::overflowing_sub
+357	std::cmp::max_by::<i64, &mut for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>
+358	core::num::<impl usize>::overflowing_add
+359	std::cmp::max_by::<u64, &mut for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>
+360	std::intrinsics::unlikely
+361	std::ptr::metadata::<[u8]>
+362	std::mem::ManuallyDrop::<u8>::new
+363	std::mem::MaybeUninit::<u8>::as_mut_ptr
+364	<std::ops::RangeFrom<usize> as std::slice::SliceIndex<[std::mem::MaybeUninit<u8>]>>::get_unchecked
+365	core::slice::<impl [u8]>::iter
+366	std::str::Chars::<'_>::as_str
+367	core::str::count::count_chars
+368	std::fmt::FormattingOptions::get_align
+369	std::option::Option::<std::fmt::Alignment>::unwrap_or
+370	std::fmt::FormattingOptions::get_fill
+371	<std::ops::Range<u16> as std::iter::IntoIterator>::into_iter
+372	std::iter::range::<impl std::iter::Iterator for std::ops::Range<u16>>::next
+373	core::fmt::PostPadding::new
+374	<std::result::Result<core::fmt::PostPadding, std::fmt::Error> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::fmt::Error>>>::from_residual
+375	std::mem::size_of::<usize>
+376	<i32 as std::convert::TryInto<usize>>::try_into
+377	std::result::Result::<usize, std::num::TryFromIntError>::expect
+378	std::fmt::Formatter::<'_>::wrap_buf::<'_, '_, {closure@core::fmt::builders::PadAdapter<'_, '_>::wrap<'_, '_>::{closure#0}}>
+379	std::clone::impls::<impl std::clone::Clone for i64>::clone
+380	<i64 as std::iter::Step>::backward_checked
+381	std::cmp::impls::<impl std::cmp::PartialOrd for i64>::partial_cmp
+382	<i64 as std::iter::Step>::backward
+383	std::ptr::NonNull::<u8>::without_provenance
+384	std::ptr::Unique::<u8>::from_non_null
+385	alloc::raw_vec::RawVecInner::try_allocate_in
+386	alloc::raw_vec::handle_error
+387	alloc::raw_vec::RawVecInner::needs_to_grow
+388	alloc::raw_vec::RawVecInner::reserve
+389	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge
+390	std::iter::adapters::copied::copy_try_fold::<i64, (), std::ops::ControlFlow<i64>, {closure@std::iter::Iterator::find::check<i64, &mut {closure@ints.rs:11:30: 11:33}>::{closure#0}}>::{closure#0}
+391	<std::ops::ControlFlow<i64> as std::ops::Try>::branch
+392	<std::ops::ControlFlow<i64> as std::ops::FromResidual<std::ops::ControlFlow<i64, std::convert::Infallible>>>::from_residual
+393	<std::ops::ControlFlow<i64> as std::ops::Try>::from_output
+394	std::iter::adapters::copied::copy_try_fold::<u64, (), std::ops::ControlFlow<u64>, {closure@std::iter::Iterator::find::check<u64, &mut {closure@ints.rs:15:30: 15:33}>::{closure#0}}>::{closure#0}
+395	<std::ops::ControlFlow<u64> as std::ops::Try>::branch
+396	<std::ops::ControlFlow<u64> as std::ops::FromResidual<std::ops::ControlFlow<u64, std::convert::Infallible>>>::from_residual
+397	<std::ops::ControlFlow<u64> as std::ops::Try>::from_output
+398	core::num::<impl usize>::is_power_of_two
+399	std::mem::Alignment::new_unchecked
+400	std::alloc::Layout::max_size_for_alignment
+401	std::ops::function::impls::<impl std::ops::FnOnce<(&i64, &i64)> for &mut for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp}>::call_once
+402	std::cmp::Ordering::is_gt
+403	std::ops::function::impls::<impl std::ops::FnOnce<(&u64, &u64)> for &mut for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp}>::call_once
+404	std::mem::MaybeDangling::<u8>::new
+405	std::ptr::const_ptr::<impl *const [std::mem::MaybeUninit<u8>]>::len
+406	<std::ops::Range<usize> as std::slice::SliceIndex<[std::mem::MaybeUninit<u8>]>>::get_unchecked
+407	std::slice::Iter::<'_, u8>::new
+408	std::slice::Iter::<'_, u8>::as_slice
+409	core::str::count::char_count_general_case
+410	core::str::count::do_count_chars
+411	std::char::methods::<impl char>::from_u32_unchecked
+412	<std::ops::Range<u16> as std::iter::range::RangeIteratorImpl>::spec_next
+413	std::convert::num::ptr_try_from_impls::<impl std::convert::TryFrom<i32> for usize>::try_from
+414	std::ptr::drop_in_place::<std::num::TryFromIntError> - shim(None)
+415	<std::num::TryFromIntError as std::fmt::Debug>::fmt
+416	std::result::unwrap_failed
+417	core::fmt::builders::PadAdapter::<'_, '_>::wrap::<'_, '_>::{closure#0}
+418	std::convert::num::ptr_try_from_impls::<impl std::convert::TryFrom<usize> for u64>::try_from
+419	core::num::<impl i64>::wrapping_sub
+420	std::option::Option::<i64>::is_none
+421	alloc::raw_vec::layout_array
+422	<std::collections::TryReserveErrorKind as std::convert::Into<std::collections::TryReserveError>>::into
+423	<std::alloc::Global as std::alloc::Allocator>::allocate_zeroed
+424	<std::alloc::Global as std::alloc::Allocator>::allocate
+425	std::ptr::NonNull::<[u8]>::cast::<u8>
+426	<std::ptr::Unique<u8> as std::convert::From<std::ptr::NonNull<u8>>>::from
+427	core::num::niche_types::UsizeNoHighBit::new_unchecked
+428	std::collections::TryReserveError::kind
+429	std::alloc::handle_alloc_error
+430	alloc::raw_vec::capacity_overflow
+431	core::num::<impl usize>::wrapping_sub
+432	alloc::raw_vec::RawVecInner::<A>::reserve::do_reserve_and_handle::<std::alloc::Global>
+433	std::ptr::const_ptr::<impl *const T>::offset_from_unsigned::runtime_ptr_ge::runtime
+434	std::iter::Iterator::find::check::<i64, &mut {closure@ints.rs:11:30: 11:33}>::{closure#0}
+435	std::iter::Iterator::find::check::<u64, &mut {closure@ints.rs:15:30: 15:33}>::{closure#0}
+436	core::num::<impl usize>::count_ones
+437	std::mem::Alignment::new_unchecked::precondition_check
+438	<for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp} as std::ops::FnMut<(&i64, &i64)>>::call_mut - shim(for<'a, 'b> fn(&'a i64, &'b i64) -> std::cmp::Ordering {<i64 as std::cmp::Ord>::cmp})
+439	std::cmp::Ordering::as_raw
+440	<for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp} as std::ops::FnMut<(&u64, &u64)>>::call_mut - shim(for<'a, 'b> fn(&'a u64, &'b u64) -> std::cmp::Ordering {<u64 as std::cmp::Ord>::cmp})
+441	<std::ops::Range<usize> as std::slice::SliceIndex<[T]>>::get_unchecked::precondition_check
+442	core::slice::index::get_offset_len_noubcheck::<std::mem::MaybeUninit<u8>>
+443	std::ptr::NonNull::<[u8]>::from_ref
+444	std::ptr::without_provenance::<u8>
+445	std::ptr::mut_ptr::<impl *mut u8>::add
+446	std::slice::Iter::<'_, u8>::make_slice
+447	<std::slice::Iter<'_, u8> as std::iter::Iterator>::filter::<{closure@core::str::count::char_count_general_case::{closure#0}}>
+448	<std::iter::Filter<std::slice::Iter<'_, u8>, {closure@core::str::count::char_count_general_case::{closure#0}}> as std::iter::Iterator>::count
+449	core::slice::<impl [u8]>::align_to::<usize>
+450	core::slice::<impl [usize]>::is_empty
+451	core::slice::<impl [usize]>::chunks
+452	<std::slice::Chunks<'_, usize> as std::iter::IntoIterator>::into_iter
+453	<std::slice::Chunks<'_, usize> as std::iter::Iterator>::next
+454	core::slice::<impl [usize]>::as_chunks::<4>
+455	core::slice::iter::<impl std::iter::IntoIterator for &[[usize; 4]]>::into_iter
+456	<std::slice::Iter<'_, [usize; 4]> as std::iter::Iterator>::next
+457	std::array::<impl std::iter::IntoIterator for &[usize; 4]>::into_iter
+458	core::str::count::sum_bytes_in_usize
+459	<std::slice::Iter<'_, usize> as std::iter::Iterator>::next
+460	core::str::count::contains_non_continuation_byte
+461	core::slice::iter::<impl std::iter::IntoIterator for &[usize]>::into_iter
+462	std::char::convert::from_u32_unchecked
+463	std::cmp::impls::<impl std::cmp::PartialOrd for u16>::lt
+464	<u16 as std::iter::Step>::forward_unchecked
+465	std::ptr::drop_in_place::<&std::num::IntErrorKind> - shim(None)
+466	<&std::num::IntErrorKind as std::fmt::Debug>::fmt
+467	core::fmt::rt::Argument::<'_>::new_display::<&str>
+468	core::fmt::rt::Argument::<'_>::new_debug::<&dyn std::fmt::Debug>
+469	std::fmt::Arguments::<'_>::new::<6, 2>
+470	std::option::Option::<core::fmt::builders::PadAdapter<'_, '_>>::insert
+471	std::ptr::drop_in_place::<core::fmt::builders::PadAdapter<'_, '_>> - shim(None)
+472	<core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write>::write_str
+473	<core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write>::write_char
+474	<core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write>::write_fmt
+475	std::option::Option::<i64>::is_some
+476	std::alloc::Layout::pad_to_align
+477	std::alloc::Layout::repeat_packed
+478	<std::collections::TryReserveError as std::convert::From<std::collections::TryReserveErrorKind>>::from
+479	std::alloc::Global::alloc_impl
+480	std::ptr::NonNull::<[u8]>::as_ptr
+481	<std::collections::TryReserveErrorKind as std::clone::Clone>::clone
+482	std::alloc::handle_alloc_error::rt_error
+483	alloc::raw_vec::RawVecInner::grow_amortized
+484	std::ops::function::impls::<impl std::ops::FnMut<(&i64,)> for &mut {closure@ints.rs:11:30: 11:33}>::call_mut
+485	std::ops::function::impls::<impl std::ops::FnMut<(&u64,)> for &mut {closure@ints.rs:15:30: 15:33}>::call_mut
+486	std::cmp::impls::<impl std::cmp::Ord for i64>::cmp
+487	std::cmp::impls::<impl std::cmp::Ord for u64>::cmp
+488	std::ptr::without_provenance_mut::<u8>
+489	std::ptr::const_ptr::<impl *const u8>::addr
+490	std::ptr::NonNull::<u8>::offset_from_unsigned
+491	std::slice::from_raw_parts::<'_, u8>
+492	std::iter::Filter::<std::slice::Iter<'_, u8>, {closure@core::str::count::char_count_general_case::{closure#0}}>::new
+493	<std::slice::Iter<'_, u8> as std::iter::Iterator>::size_hint
+494	std::option::Option::<usize>::unwrap_or
+495	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>
+496	<std::slice::Iter<'_, u8> as std::iter::Iterator>::map::<usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>
+497	<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}> as std::iter::Iterator>::sum::<usize>
+498	<std::slice::Iter<'_, u8> as std::iter::adapters::filter::SpecAssumeCount>::assume_count_le_upper_bound
+499	core::slice::<impl [u8]>::as_ptr
+500	std::mem::align_of::<usize>
+501	std::ptr::align_offset::<u8>
+502	core::slice::<impl [u8]>::split_at
+503	core::slice::<impl [u8]>::align_to_offsets::<usize>
+504	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+505	std::intrinsics::miri_promise_symbolic_alignment
+506	std::slice::from_raw_parts::<'_, usize>
+507	std::ptr::const_ptr::<impl *const u8>::add
+508	core::slice::<impl [usize]>::len
+509	std::slice::Chunks::<'_, usize>::new
+510	std::cmp::min::<usize>
+511	core::slice::<impl [usize]>::split_at
+512	core::slice::<impl [usize]>::split_at_unchecked
+513	core::slice::<impl [usize]>::as_chunks_unchecked::<4>
+514	core::slice::<impl [[usize; 4]]>::iter
+515	std::ptr::const_ptr::<impl *const [usize; 4]>::addr
+516	std::ptr::without_provenance_mut::<[usize; 4]>
+517	<std::ptr::NonNull<[usize; 4]> as std::cmp::PartialEq>::eq
+518	std::ptr::NonNull::<[usize; 4]>::add
+519	std::ptr::NonNull::<[usize; 4]>::as_ref::<'_>
+520	core::slice::<impl [usize]>::iter
+521	core::num::<impl usize>::wrapping_mul
+522	std::ptr::const_ptr::<impl *const usize>::addr
+523	std::ptr::without_provenance_mut::<usize>
+524	<std::ptr::NonNull<usize> as std::cmp::PartialEq>::eq
+525	std::ptr::NonNull::<usize>::add
+526	std::ptr::NonNull::<usize>::as_ref::<'_>
+527	std::char::convert::from_u32_unchecked::precondition_check
+528	core::num::<impl u16>::unchecked_add
+529	<std::num::IntErrorKind as std::fmt::Debug>::fmt
+530	std::ptr::NonNull::<&str>::from_ref
+531	std::ptr::NonNull::<&str>::cast::<()>
+532	<&str as std::fmt::Display>::fmt
+533	std::ptr::NonNull::<&dyn std::fmt::Debug>::from_ref
+534	std::ptr::NonNull::<&dyn std::fmt::Debug>::cast::<()>
+535	<&dyn std::fmt::Debug as std::fmt::Debug>::fmt
+536	std::option::Option::<core::fmt::builders::PadAdapter<'_, '_>>::as_mut
+537	std::option::Option::<&mut core::fmt::builders::PadAdapter<'_, '_>>::unwrap_unchecked
+538	core::str::<impl str>::split_inclusive::<char>
+539	<std::str::SplitInclusive<'_, char> as std::iter::IntoIterator>::into_iter
+540	<std::str::SplitInclusive<'_, char> as std::iter::Iterator>::next
+541	core::str::<impl str>::ends_with::<char>
+542	<&mut core::fmt::builders::PadAdapter<'_, '_> as std::fmt::Write::write_fmt::SpecWriteFmt>::spec_write_fmt
+543	std::alloc::Layout::size_rounded_up_to_custom_alignment
+544	std::alloc::Layout::from_size_alignment_unchecked
+545	core::num::<impl usize>::checked_mul
+546	std::alloc::Layout::from_size_alignment
+547	std::alloc::Global::alloc_impl_runtime
+548	std::option::Option::<usize>::ok_or::<std::collections::TryReserveErrorKind>
+549	<std::result::Result<usize, std::collections::TryReserveErrorKind> as std::ops::Try>::branch
+550	<std::result::Result<(), std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveErrorKind>>>::from_residual
+551	alloc::raw_vec::min_non_zero_cap
+552	alloc::raw_vec::RawVecInner::finish_grow
+553	<std::result::Result<std::ptr::NonNull<[u8]>, std::collections::TryReserveError> as std::ops::Try>::branch
+554	alloc::raw_vec::RawVecInner::set_ptr_and_cap
+555	<std::result::Result<(), std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveError>>>::from_residual
+556	above_i64::{closure#0}
+557	above_u64::{closure#0}
+558	std::ptr::mut_ptr::<impl *mut u8>::offset_from_unsigned
+559	std::mem::size_of::<u8>
+560	std::mem::align_of::<u8>
+561	std::slice::from_raw_parts::precondition_check
+562	std::ptr::slice_from_raw_parts::<u8>
+563	std::iter::Map::<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>::new
+564	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>
+565	shim Cttz { ty: usize, nonzero: true }
+566	std::ptr::align_offset::mod_inv
+567	core::slice::<impl [u8]>::split_at_checked
+568	std::intrinsics::miri_promise_symbolic_alignment::runtime
+569	std::ptr::slice_from_raw_parts::<usize>
+570	std::ptr::metadata::<[usize]>
+571	<usize as std::cmp::Ord>::min
+572	core::slice::<impl [usize]>::split_at_checked
+573	core::slice::<impl [usize]>::as_ptr
+574	core::slice::<impl [T]>::split_at_unchecked::precondition_check
+575	std::ptr::const_ptr::<impl *const usize>::add
+576	core::slice::<impl [T]>::as_chunks_unchecked::precondition_check
+577	std::ptr::const_ptr::<impl *const usize>::cast::<[usize; 4]>
+578	std::slice::from_raw_parts::<'_, [usize; 4]>
+579	std::slice::Iter::<'_, [usize; 4]>::new
+580	std::ptr::const_ptr::<impl *const [usize; 4]>::cast::<()>
+581	std::ptr::NonNull::<[usize; 4]>::as_ptr
+582	std::ptr::mut_ptr::<impl *mut [usize; 4]>::cast_const
+583	std::slice::Iter::<'_, usize>::new
+584	std::ptr::const_ptr::<impl *const usize>::cast::<()>
+585	std::ptr::NonNull::<usize>::as_ptr
+586	std::ptr::mut_ptr::<impl *mut usize>::cast_const
+587	std::char::convert::char_try_from_u32
+588	std::result::Result::<char, std::char::CharTryFromError>::is_ok
+589	core::num::<impl u16>::unchecked_add::precondition_check
+590	std::ptr::NonNull::<&str>::as_ptr
+591	<str as std::fmt::Display>::fmt
+592	std::ptr::NonNull::<&dyn std::fmt::Debug>::as_ptr
+593	std::hint::unreachable_unchecked
+594	<char as std::str::pattern::Pattern>::into_searcher
+595	core::str::iter::SplitInternal::<'_, char>::next_inclusive
+596	<char as std::str::pattern::Pattern>::is_suffix_of::<'_>
+597	std::fmt::Arguments::<'_>::as_statically_known_str
+598	std::fmt::write
+599	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+600	std::alloc::Layout::dangling_ptr
+601	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+602	std::alloc::alloc_zeroed
+603	std::alloc::alloc
+604	std::ptr::NonNull::<u8>::new
+605	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+606	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+607	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+608	<std::result::Result<std::alloc::Layout, std::collections::TryReserveError> as std::ops::Try>::branch
+609	<std::result::Result<std::ptr::NonNull<[u8]>, std::collections::TryReserveError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::collections::TryReserveError>>>::from_residual
+610	<std::alloc::Global as std::alloc::Allocator>::grow
+611	<std::collections::TryReserveError as std::convert::From<std::collections::TryReserveError>>::from
+612	std::ptr::const_ptr::<impl *const u8>::offset_from_unsigned
+613	core::ub_checks::maybe_is_aligned_and_not_null
+614	core::ub_checks::is_valid_allocation_size
+615	std::ptr::from_raw_parts::<[u8], u8>
+616	<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}> as std::iter::Iterator>::fold::<usize, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>
+617	core::slice::<impl [u8]>::split_at_unchecked
+618	std::intrinsics::miri_promise_symbolic_alignment::miri_promise_symbolic_alignment
+619	std::ptr::from_raw_parts::<[usize], usize>
+620	core::num::<impl usize>::is_multiple_of
+621	std::mem::size_of::<[usize; 4]>
+622	std::mem::align_of::<[usize; 4]>
+623	std::ptr::slice_from_raw_parts::<[usize; 4]>
+624	core::slice::<impl [[usize; 4]]>::len
+625	std::ptr::NonNull::<[[usize; 4]]>::from_ref
+626	std::ptr::NonNull::<[[usize; 4]]>::cast::<[usize; 4]>
+627	std::ptr::without_provenance::<[usize; 4]>
+628	std::ptr::mut_ptr::<impl *mut [usize; 4]>::add
+629	std::ptr::NonNull::<[usize]>::from_ref
+630	std::ptr::NonNull::<[usize]>::cast::<usize>
+631	std::ptr::without_provenance::<usize>
+632	std::ptr::mut_ptr::<impl *mut usize>::add
+633	core::num::<impl u32>::wrapping_sub
+634	core::num::<impl u16>::overflowing_add
+635	std::fmt::Formatter::<'_>::pad
+636	std::hint::unreachable_unchecked::precondition_check
+637	std::char::methods::<impl char>::encode_utf8
+638	<usize as std::convert::TryInto<u8>>::try_into
+639	std::result::Result::<u8, std::num::TryFromIntError>::expect
+640	<std::str::pattern::CharSearcher<'_> as std::str::pattern::Searcher<'_>>::haystack
+641	<std::str::pattern::CharSearcher<'_> as std::str::pattern::Searcher<'_>>::next_match
+642	core::str::iter::SplitInternal::<'_, char>::get_end
+643	core::str::<impl str>::get_unchecked::<std::ops::Range<usize>>
+644	<&str as std::str::pattern::Pattern>::is_suffix_of::<'_>
+645	std::fmt::Arguments::<'_>::as_str
+646	std::option::Option::<&str>::is_some
+647	std::ptr::NonNull::<u8>::read
+648	std::ptr::NonNull::<u8>::add
+649	std::str::from_raw_parts::<'_>
+650	std::ptr::NonNull::<u8>::cast_array::<2>
+651	std::ptr::NonNull::<[u8; 2]>::read
+652	core::num::<impl u16>::from_le_bytes
+653	std::ptr::NonNull::<core::fmt::rt::Argument<'_>>::add
+654	std::ptr::NonNull::<core::fmt::rt::Argument<'_>>::as_ref::<'_>
+655	std::fmt::FormattingOptions::new
+656	std::fmt::Formatter::<'_>::new
+657	core::fmt::rt::Argument::<'_>::fmt
+658	std::ptr::NonNull::<u8>::cast_array::<4>
+659	std::ptr::NonNull::<[u8; 4]>::read
+660	core::num::<impl u32>::from_le_bytes
+661	core::fmt::rt::Argument::<'_>::as_u16
+662	std::option::Option::<u16>::unwrap_unchecked
+663	std::ptr::slice_from_raw_parts_mut::<u8>
+664	std::ptr::NonNull::<[u8]>::new_unchecked
+665	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+666	alloc::alloc::__rust_alloc_zeroed
+667	alloc::alloc::__rust_alloc
+668	std::ptr::mut_ptr::<impl *mut u8>::is_null
+669	std::ptr::NonNull::<u8>::new_unchecked
+670	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+671	std::alloc::Global::grow_impl
+672	core::ub_checks::maybe_is_aligned
+673	std::ptr::const_ptr::<impl *const ()>::is_null
+674	std::iter::adapters::map::map_fold::<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>
+675	<std::slice::Iter<'_, u8> as std::iter::Iterator>::fold::<usize, {closure@std::iter::adapters::map::map_fold<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>::{closure#0}}>
+676	std::ptr::from_raw_parts::<[[usize; 4]], [usize; 4]>
+677	std::ptr::metadata::<[[usize; 4]]>
+678	std::ptr::NonNull::<[[usize; 4]]>::as_ptr
+679	std::ptr::NonNull::<[usize]>::as_ptr
+680	std::fmt::FormattingOptions::get_precision
+681	core::str::<impl str>::char_indices
+682	<std::str::CharIndices<'_> as std::iter::Iterator>::advance_by
+683	std::str::CharIndices::<'_>::offset
+684	core::str::<impl str>::get_unchecked::<std::ops::RangeTo<usize>>
+685	std::char::encode_utf8_raw
+686	std::str::from_utf8_unchecked_mut
+687	std::convert::num::ptr_try_from_impls::<impl std::convert::TryFrom<usize> for u8>::try_from
+688	core::slice::<impl [u8]>::get::<std::ops::Range<usize>>
+689	<std::option::Option<&[u8]> as std::ops::Try>::branch
+690	std::str::pattern::CharSearcher::<'_>::utf8_size
+691	<std::option::Option<(usize, usize)> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+692	core::slice::<impl [u8]>::get_unchecked::<usize>
+693	core::slice::memchr::memchr
+694	std::array::<impl std::ops::Index<std::ops::Range<usize>> for [u8; 4]>::index
+695	std::cmp::impls::<impl std::cmp::PartialEq for &[u8]>::eq
+696	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::Range<usize>>::get_unchecked
+697	core::slice::<impl [u8]>::ends_with
+698	std::ptr::read::<u8>
+699	std::ptr::from_raw_parts::<str, u8>
+700	std::ptr::NonNull::<u8>::cast::<[u8; 2]>
+701	std::ptr::NonNull::<[u8; 2]>::as_ptr
+702	std::ptr::read::<[u8; 2]>
+703	core::num::<impl u16>::from_ne_bytes
+704	core::num::<impl u16>::from_le
+705	std::ptr::NonNull::<core::fmt::rt::Argument<'_>>::as_ptr
+706	std::ptr::mut_ptr::<impl *mut core::fmt::rt::Argument<'_>>::cast_const
+707	std::ptr::NonNull::<u8>::cast::<[u8; 4]>
+708	std::ptr::NonNull::<[u8; 4]>::as_ptr
+709	std::ptr::read::<[u8; 4]>
+710	core::num::<impl u32>::from_ne_bytes
+711	core::num::<impl u32>::from_le
+712	std::ptr::from_raw_parts_mut::<[u8], u8>
+713	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+714	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+715	std::ptr::const_ptr::<impl *const u8>::is_null
+716	std::alloc::Global::grow_impl_runtime
+717	core::ub_checks::maybe_is_aligned::runtime
+718	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+719	<std::ptr::NonNull<u8> as std::cmp::PartialEq>::eq
+720	std::iter::adapters::map::map_fold::<&u8, usize, usize, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}, {closure@<usize as std::iter::Sum>::sum<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}}>::{closure#0}
+721	<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by
+722	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::RangeTo<usize>>::get_unchecked
+723	std::char::methods::len_utf8
+724	std::char::encode_utf8_raw::do_panic
+725	core::slice::<impl [u8]>::as_mut_ptr
+726	std::char::encode_utf8_raw_unchecked
+727	std::slice::from_raw_parts_mut::<'_, u8>
+728	<std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::get
+729	<u8 as std::convert::Into<usize>>::into
+730	<usize as std::slice::SliceIndex<[u8]>>::get_unchecked
+731	core::slice::memchr::memchr_naive
+732	core::slice::memchr::memchr_aligned
+733	core::slice::index::<impl std::ops::Index<std::ops::Range<usize>> for [u8]>::index
+734	core::slice::cmp::<impl std::cmp::PartialEq for [u8]>::eq
+735	std::ptr::const_ptr::<impl *const [u8]>::len
+736	core::str::traits::<impl std::slice::SliceIndex<str> for std::ops::Range<usize>>::get_unchecked::precondition_check
+737	std::ptr::const_ptr::<impl *const [u8]>::as_ptr
+738	core::slice::index::<impl std::ops::Index<std::ops::RangeFrom<usize>> for [u8]>::index
+739	std::ptr::mut_ptr::<impl *mut ()>::is_null
+740	alloc::alloc::realloc_nonnull
+741	std::ptr::mut_ptr::<impl *mut u8>::write_bytes
+742	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::Try>::branch
+743	std::ptr::NonNull::<[u8]>::as_mut_ptr
+744	std::ptr::copy_nonoverlapping::<u8>
+745	std::ptr::const_ptr::<impl *const ()>::is_aligned_to
+746	<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize::<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}
+747	<usize as std::iter::Sum>::sum::<std::iter::Map<std::slice::Iter<'_, u8>, {closure@<std::iter::Filter<I, P> as std::iter::Iterator>::count::to_usize<&u8, {closure@core::str::count::char_count_general_case::{closure#0}}>::{closure#0}}>>::{closure#0}
+748	<std::str::CharIndices<'_> as std::iter::Iterator>::try_fold::<std::num::NonZero<usize>, {closure@<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by::{closure#0}}, std::option::Option<std::num::NonZero<usize>>>
+749	std::char::encode_utf8_raw::do_panic::runtime
+750	std::slice::from_raw_parts_mut::precondition_check
+751	core::num::<impl usize>::checked_sub
+752	core::slice::index::get_offset_len_noubcheck::<u8>
+753	std::convert::num::<impl std::convert::From<u8> for usize>::from
+754	<usize as std::slice::SliceIndex<[T]>>::get_unchecked::precondition_check
+755	core::slice::memchr::memchr_aligned::runtime
+756	<std::ops::Range<usize> as std::slice::SliceIndex<[u8]>>::index
+757	<u8 as core::slice::cmp::SlicePartialEq<u8>>::equal_same_length
+758	<std::ops::RangeFrom<usize> as std::slice::SliceIndex<[u8]>>::index
+759	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+760	alloc::alloc::__rust_realloc
+761	std::ptr::write_bytes::<u8>
+762	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+763	std::ptr::copy_nonoverlapping::precondition_check
+764	shim CopyNonOverlapping(u8)
+765	std::ptr::const_ptr::<impl *const ()>::addr
+766	core::str::count::char_count_general_case::{closure#0}
+767	<std::str::CharIndices<'_> as std::iter::Iterator>::next
+768	<std::str::CharIndices<'_> as std::iter::Iterator::advance_by::SpecAdvanceBy>::spec_advance_by::{closure#0}
+769	<std::option::Option<std::num::NonZero<usize>> as std::ops::Try>::branch
+770	<std::option::Option<std::num::NonZero<usize>> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+771	<std::option::Option<std::num::NonZero<usize>> as std::ops::Try>::from_output
+772	core::fmt::rt::Argument::<'_>::new_display::<usize>
+773	core::fmt::rt::Argument::<'_>::new_upper_hex::<u32>
+774	std::fmt::Arguments::<'_>::new::<71, 3>
+775	std::ptr::const_ptr::<impl *const u8>::align_offset
+776	core::slice::index::<impl std::ops::Index<std::ops::RangeTo<usize>> for [u8]>::index
+777	core::num::<impl usize>::repeat_u8
+778	core::slice::memchr::contains_zero_byte
+779	shim CompareBytes
+780	std::ptr::write_bytes::precondition_check
+781	shim WriteBytes(u8)
+782	core::ub_checks::maybe_is_nonoverlapping
+783	std::ptr::const_ptr::<impl *const ()>::cast::<()>
+784	core::str::validations::utf8_is_cont_byte
+785	<std::slice::Iter<'_, u8> as std::iter::ExactSizeIterator>::len
+786	<std::str::Chars<'_> as std::iter::Iterator>::next
+787	std::ptr::NonNull::<usize>::from_ref
+788	std::ptr::NonNull::<usize>::cast::<()>
+789	std::ptr::NonNull::<u32>::from_ref
+790	std::ptr::NonNull::<u32>::cast::<()>
+791	core::fmt::num::<impl std::fmt::UpperHex for u32>::fmt
+792	std::ptr::const_ptr::<impl *const u8>::wrapping_add
+793	<std::ops::RangeTo<usize> as std::slice::SliceIndex<[u8]>>::index
+794	core::num::<impl usize>::from_ne_bytes
+795	core::ub_checks::maybe_is_nonoverlapping::runtime
+796	core::str::validations::next_code_point::<'_, std::slice::Iter<'_, u8>>
+797	std::option::Option::<u32>::map::<char, {closure@<std::str::Chars<'_> as std::iter::Iterator>::next::{closure#0}}>
+798	std::ptr::NonNull::<u32>::as_ptr
+799	std::ptr::const_ptr::<impl *const u8>::wrapping_offset
+800	core::num::<impl usize>::abs_diff
+801	<std::slice::Iter<'_, u8> as std::iter::Iterator>::next
+802	<std::option::Option<&u8> as std::ops::Try>::branch
+803	<std::option::Option<u32> as std::ops::FromResidual<std::option::Option<std::convert::Infallible>>>::from_residual
+804	core::str::validations::utf8_first_byte
+805	std::option::Option::<&u8>::unwrap_unchecked
+806	core::str::validations::utf8_acc_cont_byte
+807	<std::str::Chars<'_> as std::iter::Iterator>::next::{closure#0}
+808	core::num::<impl i32>::wrapping_sub
+809	core::num::<impl i32>::unsigned_abs
+810	std::ptr::NonNull::<u8>::as_ref::<'_>
+811	core::num::<impl i32>::wrapping_abs
+812	core::num::<impl i32>::is_negative
+813	core::num::<impl i32>::wrapping_neg
+814	start

@@ -157,7 +157,7 @@ theorem allocImplAl_summary (o : Oracle) (prog : Program)
   all_goals
     simp only [Bool.cond_true, Bool.cond_false, allocData, Bool.false_eq_true, ↓reduceIte] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   case' false =>
     minirust_steps_to [AllocAlloc.alloc_alloc]
     minirust_call_h (allocAl_summary o prog gp fp vp ns.AllocAlloc h_AllocAlloc p_AllocAlloc al hal s hs hs2) entering 2
@@ -167,13 +167,13 @@ theorem allocImplAl_summary (o : Oracle) (prog : Program)
   all_goals
     obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     minirust_fresh hfr
-    simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
+    simp only [soloMachine, ptrBytes] at ⊢
     minirust_steps_to [NonNullNew.NonNull_new]
     minirust_call (nonNullNew_summary o prog gp fp vp ns.NonNullNew h_NonNullNew p_NonNullNew kh ah (by omega) (by omega)) entering 2
     simp only [soloMachine, ptrBytes] at ⊢
     minirust_steps_to [SliceFromRaw.NonNull_slice_from_raw_parts]
     minirust_call (sliceFromRaw_summary o prog gp fp vp ns.SliceFromRaw h_SliceFromRaw p_SliceFromRaw kh ah s (by omega) (by omega) (by omega) (by omega)) entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨kh, ah, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
@@ -222,13 +222,13 @@ theorem globalAllocateAl_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [AllocImplRuntime.Global_alloc_impl_runtime]
   minirust_call_h (allocImplAl_summary o prog gp fp vp ns.AllocImplRuntime h_AllocImplRuntime p_AllocImplRuntime al hal s hs hs2 false) entering 3
   obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
   simp only [allocData, ↓reduceIte, Bool.false_eq_true] at hpost
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
@@ -279,13 +279,13 @@ theorem globalAllocateZAl_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [AllocImplRuntime.Global_alloc_impl_runtime]
   minirust_call_h (allocImplAl_summary o prog gp fp vp ns.AllocImplRuntime h_AllocImplRuntime p_AllocImplRuntime al hal s hs hs2 true) entering 3
   obtain ⟨kh, ah, hkh, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [allocData, ↓reduceIte, Bool.false_eq_true] at hpost
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [allocData, ↓reduceIte] at hpost
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kh, ah, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩

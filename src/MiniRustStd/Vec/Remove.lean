@@ -28,7 +28,7 @@ theorem vecRemove_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : VecRemove.Names) (pt : Ty) (M : Int) (sz al : Nat) (M2 : Int) (osz : Nat) (t0 : Int) (fo : Nat) (ts : List (Nat × IntType × Int)) (dd : Discriminator) (u0 u1 : Int) (de : Discriminator) (cs : List ((Int × Int) × Discriminator)) (hb : VecRemove.Body prog ns pt osz al t0 [(fo, pt)] ts dd u0 u1 de cs M sz al M2) (hp : VecRemove.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (hsz : 0 < sz)
-    (hosz : fo + sz ≤ osz) (hsz2 : osz ≤ I64_MAX) (hosa : osz % al = 0) (hfa : fo % al = 0) (hal : ElemAlign al) (hsa : sz % al = 0) (v : Val BasicMemory)
+    (hosz : fo + sz ≤ osz) (hsz2 : osz ≤ I64_MAX) (hosa : osz % al = 0) (_hfa : fo % al = 0) (hal : ElemAlign al) (hsa : sz % al = 0) (v : Val BasicMemory)
     (ob : Bytes) (hob : ob.length = osz) (htag : TagIs 0 ⟨.Unsigned, al⟩ dd (((u0, u1), de) :: cs) 1 ob) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
@@ -110,7 +110,7 @@ theorem vecRemove_summary (o : Oracle) (prog : Program)
   clear hm1 hm1f hT hO hiI
   simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate] at ⊢
   minirust_steps_to [VecTryRemove.Vec_try_remove]
   clear hX
   have hX := hXs ()
@@ -136,7 +136,7 @@ theorem vecRemove_summary (o : Oracle) (prog : Program)
   subst hel0 hob
   have hne2 : ob ≠ [] := List.ne_nil_of_length_pos (by omega)
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24
   first | minirust_return | minirust_return_junk
 

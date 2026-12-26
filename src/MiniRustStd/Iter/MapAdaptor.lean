@@ -71,7 +71,7 @@ theorem MapLayout.typed {itf fl mf : List (Nat × Ty)} {fs fa sz : Nat} {ib fb m
     · rw [← hi, List.drop_left, ← hf, List.take_left]
     · intro i hi' hf'
       simp only [inField, List.any_cons, List.any_nil, Bool.or_false, hn1, hn2, Bool.or_eq_false_iff, inRange_false] at hf'
-      rw [List.getElem?_append_right (by omega), List.getElem?_append_right (by omega), List.getElem?_replicate, if_pos]
+      rw [List.getElem?_append_right (by omega), List.getElem?_append_right (by omega), List.getElem?_replicate, ite_eq_left]
       simp at hi'; omega
 
 /-- The environment of `map_fold`'s closure: that of `for_each`'s closure, that of the mapped closure, padding. -/
@@ -90,7 +90,7 @@ theorem mapFold_typed {fl : List (Nat × Ty)} {fs fa tot pad : Nat} {wb fb : Byt
   · rw [← hw, List.drop_left, ← hf, List.take_left]
   · intro i hi' hf'
     simp only [inField, List.any_cons, List.any_nil, Bool.or_false, hn1, hn2, Bool.or_eq_false_iff, inRange_false] at hf'
-    rw [List.getElem?_append_right (by omega), List.getElem?_append_right (by omega), List.getElem?_replicate, if_pos]
+    rw [List.getElem?_append_right (by omega), List.getElem?_append_right (by omega), List.getElem?_replicate, ite_eq_left]
     simp at hi'; omega
 
 /-- Where the two fields lie. -/
@@ -151,20 +151,20 @@ theorem iterMap (o : Oracle) (prog : Program)
   ·
     simp only [List.length_nil] at *
     minirust_facts
-    simp only [callFrame2, soloMachine, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine] at ⊢
     minirust_run 24 then minirust_exit
   ·
     minirust_facts
-    simp only [callFrame2, soloMachine, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine] at ⊢
     minirust_run 24 then minirust_exit
   ·
     simp only [List.length_nil] at *
     minirust_facts
-    simp only [callFrame2, soloMachine, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine] at ⊢
     minirust_run 24 then minirust_exit
   ·
     minirust_facts
-    simp only [callFrame2, soloMachine, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- **`<Map<I, F> as Iterator>::fold`** with the accumulator `()`: the iterator's `fold` with `map_fold`'s closure. -/
@@ -231,10 +231,10 @@ theorem mapFoldUnit (o : Oracle) (prog : Program)
   ·
     simp only [List.length_nil] at *
     minirust_facts
-    simp only [callFrame3, soloMachine, Array.replicate, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame3, soloMachine, Array.replicate, List.replicate_zero] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 H entering 4
-    simp only [callFrame3, soloMachine, ← hl] at ⊢
+    simp only [soloMachine, ← hl] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine CallExit.unit_junk hR ?_
@@ -242,10 +242,10 @@ theorem mapFoldUnit (o : Oracle) (prog : Program)
 
   ·
     minirust_facts
-    simp only [callFrame3, soloMachine, Array.replicate, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame3, soloMachine, Array.replicate, List.replicate_zero] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 H entering 4
-    simp only [callFrame3, soloMachine, ← hl] at ⊢
+    simp only [soloMachine, ← hl] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine CallExit.unit_junk hR ?_
@@ -290,10 +290,10 @@ theorem forEachUnit (o : Oracle) (prog : Program)
   subst hml
   have hmne : mb ≠ [] := List.ne_nil_of_length_pos (by omega)
   minirust_facts
-  simp only [callFrame2, soloMachine, Array.replicate, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+  simp only [callFrame2, soloMachine, Array.replicate, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.fn3]
   minirust_call2 H entering 4
-  simp only [callFrame3, soloMachine, ← hl] at ⊢
+  simp only [soloMachine, ← hl] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine CallExit.unit_junk hR ?_
@@ -354,7 +354,7 @@ theorem mapSizeHint (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call' H entering 2
-  simp only [hintBytes, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [hintBytes, soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
@@ -383,10 +383,10 @@ theorem rangeSizeHint (o : Oracle) (prog : Program)
   rw [hpl] at hax
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
     b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
-  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
   minirust_facts
   simp only [hintBytes, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray,
-    List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    List.cons_append, List.nil_append] at ⊢
   rcases Nat.lt_or_ge s e with hse | hse
   · have hd : ((e - s : Nat) : Int) = (e : Int) - s := by omega
     rw [hd]

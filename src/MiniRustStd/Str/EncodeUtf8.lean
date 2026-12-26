@@ -47,7 +47,7 @@ theorem encodeUtf8_any (o : Oracle) (prog : Program)
           acc (callFrame2 (EncodeUtf8.methods_encode_utf8 ns) 3 k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
   intro pre k r raddr x0 x1 x2 acc cf callers nb ub c out kb ab z0 z1 z2 z3 ch hk hslot hr h0 h1 h2 g0 g1 g2 g3 g4
   have hu : (ch < 2048 ∧ (utf8Of ch).length = 2) ∨ (2048 ≤ ch ∧ ch < 65536 ∧ (utf8Of ch).length = 3) ∨ (65536 ≤ ch ∧ (utf8Of ch).length = 4) := by
-    unfold utf8Of; rw [if_neg (by omega)]
+    unfold utf8Of; rw [ite_eq_right (by omega)]
     split
     · exact .inl ⟨by omega, rfl⟩
     · split

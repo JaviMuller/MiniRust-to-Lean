@@ -122,24 +122,24 @@ theorem vecInsertMut1_lt (o : Oracle) (prog : Program)
   have hX2 := hXs ()
   minirust_call2 (vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen 1) entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [RawVecCapacity.RawVec_capacity]
   have hX2 := hXs2 ()
   minirust_call2 (rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity pl.length hsz hsz2 h_RawVecCapacity p_RawVecCapacity (ptrBytes kb ab) rfl) entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 1) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd 1 hal i off (by omega) (by omega) hsz2 (by omega) hoff) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   have hlt : (i : Int) < N := by omega
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAddAt_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd 1 hal 1 pl.length (by omega) (by omega) hsz2 (by omega) (by omega) off) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [PtrCopy1.ptr_copy]
   have hl1 : off + L ≤ d.length := by omega
   have hl2 : (off + pl.length) + L ≤ d.length := by omega
@@ -172,15 +172,15 @@ theorem vecInsertMut1_lt (o : Oracle) (prog : Program)
   clear hm1 hd1 hT0 hTB hB hK hR hX hs1 hchk
   simp only [← hlen1] at *
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [PtrWrite.ptr_write]
   minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length 1 hpt0 hsz hsz2 hal v pl rfl off) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [SetLen.Vec_set_len]
   have hX2 := hXs1 ()
   minirust_call2 (vecSetLen_summary o prog gp fp vp ns.SetLen pl.length h_SetLen p_SetLen 1) entering 3
   clear hX2
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24
   minirust_exit
 
@@ -284,28 +284,28 @@ theorem vecInsertMut1_eq (o : Oracle) (prog : Program)
   have hX2 := hXs ()
   minirust_call2 (vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen 1) entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [RawVecCapacity.RawVec_capacity]
   have hX2 := hXs2 ()
   minirust_call2 (rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity pl.length hsz hsz2 h_RawVecCapacity p_RawVecCapacity (ptrBytes kb ab) rfl) entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 1) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd 1 hal N off (by omega) (by omega) hsz2 (by omega) hoff) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [PtrWrite.ptr_write]
   minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length 1 hpt0 hsz hsz2 hal v pl rfl off) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [SetLen.Vec_set_len]
   have hX2 := hXs ()
   minirust_call2 (vecSetLen_summary o prog gp fp vp ns.SetLen pl.length h_SetLen p_SetLen 1) entering 3
   clear hX2
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24
   minirust_exit
 
@@ -483,7 +483,7 @@ theorem vecInsert1_summary (o : Oracle) (prog : Program)
   have hms : Unit → _ := fun _ => hm1
   clear hm1
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_steps_to [VecInsertMut1.Vec_insert_mut]
   clear hX
   have hX := hXs ()
@@ -525,9 +525,8 @@ theorem vecInsert1_summary (o : Oracle) (prog : Program)
     unfold CallExit
     rw [hsr]
     refine ⟨_, _, _, ?_, rfl⟩
-    simp only [List.forall_mem_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true,
+    simp only [List.forall_mem_cons, and_true,
       true_and]
-    repeat' apply And.intro
-    all_goals assumption)
+    assumption)
 
 end MiniRust.Library

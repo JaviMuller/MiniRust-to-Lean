@@ -57,7 +57,7 @@ theorem decode_alignTy (h : ElemAlign al) : Ty.decode (P := BasicProvenance) ali
       .Init (UInt8.ofNat (al / 1099511627776 % 256)) none,
       .Init (UInt8.ofNat (al / 281474976710656 % 256)) none,
       .Init (UInt8.ofNat (al / 72057594037927936)) none] = .ok (some (.Variant al (.Tuple []))) := by
-  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec; try rfl
+  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec
 
 theorem encode_alignTy (h : ElemAlign al) : Ty.encode (P := BasicProvenance) alignTy (.Variant al (.Tuple [])) =
     .ok [.Init (UInt8.ofNat (al % 256)) none, .Init (UInt8.ofNat (al / 256 % 256)) none,
@@ -67,15 +67,15 @@ theorem encode_alignTy (h : ElemAlign al) : Ty.encode (P := BasicProvenance) ali
       .Init (UInt8.ofNat (al / 1099511627776 % 256)) none,
       .Init (UInt8.ofNat (al / 281474976710656 % 256)) none,
       .Init (UInt8.ofNat (al / 72057594037927936)) none] := by
-  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec; try rfl
+  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec
 
 theorem check_alignTy (h : ElemAlign al) (m : Machine BasicMemory) :
     m.check_value (.Variant al (.Tuple [])) alignTy = .ok () := by
-  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec; try rfl
+  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec
 
 theorem retag_alignTy (h : ElemAlign al) (b : Bool) :
     Machine.retag_val (M := BasicMemory) (.Variant al (.Tuple [])) alignTy b = pure (.Variant al (.Tuple [])) := by
-  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec; try rfl
+  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec
 
 open Lean in
 /-- `align_bytes% A B al`: the bytes of `al` as a list of type `List (AbstractByte A)`, each written with type
@@ -97,7 +97,7 @@ local macro "align_bytes0% " A:term:max B:term:max al:term:max : term => do
 
 theorem decode_alignTy0 (h : ElemAlign al) : Ty.decode (P := BasicProvenance) alignTy
     (align_bytes0% BasicProvenance BasicProvenance al) = .ok (some (.Variant al (.Tuple []))) := by
-  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec; try rfl
+  rcases h with rfl | rfl | rfl | rfl <;> · delta alignTy; minirust_exec
 
 -- `simp` finds its lemmas by the types as they are written, and the machine's code has the provenance type
 -- as `Memory.Provenance BasicMemory` in some places: one equation for each way to write it.

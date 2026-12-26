@@ -1,10 +1,11 @@
 import MiniRustStd.Iter.MapForEach
+import MiniRustStd.Int64
 /-!
 # One call of `next`, and a row of them
 
 `NextTo` states what one call of `next` does to an iterator anywhere behind the caller's memory; `NextRow` a row of calls up to the `None`.
+`T` is `i64` or `u64` (`usize`): its sign is the parameter `sg`.
 -/
-
 
 namespace MiniRust.Library
 open MiniRust
@@ -37,21 +38,21 @@ def NextTo (n : FnName) (isz ia : Nat) (R : VTy) (ib : Bytes) (pre : List Alloca
         acc (callFrame1 f st k x0 x1 nb ub r raddr :: cf :: callers) out c)
 end
 
-/-- `Option<i64>`. -/
-abbrev optI64V : VTy := ⟨optIntTy .Signed, 16, 8⟩
+/-- `Option<T>`. -/
+abbrev optIntV (sg : Signedness) : VTy := ⟨optIntTy sg, 16, 8⟩
 
-/-- The bytes of a `Some(v)` and of a `None` of `Option<i64>`. -/
+/-- The bytes of a `Some(v)` and of a `None` of `Option<T>`. -/
 def someI64 (v : Int) : Bytes := (u64Bytes 1).toList ++ i64Bytes v
 
 def noneI64 : Bytes := (u64Bytes 0).toList ++ List.replicate 8 .Uninit
 
 /-- **The elements of an iterator**: from the state `ib`, `next` returns `g i`, `g (i + 1)`, … (`j` elements), then `None`. -/
-def NextRow (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
+def NextRow (sg : Signedness) (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance))
     (n : FnName) (isz ia : Nat) (t : Ty) (g : Nat → Int) (pre : List Allocation) : Nat → Nat → Bytes → Prop
-  | 0, _, ib => ∃ ib', NextTo o prog gp fp vp n isz ia optI64V ib pre noneI64 ib'
-  | j + 1, i, ib => ∃ ib1, NextTo o prog gp fp vp n isz ia optI64V ib pre (someI64 (g i)) ib1 ∧ I64 (g i) ∧ (∃ v, TypedAt pre t v ib1) ∧
-      NextRow o prog gp fp vp n isz ia t g pre j (i + 1) ib1
+  | 0, _, ib => ∃ ib', NextTo o prog gp fp vp n isz ia (optIntV sg) ib pre noneI64 ib'
+  | j + 1, i, ib => ∃ ib1, NextTo o prog gp fp vp n isz ia (optIntV sg) ib pre (someI64 (g i)) ib1 ∧ IntIn sg (g i) ∧ (∃ v, TypedAt pre t v ib1) ∧
+      NextRow sg o prog gp fp vp n isz ia t g pre j (i + 1) ib1
 
 /-- `NextTo` in a memory that starts with the caller's. -/
 theorem NextTo.append {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer BasicProvenance)}

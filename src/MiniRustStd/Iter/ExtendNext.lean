@@ -7,8 +7,8 @@ import MiniRustTools.Types.Literals
 # `Vec::extend_desugared` over any `next`
 
 The buffer is large enough for all elements: no growth.
+`T` is `i64` or `u64` (`usize`): its sign is the parameter `sg`.
 -/
-
 
 namespace MiniRust.Library
 open MiniRust
@@ -32,7 +32,7 @@ theorem elemsI64_eq (g : Nat → Int) : ∀ i j, elemsI64 g i j = (List.range j)
   | _, 0 => rfl
   | i, j + 1 => by
     rw [elemsI64, elemsI64_eq g (i + 1) j, List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
-    simp only [Nat.add_zero, Function.comp_def, Nat.succ_eq_add_one, Nat.add_assoc, Nat.add_comm 1]
+    simp only [Nat.add_zero, Nat.succ_eq_add_one, Nat.add_assoc, Nat.add_comm 1]
 
 /-- The memory `P` with the elements `n`, …, `n + j - 1` written into the buffer `kb` of the `Vec` `kx`, whose first `n` elements are `A`. -/
 def extended (P : List Allocation) (kx : Nat) (ax : Int) (kb : Nat) (ab : Int) (cap n j : Nat) (d : Bytes) (es : Bytes) : List Allocation :=
@@ -77,9 +77,9 @@ theorem extended_buf {P : List Allocation} {kx kb : Nat} (hb : kb < P.length) (h
   rw [extended, List.getElem?_set_ne hne.symm, List.getElem?_set_self (by simpa using hb)]
 
 /-- `Vec::extend_desugared`'s frame at the head of its loop (block 1). -/
-def extendNextFrame (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (k : Nat) (x0 x1 x2 a3 a6 a32 a34 a35 : Int) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) :
+def extendNextFrame (sg : Signedness) (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (k : Nat) (x0 x1 x2 a3 a6 a32 a34 a35 : Int) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) :
     StackFrame BasicMemory :=
-  { func := ExtendNext.Vec_extend_desugared ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)
+  { func := ExtendNext.Vec_extend_desugared ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)
     locals := [(⟨0⟩, ⟨x0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨x1, some (⟨k + 1⟩, ())⟩), (⟨2⟩, ⟨x2, some (⟨k + 2⟩, ())⟩),
       (⟨3⟩, ⟨a3, some (⟨k + 3⟩, ())⟩), (⟨6⟩, ⟨a6, some (⟨k + 4⟩, ())⟩), (⟨32⟩, ⟨a32, some (⟨k + 5⟩, ())⟩),
       (⟨34⟩, ⟨a34, some (⟨k + 6⟩, ())⟩), (⟨35⟩, ⟨a35, some (⟨k + 7⟩, ())⟩)]
@@ -95,11 +95,11 @@ def extendNextLocals (kx : Nat) (ax : Int) (ib : Bytes) (d6 : Array (AbstractByt
    ⟨#[.Init 0 none], a35, 1, .Stack, true, ()⟩]
 
 /-- **The loop of `Vec::extend_desugared`**, by induction on the elements left; the `Vec` has room for them. -/
-theorem extendNext_loop (o : Oracle) (prog : Program)
+theorem extendNext_loop {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
+    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
     (his : 0 < isz) (his2 : isz ≤ I64_MAX) (his8 : isz % 8 = 0) (t : Ty) (g : Nat → Int) (pre : List Allocation)
     (kx : Nat) (ax : Int) (kb : Nat) (ab : Int) (cap : Nat) (hcap : 8 * cap ≤ I64_MAX) (hax : LocalAddr ax 8 24) (hab : LocalAddr ab 8 (8 * cap))
     (hkx : pre.length ≤ kx) (hkb : pre.length ≤ kb) (hbx : kb ≠ kx)
@@ -112,12 +112,12 @@ theorem extendNext_loop (o : Oracle) (prog : Program)
       P[r]? = some ⟨#[], raddr, 1, .Stack, true, ()⟩ →
       P[kx]? = some ⟨(vecHdr cap (vecPtr 8 (some (kb, ab))) n).toArray, ax, 8, .Stack, true, ()⟩ →
       P[kb]? = some ⟨d.toArray, ab, 8, .Heap, true, ()⟩ → d.length = 8 * cap → n + j ≤ cap →
-      NextRow o prog gp fp vp ns.StepBy_next isz 8 t g pre j i ib →
+      NextRow sg o prog gp fp vp ns.StepBy_next isz 8 t g pre j i ib →
       ReachesF o (callers.length + 2) (CallExit prog gp fp vp (extended P kx ax kb ab cap n j d (elemsI64 g i j)) r raddr 1 #[] cf callers nb out)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (P ++ (extendNextLocals kx ax ib d6 x0 x1 x2 a3 a6 a32 a34 a35 ++ junk)) acc
-          (extendNextFrame ns isz mf k x0 x1 x2 a3 a6 a32 a34 a35 nb ub r raddr :: cf :: callers) out c) := by
+          (extendNextFrame sg ns isz mf k x0 x1 x2 a3 a6 a32 a34 a35 nb ub r raddr :: cf :: callers) out c) := by
   minirust_open hb hp
   intro j
   induction j with
@@ -130,14 +130,14 @@ theorem extendNext_loop (o : Oracle) (prog : Program)
     obtain ⟨u0, u1, u2, u3, u4, u5, u6, u7, rfl⟩ := Bytes.eightArray hd6
     subst hk
     subst hib
-    dsimp only [optI64V] at HN hpc hnc
+    dsimp only [optIntV] at HN hpc hnc
     simp only [FnIn, FnAt, Map.get?] at *
     simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
     minirust_facts
-    simp only [extendNextLocals, extendNextFrame, soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
+    simp only [extendNextLocals, extendNextFrame, soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_top [MiniRust.refFn]
     minirust_call' HN entering 2
-    simp only [soloMachine, noneI64, u64Bytes, List.toList_toArray, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [soloMachine, noneI64, u64Bytes, List.toList_toArray, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine CallExit.unit_junk hR ?_
@@ -180,8 +180,8 @@ theorem extendNext_loop (o : Oracle) (prog : Program)
         (by rw [hdl]; exact hab) (by omega) (by omega)
     have HW := fun (L : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access) (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
         (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) h1 h2 h3 h4 h5 h6 h7 =>
-      ptrWrite_summary o prog gp fp vp ns.PtrWrite (.Int ⟨.Signed, 8⟩) h_PtrWrite p_PtrWrite 8 8 rfl (by omega) (by omega) (by simp [ElemAlign]) (.Int (g i)) (i64Bytes (g i)) hel (8 * n)
-        (P ++ L) k r raddr x0 x1 x2 acc cf callers nb ub c out kb ab .Heap d h1 h2 h3 h4 h5 h6 (TypedAt.int _ (encodeInt_i64 hgi) (by decide))
+      ptrWrite_summary o prog gp fp vp ns.PtrWrite (.Int ⟨sg, 8⟩) h_PtrWrite p_PtrWrite 8 8 rfl (by omega) (by omega) (by simp [ElemAlign]) (.Int (g i)) (i64Bytes (g i)) hel (8 * n)
+        (P ++ L) k r raddr x0 x1 x2 acc cf callers nb ub c out kb ab .Heap d h1 h2 h3 h4 h5 h6 (TypedAt.int _ (IntIn.encodeInt hgi) (Nat.zero_lt_succ 7))
         (by rw [List.getElem?_append_left hbl]; exact hB) (by rw [hdl]; exact hab) hoff2 hoff3 h7
     simp only [List.set_append_left _ _ hbl] at HW
     have hX1 : (P.set kb ⟨(d.take (8 * n) ++ (i64Bytes (g i) ++ d.drop (8 * n + 8))).toArray, ab, 8, .Heap, true, ()⟩)[kx]? = P[kx]? := List.getElem?_set_ne hbx
@@ -201,33 +201,35 @@ theorem extendNext_loop (o : Oracle) (prog : Program)
     obtain ⟨u0, u1, u2, u3, u4, u5, u6, u7, rfl⟩ := Bytes.eightArray hd6
     subst hk
     subst hib
-    dsimp only [optI64V] at HN hpc hnc
-    obtain ⟨hg0, hg1⟩ := I64.bounds hgi
+    dsimp only [optIntV] at HN hpc hnc
+    have hzT := IntIn.typedBytes hgi
+    simp only [i64Bytes, i64LE, List.map_cons, List.map_nil] at hzT
+    obtain ⟨hzd, hze, hzc, hza, hzr⟩ := hzT
     have hncap : (n : Int) ≠ cap := by omega
     simp only [FnIn, FnAt, Map.get?] at *
     have hXp : P1[kx]? = _ := hX1.trans hX
     simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX hXp
     clear hXs hX1 hP hdl' hP2 hrow hnx
     minirust_facts
-    simp only [extendNextLocals, extendNextFrame, soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
+    simp only [extendNextLocals, extendNextFrame, soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_top [MiniRust.refFn]
     minirust_call' HN entering 2
-    simp only [soloMachine, someI64, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [soloMachine, someI64, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecLen.Vec_len]
     minirust_call2 HL entering 2
-    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
     minirust_call2 HA entering 2
-    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, List.toList_toArray] at ⊢
+    simp only [soloMachine, vecPtr, ptrBytes] at ⊢
     minirust_steps_to [MutPtrAdd.mut_ptr_add]
     minirust_call2 HP entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray] at ⊢
+    simp only [soloMachine, ptrBytes] at ⊢
     minirust_steps_to [PtrWrite.ptr_write]
     minirust_call2 HW entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, ← hP1l] at ⊢
+    simp only [soloMachine, ← hP1l] at ⊢
     minirust_steps_to [SetLen.Vec_set_len]
     minirust_call2 HS entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, hP1l, ← hP2l] at ⊢
+    simp only [soloMachine, hP1l, ← hP2l] at ⊢
     minirust_steps_to_block 1 0
     simp only [hP2l] at ⊢
     refine ih (junk ++ _) _ _ _ ?h8 ?hj
@@ -241,14 +243,14 @@ theorem extendNext_loop (o : Oracle) (prog : Program)
 
 /-- **`Vec::extend_desugared`** (`extend` with an iterator without an exact length) on the `Vec` at `kx` with `n` elements in the buffer `kb` of
 capacity `cap`, called with the iterator `ib`: `next` gives `g i`, …, `g (i + j - 1)`, then `None`; there is room for them. -/
-theorem extendNext_summary (o : Oracle) (prog : Program)
+theorem extendNext_summary {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
+    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
     (his : 0 < isz) (his2 : isz ≤ I64_MAX) (his8 : isz % 8 = 0) (g : Nat → Int) (pre : List Allocation)
     (j i : Nat) (ib : Bytes) (hib : ib.length = isz) (vI : Val BasicMemory) (hI : TypedAt pre (mapV mf isz).ty vI ib)
-    (hrow : NextRow o prog gp fp vp ns.StepBy_next isz 8 (mapV mf isz).ty g pre j i ib) :
+    (hrow : NextRow sg o prog gp fp vp ns.StepBy_next isz 8 (mapV mf isz).ty g pre j i ib) :
     ∀ (P : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kb : Nat) (ab : Int) (cap n : Nat) (d : Bytes),
@@ -261,7 +263,7 @@ theorem extendNext_summary (o : Oracle) (prog : Program)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (P ++ [⟨#[], x0, 1, .Stack, true, ()⟩, ⟨(ptrBytes kx ax).toArray, x1, 8, .Stack, true, ()⟩, ⟨ib.toArray, x2, 8, .Stack, true, ()⟩])
-          acc (callFrame2 (ExtendNext.Vec_extend_desugared ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 22 k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
+          acc (callFrame2 (ExtendNext.Vec_extend_desugared ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)) 22 k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
   intro P k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kb ab cap n d hk hP hPl hslot hr h0 h1 h2 hkx hkb hbx hrx hrb hX hax hB hab hdl hn hcap
   have hb0 := hb
   have hp0 := hp
@@ -277,13 +279,12 @@ theorem extendNext_summary (o : Oracle) (prog : Program)
   have hne : ib ≠ [] := List.ne_nil_of_length_pos (by omega)
   subst hib
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hI'
-  try dsimp only [mapV] at *
   simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
   minirust_facts
-  simp only [callFrame2, soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
+  simp only [callFrame2, soloMachine, ptrBytes] at ⊢
   minirust_steps_to_block 1 0
   refine HL _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_ _ ?_
-  all_goals first | (minirust_call_side; done) | simp
+  all_goals (solve | minirust_call_side)
 
 theorem extended_append {P : List Allocation} {kx kb : Nat} (hx : kx < P.length) (hb : kb < P.length) (ax ab : Int) (cap n j : Nat) (d es : Bytes)
     (L : List Allocation) : extended (P ++ L) kx ax kb ab cap n j d es = extended P kx ax kb ab cap n j d es ++ L := by
@@ -291,14 +292,14 @@ theorem extended_append {P : List Allocation} {kx kb : Nat} (hx : kx < P.length)
   rw [List.set_append_left _ _ hb, List.set_append_left _ _ (by simpa using hx)]
 
 /-- `Vec::spec_extend` with such an iterator: `extend_desugared`. -/
-theorem specExtendNext (o : Oracle) (prog : Program)
+theorem specExtendNext {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : FromIterNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : FromIterNext.Body prog ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hp : FromIterNext.Ptrs fp ns)
+    (ns : FromIterNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : FromIterNext.Body prog ns isz mf sg 8 (.Int ⟨sg, 8⟩) VEC_WORDS_MAX) (hp : FromIterNext.Ptrs fp ns)
     (his : 0 < isz) (his2 : isz ≤ I64_MAX) (his8 : isz % 8 = 0) (g : Nat → Int) (pre : List Allocation)
     (j i : Nat) (ib : Bytes) (hib : ib.length = isz) (vI : Val BasicMemory) (hI : TypedAt pre (mapV mf isz).ty vI ib)
-    (hrow : NextRow o prog gp fp vp ns.ExtendNext.StepBy_next isz 8 (mapV mf isz).ty g pre j i ib) :
+    (hrow : NextRow sg o prog gp fp vp ns.ExtendNext.StepBy_next isz 8 (mapV mf isz).ty g pre j i ib) :
     ∀ (L : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int) (kb : Nat) (ab : Int) (cap n : Nat) (d : Bytes),
@@ -311,7 +312,7 @@ theorem specExtendNext (o : Oracle) (prog : Program)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ L ++ [⟨#[], x0, 1, .Stack, true, ()⟩, ⟨(ptrBytes kx ax).toArray, x1, 8, .Stack, true, ()⟩, ⟨ib.toArray, x2, 8, .Stack, true, ()⟩])
-          acc (callFrame2 (FromIterNext.Vec_spec_extend ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 3 k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
+          acc (callFrame2 (FromIterNext.Vec_spec_extend ns isz mf sg 8 (.Int ⟨sg, 8⟩) VEC_WORDS_MAX) 3 k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
   intro L k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kb ab cap n d hk hslot hr h0 h1 h2 hkx hkb hbx hrx hrb hX hax hB hab hdl hn hcap
   minirust_open hb hp
   obtain ⟨hrl, hR⟩ := hslot.elim0
@@ -334,10 +335,9 @@ theorem specExtendNext (o : Oracle) (prog : Program)
   have hne : ib ≠ [] := List.ne_nil_of_length_pos (by omega)
   subst hib
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hI'
-  try dsimp only [mapV] at *
   simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
   minirust_facts
-  simp only [callFrame2, soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
+  simp only [callFrame2, soloMachine, ptrBytes] at ⊢
   minirust_steps_to [ExtendNext.Vec_extend_desugared]
   minirust_call2 H entering 3
   simp only [soloMachine, ← hRl] at ⊢

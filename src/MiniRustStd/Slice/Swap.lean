@@ -186,17 +186,17 @@ theorem ptrSwap_summary (o : Oracle) (prog : Program)
   simp only [swapBytes] at ⊢
   have hkl : kd < pre.length := (List.getElem?_eq_some_iff.mp hK).1
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [CopyNonoverlapping.ptr_copy_nonoverlapping]
   have hov := (Fresh.of_noOverlap (by assumption) rfl : Fresh pre a_c_2 sz).disjoint hK
   simp only [List.size_toArray] at hov
   minirust_call2 (copyNonoverlapping_read_summary o prog gp fp vp ns.CopyNonoverlapping sz al M h_CopyNonoverlapping p_CopyNonoverlapping hsz hal hM hsz2) entering 4
   have hm1 : (moveBytes d b a sz).length = d.length := moveBytes_length hb1 ha
   have hml : ((d.drop a).take sz).length = sz := by simp; omega
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [PtrCopy.ptr_copy]
   minirust_call2 (ptrCopy_summary o prog gp fp vp ns.PtrCopy M sz al h_PtrCopy p_PtrCopy hsz hal 1 (by omega) hM sz (by omega) (by omega)) entering 4
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [CopyNonoverlapping.ptr_copy_nonoverlapping]
   have hov2 : ad + (b : Int) + sz ≤ a_c_2 ∨ a_c_2 + sz ≤ ad + (b : Int) := by omega
   have hbm : b + sz ≤ (moveBytes d b a sz).length := by omega

@@ -49,7 +49,7 @@ theorem optBoxBranch_summary (o : Oracle) (prog : Program)
   rcases nx with _ | ⟨kn, an⟩
   · clear hN
     minirust_facts
-    simp only [soloMachine, callFrame1, ptrBytes, optPtrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at *
+    simp only [soloMachine, callFrame1, optPtrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at *
     minirust_run 24 then minirust_return
   · obtain ⟨hn, dn, kdn, hdn, hNn⟩ := hN
     subst hdn
@@ -80,7 +80,7 @@ theorem optBoxFromResidual_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
   minirust_facts
-  simp only [soloMachine, callFrame1, ptrBytes, optPtrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at *
+  simp only [soloMachine, callFrame1, optPtrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at *
   minirust_run 24 then minirust_return
 
 /-- A closure of one argument `&Box<T>` that captures nothing and returns a `bool`, as `minimize` writes it: its other

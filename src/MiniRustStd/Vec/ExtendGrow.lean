@@ -106,7 +106,7 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
   obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, hq⟩ : ∃ q0 q1 q2 q3 q4 q5 q6 q7, vecPtr al p = [q0, q1, q2, q3, q4, q5, q6, q7] := by
     match vecPtr al p, vecPtr_length al p with
     | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩
-  simp only [vecHdr, hq, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   subst hl
   have hT0 := hT
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
@@ -121,7 +121,7 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
   have hsgs : Unit → pl.length * growCap pl.length cap (len + nI) ≤ VEC_BYTES_MAX := fun _ => by rw [hnI ()]; exact hsg
   have hlts : Unit → (cap : Int) < len + nI := fun _ => by have := hnI (); omega
   clear hsg
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_steps_to [VecReserve.Vec_reserve]
   have hX2 := hXs ()
   have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 => vecReserve_grow_summary o prog gp fp vp ns.VecReserve pl.length al h_VecReserve p_VecReserve hsz hsz2 hal len nI (by omega) hn0 pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cap d a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 (hlts ()) (by omega) (hsgs ())
@@ -149,7 +149,7 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
   clear hm1 hX3 hsl hR1 hlen1 hX hB hXs
   simp only [← hlen2] at *
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to_block 1 3
   obtain rfl := hnI ()
   rw [Nat.add_right_comm, Nat.add_assoc] at hkn
@@ -162,7 +162,6 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
     rw [hDl, h]; exact ha2
   simp only [← hD] at ⊢
   clear hD
-  try simp only [List.append_assoc, List.cons_append, List.nil_append] at ⊢
   have hkL : ∀ (L : List Allocation) (j : Nat), (m1 ++ L)[m1.length + j]? = L[j]? := fun L j => by
     rw [List.getElem?_append_right (by omega)]; congr 1; omega
   have hkP : ∀ (L : List Allocation) (i : Nat), i < m1.length → (m1 ++ L)[i]? = m1[i]? := fun L i h =>
@@ -193,7 +192,7 @@ theorem extendWith_grow_summary (o : Oracle) (prog : Program)
     | exact (hkL _ 7).trans rfl
     | exact (hkP _ _ hrl).trans hR2
     | exact (hkP _ _ hkxl).trans hX2
-    | (rw [hkn]; minirust_lookup; done)
+    | (solve | rw [hkn]; minirust_lookup)
     | minirust_call_side
 
 end MiniRust.Library

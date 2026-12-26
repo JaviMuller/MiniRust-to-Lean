@@ -79,7 +79,7 @@ theorem compareBytes_loop (o : Oracle) (prog : Program)
     (k1 : Nat) (h1a : Int) (al1 : Align) (kd1 : AllocationKind) (dl1 dr1 : List (AbstractByte BasicProvenance))
       (k2 : Nat) (h2a : Int) (al2 : Align) (kd2 : AllocationKind) (dl2 dr2 : List (AbstractByte BasicProvenance)) (n : Nat)
     (hah1 : LocalAddr h1a 1 (dl1.length + n + dr1.length)) (hah2 : LocalAddr h2a 1 (dl2.length + n + dr2.length))
-    (hn : n < TWO_POW_63) (hr1 : k1 ≠ r) (hr2 : k2 ≠ r) :
+    (hn : n < TWO_POW_63) (_hr1 : k1 ≠ r) (_hr2 : k2 ≠ r) :
     ∀ (xt yt xl yl : List UInt8) (d4 d5 d6 : Array (AbstractByte BasicProvenance)) (accs : List Access) (c : Nat),
       xl.length + xt.length = n → yl.length = xl.length → yt.length = xt.length →
       pre[k1]? = some ⟨(dl1 ++ strBytes (xl ++ xt) ++ dr1).toArray, h1a, al1, kd1, true, ()⟩ →
@@ -108,9 +108,9 @@ theorem compareBytes_loop (o : Oracle) (prog : Program)
     clear hX hY
     simp only [cmpBytes]
     minirust_facts
-    simp only [cmpFrame, cmpLocals, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+    simp only [cmpFrame, cmpLocals, soloMachine, u64Bytes, i32Bytes, ptrBytes] at ⊢
     minirust_run 24
-    all_goals minirust_return_eq
+    minirust_return_eq
   | cons x xt ih =>
     intro yt xl yl d4 d5 d6 accs c hlen hl2 ht2 hX hY hd4 hd5 hd6
     rcases yt with _ | ⟨y, yt⟩
@@ -146,35 +146,34 @@ theorem compareBytes_loop (o : Oracle) (prog : Program)
     have hy1 : (y.toNat : Int) < 256 := by have := y.toNat_lt; omega
     by_cases hxy : x = y
     · subst hxy
-      rw [cmpBytes, if_pos rfl]
+      rw [cmpBytes, ite_eq_left rfl]
       have ih := ih yt (xl ++ [x]) (yl ++ [x])
       simp only [List.append_assoc, List.singleton_append, List.length_append, List.length_singleton] at ih
       have ih1 : Unit → _ := fun _ => ih
       clear ih
       minirust_facts
-      simp only [cmpFrame, cmpLocals, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+      simp only [cmpFrame, cmpLocals, soloMachine, u64Bytes, i32Bytes, ptrBytes] at ⊢
       minirust_steps_to_block 1 0
-      try simp only [List.append_assoc, List.cons_append] at ⊢
       have ih := ih1 ()
       refine ih _ _ _ _ _ (by omega) (by omega) (by omega) (by simpa only [List.append_assoc] using hX1 ()) (by simpa only [List.append_assoc] using hY1 ()) ?h4 rfl rfl
       minirust_bytes_eq
-    · rw [cmpBytes, if_neg hxy]
+    · rw [cmpBytes, ite_eq_right hxy]
       clear ih hX1 hY1
       have hbn : x.toNat ≠ y.toNat := fun e => hxy (UInt8.toNat_inj.mp e)
       have hbi : (x.toNat : Int) ≠ y.toNat := by omega
       by_cases hlt : x.toNat < y.toNat
-      · rw [if_pos hlt]
+      · rw [ite_eq_left hlt]
         have hlt' : (x.toNat : Int) < y.toNat := by omega
         minirust_facts
-        simp only [cmpFrame, cmpLocals, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+        simp only [cmpFrame, cmpLocals, soloMachine, u64Bytes, i32Bytes, ptrBytes] at ⊢
         minirust_run 24
-        all_goals minirust_return_eq
-      · rw [if_neg hlt]
+        minirust_return_eq
+      · rw [ite_eq_right hlt]
         have hlt' : ¬ (x.toNat : Int) < y.toNat := by omega
         minirust_facts
-        simp only [cmpFrame, cmpLocals, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+        simp only [cmpFrame, cmpLocals, soloMachine, u64Bytes, i32Bytes, ptrBytes] at ⊢
         minirust_run 24
-        all_goals minirust_return_eq
+        minirust_return_eq
 end
 
 /-- **`compare_bytes(a, b, n)`** of `n` initialized bytes at any place of any allocations. -/
@@ -223,9 +222,8 @@ theorem compareBytes_summary (o : Oracle) (prog : Program)
   have hn0 : 0 ≤ n := by omega
   have hn1 : n < TWO_POW_63 := by omega
   minirust_facts
-  simp only [cmpFrame, cmpLocals, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, i32Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_block 1 0
-  skip
   subst g7
   refine compareBytes_loop o prog gp fp vp ns hb0 hp0 r raddr _ _ _ _ _ _ _ hr h0 h1 h2 h3 ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
     cf callers nb ub out pre hslot k1 h1a al1 kd1 dl1 dr1 k2 h2a al2 kd2 dl2 dr2 xs.length g2 (g8 ▸ g5) g9 g3 g6 xs ys [] [] _ _ _ _ _

@@ -338,7 +338,7 @@ theorem drop_held (G : RcGlue o prog gp fp vp fo sI nR nO nW) {K : List Nat} {st
   obtain ⟨d, hd⟩ := hN
   obtain ⟨s, hs⟩ : ∃ s, (st k).1 = s + 1 := ⟨(st k).1 - 1, by omega⟩
   have e : recount K (RcDrop.after st [k] []) A = (recount K st A).set k (withCounts (s, (st k).2) ⟨d.toArray, a, 8, .Heap, true, ()⟩) := by
-    rw [← recount_set hk (st := st) hd.1 fun j _ hj => by simp [RcDrop.after, List.count_cons, Ne.symm hj]]
+    rw [← recount_set hk (st := st) hd.1 fun j _ hj => by simp [RcDrop.after, Ne.symm hj]]
     simp [RcDrop.after, hs]
   obtain ⟨dl', hl, hX1⟩ := recount_cell (RcDrop.after st [k] []) hX fun h => ⟨(hx h).1, by simpa [RcDrop.after] using (hx h).2⟩
   have hn := recount_node hk hd st h2
@@ -361,10 +361,10 @@ theorem drop_handle (G : RcGlue o prog gp fp vp fo sI nR nO nW) :
       DropsTo o prog gp fp vp (if t.isWeak then nW else nO) kx (ax + dl.length) (recount K st A)
         (recount K (RcDrop.after st t.strong t.weaks) A)
   | .null, K, st, A, kx, ax, kd, dl, dr, _, _, _, _, _, hX, hdl, hax, _, _ => by
-    rw [recount_congr (st := st) A fun k _ => by simp [RcDrop.after, RcDrop.strong, RcDrop.weaks]]
+    rw [recount_congr (st := st) A fun k _ => by simp []]
     exact G.optNone kx ax kd dl dr _ hX hdl hax
   | .weak none, K, st, A, kx, ax, kd, dl, dr, hw, _, _, _, _, hX, hdl, hax, _, _ => by
-    rw [recount_congr (st := st) A fun k _ => by simp [RcDrop.after, RcDrop.strong, RcDrop.weaks]]
+    rw [recount_congr (st := st) A fun k _ => by simp []]
     exact G.weakNone (hw rfl).1 kx ax kd dl dr _ hX hdl hax
   | .weak (some (k, a)), K, st, A, kx, ax, kd, dl, dr, hw, hA, hok, hK, _, hX, hdl, hax, _, _ => by
     obtain ⟨d, hd⟩ := hA (k, a) rfl
@@ -377,7 +377,7 @@ theorem drop_handle (G : RcGlue o prog gp fp vp fo sI nR nO nW) :
     have hn := recount_node hk hd st (by omega)
     rw [hs] at hn
     have e : recount K (RcDrop.after st [] [k]) A = (recount K st A).set k (withCounts ((st k).1, w) ⟨d.toArray, a, 8, .Heap, true, ()⟩) := by
-      rw [← recount_set hk (st := st) hd.1 fun j _ hj => by simp [RcDrop.after, List.count_cons, Ne.symm hj]]
+      rw [← recount_set hk (st := st) hd.1 fun j _ hj => by simp [RcDrop.after, Ne.symm hj]]
       simp [RcDrop.after, hs]
     simp only [RcDrop.strong, RcDrop.weaks, Option.toList_some, List.map_cons, List.map_nil, RcDrop.isWeak, ite_true]
     rw [e]
@@ -422,7 +422,7 @@ theorem drop_own (G : RcGlue o prog gp fp vp fo sI nR nO nW) (k : Nat) (a : Int)
   -- the counts while the value is dropped
   let st0 : Nat → Nat × Nat := RcDrop.after st [k] []
   have hst0 : st0 k = (0, w + 1) := by simp [st0, RcDrop.after, hs]; omega
-  have hst0' : ∀ j, j ≠ k → st0 j = st j := fun j hj => by simp [st0, RcDrop.after, List.count_cons, Ne.symm hj]
+  have hst0' : ∀ j, j ≠ k → st0 j = st j := fun j hj => by simp [st0, RcDrop.after, Ne.symm hj]
   have e0 : recount K st0 A = (recount K st A).set k (withCounts (0, w + 1) ⟨d.toArray, a, 8, .Heap, true, ()⟩) := by
     rw [← hst0]; exact (recount_set hk hd.1 fun j _ hj => hst0' j hj).symm
   have hokL : RcDrop.OkL st0 fs := by

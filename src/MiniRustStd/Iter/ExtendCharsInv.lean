@@ -21,11 +21,6 @@ theorem typedBytes_ascii {v : Int} (h0 : 0 ≤ v) (h1 : v < 128) :
     TypedBytes (.Int ⟨.Unsigned, 4⟩) (.Int v) [.Init (UInt8.ofNat v.toNat) none, .Init 0 none, .Init 0 none, .Init 0 none] := by
   minirust_typed_bytes
 
-/-- A slot whose bytes the postcondition does not name, only their number. -/
-theorem slot_size {A : List Allocation} {i n al : Nat} {a : Int} {w : Array (AbstractByte BasicProvenance)}
-    (h : A[i]? = some ⟨w, a, al, .Stack, true, ()⟩) (hw : w.size = n) :
-    ∃ w : Array (AbstractByte BasicProvenance), w.size = n ∧ A[i]? = some ⟨w, a, al, .Stack, true, ()⟩ := ⟨w, hw, h⟩
-
 /-- The bytes of a string of ASCII characters. -/
 def asciiBytes (cs : List Int) : Bytes := cs.map fun v => .Init (UInt8.ofNat (v.toNat % 256)) none
 

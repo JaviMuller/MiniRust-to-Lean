@@ -67,7 +67,7 @@ theorem convertToVecD_start (o : Oracle) (prog : Program)
   simp only [T, x86_64] at hpt
   generalize hcb : sz * n = cb at *
   minirust_facts
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
   minirust_call_h (vecWithCapacityIn_summary o prog gp fp vp ns.VecWithCapacityIn sz 8 hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn n (by omega) (by omega)) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
@@ -84,7 +84,7 @@ theorem convertToVecD_start (o : Oracle) (prog : Program)
   subst hkn
   have hnoheap₁ := CallExit.junk_noHeap hd₁
   have hnoheap₂ := CallExit.junk_noHeap hd₂
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_assoc, List.cons_append] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_store
   simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.append_assoc, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to_block 2 3
@@ -99,17 +99,15 @@ theorem convertToVecD_start (o : Oracle) (prog : Program)
     case hkb => omega
     case hkbl => simp; omega
     all_goals first
-      | (unfold RetSlot; minirust_lookup; (try rfl); done)
-      | (minirust_lookup; (try rfl); done)
-  · unfold RetSlot; minirust_lookup; try rfl
-  · minirust_lookup; try rfl
+      | (unfold RetSlot; minirust_lookup_rfl)
+      | minirust_lookup_rfl
+  · unfold RetSlot; minirust_lookup; rfl
+  · minirust_lookup
   · refine NewBut.append_in (.pre rfl) ?_
-    simp only [NewIn.append_iff, NewIn.cons_iff, cloneSlots, true_and, and_true, true_or, or_true, reduceCtorEq, false_and, and_false, or_false, false_or]
+    simp only [NewIn.append_iff, NewIn.cons_iff, cloneSlots, true_and, and_true, or_true, reduceCtorEq, false_and, and_false, or_false, false_or]
     repeat' apply And.intro
     all_goals first
-      | exact NewIn.nil _ _ _
       | (apply NewIn.of_dead; assumption)
-      | (simp only [List.mem_cons, List.not_mem_nil, or_false, List.length_append, List.length_cons, List.length_nil, List.length_set, true_or, or_true]; done)
-        | (simp only [List.mem_cons, List.not_mem_nil, or_false, List.length_append, List.length_cons, List.length_nil, List.length_set, true_or, or_true]; omega)
+      | (solve | simp only [List.mem_cons, List.not_mem_nil, or_false, true_or, or_true])
 
 end MiniRust.Library

@@ -142,7 +142,6 @@ theorem weakDropOwnedLast_summary (o : Oracle) (prog : Program)
   minirust_call_at [GlobalDeallocate.Global_deallocate] (globalDeallocate_summary o prog gp fp vp ns.GlobalDeallocate
       h_GlobalDeallocate p_GlobalDeallocate kn an ((u64Bytes 0).toList ++ (u64Bytes 0).toList ++ dn) sI hl0 (by omega) (by omega)) entering 4
   minirust_run 24
-  try simp only [List.append_assoc] at ⊢
   minirust_exit
 
 /-- The implicit `Weak` of the strong references dropped: the weak count `w + 1` is `w`, and the node is

@@ -70,7 +70,7 @@ theorem copyShim1_loop_step (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : CopyShim1.Names) (M : Int) (sz : Nat) (hb : CopyShim1.Body prog ns M sz) (hp : CopyShim1.Ptrs fp ns)
-    (cnt : Int) (hc : 0 < cnt) (hc' : cnt ≤ M) (hcs : sz * cnt < TWO_POW_63)
+    (cnt : Int) (_hc : 0 < cnt) (_hc' : cnt ≤ M) (hcs : sz * cnt < TWO_POW_63)
     (pre : List Allocation) (x0 x1 x2 x3 a4 a5 : Int)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (out : String)
@@ -94,8 +94,7 @@ theorem copyShim1_loop_step (o : Oracle) (prog : Program)
   iterate 4 minirust_step
   have h1 : (ad + ↑tl.length + ↑i - ad).toNat - tl.length - i = 0 := by omega
   have h2 : (sa + ↑sl.length + ↑i - sa).toNat = sl.length + i := by omega
-  simp (disch := omega) only [h1, h2, List.getElem_take, List.getElem_drop, Nat.add_zero,
-    List.getElem_append_right, List.getElem_append_left, Nat.add_sub_cancel_left]
+  simp (disch := omega) only [List.getElem_take, List.getElem_drop, Nat.add_zero]
   rw [take_append_drop_set S T tr i hi (by omega)]
   exact Reaches.here ⟨i + 1, ⟨_, _, by omega, rfl⟩, by omega⟩
 
@@ -105,7 +104,7 @@ theorem copyShim1_loop_exit (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : CopyShim1.Names) (M : Int) (sz : Nat) (hb : CopyShim1.Body prog ns M sz) (hp : CopyShim1.Ptrs fp ns)
-    (cnt : Int) (hc : 0 < cnt) (hc' : cnt ≤ M) (hcs : sz * cnt < TWO_POW_63)
+    (cnt : Int) (_hc : 0 < cnt) (_hc' : cnt ≤ M) (hcs : sz * cnt < TWO_POW_63)
     (pre : List Allocation) (x0 x1 x2 x3 a4 a5 : Int)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (out : String)

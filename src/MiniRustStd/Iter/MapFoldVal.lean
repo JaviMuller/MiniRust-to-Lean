@@ -124,10 +124,10 @@ theorem mapFoldCallVal (o : Oracle) (prog : Program)
   simp only [callFrame3, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.fn2, MiniRust.fn3]
   minirust_call2 hF entering 3
-  simp only [callFrame2, callFrame3, soloMachine, ptrBytes, ← hl1] at ⊢
+  simp only [soloMachine, ← hl1] at ⊢
   minirust_steps_to_top [MiniRust.fn2, MiniRust.fn3]
   minirust_call2 hG entering 4
-  simp only [callFrame2, callFrame3, soloMachine, ptrBytes, ← hl2] at ⊢
+  simp only [soloMachine, ← hl2] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
@@ -243,10 +243,10 @@ theorem mapFoldVal (o : Oracle) (prog : Program)
   all_goals
     (try simp only [List.length_nil] at *)
     minirust_facts
-    simp only [callFrame3, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame3, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 H entering 4
-    simp only [callFrame3, soloMachine, ← hl] at ⊢
+    simp only [soloMachine, ← hl] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     unfold CallExit

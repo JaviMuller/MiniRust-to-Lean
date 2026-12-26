@@ -44,17 +44,17 @@ theorem fromIterChars_nil (o : Oracle) (prog : Program)
     b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
   have hal4 : ElemAlign 4 := .inr (.inr (.inl rfl))
   minirust_facts
-  simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, callFrame1, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [CharsNext.Chars_next]
   have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
     charsNext_none_summary o prog gp fp vp ns.CharsNext h_CharsNext p_CharsNext p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ (pre.length + 1) x1 .Stack (some (ks, sp))
   simp only [vecPtr, vecAddr, ptrBytes, List.cons_append, List.nil_append] at hC
   minirust_call2 hC entering 2
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [VecNew.Vec_new]
   minirust_call2 (vecNew_summary o prog gp fp vp ns.VecNew 4 h_VecNew p_VecNew hal4) entering 1
-  simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 48 then minirust_exit
 
 

@@ -279,7 +279,7 @@ theorem Reads.ptr {M : Machine BasicMemory} {p : PtrType} {sz al : Nat} (hp : Sa
     Reads M (.Ptr p) (ptrBytes k a) (.Ptr ⟨⟨a, some (⟨k⟩, ())⟩, none⟩) := by
   have hmk := hp.meta_kind
   refine ⟨?_, ?_, ?_⟩
-  · simp [Ty.sizeN, Ty.layout, hmk, LayoutStrategy.size?, length_ptrBytes]; rfl
+  · simp [Ty.sizeN, Ty.layout, hmk, LayoutStrategy.size?, ptrBytes_length]; rfl
   · have hd := (decode_ptr_of_encode (encode_ptr_bytes (k := k) (by omega) h1)).1
     simp only [Ty.decode, decodePtr, PtrType.as_wide_pair, hmk, hd, bind, Except.bind]; rfl
   · have hc := check_optPtr_some M hp k a alloc hk hlive haddr hsz (by simp [Align.isAligned, hal]) h0 h1 hsz2
@@ -624,7 +624,7 @@ theorem placedAt_box {p : PtrType} {τ : Ty} {al : Nat} (hp : SafePtr p τ.sizeN
   rw [hpt]
   refine ⟨ptrBytes (n + lo) a, ?_, ?_, fun M h => ?_, fun A h => ?_⟩
   · simp [Ty.encode, encodePtr, PtrType.as_wide_pair, hp.meta_kind, encode_ptr_bytes (k := n + lo) (Int.le_of_lt h0) (by omega)]
-  · simp [Ty.sizeN, Ty.layout, hp.meta_kind, LayoutStrategy.size?, length_ptrBytes]; rfl
+  · simp [Ty.sizeN, Ty.layout, hp.meta_kind, LayoutStrategy.size?, ptrBytes_length]; rfl
   · obtain ⟨alloc, g1, g2, g3, g4⟩ := hM M h
     exact (Reads.ptr hp g1 g2 g3 g4 hal h0 (by omega) hsz).chk
   · obtain ⟨g1, ids, g2, g3⟩ := hA A h
@@ -715,7 +715,7 @@ theorem placedAt_ref {p : PtrType} {τ : Ty} {al : Nat} {kind : AllocationKind} 
   rw [hpt]
   refine ⟨ptrBytes (n + lo) a, ?_, ?_, fun M h => ?_, fun A h => ?_⟩
   · simp [Ty.encode, encodePtr, PtrType.as_wide_pair, hp.meta_kind, encode_ptr_bytes (k := n + lo) (Int.le_of_lt h0) (by omega)]
-  · simp [Ty.sizeN, Ty.layout, hp.meta_kind, LayoutStrategy.size?, length_ptrBytes]; rfl
+  · simp [Ty.sizeN, Ty.layout, hp.meta_kind, LayoutStrategy.size?, ptrBytes_length]; rfl
   · obtain ⟨alloc, g1, g2, g3, g4⟩ := hM M h
     exact (Reads.ptr hp g1 g2 g3 g4 hal h0 (by omega) hsz).chk
   · obtain ⟨g1, ids, g2, g3⟩ := hA A h
@@ -753,7 +753,7 @@ theorem placedAt_slice {c k : Nat} {τ : Ty} {al : Nat} {kind : AllocationKind} 
   refine ⟨_, he', ?_, hM, fun A h => ?_⟩
   · rw [he'] at he; cases he
     have hpm : (PtrType.Ref mu pt).meta_kind = .ElementCount := by simp [PtrType.meta_kind, hl, LayoutStrategy.meta_kind]
-    simp [Ty.sizeN, Ty.layout, hpm, LayoutStrategy.size?, length_ptrBytes, u64Bytes]; rfl
+    simp [Ty.sizeN, Ty.layout, hpm, LayoutStrategy.size?, ptrBytes_length, u64Bytes]; rfl
   · obtain ⟨g1, ids, g2, g3⟩ := hA A h
     refine ⟨(n + c) :: ids, .inr ⟨n + c, a, 0, bs, al, kind, ids, rfl, by simp [hk], g1, by simpa using hal, ha0, by rw [hbl]; exact_mod_cast hlt,
       by rw [hbl, hk]; simp, ?_⟩, InR.cons g3⟩

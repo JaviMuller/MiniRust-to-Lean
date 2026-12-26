@@ -161,17 +161,15 @@ theorem sliceReverse_summary (o : Oracle) (prog : Program)
   clear hpq hoH hoA hoH' hsn hmf hT hxl
   clear hQ hfin hXe hX hes hel hef hprod hprodI hpE hpB hpB' hp0 hnI hH het
   minirust_facts
-  simp only [callFrame1, callFrame2, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_call_at [SliceAsMutPtrRange.slice_as_mut_ptr_range] hC1 entering 2
-  try simp only [soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [List.cons_append, List.nil_append] at ⊢
   minirust_call_at [FromRawPartsMut.slice_from_raw_parts_mut] hC2 entering 3
-  try simp only [soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_call_at [MutPtrSub.mut_ptr_sub] hC3 entering 3
-  try simp only [soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_call_at [FromRawPartsMut.slice_from_raw_parts_mut] hC4 entering 3
-  try simp only [soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_call_at [RevSwap.reverse_revswap] hC5 entering 4
-  try simp only [soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   rw [hQ0 ()]
   minirust_run 24 then minirust_return_unit
 

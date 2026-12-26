@@ -146,23 +146,23 @@ theorem vecTryRemove1_summary (o : Oracle) (prog : Program)
   have hds : Unit → _ := fun _ => hd1
   clear hm1 hd1 hT hO hm1f
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate] at ⊢
   minirust_steps_to [VecLen.Vec_len]
   have hX2 := hXs ()
   minirust_call2 (vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen 1) entering 2
   clear hX2
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 1) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd el.length h_MutPtrAdd p_MutPtrAdd 1 hal i dA.length (by omega) (by omega) hsz2 (by omega) hoff) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAddAt_summary o prog gp fp vp ns.MutPtrAdd el.length h_MutPtrAdd p_MutPtrAdd 1 hal 1 el.length (by omega) (by omega) hsz2 (by omega) (by omega) dA.length) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [PtrCopy1.ptr_copy]
   have hl1 : dA.length + el.length + L ≤ (dA ++ (el ++ dB)).length := by simp only [List.length_append]; omega
   have hl2 : dA.length + L ≤ (dA ++ (el ++ dB)).length := by simp only [List.length_append]; omega
@@ -170,7 +170,7 @@ theorem vecTryRemove1_summary (o : Oracle) (prog : Program)
   have hd1 := hds ()
   simp only [← hd1] at ⊢
   clear hd1
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [SetLen.Vec_set_len]
   have hX2 := hXs ()
   minirust_call2 (vecSetLen_summary o prog gp fp vp ns.SetLen el.length h_SetLen p_SetLen 1) entering 3
@@ -181,7 +181,7 @@ theorem vecTryRemove1_summary (o : Oracle) (prog : Program)
   clear hm1 hms hds hB hs2 hXs hX hK
   simp only [← hlen1] at *
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- `vecTryRemove1_summary` with the index as an `Int`. -/

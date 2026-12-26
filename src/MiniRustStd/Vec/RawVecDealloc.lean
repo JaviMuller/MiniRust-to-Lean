@@ -59,21 +59,20 @@ theorem rawVecDealloc_summary (o : Oracle) (prog : Program)
   have e2 : (sz : Int) * cap ≤ I64_MAX := by exact_mod_cast hB.le
   have e3 : (sz : Int) * cap = d.length := by exact_mod_cast hB.length.symm
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [CurrentMemory.RawVecInner_current_memory]
   rcases p with _ | ⟨kb, ab⟩
   · obtain ⟨rfl, rfl⟩ := hB
     minirust_call2 (currentMemory_none_summary o prog gp fp vp ns.CurrentMemory h_CurrentMemory p_CurrentMemory sz al hsz hsz2 hal) entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, vecFree, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, vecFree, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then (
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
       rw [List.set_of_getElem?_eq hR]
       refine ⟨_, _, _, ?_, rfl⟩
-      simp only [List.forall_mem_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true,
+      simp only [List.forall_mem_cons, and_true,
         true_and]
-      repeat' apply And.intro
-      all_goals assumption)
+      assumption)
   · obtain ⟨hc0, hc1, hK, hab, hdl'⟩ := hB
     have hrb : r ≠ kb := by
       rintro rfl
@@ -84,7 +83,7 @@ theorem rawVecDealloc_summary (o : Oracle) (prog : Program)
     have hab3 := hab.2.2
     minirust_facts
     minirust_call2 (currentMemory_summary o prog gp fp vp ns.CurrentMemory h_CurrentMemory p_CurrentMemory sz al hsz hsz2 hal) entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, vecFree, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, vecFree, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [GlobalDeallocate.Global_deallocate]
     minirust_call2 (globalDealloc_summary o prog gp fp vp ns.GlobalDeallocate h_GlobalDeallocate p_GlobalDeallocate al hal (sz * cap)) entering 4
     simp only [soloMachine] at ⊢
@@ -93,7 +92,7 @@ theorem rawVecDealloc_summary (o : Oracle) (prog : Program)
       unfold CallExit
       rw [List.set_set_of_getElem? _ _ _ _ _ hrb hR]
       refine ⟨_, _, _, ?_, rfl⟩
-      simp only [List.forall_mem_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true,
+      simp only [List.forall_mem_append, List.forall_mem_cons, and_true,
         true_and]
       repeat' apply And.intro
       all_goals assumption)

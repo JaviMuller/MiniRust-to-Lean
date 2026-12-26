@@ -51,7 +51,7 @@ theorem charsSizeHint_summary (o : Oracle) (prog : Program)
   have hksl : ks < pre.length := (List.getElem?_eq_some_iff.mp hS).1
   obtain ⟨-, has1, has2⟩ := has
   obtain ⟨hax0, hax1, hax2⟩ := id hax
-  simp only [ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
+  simp only [ptrBytes, List.cons_append, List.nil_append] at hX
   obtain ⟨u, v, hv, rfl⟩ : ∃ u v : Nat, v < 4 ∧ m = 4 * u + v := ⟨m / 4, m % 4, by omega, by omega⟩
   rcases Nat.eq_zero_or_pos v with rfl | hv0
   · have e1 : (4 * u + 0 + 3) / 4 = u := by omega
@@ -59,30 +59,28 @@ theorem charsSizeHint_summary (o : Oracle) (prog : Program)
     have e3 : ((4 * u + 0 : Nat) : Int).tdiv 4 = u := by rw [Int.tdiv_eq_ediv_of_nonneg (by omega)]; omega
     rw [e1]
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, callFrame1, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 48 then (
       refine Reaches.here (M := BasicMemory) ?_
-      try minirust_exec
       apply CallExit.of_bytes
       on_goal 1 =>
         unfold CallExit
         refine ⟨_, _, _, ?_, rfl⟩
         minirust_junk_parts
-      all_goals minirust_bytes_eq)
+      minirust_bytes_eq)
   · have e1 : (4 * u + v + 3) / 4 = u + 1 := by omega
     have e2 : ((4 * u + v : Nat) : Int).tmod 4 = v := by rw [Int.tmod_eq_emod_of_nonneg (by omega)]; omega
     have e3 : ((4 * u + v : Nat) : Int).tdiv 4 = u := by rw [Int.tdiv_eq_ediv_of_nonneg (by omega)]; omega
     rw [e1]
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, callFrame1, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 48 then (
       refine Reaches.here (M := BasicMemory) ?_
-      try minirust_exec
       apply CallExit.of_bytes
       on_goal 1 =>
         unfold CallExit
         refine ⟨_, _, _, ?_, rfl⟩
         minirust_junk_parts
-      all_goals minirust_bytes_eq)
+      minirust_bytes_eq)
 
 end MiniRust.Library

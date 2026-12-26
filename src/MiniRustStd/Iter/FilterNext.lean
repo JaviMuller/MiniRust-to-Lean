@@ -109,7 +109,7 @@ include hb hp hea hesa hes heb hus hS hsa htot ha he hal
 /-- **`next` returns the element `v`**, the first one for which the predicate says yes; the iterator is behind it. -/
 theorem filterNext_found (v : Int) (vs : List Int) (hws : ws = v :: vs) (hv : I64 v)
     (hc : RefPredTo o prog gp fp vp ns.FilterTryFold.none__closure_0_ es ea ⟨.Int ⟨.Signed, 8⟩, 8, 8⟩ eb (i64Bytes v) pre true) :
-    NextTo o prog gp fp vp ns.Filter_next (16 + es) 8 optI64V (ptrBytes ks a ++ (ptrBytes ks e ++ eb)) pre (someI64 v)
+    NextTo o prog gp fp vp ns.Filter_next (16 + es) 8 (optIntV .Signed) (ptrBytes ks a ++ (ptrBytes ks e ++ eb)) pre (someI64 v)
       (ptrBytes ks (a + 8 * us.length + 8) ++ (ptrBytes ks e ++ eb)) := by
   minirust_open hb hp
   refine ⟨by simp [ptrBytes], ⟨_, by constructor <;> assumption⟩, FilterNext.Filter_next ns fl es ea (16 + es) 8 (.Int ⟨.Signed, 8⟩) 8, _, _, _, rfl, by assumption, ?_⟩
@@ -121,7 +121,7 @@ theorem filterNext_found (v : Int) (vs : List Int) (hws : ws = v :: vs) (hv : I6
   generalize pre ++ L = A at *
   subst hk
   have hkel : ke < A.length := (List.getElem?_eq_some_iff.mp hX).1
-  have hlib : (ptrBytes ks a ++ (ptrBytes ks e ++ eb)).length = 16 + es := by simp only [List.length_append, ptrBytes, u64Bytes, List.length_map, List.length_cons, List.length_nil, heb]; omega
+  have hlib : (ptrBytes ks a ++ (ptrBytes ks e ++ eb)).length = 16 + es := by simp only [List.length_append, ptrBytes, List.length_cons, List.length_nil, heb]; omega
   rw [hlib] at hax
   obtain ⟨hax0, hax1, hax2⟩ := id hax
   obtain ⟨hsa0, hsa1, hsa2⟩ := id hsa
@@ -148,25 +148,25 @@ theorem filterNext_found (v : Int) (vs : List Int) (hws : ws = v :: vs) (hv : I6
   have hxe : (ae + 16) % ea = 0 := by
     rcases hea with rfl | rfl | rfl | rfl <;> omega
   subst heb
-  simp only [filterCell, ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hX hBx
+  simp only [filterCell, ptrBytes, List.cons_append, List.nil_append] at hX hBx
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [FilterTryFold.Iter_try_fold]
   minirust_call2 HT entering 4
   clear HT
-  simp only [soloMachine, someI64, noneI64, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc, ← hBl] at ⊢
+  simp only [soloMachine, someI64, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, ← hBl] at ⊢
   minirust_walk_to []
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
   apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
   on_goal 2 =>
-    (try simp only [soloMachine, someI64, noneI64, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-    first | with_reducible rfl | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
+    simp only [soloMachine] at ⊢
+    first | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
   on_goal 1 => minirust_junk_parts
 
 /-- **`next` returns `None`**: the predicate says no for all the elements left. -/
 theorem filterNext_none (hws : ws = []) :
-    NextTo o prog gp fp vp ns.Filter_next (16 + es) 8 optI64V (ptrBytes ks a ++ (ptrBytes ks e ++ eb)) pre noneI64
+    NextTo o prog gp fp vp ns.Filter_next (16 + es) 8 (optIntV .Signed) (ptrBytes ks a ++ (ptrBytes ks e ++ eb)) pre noneI64
       (ptrBytes ks e ++ (ptrBytes ks e ++ eb)) := by
   minirust_open hb hp
   refine ⟨by simp [ptrBytes], ⟨_, by constructor <;> assumption⟩, FilterNext.Filter_next ns fl es ea (16 + es) 8 (.Int ⟨.Signed, 8⟩) 8, _, _, _, rfl, by assumption, ?_⟩
@@ -178,7 +178,7 @@ theorem filterNext_none (hws : ws = []) :
   generalize pre ++ L = A at *
   subst hk
   have hkel : ke < A.length := (List.getElem?_eq_some_iff.mp hX).1
-  have hlib : (ptrBytes ks a ++ (ptrBytes ks e ++ eb)).length = 16 + es := by simp only [List.length_append, ptrBytes, u64Bytes, List.length_map, List.length_cons, List.length_nil, heb]; omega
+  have hlib : (ptrBytes ks a ++ (ptrBytes ks e ++ eb)).length = 16 + es := by simp only [List.length_append, ptrBytes, List.length_cons, List.length_nil, heb]; omega
   rw [hlib] at hax
   obtain ⟨hax0, hax1, hax2⟩ := id hax
   obtain ⟨hsa0, hsa1, hsa2⟩ := id hsa
@@ -207,20 +207,20 @@ theorem filterNext_none (hws : ws = []) :
   have hxe : (ae + 16) % ea = 0 := by
     rcases hea with rfl | rfl | rfl | rfl <;> omega
   subst heb
-  simp only [filterCell, ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hX hBx
+  simp only [filterCell, ptrBytes, List.cons_append, List.nil_append] at hX hBx
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [FilterTryFold.Iter_try_fold]
   minirust_call2 HT entering 4
   clear HT
-  simp only [soloMachine, someI64, noneI64, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc, ← hBl] at ⊢
+  simp only [soloMachine, noneI64, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, ← hBl] at ⊢
   minirust_walk_to []
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
   apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
   on_goal 2 =>
-    (try simp only [soloMachine, someI64, noneI64, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-    first | with_reducible rfl | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
+    simp only [soloMachine] at ⊢
+    first | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
   on_goal 1 => minirust_junk_parts
 end
 
@@ -239,7 +239,7 @@ theorem filterSizeHint (ns : FilterSizeHint.Names) (es ea : Nat) (fl : List (Nat
   intro L kx ax ab kd dl dr hkl hX L2 k r raddr x0 x1 acc cf callers nb ub c out hk hrl hslot hr h0 h1
   have hrk := hrl.2
   obtain ⟨hX, hdl, hax⟩ := hX
-  have hl16 : (ptrBytes ks a ++ ptrBytes ks (a + 8 * n)).length = 16 := by simp [ptrBytes, u64Bytes]
+  have hl16 : (ptrBytes ks a ++ ptrBytes ks (a + 8 * n)).length = 16 := by simp [ptrBytes]
   have hlib : (ptrBytes ks a ++ (ptrBytes ks (a + 8 * n) ++ eb)).length = 16 + es := by rw [← List.append_assoc, List.length_append, hl16, heb]
   rw [hlib] at hax
   replace HS := HS L kx ax ab kd dl (eb ++ dr) hkl
@@ -267,20 +267,20 @@ theorem filterSizeHint (ns : FilterSizeHint.Names) (es ea : Nat) (fl : List (Nat
   obtain ⟨hax0, hax1, hax2⟩ := id hax
   subst heb
   replace HS := fun L k r raddr x0 x1 acc cf callers nb ub c out g1 (g2 : pre.length ≤ r) (g2' : kx ≠ r) => HS L k r raddr x0 x1 acc cf callers nb ub c out g1 ⟨g2, g2'⟩
-  simp only [ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hX
-  simp only [ptrBytes, List.cons_append, List.nil_append] at HS
+  simp only [ptrBytes, List.cons_append, List.nil_append] at hX
+  simp only [ptrBytes] at HS
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call2 HS entering 2
-  simp only [soloMachine, hintBytes, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, hintBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_walk_to []
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
   apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
   on_goal 2 =>
-    (try simp only [soloMachine, hintRange, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-    first | with_reducible rfl | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
+    simp only [soloMachine, hintRange, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    first | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
   on_goal 1 => minirust_junk_parts
 
 end

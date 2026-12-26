@@ -112,8 +112,7 @@ theorem dropSlice_loop (o : Oracle) (prog : Program)
       rw [List.set_of_getElem?_eq hR]
       refine ⟨_, _, _, ?_, rfl⟩
       simp
-      try (rintro a (ha) <;> solve_by_elim)
-      try solve_by_elim)
+      solve_by_elim)
   | succ j ih =>
     intro i pre junk d7 d8 acc c hi hij hk hd7 hd8 hj hrow
     subst hk
@@ -199,7 +198,7 @@ theorem dropSlice (o : Oracle) (prog : Program)
     obtain rfl : len = 0 := by omega
     obtain rfl := hnone rfl
     obtain ⟨hrl, hR⟩ := hslot.elim0
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
+    simp only [vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
     minirust_run 40 then (
       refine Reaches.here (M := BasicMemory) ?_
@@ -210,7 +209,7 @@ theorem dropSlice (o : Oracle) (prog : Program)
   · replace hrow := hrow kb ab rfl
     obtain ⟨hc0, hc1, hK, hab, hdl'⟩ := hB
     obtain ⟨hab1, hab2, hab3⟩ := id hab
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
+    simp only [vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
     minirust_steps_to_block 6 0
     exact dropSlice_loop o prog gp fp vp ns pt sz hb0 hp0 hpt0 hsz hsa kb ab d.length len hab (by omega) (by omega)

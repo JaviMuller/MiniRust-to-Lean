@@ -162,7 +162,7 @@ theorem ptrWrite_summary (o : Oracle) (prog : Program)
     have h : ((off : Nat) : Int) % al = 0 := by exact_mod_cast hoa
     rw [Int.add_emod, hab1, h]; simp
   minirust_facts
-  simp only [soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
@@ -257,18 +257,18 @@ theorem vecPushMut_summary (o : Oracle) (prog : Program)
   have hX2 := hXs2 ()
   minirust_call2 (rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity pl.length hsz hsz2 h_RawVecCapacity p_RawVecCapacity (ptrBytes kb ab) rfl) entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr al) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd al hal n off (by omega) (by omega) hsz2 (by omega) hoff) entering 3
   simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [PtrWrite.ptr_write]
   minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length al hpt0 hsz hsz2 hal v pl rfl off) entering 3
-  simp only [soloMachine, ptrBytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_facts
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
@@ -369,7 +369,7 @@ theorem vecPushMut_grow_summary (o : Oracle) (prog : Program)
   have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 a6 a7 a8 => rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity pl.length hsz hsz2 h_RawVecCapacity p_RawVecCapacity (vecPtr al p) (vecPtr_length ..) pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl ((u64Bytes cap).toList ++ dr) cap a0 a1 a2 a3 a4 a5 a6 a7 a8 hc2
   minirust_call2 hC entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [RawVecGrowOne.RawVec_grow_one]
   have hX2 := hXs2 ()
   have hsg := hgg ()
@@ -418,12 +418,12 @@ theorem vecPushMut_grow_summary (o : Oracle) (prog : Program)
   have hgs := hgs' ()
   have hsg := hgg ()
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs3 ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr al) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   have hnl : (d ++ List.replicate (nsz.toNat - d.length) (AbstractByte.Uninit : AbstractByte BasicProvenance)).length = nsz.toNat := by
     simp; omega
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
@@ -437,7 +437,7 @@ theorem vecPushMut_grow_summary (o : Oracle) (prog : Program)
     rw [List.take_left, ← List.drop_drop, List.drop_left, List.drop_replicate]
   simp only [hbuf] at ⊢
   minirust_store
-  simp only [soloMachine, ptrBytes] at ⊢
+  simp only [soloMachine] at ⊢
   have hel : (an + (d.length : Int)) % al = 0 := by
     have h : ((d.length : Nat) : Int) % al = 0 := by exact_mod_cast hoa
     rw [Int.add_emod, ha0, h]; simp
@@ -524,7 +524,7 @@ theorem vecPush_summary (o : Oracle) (prog : Program)
   have hms : Unit → _ := fun _ => hm1
   clear hm1
   minirust_facts
-  simp only [soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [VecPushMut.Vec_push_mut]
   clear hX
   have hX := hXs ()
@@ -563,10 +563,9 @@ theorem vecPush_summary (o : Oracle) (prog : Program)
     unfold CallExit
     rw [hsr]
     refine ⟨_, _, _, ?_, rfl⟩
-    simp only [List.forall_mem_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true,
+    simp only [List.forall_mem_cons, and_true,
       true_and]
-    repeat' apply And.intro
-    all_goals assumption)
+    assumption)
 
 /-- **`Vec::<T>::push(&mut self, x)`** of a full buffer, one that was never allocated included: the capacity becomes
 `growCap`, the buffer a new heap allocation `kn` with the old bytes `d`, then the argument's; the old buffer is freed. -/
@@ -654,7 +653,7 @@ theorem vecPush_grow_summary (o : Oracle) (prog : Program)
   have hXs : Unit → _ := fun _ => hX
   clear hX2 hsg hgs
   minirust_facts
-  simp only [soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [VecPushMut.Vec_push_mut]
   have hsg := hgg ()
   have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 => vecPushMut_grow_summary o prog gp fp vp ns.VecPushMut pt pl.length al h_VecPushMut p_VecPushMut hpt0 hsz hsz2 hal v pl rfl hsa pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cap d a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 hsg

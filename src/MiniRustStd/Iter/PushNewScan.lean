@@ -29,7 +29,7 @@ theorem pushNew_scan (o : Oracle) (prog : Program)
     (hsa : LocalAddr sa 1 (sl.length + (8 + sr.length))) (hsm : (sa + sl.length) % 8 = 0) (ke : Nat) (ae : Int) (ab : Nat) (kd : AllocationKind)
     (hE : E[ke]? = some ⟨#[], ae, ab, kd, true, ()⟩) (hae : LocalAddr ae 1 0)
     (hk : E.length = k) (hslot : RetSlot E r raddr 24 8) (hr : LocalAddr raddr 8 24) (h0 : LocalAddr x0 8 24) (h1 : LocalAddr x1 8 8) (h2 : LocalAddr x2 8 24)
-    (h3 : LocalAddr x3 8 8) (hker : ke ≠ r) (hksr : ks ≠ r)
+    (h3 : LocalAddr x3 8 8) (_hker : ke ≠ r) (_hksr : ks ≠ r)
     (Q : Machine BasicMemory → Prop)
     (hK : ∀ (a4 a5 : Int) (J : List Allocation) (acc : List Access) (c : Nat), LocalAddr a4 8 8 → LocalAddr a5 1 1 → (∀ a ∈ J, a.live = false ∧ a.kind = .Stack) →
       ReachesF o (callers.length + 2) Q (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
@@ -52,7 +52,7 @@ theorem pushNew_scan (o : Oracle) (prog : Program)
   have hBr := hB.ne_slot hslot
   have hBl := hB.lt_length
   obtain ⟨⟨pc, hpc⟩, _, lsc, blc, stc, rfl, hnc, hC⟩ := hcon
-  (try simp only [FnIn, FnAt, Map.get?] at *)
+  simp only [FnIn, FnAt, Map.get?] at *
   have hD0 : Unit → _ := fun _ => hD
   have hB0 : Unit → _ := fun _ => hB
   have hl0 : Unit → _ := fun _ => hl
@@ -68,24 +68,24 @@ theorem pushNew_scan (o : Oracle) (prog : Program)
   rcases q with _ | ⟨kb, ab'⟩
   · obtain ⟨rfl, rfl⟩ := hB0 ()
     obtain rfl : l = [] := List.eq_nil_of_length_eq_zero (by omega)
-    simp only [List.length_nil, List.contains_nil, Int.natCast_zero, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes_align hal8, u64Bytes_zero, alignBytes, boolBytes, Bool.false_eq_true, ite_false] at hC hV ⊢
+    simp only [List.length_nil, List.contains_nil, Int.natCast_zero, vecHdr, vecPtr, u64Bytes_align hal8, u64Bytes_zero, alignBytes, boolBytes, Bool.false_eq_true, ite_false] at hC hV ⊢
     dsimp only [sharedRefTy, sliceRefTy, List.length_nil] at *
-    simp only [vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC hV
-    simp only [Int.natCast_zero, Int.add_zero] at hV
-    simp only [vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [ptrBytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at hC hV
+    simp only [Int.add_zero] at hV
+    simp only [ptrBytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_facts
-    simp only [callFrame3, soloMachine, Array.replicate, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [callFrame3, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to [VecDeref.Vec_deref]
     minirust_call2 hV entering 2
     clear hV
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [MiniRust.fn2]
     minirust_call2 hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to_block 4 4
     replace hK := hK ()
-    simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, vecPtrAt, vecAddr, List.length_nil, List.contains_nil, Bool.false_eq_true, ite_false, ite_true, Int.natCast_zero, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hK
+    simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, List.contains_nil, Bool.false_eq_true, ite_false, Int.natCast_zero, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hK
     refine hK _ _ (_ :: _ :: _ :: (_ ++ (_ :: _ :: _))) _ _ ?_ ?_ ?_
     · exact ⟨by omega, by omega, by omega⟩
     · exact ⟨by omega, by omega, by omega⟩
@@ -96,58 +96,57 @@ theorem pushNew_scan (o : Oracle) (prog : Program)
     clear hBr hBl
     rcases Nat.eq_zero_or_pos l.length with hz | hpos
     · obtain rfl : l = [] := List.eq_nil_of_length_eq_zero hz
-      simp only [List.length_nil, List.contains_nil, Int.natCast_zero, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes_align hal8, u64Bytes_zero, alignBytes, boolBytes, Bool.false_eq_true, ite_false] at hC hV ⊢
+      simp only [List.length_nil, List.contains_nil, Int.natCast_zero, vecHdr, vecPtr, u64Bytes_zero, boolBytes, Bool.false_eq_true, ite_false] at hC hV ⊢
       dsimp only [sharedRefTy, sliceRefTy, List.length_nil] at *
-      simp only [vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC hV
-      simp only [Int.natCast_zero, Int.add_zero] at hV
-      simp only [vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [ptrBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hC hV
+      simp only [Int.add_zero] at hV
+      simp only [ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_facts
-      simp only [callFrame3, soloMachine, Array.replicate, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [callFrame3, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
       minirust_steps_to [VecDeref.Vec_deref]
       minirust_call2 hV entering 2
       clear hV
-      simp only [soloMachine, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       minirust_steps_to [MiniRust.fn2]
       minirust_call2 hC entering 3
       clear hC
-      simp only [soloMachine, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       minirust_steps_to_block 4 4
       replace hK := hK ()
-      simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, vecPtrAt, vecAddr, List.length_nil, List.contains_nil, Bool.false_eq_true, ite_false, ite_true, Int.natCast_zero, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hK
+      simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, List.contains_nil, Bool.false_eq_true, ite_false, Int.natCast_zero, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hK
       refine hK _ _ (_ :: _ :: _ :: (_ ++ (_ :: _ :: _))) _ _ ?_ ?_ ?_
       · exact ⟨by omega, by omega, by omega⟩
       · exact ⟨by omega, by omega, by omega⟩
       · minirust_junk_parts
-    · skip
-      generalize hln : l.length = n at *
+    · generalize hln : l.length = n at *
       generalize hbv : l.contains x = bv at *
       dsimp only [sharedRefTy, sliceRefTy, List.length_nil] at *
-      simp only [vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC hV
+      simp only [vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.toList_toArray, List.cons_append, List.nil_append] at hC hV
       simp only [Int.natCast_zero, Int.add_zero] at hV
-      simp only [vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_facts
-      simp only [callFrame3, soloMachine, Array.replicate, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [callFrame3, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
       minirust_steps_to [VecDeref.Vec_deref]
       minirust_call2 hV entering 2
       clear hV
-      simp only [soloMachine, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       minirust_steps_to [MiniRust.fn2]
       minirust_call2 hC entering 3
       clear hC
-      simp only [soloMachine, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+      simp only [soloMachine] at ⊢
       rcases bv with _ | _
-      · (try simp only [Bool.false_eq_true, ite_false] at ⊢)
+      · simp only [Bool.false_eq_true, ite_false] at ⊢
         minirust_steps_to_block 4 4
         replace hK := hK ()
-        simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, vecPtrAt, vecAddr, List.length_nil, List.contains_nil, Bool.false_eq_true, ite_false, ite_true, Int.natCast_zero, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hK
+        simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, Bool.false_eq_true, ite_false, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hK
         refine hK _ _ (_ :: _ :: _ :: (_ ++ (_ :: _ :: _))) _ _ ?_ ?_ ?_
         · exact ⟨by omega, by omega, by omega⟩
         · exact ⟨by omega, by omega, by omega⟩
         · minirust_junk_parts
-      · (try simp only [ite_true] at ⊢)
+      · simp only [ite_true] at ⊢
         minirust_steps_to_block 3 4
         replace hK := hK ()
-        simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, vecPtrAt, vecAddr, List.length_nil, List.contains_nil, Bool.false_eq_true, ite_false, ite_true, Int.natCast_zero, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hK
+        simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, ite_true, vecHdr, vecPtr, ptrBytes, boolBytes, u64Bytes, i64Bytes, i64LE, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hK
         refine hK _ _ (_ :: _ :: _ :: (_ ++ (_ :: _ :: _))) _ _ ?_ ?_ ?_
         · exact ⟨by omega, by omega, by omega⟩
         · exact ⟨by omega, by omega, by omega⟩

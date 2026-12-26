@@ -88,7 +88,7 @@ theorem dropOptRc_some (o : Oracle) (prog : Program)
     unfold CallExitZ
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try solve_by_elim)
+    solve_by_elim)
 
 /-- **`drop_in_place::<Rc<RefCell<T>>>`, another `Rc` still holds the node**: the node `kn` with strong count
 `s + 1`, `s ≥ 1`, has the count `s`, and nothing else changes. The `Rc` is at offset `dl.length` of allocation
@@ -424,6 +424,6 @@ theorem rcMemDrop_summary (o : Oracle) (prog : Program)
   rw [List.set_of_getElem?_eq hR1]
   refine ⟨_, _, _, ?_, rfl⟩
   simp
-  try solve_by_elim
+  solve_by_elim
 
 end MiniRust.Library

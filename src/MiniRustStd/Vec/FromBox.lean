@@ -61,8 +61,8 @@ theorem boxIntoRaw_summary (o : Oracle) (prog : Program)
     omega
   have hszN' : N * (sz : Int) = szN := by rw [Int.mul_comm]; exact hszN.symm
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk)
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_return
 
 /-- **`Vec::<T>::from_raw_parts_in(ptr, length, capacity, alloc)`** of a non-null pointer: the `Vec` with that
 buffer, length and capacity; nothing else changes. -/
@@ -104,8 +104,8 @@ theorem vecFromRawPartsIn_summary (o : Oracle) (prog : Program)
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
     b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk)
+  simp only [soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_return
 
 /-- **`<[T]>::into_vec(b)`** of a box `b` of `N` elements of `T` (the heap allocation `kb` at `ab`): the `Vec` of
 capacity and length `N` over the same allocation; nothing else changes. -/
@@ -149,13 +149,13 @@ theorem intoVec_summary (o : Oracle) (prog : Program)
     omega
   have hszN' : N * (sz : Int) = szN := by rw [Int.mul_comm]; exact hszN.symm
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [BoxIntoRaw.Box_into_raw_with_allocator]
   minirust_call2 (boxIntoRaw_summary o prog gp fp vp ns.BoxIntoRaw sz al pt h_BoxIntoRaw p_BoxIntoRaw N szN hsz hal hN hszN hszN2) entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [VecFromRawPartsIn.Vec_from_raw_parts_in]
   minirust_call2 (vecFromRawPartsIn_summary o prog gp fp vp ns.VecFromRawPartsIn h_VecFromRawPartsIn p_VecFromRawPartsIn N N (by omega) (by omega) (by omega) (by omega)) entering 5
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, vecHdr, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 /-- **`box_assume_init_into_vec_unsafe::<T, N>(b)`** of a box `b` holding `N` elements of `T` (the heap allocation
@@ -201,10 +201,10 @@ theorem boxIntoVec_summary (o : Oracle) (prog : Program)
     omega
   have hszN' : N * (sz : Int) = szN := by rw [Int.mul_comm]; exact hszN.symm
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [IntoVec.slice_into_vec]
   minirust_call2 (intoVec_summary o prog gp fp vp ns.IntoVec pt sz al h_IntoVec p_IntoVec N szN hsz hal hN hszN hszN2) entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, Array.replicate, List.replicate_succ, List.replicate_zero, vecHdr, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk)
+  simp only [soloMachine, ptrBytes, u64Bytes, vecHdr, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_return
 
 end MiniRust.Library

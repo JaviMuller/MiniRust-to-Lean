@@ -6,6 +6,7 @@ import MiniRustTools.Closures.RefCallIn
 
 `GrowRow` is `NextRow` with the size hints that `Vec::extend_desugared` asks for when the buffer is full. `NextTo.run` and `RefCallIn.run` give the calls
 in any memory that starts with the caller's (`Starts`): the form for a loop whose memory is known by lookups, as in `Iter/ExtendGrow*.lean`.
+`T` is `i64` or `u64` (`usize`): its sign is the parameter `sg`.
 -/
 
 namespace MiniRust.Library
@@ -43,12 +44,12 @@ def hintRange (lo hi : Nat) : Bytes := (u64Bytes lo).toList ++ ((u64Bytes 1).toL
 
 /-- **The elements of an iterator, with its size hints**: from the state `ib`, `next` returns `g i`, `g (i + 1)`, … (`j` elements), then `None`; after
 an element, `size_hint` gives a lower bound that is at most the number of the elements left. -/
-def GrowRow (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
+def GrowRow (sg : Signedness) (o : Oracle) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance)) (vp : Map VTableName (ThinPointer BasicProvenance))
     (n sh : FnName) (isz : Nat) (t : Ty) (g : Nat → Int) (pre : List Allocation) : Nat → Nat → Bytes → Prop
-  | 0, _, ib => ∃ ib', NextTo o prog gp fp vp n isz 8 optI64V ib pre noneI64 ib'
-  | j + 1, i, ib => ∃ ib1 lo hi, NextTo o prog gp fp vp n isz 8 optI64V ib pre (someI64 (g i)) ib1 ∧ I64 (g i) ∧ (∃ v, TypedAt pre t v ib1) ∧
-      RefCallIn o prog gp fp vp sh isz 8 hintV ib1 pre (hintRange lo hi) ∧ lo ≤ j ∧ GrowRow o prog gp fp vp n sh isz t g pre j (i + 1) ib1
+  | 0, _, ib => ∃ ib', NextTo o prog gp fp vp n isz 8 (optIntV sg) ib pre noneI64 ib'
+  | j + 1, i, ib => ∃ ib1 lo hi, NextTo o prog gp fp vp n isz 8 (optIntV sg) ib pre (someI64 (g i)) ib1 ∧ IntIn sg (g i) ∧ (∃ v, TypedAt pre t v ib1) ∧
+      RefCallIn o prog gp fp vp sh isz 8 hintV ib1 pre (hintRange lo hi) ∧ lo ≤ j ∧ GrowRow sg o prog gp fp vp n sh isz t g pre j (i + 1) ib1
 
 section
 variable {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPointer BasicProvenance)}
@@ -64,8 +65,8 @@ theorem NextTo.starts {isz ia : Nat} {ib res ib' : Bytes} (h : NextTo o prog gp 
   have := h.append (A.drop pre.length)
   rwa [hA.eq] at this
 
-theorem GrowRow.starts {sh : FnName} {isz : Nat} {t : Ty} {g : Nat → Int} {A : List Allocation} (hA : Starts pre A) :
-    ∀ {j i : Nat} {ib : Bytes}, GrowRow o prog gp fp vp n sh isz t g pre j i ib → GrowRow o prog gp fp vp n sh isz t g A j i ib
+theorem GrowRow.starts {sg : Signedness} {sh : FnName} {isz : Nat} {t : Ty} {g : Nat → Int} {A : List Allocation} (hA : Starts pre A) :
+    ∀ {j i : Nat} {ib : Bytes}, GrowRow sg o prog gp fp vp n sh isz t g pre j i ib → GrowRow sg o prog gp fp vp n sh isz t g A j i ib
   | 0, _, _, ⟨ib', h⟩ => ⟨ib', h.starts hA⟩
   | _ + 1, _, _, ⟨ib1, lo, hi, h, hg, ⟨v, hv⟩, hh, hl, hr⟩ =>
     ⟨ib1, lo, hi, h.starts hA, hg, ⟨v, by have := hv.append (A.drop pre.length); rwa [hA.eq] at this⟩, hh.starts hA, hl, GrowRow.starts hA hr⟩

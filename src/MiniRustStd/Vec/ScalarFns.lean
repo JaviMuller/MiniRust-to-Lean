@@ -59,7 +59,7 @@ theorem scalarClone_refCall (o : Oracle) (prog : Program)
   obtain ⟨had0, had1, had2⟩ := had
   minirust_facts
   simp only [callFrame1, soloMachine, ptrBytes, List.append_assoc] at hK ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk | minirust_exit)
+  minirust_run 24 then minirust_return
 
 /-- **`<T as IsZero>::is_zero(&self)`** of an integer type: whether the value is 0. -/
 theorem isZeroInt_refCall (o : Oracle) (prog : Program)
@@ -96,8 +96,8 @@ theorem isZeroInt_refCall (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, ptrBytes, List.append_assoc] at hK ⊢
   by_cases hx : x = 0
   · subst hx
-    minirust_run 40 then (first | minirust_return | minirust_return_junk | minirust_exit)
-  · minirust_run 40 then (first | minirust_return | minirust_return_junk | minirust_exit)
+    minirust_run 40 then minirust_return
+  · minirust_run 40 then minirust_return
 
 /-- **`<T as IsZero>::is_zero(&self)`** of `bool`: whether the value is `false`. -/
 theorem isZeroBool_refCall (o : Oracle) (prog : Program)
@@ -119,9 +119,9 @@ theorem isZeroBool_refCall (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, ptrBytes, List.append_assoc] at hK ⊢
   cases b
   · simp only [Bool.false_eq_true, ite_false, ite_true] at hK ⊢
-    minirust_run 40 then (first | minirust_return | minirust_return_junk | minirust_exit)
+    minirust_run 40 then minirust_return
   · simp only [Bool.true_eq_false, ite_false, ite_true] at hK ⊢
-    minirust_run 40 then (first | minirust_return | minirust_return_junk | minirust_exit)
+    minirust_run 40 then minirust_return
 
 /-- **`<T as IsZero>::is_zero(&self)`** of `char`: whether it is the character 0. -/
 theorem isZeroChar_refCall (o : Oracle) (prog : Program)
@@ -147,8 +147,8 @@ theorem isZeroChar_refCall (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, ptrBytes, List.append_assoc] at hK ⊢
   by_cases hx : x = 0
   · subst hx
-    minirust_run 40 then (first | minirust_return | minirust_return_junk | minirust_exit)
-  · minirust_run 40 then (first | minirust_return | minirust_return_junk | minirust_exit)
+    minirust_run 40 then minirust_return
+  · minirust_run 40 then minirust_return
 
 /-- **`<T as IsZero>::is_zero(&self)`** of an `Option` of an integer type: whether it is `None` (the tag `t` is 0). -/
 theorem isZeroOptInt_refCall (o : Oracle) (prog : Program)
@@ -169,7 +169,7 @@ theorem isZeroOptInt_refCall (o : Oracle) (prog : Program)
   rcases ht with rfl | rfl
   all_goals
     simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, List.cons_append, List.nil_append, List.append_assoc] at hK ⊢
-    minirust_run 60 then (first | minirust_return | minirust_return_junk | minirust_exit)
+    minirust_run 60 then minirust_return
 
 /-- `Option` of an integer type of 8 bytes. -/
 abbrev optIntTy (sg : Signedness) : Ty :=
@@ -197,7 +197,7 @@ theorem optIntClone_none_refCall (o : Oracle) (prog : Program)
   obtain ⟨had0, had1, had2⟩ := had
   minirust_facts
   simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hK ⊢
-  minirust_run 60 then (first | minirust_return | minirust_return_junk | minirust_exit)
+  minirust_run 60 then minirust_return
 
 /-- **`<Option<T> as Clone>::clone(&self)`** of an integer type `T` of 8 bytes, `Some(x)`. -/
 theorem optIntClone_some_refCall (o : Oracle) (prog : Program)
@@ -221,6 +221,6 @@ theorem optIntClone_some_refCall (o : Oracle) (prog : Program)
   obtain ⟨had0, had1, had2⟩ := had
   minirust_facts
   simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hK ⊢
-  minirust_run 60 then (first | minirust_return | minirust_return_junk | minirust_exit)
+  minirust_run 60 then minirust_return
 
 end MiniRust.Library

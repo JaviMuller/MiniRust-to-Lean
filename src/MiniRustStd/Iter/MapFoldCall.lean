@@ -124,7 +124,7 @@ theorem extendCall (o : Oracle) (prog : Program)
       Nat.mul_comm]
   have hpadi : ((y.length + al - 1 : Nat) : Int) / (al : Int) * (al : Int) = (y.length : Int) := by exact_mod_cast hpad
   generalize hof : y.length * n = off at *
-  simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hE
+  simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hE
   minirust_facts
   simp only [callFrame3, soloMachine, ptrBytes, Array.replicate, List.replicate_zero] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
@@ -132,11 +132,11 @@ theorem extendCall (o : Oracle) (prog : Program)
   simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [PtrWrite.ptr_write]
   minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite y.length al hpt0 hsz hsz2 hal v y rfl off) entering 3
-  simp only [soloMachine, ptrBytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_facts
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
-  simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, Int.natCast_add,
+  simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, Int.natCast_add,
     Int.cast_ofNat_Int]
   refine CallExit.unit_junk ?_ ?_
   · rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega)]; exact hR
@@ -255,10 +255,10 @@ theorem mapFoldCallUnit (o : Oracle) (prog : Program)
   simp only [callFrame3, soloMachine, ptrBytes, Array.replicate, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.fn2, MiniRust.fn3]
   minirust_call2 hF entering 3
-  simp only [callFrame2, callFrame3, soloMachine, ptrBytes, ← hl1] at ⊢
+  simp only [soloMachine, ← hl1] at ⊢
   minirust_steps_to_top [MiniRust.fn2, MiniRust.fn3]
   minirust_call2 hG entering 4
-  simp only [callFrame2, callFrame3, soloMachine, ptrBytes, ← hl2] at ⊢
+  simp only [soloMachine, ← hl2] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine CallExit.unit_junk hRR ?_
@@ -296,7 +296,7 @@ theorem mapFoldDrop (o : Oracle) (prog : Program)
   rw [hel] at heb
   clear hea
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-  simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hE hX
+  simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hE hX
   minirust_facts
   simp only [dropFrame1, soloMachine, ptrBytes] at ⊢
   minirust_run 24

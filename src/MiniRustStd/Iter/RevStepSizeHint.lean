@@ -64,23 +64,21 @@ theorem revSizeHint (o : Oracle) (prog : Program)
     have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
     rcases x with _ | _
     · rcases Int.lt_or_le hi lo with hse | hse
-      · obtain rfl : m = 0 := by rw [hm, if_pos (Or.inr hse)]
-        simp only [revBytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+      · obtain rfl : m = 0 := by rw [hm, ite_eq_left (Or.inr hse)]
+        simp only [revBytes, ite_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hX
         minirust_facts
-        simp only [revBytes, hintBytes, callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+        simp only [hintBytes, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
         minirust_walk_to []
-        all_goals
-          refine Reaches.here (M := BasicMemory) ?_
-          unfold CallExit
-          apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-          on_goal 2 =>
-            (try simp only [soloMachine, hintBytes, revBytes, if_true, if_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-            (try minirust_simp)
-            (try with_reducible rfl)
-            done
-          on_goal 1 => minirust_junk_parts
+        refine Reaches.here (M := BasicMemory) ?_
+        unfold CallExit
+        apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+        on_goal 2 =>
+          simp only [soloMachine] at ⊢
+          minirust_simp
+          with_reducible rfl
+        on_goal 1 => minirust_junk_parts
       · obtain ⟨w, hw⟩ : ∃ w : Nat, (w : Int) = hi - lo + 1 := ⟨(hi - lo + 1).toNat, by omega⟩
-        have hc : m = w / (d + 1) := by rw [hm, if_neg (by simp; omega), show (hi - lo + 1).toNat = w by omega]
+        have hc : m = w / (d + 1) := by rw [hm, ite_eq_right (by simp; omega), show (hi - lo + 1).toNat = w by omega]
         have hq : w / (d + 1) ≤ w := Nat.div_le_self _ _
         have hq1 : ((hi - lo + 1) : Int).tdiv (d + 1) = (w / (d + 1) : Nat) := by
           rw [← hw, Int.natCast_ediv, Int.tdiv_eq_ediv_of_nonneg (by omega)]; rfl
@@ -90,38 +88,33 @@ theorem revSizeHint (o : Oracle) (prog : Program)
         obtain ⟨qi, hqi⟩ : ∃ qi : Int, qi = (q : Int) := ⟨_, rfl⟩
         rw [← hqi] at hq1 hq2
         have hcq : ((q : Nat) : Int) = qi := hqi.symm
-        simp only [revBytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+        simp only [revBytes, ite_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hX
         minirust_facts
-        simp only [revBytes, hintBytes, hcq, callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+        simp only [hintBytes, hcq, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
         obtain ⟨hqb, hqb1, hqb2⟩ : 0 ≤ qi ∧ qi ≤ hi - lo + 1 ∧ qi < U64_MOD := by omega
         clear hcq hqi hq hc hw
         minirust_walk_to []
-        all_goals
-          (try simp only [hq1, hq2] at ⊢)
-          refine Reaches.here (M := BasicMemory) ?_
-          unfold CallExit
-          apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-          on_goal 2 =>
-            (try simp only [soloMachine, hintBytes, revBytes, if_true, if_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-            (try minirust_simp)
-            (try with_reducible rfl)
-            done
-          on_goal 1 => minirust_junk_parts
-    · obtain rfl : m = 0 := by rw [hm, if_pos (Or.inl rfl)]
-      simp only [revBytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
-      minirust_facts
-      simp only [revBytes, hintBytes, callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-      minirust_walk_to []
-      all_goals
         refine Reaches.here (M := BasicMemory) ?_
         unfold CallExit
         apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
         on_goal 2 =>
-          (try simp only [soloMachine, hintBytes, revBytes, if_true, if_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-          (try minirust_simp)
-          (try with_reducible rfl)
-          done
+          simp only [soloMachine] at ⊢
+          minirust_simp
+          with_reducible rfl
         on_goal 1 => minirust_junk_parts
+    · obtain rfl : m = 0 := by rw [hm, ite_eq_left (Or.inl rfl)]
+      simp only [revBytes, ite_true, ite_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hX
+      minirust_facts
+      simp only [hintBytes, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+      minirust_walk_to []
+      refine Reaches.here (M := BasicMemory) ?_
+      unfold CallExit
+      apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+      on_goal 2 =>
+        simp only [soloMachine] at ⊢
+        minirust_simp
+        with_reducible rfl
+      on_goal 1 => minirust_junk_parts
 
 /-- The bytes of `lo..=hi`, with whether it is exhausted. -/
 def incBytes (lo hi : Int) (x : Bool) : Bytes := i64Bytes lo ++ (i64Bytes hi ++ (.Init (if x then 1 else 0) none :: List.replicate 7 .Uninit))
@@ -151,7 +144,7 @@ theorem rangeInclusiveNewI64_summary (o : Oracle) (prog : Program)
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
       b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
     minirust_facts
-    simp only [incBytes, revBytes, if_true, if_false, Bool.false_eq_true, callFrame2, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [incBytes, ite_false, Bool.false_eq_true, callFrame2, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
@@ -183,7 +176,7 @@ theorem rangeInclusiveRev_summary (o : Oracle) (prog : Program)
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
       b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
     minirust_facts
-    simp only [incBytes, revBytes, if_true, if_false, Bool.false_eq_true, callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [incBytes, ite_false, Bool.false_eq_true, callFrame1, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
@@ -217,7 +210,7 @@ theorem revStepBy_summary (o : Oracle) (prog : Program)
     obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, v36, v37, v38, v39, rfl⟩ := Bytes.forty (by simpa using hds)
     have hcq : ((d + 1 : Nat) : Int) = (d : Int) + 1 := by push_cast; rfl
     minirust_facts
-    simp only [incBytes, revBytes, if_true, if_false, Bool.false_eq_true, hcq, callFrame2, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [incBytes, revBytes, ite_true, ite_false, Bool.false_eq_true, hcq, callFrame2, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit

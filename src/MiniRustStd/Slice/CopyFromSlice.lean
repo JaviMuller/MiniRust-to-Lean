@@ -60,8 +60,8 @@ theorem sliceAsMutPtr_summary (o : Oracle) (prog : Program)
     omega
   have hcomm : n * (sz : Int) = sz * n := Int.mul_comm _ _
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk)
+  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_return
 
 theorem sliceRef_at {sz al : Nat} {A : List Allocation} {n k a : Nat} {d : Bytes} {sa p : Int} {als : Nat} {kk : AllocationKind}
     (h : A[k]? = some ⟨d.toArray, sa, als, kk, true, ()⟩) (hp : p = sa + a) (hl : a + sz * n ≤ d.length) (hm : p % al = 0)
@@ -306,27 +306,27 @@ theorem copyFromSliceImpl_summary (o : Oracle) (prog : Program)
   have hnI := hnIs ()
   minirust_call2 hC entering 2
   clear hC hnI
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [SliceLen.slice_len]
   have hC := sliceLen_summary o prog gp fp vp ns.SliceLen pt sz al h_SliceLen p_SliceLen hpt0 hsz hal (q := some (ks, sa + a)) (n := n) (nI := nI)
   simp only [vecPtr] at hC
   have hnI := hnIs ()
   minirust_call2 hC entering 2
   clear hC hnI
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [SliceAsPtr.slice_as_ptr]
   minirust_call2 (sliceAsPtr_at o prog gp fp vp ns.SliceAsPtr pt sz al h_SliceAsPtr p_SliceAsPtr hsz hal nI (by omega) L (by omega) (by omega) a) entering 2
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [SliceAsMutPtr.slice_as_mut_ptr]
   minirust_call2 (sliceAsMutPtr_at o prog gp fp vp ns.SliceAsMutPtr pt sz al h_SliceAsMutPtr p_SliceAsMutPtr hsz hal nI (by omega) L (by omega) (by omega) b) entering 2
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [SliceLen.slice_len]
   have hC := sliceLen_summary o prog gp fp vp ns.SliceLen pt sz al h_SliceLen p_SliceLen hpt0 hsz hal (q := some (kd, ad + b)) (n := n) (nI := nI)
   simp only [vecPtr] at hC
   have hnI := hnIs ()
   minirust_call2 hC entering 2
   clear hC hnI
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [CopyNonoverlapping.ptr_copy_nonoverlapping]
   minirust_call2 (copyNonoverlapping_at o prog gp fp vp ns.CopyNonoverlapping sz al M h_CopyNonoverlapping p_CopyNonoverlapping hsz hal nI (by omega) hnM L (by omega) (by omega) a b) entering 4
   simp only [soloMachine] at ⊢

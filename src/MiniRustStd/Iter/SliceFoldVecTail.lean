@@ -65,8 +65,7 @@ theorem sliceFoldVec_tail_last (o : Oracle) (prog : Program)
   clear hva
   obtain ⟨r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, hrl, hR, hR'⟩ := hslot.elim24
   dsimp only [vecV, Entry.vecTy] at *
-  try simp only [FnIn, FnAt, Map.get?] at *
-  simp only [soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc]
+  simp only [soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, u64Bytes]
   minirust_facts
   minirust_run 24 then
     refine Reaches.here (M := BasicMemory) ?_
@@ -79,7 +78,7 @@ theorem sliceFoldVec_tail_round (o : Oracle) (prog : Program)
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : SliceFoldDrop.Names) (es ea : Nat) (pt : Ty) (sz al : Nat) (fl : List (Nat × Ty)) (sg : Signedness) (ne : Nat) (neI : Int)
     (hb : SliceFoldDrop.Body prog ns es ea pt sz al fl sz sg ne neI) (hp : SliceFoldDrop.Ptrs fp ns) (hea : ElemAlign ea) (hes : es ≤ I64_MAX) (hesa : es % ea = 0)
-    (P J0 J1 JK D : List Allocation) (ib a0 eb ab cb d28 d29 d30 d31 : Bytes) (hib : ib.length = 16) (ha0 : a0.length = 24) (heb : eb.length = es)
+    (P J0 J1 JK D : List Allocation) (ib a0 eb ab cb d28 d29 d30 d31 : Bytes) (_hib : ib.length = 16) (ha0 : a0.length = 24) (heb : eb.length = es)
     (hab : ab.length = 24) (hcb : cb.length = 24) (g28 : d28.length = 8) (g29 : d29.length = 32) (g30 : d30.length = 24) (g31 : d31.length = 8)
     (hva : ∃ v, ∀ L, TypedAt L vecV.ty v cb) (i n : Nat) (hne : ¬ ((i : Int) + 1 = n)) (hin : (i : Int) < n) (hn : (n : Int) < TWO_POW_63)
     (x0 x1 x2 x3 a14 a26 a42 a43 a44 a45 a15 a16 a17 a25 a27 a28 a29 a30 a31 : Int) (hx0 : LocalAddr x0 8 24) (hx1 : LocalAddr x1 8 16) (hx2 : LocalAddr x2 8 24) (hx3 : LocalAddr x3 ea es)
@@ -119,11 +118,10 @@ theorem sliceFoldVec_tail_round (o : Oracle) (prog : Program)
   clear hva
 
   dsimp only [vecV, Entry.vecTy] at *
-  try simp only [FnIn, FnAt, Map.get?] at *
-  simp only [soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc]
+  simp only [soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, u64Bytes]
   minirust_facts
   minirust_steps_to_block 13 0
-  simp only [sliceFoldVecLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc, Int.natCast_add, Int.natCast_one, Nat.cast_add, Nat.cast_one] at hQ
+  simp only [sliceFoldVecLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, List.cons_append, List.nil_append, List.append_assoc, Nat.cast_add, Nat.cast_one] at hQ
   exact hQ () [_, _, _, _, _] _ _ _ rfl (by minirust_junk_parts) (by minirust_junk_parts)
 
 end MiniRust.Library

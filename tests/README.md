@@ -33,7 +33,7 @@ the suite, give it `--filter <part of the ids>` and `--out <another folder>`.
 two disagree. The results per suite are in [`docs/COVERAGE.md`](../docs/COVERAGE.md).
 
 [`bench/`](bench) is not a suite: five long-running programs (`src/`, `json/`) for the interpreter's run time
-(`docs/perf/RUNTIME.md`).
+(`docs/PERFORMANCE.md`, "The interpreter").
 
 ## Programs that are not in git
 

@@ -24,6 +24,7 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "MiniRustLean"
 srcDir = "src"
+precompileModules = true
 
 # 2. The essential proof layer.
 [[lean_lib]]
@@ -48,6 +49,32 @@ srcDir = "src"
 [[lean_lib]]
 name = "Examples"
 srcDir = "src"
+
+# The part of the proof layer that runs inside every symbolic step, compiled to native code (no `import` of Mathlib here, or Lake compiles Mathlib too).
+# It changes no proof: the kernel checks the same terms. Its modules belong to libraries 2 and 4; Lake takes a module's settings from the last
+# library that lists it, so this one comes last.
+[[lean_lib]]
+name = "MiniRustNative"
+srcDir = "src"
+roots = [
+  "MiniRustCore.Equations.Attr",
+  "MiniRustCore.Equations.Literals",
+  "MiniRustCore.Equations.Monad",
+  "MiniRustCore.Equations.Unfold",
+  "MiniRustCore.Logic.Exec",
+  "MiniRustCore.Logic.Fuel",
+  "MiniRustCore.Logic.Partial",
+  "MiniRustCore.Logic.Total",
+  "MiniRustCore.Step.Focus",
+  "MiniRustCore.Step.Hooks",
+  "MiniRustCore.Step.Omega",
+  "MiniRustCore.Step.Profile",
+  "MiniRustCore.Values.Constants",
+  "MiniRustTools.Speed.Lazy",
+  "MiniRustTools.Speed.OmegaMemo",
+  "MiniRustTools.Speed.Step",
+]
+precompileModules = true
 
 [[lean_exe]]
 name = "minirust-lean"

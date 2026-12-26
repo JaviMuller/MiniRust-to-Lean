@@ -89,10 +89,9 @@ theorem sliceFoldVal_cons_empty (o : Oracle) (prog : Program)
   obtain ⟨y0, y1, y2, y3, y4, y5, y6, y7, rfl⟩ := Bytes.eight ha0
   dsimp only [iterV] at hr h0 h1 h2 h3 hslot hdec henc hchk habi hret hdecA hencA hchkA habiA hretA
   subst he
-  (try simp only [List.length_nil] at hdec henc hchk habi hret h3 hesa hes)
+  simp only [List.length_nil] at hdec henc hchk habi hret h3 hesa hes
   minirust_facts
-  simp only [callFrame3, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero,
-    List.toList_toArray] at ⊢
+  simp only [callFrame3, soloMachine, ptrBytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_block 13 0
   have hN := hNs ()
   subst hN
@@ -106,6 +105,6 @@ theorem sliceFoldVal_cons_empty (o : Oracle) (prog : Program)
   case hd1 =>
     simp only [List.drop_succ_cons, List.drop_zero, List.take_succ_cons, List.take_zero]
     minirust_junk_parts
-  all_goals first | (minirust_call_side; done) | simp
+  all_goals (solve | minirust_call_side)
 
 end MiniRust.Library

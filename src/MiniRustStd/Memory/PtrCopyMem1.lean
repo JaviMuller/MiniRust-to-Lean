@@ -281,16 +281,14 @@ theorem copyOverlap1_summary (o : Oracle) (prog : Program)
         kkd a b L d ha hb1 hL2 had hkd hslot hrk hr h0 (by omega)
       iterate 2 apply Exists.intro
       rw [List.set_of_getElem?_eq hK]
-      first | rfl | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := by omega
-                                                rfl)
+      first | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := (by omega); rfl)
   · minirust_steps_to_block 11 0
     all_goals
       apply copyOverlap1_down o prog gp fp vp ns M sz hb' hp' pre x0 x1 x2 x3 _ _ cf callers nb ub r raddr out cnt kd ad ald
         kkd a b L d ha hb1 hL2 had hkd hslot hrk hr h0 (by omega)
       iterate 2 apply Exists.intro
       rw [List.set_of_getElem?_eq hK]
-      first | rfl | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := by omega
-                                                rfl)
+      first | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := (by omega); rfl)
 
 /-- **`ptr::copy::<T>(src, dst, cnt)`** within one allocation: the `L = sz * cnt` bytes at offset `a` are moved to offset
 `b`; the ranges may overlap. -/

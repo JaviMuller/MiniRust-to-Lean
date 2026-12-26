@@ -1,12 +1,12 @@
 import MiniRustStd.Iter.CollectNext
 import MiniRustStd.Iter.FromIterGrowStart
 import MiniRustStd.Iter.FromIterGrowRest
-
 /-!
-# `iter.collect::<Vec<i64>>()` with growth
+# `iter.collect::<Vec<T>>()` with growth
 
 `collect` of an iterator given by what `next` and `size_hint` do (`GrowRow`), whatever lower bounds `size_hint` gives: the buffer grows when it is full.
 `collectNext_summary` is the case where the first capacity suffices, with a shorter postcondition.
+`T` is `i64` or `u64` (`usize`): its sign is the parameter `sg`.
 -/
 
 namespace MiniRust.Library.ExtendGrow
@@ -38,16 +38,16 @@ theorem CollectPost.nil {prog : Program} {gp : Map GlobalName (ThinPointer Basic
   exact ⟨0, none, [], [], by simp, by simp, by simp [elemsI64], by simp, by simp, junk, accs, chs,
     fun j a h => .inl (hj a (List.mem_of_getElem? h)), ⟨⟨rfl, rfl⟩, by simp⟩, rfl⟩
 
-/-- **`Vec::<i64>::from_iter(iter)`** (`SpecFromIterNested`) with growth, for an iterator of `j` elements `g 0`, …, `g (j - 1)`. -/
-theorem fromIterGrow_summary (o : Oracle) (prog : Program)
+/-- **`Vec::<T>::from_iter(iter)`** (`SpecFromIterNested`) with growth, for an iterator of `j` elements `g 0`, …, `g (j - 1)`. -/
+theorem fromIterGrow_summary {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : FromIterNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : FromIterNext.Body prog ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hp : FromIterNext.Ptrs fp ns)
+    (ns : FromIterNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : FromIterNext.Body prog ns isz mf sg 8 (.Int ⟨sg, 8⟩) VEC_WORDS_MAX) (hp : FromIterNext.Ptrs fp ns)
     (his : 0 < isz) (his2 : isz ≤ I64_MAX) (his8 : isz % 8 = 0) (hnn : ns.ExtendNext.StepBy_next = ns.StepBy_next) (hns : ns.ExtendNext.StepBy_size_hint = ns.StepBy_size_hint)
     (pb : List Allocation) (g : Nat → Int) (j : Nat)
     (ib : Bytes) (hib : ib.length = isz) (vI : Val BasicMemory) (hI : TypedAt pb (mapV mf isz).ty vI ib)
-    (hrow : GrowRow o prog gp fp vp ns.StepBy_next ns.StepBy_size_hint isz (mapV mf isz).ty g pb j 0 ib) (hN : 16 * j + 32 ≤ VEC_BYTES_MAX)
+    (hrow : GrowRow sg o prog gp fp vp ns.StepBy_next ns.StepBy_size_hint isz (mapV mf isz).ty g pb j 0 ib) (hN : 16 * j + 32 ≤ VEC_BYTES_MAX)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k) (hP : Starts pb pre)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String) (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24)
@@ -55,7 +55,7 @@ theorem fromIterGrow_summary (o : Oracle) (prog : Program)
     Reaches o (CollectPost prog gp fp vp pre r raddr g j cf callers nb out) (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
       (soloMachine prog gp fp vp
         (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩, ⟨ib.toArray, x1, 8, .Stack, true, ()⟩])
-        acc (callFrame1 (FromIterNext.Vec_from_iter ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 22 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+        acc (callFrame1 (FromIterNext.Vec_from_iter ns isz mf sg 8 (.Int ⟨sg, 8⟩) VEC_WORDS_MAX) 22 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
   have ht : ∀ {v : Val BasicMemory} {b : Bytes}, TypedAt pb (mapV mf isz).ty v b → TypedAt pre (mapV mf isz).ty v b := fun h => by
     have := h.append (pre.drop pb.length); rwa [hP.eq] at this
   cases j with
@@ -78,17 +78,17 @@ theorem fromIterGrow_summary (o : Oracle) (prog : Program)
     exact fromIterGrow_rest o prog gp fp vp ns isz mf hb hp his his2 his8 pre k hk cf callers nb ub r raddr out hslot hr
       pb hP (mapV mf isz).ty g j hg0 ib1 (hnx.1.trans hib) vI1 hI1 (by rw [hnn, hns]; exact hrow) (by omega) cap hc4 hcM m1 hm1
 
-/-- **`iter.collect::<Vec<i64>>()`** with growth, for an iterator of `j` elements `g 0`, …, `g (j - 1)`. -/
-theorem collectGrow_summary (o : Oracle) (prog : Program)
+/-- **`iter.collect::<Vec<T>>()`** with growth, for an iterator of `j` elements `g 0`, …, `g (j - 1)`. -/
+theorem collectGrow_summary {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : CollectNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : CollectNext.Body prog ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hp : CollectNext.Ptrs fp ns)
+    (ns : CollectNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : CollectNext.Body prog ns isz mf sg 8 (.Int ⟨sg, 8⟩) VEC_WORDS_MAX) (hp : CollectNext.Ptrs fp ns)
     (his : 0 < isz) (his2 : isz ≤ I64_MAX) (his8 : isz % 8 = 0) (hnn : ns.FromIterNext.ExtendNext.StepBy_next = ns.FromIterNext.StepBy_next)
     (hns : ns.FromIterNext.ExtendNext.StepBy_size_hint = ns.FromIterNext.StepBy_size_hint)
     (pre : List Allocation) (g : Nat → Int) (j : Nat)
     (ib : Bytes) (hib : ib.length = isz) (vI : Val BasicMemory) (hI : TypedAt pre (mapV mf isz).ty vI ib)
-    (hrow : GrowRow o prog gp fp vp ns.FromIterNext.StepBy_next ns.FromIterNext.StepBy_size_hint isz (mapV mf isz).ty g pre j 0 ib) (hN : 16 * j + 32 ≤ VEC_BYTES_MAX) :
+    (hrow : GrowRow sg o prog gp fp vp ns.FromIterNext.StepBy_next ns.FromIterNext.StepBy_size_hint isz (mapV mf isz).ty g pre j 0 ib) (hN : 16 * j + 32 ≤ VEC_BYTES_MAX) :
     ∀ (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -101,7 +101,7 @@ theorem collectGrow_summary (o : Oracle) (prog : Program)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩, ⟨ib.toArray, x1, 8, .Stack, true, ()⟩])
-          acc (callFrame1 (CollectNext.StepBy_collect ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+          acc (callFrame1 (CollectNext.StepBy_collect ns isz mf sg 8 (.Int ⟨sg, 8⟩) VEC_WORDS_MAX) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
   intro k r raddr x0 x1 acc cf callers nb ub c out hk hslot hr h0 h1
   subst hk
   minirust_open hb hp
@@ -115,7 +115,6 @@ theorem collectGrow_summary (o : Oracle) (prog : Program)
       p₁ k₁ a0 a1 cf₁ cs₁ nb₁ ub₁ r₁ s₁ o₁ a2 a3 y0 y1 a4 a5 acc₁ c₁
   have hSt := Starts.refl pre
   clear hrow hI0
-  try dsimp only [mapV] at hdec henc hchk habi hret
   subst hib
   minirust_facts
   simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
@@ -128,27 +127,26 @@ theorem collectGrow_summary (o : Oracle) (prog : Program)
   rcases p with _ | ⟨kb, ab⟩ <;>
   · (try obtain ⟨-, hab0, hab1, hab2⟩ := hp2 _ _ rfl)
     (try have hkb := hp3 _ _ rfl)
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    (try minirust_store)
+    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_store
     minirust_run 48
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨cap, _, d, ids, hc1, hc2, hd, fun i hi => by have := hge i hi; omega, hp2, ?_⟩
     refine CallExitH.of_bytes' ⟨_, _, _, ?_, ⟨hBf.frame ?_, ?_⟩, rfl⟩ ?_
-    · (try simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hcj ⊢)
+    · simp only [List.length_append, List.length_cons, List.length_nil] at hcj ⊢
       minirust_call_junk hcj
     · intro k a h
       have h1 := hp3 k a h
-      cases h <;>
-      minirust_lookup
-      first | done | rfl | (congr 1; omega)
+      first | (cases h; done) | (cases h; minirust_lookup)
+      first | done | rfl
     · intro i hi hne
       have h1 := hge i hi
       obtain ⟨b, hb1, hb2⟩ := hdead i hi hne
       refine ⟨b, ?_, hb2⟩
       rw [← hb1]
       minirust_lookup
-      first | done | rfl | (congr 1; omega)
-    · (try simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append])
+      first | done | rfl
+    · simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append]
       minirust_bytes_eq
 
 end MiniRust.Library.ExtendGrow

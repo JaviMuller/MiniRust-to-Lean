@@ -3,11 +3,11 @@ import MiniRustStd.Iter.ExtendGrowReserve
 import MiniRustStd.Iter.ExtendGrowWrite
 import MiniRustStd.Iter.ExtendGrowEnter
 import MiniRustStd.Vec.ConvertToVecDInv
-
 /-!
-# `Vec::<i64>::extend_desugared(iter)` with growth
+# `Vec::<T>::extend_desugared(iter)` with growth
 
 The loop, by induction on the elements left, and the summary: for any iterator given by what `next` and `size_hint` do (`GrowRow`).
+`T` is `i64` or `u64` (`usize`): its sign is the parameter `sg`.
 -/
 
 namespace MiniRust.Library.ExtendGrow
@@ -16,25 +16,25 @@ open MiniRust MiniRust.Library
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-theorem extendGrow_loop (o : Oracle) (prog : Program)
+theorem extendGrow_loop {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
+    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
     (his : 0 < isz) (his2 : isz ≤ I64_MAX) (his8 : isz % 8 = 0) (pb : List Allocation) (t : Ty) (g : Nat → Int)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k) (kv kb0 : Nat)
     (hP : Starts pb pre) (hbv : pb.length ≤ kv) (hbb : pb.length ≤ kb0) (hvk : kv < k) (hvb : kv ≠ kb0) (hbk : kb0 < k) (av : Int) (kd : AllocationKind) (hav : LocalAddr av 8 24)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String) (a0 a1 a2 a3 a6 a32 a34 a35 : Int) (hA : ExtAddrs isz a0 a1 a2 a3 a6 a32 a34 a35)
     (hslot : RetSlot pre r raddr 0 1) (hr : LocalAddr raddr 1 0) (hrv : r ≠ kv) (hrb : r ≠ kb0) (N : Nat) (hN : 16 * N + 32 ≤ VEC_BYTES_MAX) :
-    ∀ (j i : Nat) (ib : Bytes) (_ : ib.length = isz) (_ : GrowRow o prog gp fp vp ns.StepBy_next ns.StepBy_size_hint isz t g pb j i ib)
+    ∀ (j i : Nat) (ib : Bytes) (_ : ib.length = isz) (_ : GrowRow sg o prog gp fp vp ns.StepBy_next ns.StepBy_size_hint isz t g pb j i ib)
       (cap len : Nat) (_ : len ≤ cap) (_ : 0 < cap) (_ : cap ≤ 2 * N + 4) (_ : len + j ≤ N) (D : Bytes) (m : Machine BasicMemory)
-      (_ : ExtHead prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib cap len D m),
+      (_ : ExtHead sg prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib cap len D m),
       ReachesF o (callers.length + 2) (ExtExit prog gp fp vp pre k kv kb0 av kd cf callers nb out (len + j) N (D ++ elemsI64 g i j)) (fun (_ : Outcome) (_ : Machine BasicMemory) => False) m := by
-  have hdh : ∀ ib cap len D m, ExtHead prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib cap len D m → callers.length + 2 ≤ Entry.depth m := by
+  have hdh : ∀ ib cap len D m, ExtHead sg prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib cap len D m → callers.length + 2 ≤ Entry.depth m := by
     rintro ib cap len D m ⟨_, _, _, _, _, _, _, rfl, _⟩
     simp only [soloMachine, minirust_depth]; omega
-  have hdm : ∀ ib cap len D v m, ExtMid prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib cap len D v m → callers.length + 2 ≤ Entry.depth m := by
+  have hdm : ∀ ib cap len D v m, ExtMid sg prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib cap len D v m → callers.length + 2 ≤ Entry.depth m := by
     rintro ib cap len D v m ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rfl, _⟩
     simp only [soloMachine, minirust_depth]; omega
   intro j
@@ -50,7 +50,7 @@ theorem extendGrow_loop (o : Oracle) (prog : Program)
     intro i ib hib hrow cap len hlc hc0 hcM hlN D m hm
     obtain ⟨ib1, lo, hi, hnx, hgi, -, hh, hlo, hrow⟩ := hrow
     have hib1 : ib1.length = isz := hnx.1.trans hib
-    have hstep : Reaches o (fun m => ∃ cap', cap' ≤ 2 * N + 4 ∧ ExtMid prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib1 cap' len D (g i) m) (fun (_ : Outcome) (_ : Machine BasicMemory) => False) m := by
+    have hstep : Reaches o (fun m => ∃ cap', cap' ≤ 2 * N + 4 ∧ ExtMid sg prog gp fp vp ns isz mf pre k kv kb0 av kd cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 ib1 cap' len D (g i) m) (fun (_ : Outcome) (_ : Machine BasicMemory) => False) m := by
       by_cases h : len < cap
       · exact (extendGrow_next o prog gp fp vp ns isz mf hb hp his his2 his8 pb pre k hk kv kb0 hP hbv hbb hvk hvb hbk av kd hav cf callers nb ub r raddr out a0 a1 a2 a3 a6 a32 a34 a35 hA
           ib hib ib1 (g i) hgi hnx cap len h (by omega) D m hm).mono (fun _ h => ⟨cap, hcM, h⟩) (fun _ _ h => h)
@@ -108,16 +108,16 @@ theorem ExtExit.post {prog : Program} {gp : Map GlobalName (ThinPointer BasicPro
       rw [hv, List.getElem?_set_self (by simpa [hk] using hi)]
     · rw [List.getElem?_set_ne (Ne.symm h2)]; exact hpre i hi h2 h1
 
-/-- **`Vec::<i64>::extend_desugared(&mut self, iter)`** of an allocated `Vec` with `len` elements, for an iterator that gives `g i`, …, `g (i + j - 1)`
+/-- **`Vec::<T>::extend_desugared(&mut self, iter)`** of an allocated `Vec` with `len` elements, for an iterator that gives `g i`, …, `g (i + j - 1)`
 (`GrowRow`): they stand behind the old ones; the buffer may have been replaced by larger ones (`ExtPost`). -/
-theorem extendGrow_summary (o : Oracle) (prog : Program)
+theorem extendGrow_summary {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
+    (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (hb : ExtendNext.Body prog ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)) (hp : ExtendNext.Ptrs fp ns)
     (his : 0 < isz) (his2 : isz ≤ I64_MAX) (his8 : isz % 8 = 0) (pb : List Allocation) (t : Ty) (g : Nat → Int) (j i : Nat)
     (ib : Bytes) (hib : ib.length = isz) (vI : Val BasicMemory) (hI : TypedAt pb (mapV mf isz).ty vI ib)
-    (hrow : GrowRow o prog gp fp vp ns.StepBy_next ns.StepBy_size_hint isz t g pb j i ib)
+    (hrow : GrowRow sg o prog gp fp vp ns.StepBy_next ns.StepBy_size_hint isz t g pb j i ib)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k) (kv kb0 : Nat)
     (hP : Starts pb pre) (hbv : pb.length ≤ kv) (hbb : pb.length ≤ kb0) (hvk : kv < k) (hvb : kv ≠ kb0) (hbk : kb0 < k) (av : Int) (kd : AllocationKind) (hav : LocalAddr av 8 24)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
@@ -131,7 +131,7 @@ theorem extendGrow_summary (o : Oracle) (prog : Program)
     Reaches o (ExtPost prog gp fp vp pre k r raddr kv kb0 av kd cf callers nb out (len + j) N (d.take (8 * len) ++ elemsI64 g i j)) (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
       (soloMachine prog gp fp vp
         (pre ++ [⟨#[], x0, 1, .Stack, true, ()⟩, ⟨(ptrBytes kv av).toArray, x1, 8, .Stack, true, ()⟩, ⟨ib.toArray, x2, 8, .Stack, true, ()⟩])
-        acc (callFrame2 (ExtendNext.Vec_extend_desugared ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 22 k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
+        acc (callFrame2 (ExtendNext.Vec_extend_desugared ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)) 22 k x0 x1 x2 nb ub r raddr :: cf :: callers) out c) := by
   have hI' : TypedAt pre (mapV mf isz).ty vI ib := by have := hI.append (pre.drop pb.length); rwa [hP.eq] at this
   refine Reaches.of_depth (d := callers.length + 2) (by simp only [soloMachine, callFrame2, minirust_depth]) ?_
   refine ReachesF.bind (ReachesF.floor (extendGrow_enter o prog gp fp vp ns isz mf hb hp his his2 his8 pb pre k hk kv kb0 hP hbv hbb hvk hvb hbk av kd hav cf callers nb ub r raddr out x0 x1 x2 h0 h1 h2 acc c

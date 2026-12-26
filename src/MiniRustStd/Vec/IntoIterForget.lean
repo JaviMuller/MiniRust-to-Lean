@@ -61,20 +61,19 @@ theorem intoIterForget_summary (o : Oracle) (prog : Program)
   rcases p with _ | ⟨kb, ab⟩
   · obtain ⟨rfl, rfl⟩ := hB
     obtain rfl : n = 0 := by omega
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [callFrame1, soloMachine, intoIterV, vecPtr, vecPtrAt, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at ⊢)
+    simp only [Int.natCast_zero, Int.mul_zero, Int.add_zero] at ⊢
     minirust_steps_to [RawVecFromNonNull.RawVec_from_nonnull_in]
     have hC := fun pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out g1 g2 g3 g4 g5 g6 g7 => rawVecFromNonNull_summary o prog gp fp vp ns.RawVecFromNonNull sz al h_RawVecFromNonNull p_RawVecFromNonNull hsz hsz2 hal hsa pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out none 0 g1 g2 g3 g4 g5 g6 g7 (by omega) (by omega) (by simp only [vecAddr]; omega) (by simp only [vecAddr]; omega)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.length_nil, Int.natCast_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC)
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
     minirust_call2 hC entering 4
     clear hC
-    (try simp only [callFrame3, callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
+    simp only [soloMachine, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [RawVecDealloc.RawVecInner_deallocate]
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd => rawVecDealloc_summary o prog gp fp vp ns.RawVecDealloc h_RawVecDealloc p_RawVecDealloc sz al hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd [] [] none 0 []
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.length_nil, Int.natCast_zero, Int.add_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC)
+    simp only [vecPtr, List.length_nil, Int.natCast_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC
+    simp only [u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC
     minirust_call2 hC entering 3
     clear hC
     simp only [soloMachine, vecFree] at ⊢
@@ -83,24 +82,23 @@ theorem intoIterForget_summary (o : Oracle) (prog : Program)
     refine CallExit.unit_junk hR ?_
     minirust_junk_parts
   · obtain ⟨hc0, hc1, hK, ⟨hab1, hab2, hab3⟩, hdl'⟩ := hB
-    simp only [callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [callFrame1, soloMachine, intoIterV, vecPtr, vecPtrAt, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at ⊢)
     minirust_steps_to [RawVecFromNonNull.RawVec_from_nonnull_in]
     have hC := fun pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out g1 g2 g3 g4 g5 g6 g7 => rawVecFromNonNull_summary o prog gp fp vp ns.RawVecFromNonNull sz al h_RawVecFromNonNull p_RawVecFromNonNull hsz hsz2 hal hsa pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out (some (kb, ab)) (cap : Int) g1 g2 g3 g4 g5 g6 g7 (by omega) (by omega) (by simp only [vecAddr]; omega) (by simp only [vecAddr]; omega)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.length_nil, Int.natCast_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC)
+    simp only [vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 4
     clear hC
-    (try simp only [callFrame3, callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
+    simp only [soloMachine] at ⊢
     minirust_steps_to [RawVecDealloc.RawVecInner_deallocate]
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd => rawVecDealloc_summary o prog gp fp vp ns.RawVecDealloc h_RawVecDealloc p_RawVecDealloc sz al hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd [] [] (some (kb, ab)) cap d
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.length_nil, Int.natCast_zero, Int.add_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC)
+    simp only [vecPtr, u64Bytes, ptrBytes, List.length_nil, Int.natCast_zero, Int.add_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC
     minirust_call2 hC entering 3
     clear hC
     simp only [soloMachine, vecFree] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
-    refine CallExit.unit_junk (by first | (rw [List.getElem?_set_ne (hbr kb ab rfl)]; exact hR) | (rw [List.getElem?_set_ne (hbr kb ab rfl).symm]; exact hR)) ?_
+    refine CallExit.unit_junk (by (rw [List.getElem?_set_ne (hbr kb ab rfl)]; exact hR)) ?_
     minirust_junk_parts
 
 end MiniRust.Library

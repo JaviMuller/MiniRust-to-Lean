@@ -11,8 +11,9 @@ python3 -I scripts/check_imports.py
 lake build >/dev/null
 # Textual check of the sources of `interp` and of every theorem. Not trusted, and not checked for `partial`: the import of programs
 # (`MiniRustLean/Frontend`), the harness, and tactic code (metaprograms: they build proof terms that the kernel checks), i.e. the stepping
-# tactics of `MiniRustCore/Step`, the command `minirust_library` and any `partial def` whose type is a metaprogram monad (`TacticM`, `MetaM`, …). `sorry` and
-# `native_decide` are forbidden in tactic code too.
+# tactics of `MiniRustCore/Step`, the command `minirust_library` and any `partial def` whose signature names a metaprogram monad (`TacticM`, `MetaM`, …) or Lean's
+# terms (`Expr`; no type of the interpreter has that name). `sorry` and `native_decide` are forbidden in tactic code too.
+# This is only the quick check: `CheckTrusted.lean` below refuses every `partial def` that `interp` or a theorem depends on, whatever its type.
 # A signature may wrap over several lines: each `partial def` is joined up to its `:=` (or `|`).
 trusted_src=$(find src/MiniRustLean src/MiniRustCore src/MiniRustEntry src/MiniRustTools src/MiniRustStd src/Examples -name '*.lean' \
   ! -path 'src/MiniRustLean/Frontend/*' ! -path 'src/MiniRustCore/Step/*' ! -path 'src/MiniRustTools/Bundles/Command.lean')
@@ -26,7 +27,7 @@ partial_defs() {
 }
 if grep -nE '\bsorry\b|native_decide|^\s*axiom ' $trusted_src \
   || partial_defs \
-    | grep -vE 'partial def [^:]*(\([^)]*\) *)*: *[^:]*\b(TacticM|MetaM|TermElabM|CommandElabM|CoreM)\b' \
+    | awk '{ sig = $0; sub(/:=.*/, "", sig); if (sig !~ /[^A-Za-z0-9_.](TacticM|MetaM|TermElabM|CommandElabM|CoreM|Expr)([^A-Za-z0-9_.]|$)/) { print; bad = 1 } } END { exit !bad }' \
   || grep -nE '\bsorry\b|native_decide|^\s*axiom ' src/MiniRustCore/Step/*.lean \
     src/MiniRustTools/Bundles/Command.lean; then
   echo "trusted-base check FAILED: forbidden construct in a trusted source" >&2

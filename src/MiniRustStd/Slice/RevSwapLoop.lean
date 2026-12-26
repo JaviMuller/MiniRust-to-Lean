@@ -107,7 +107,7 @@ theorem revSwap_loop (o : Oracle) (prog : Program)
     clear hX hxt hzt
     obtain rfl : I = N := by omega
     minirust_facts
-    simp only [revFrame, revLocals, callFrame2, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [revFrame, revLocals, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_return_unit
   | cons x xs ih =>
     intro zs pre L R I d37 d38 d39 d46 d47 d48 J3 accs c hk hslot hI hIN hzl hxt hzt hX hTl hL hpb1 s37 s38 s39 s46 s47 s48 hj3
@@ -197,9 +197,8 @@ theorem revSwap_loop (o : Oracle) (prog : Program)
     clear ih hnew hfin hQ hxt hzt hdm hD hdl hxf hzf hoI hoJ hTl hpb1 hL
     simp only [T, x86_64] at hpt
     minirust_facts
-    simp only [revFrame, revLocals, callFrame2, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [revFrame, revLocals, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_call_at [MemSwap.mem_swap] hC entering 3
-    try simp only [soloMachine] at ⊢
     minirust_steps_to_block 15 0
     obtain ⟨ih, hnew, hQ, hxt, hzt, hv, hw, hTl, hpb1, hL, hkx, hxl, hyl⟩ := keep ()
     rw [hQ, hnew]
@@ -210,6 +209,6 @@ theorem revSwap_loop (o : Oracle) (prog : Program)
       (by simp only [List.length_append, hxl, hyl]; rw [hTl, Nat.mul_add]; omega)
       (by rw [Int.mul_add, List.length_append, hyl]; push_cast; omega)
       (by rw [hpb1, List.length_append, hyl]; push_cast; rw [Int.mul_add]; omega)
-      rfl rfl rfl rfl rfl rfl (by first | minirust_junk_dead | minirust_junk_parts)
+      rfl rfl rfl rfl rfl rfl (by minirust_junk_dead)
 
 end MiniRust.Library

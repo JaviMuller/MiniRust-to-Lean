@@ -168,7 +168,7 @@ theorem optMapDowngradeNone_summary (o : Oracle) (prog : Program)
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
   simp only [optPtrBytes_none, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_facts
-  simp only [callFrame2, soloMachine, ptrBytes] at ⊢
+  simp only [callFrame2, soloMachine] at ⊢
   minirust_run 80
   minirust_exit
 

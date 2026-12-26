@@ -7,7 +7,7 @@
 | Running a MiniRust program outside Lean | `minirun`, the oracle that `interp` is compared with | nothing |
 | The compiler and `std` | the pinned nightly and its `rust-src` | nothing: programs use the real `std` |
 | Tests | the six suites' sources (`tests/*/upstream`) | the exporters, manifests and the runner |
-| Proofs | | the proof layer (`Proof/`), the library of `std` summaries (`MiniRustStd/`), the example proofs and `vg-tests/` |
+| Proofs | | the proof layer (`src/MiniRustCore`, `src/MiniRustEntry`, `src/MiniRustTools`), the summaries of `std` (`src/MiniRustStd`), the example proofs and `vg-tests/` |
 
 `upstream/` and `tests/*/upstream/` are byte-exact copies at the commits of `PINS.toml`. Changes are patches, applied to a copy under
 `build/`.
@@ -71,7 +71,7 @@
 | 19 | the same program gives the same JSON, and the functions' Rust names can be written out: needed for summaries that hold in every program |
 | 20 | the types of a function's signature as JSON, for VerificationGym's Rust adapter |
 
-The patches do not change the specification. A feature becomes MiniRust code built from existing operations. When a fix is merged
-upstream and the pinned commit moves past it, its patch goes.
+The patches do not change the specification. A feature becomes MiniRust code built from existing operations, with the UB conditions that Miri
+checks (`docs/DECISIONS.md`, "`minimize`"). When a fix is merged upstream and the pinned commit moves past it, its patch goes.
 
 `patches/minitest-export.patch` is the one other patch: it makes MiniRust's spec-level tests write their programs as JSON.

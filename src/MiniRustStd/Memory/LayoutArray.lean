@@ -47,7 +47,7 @@ theorem checkedMul_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, List.cons_append, List.nil_append, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24 then minirust_return
 
 /-- **`Layout::from_size_alignment(size, align)`** for a size that fits: `Ok(Layout)`. -/
@@ -83,7 +83,7 @@ theorem fromSizeAlignment_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24 then minirust_return
 
 /-- **`layout.repeat_packed(n)`** for the layout of an element type: `Ok(layout of sz * n bytes)`. -/
@@ -123,15 +123,15 @@ theorem repeatPacked_summary (o : Oracle) (prog : Program)
   have e0 : (0 : Int) < al := by exact_mod_cast hal.pos
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
-  simp only [u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hL
+  simp only [u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at hL
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [CheckedMul.num_checked_mul]
   minirust_call2 (checkedMul_summary o prog gp fp vp ns.CheckedMul h_CheckedMul p_CheckedMul sz n (by omega) (by omega) (by omega) (by omega) hn2 (by omega)) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [FromSizeAlignment.Layout_from_size_alignment]
   minirust_call2 (fromSizeAlignment_summary o prog gp fp vp ns.FromSizeAlignment h_FromSizeAlignment p_FromSizeAlignment al hal (sz * n) hn2 hn3) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 /-- **`layout_array(n, elem_layout)`**: `Ok(layout of sz * n bytes)`. -/
@@ -169,10 +169,10 @@ theorem layoutArray_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [RepeatPacked.Layout_repeat_packed]
   minirust_call2 (repeatPacked_summary o prog gp fp vp ns.RepeatPacked h_RepeatPacked p_RepeatPacked sz al hsz2 hal n hn0 hn1 hn2 hn3) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 end MiniRust.Library

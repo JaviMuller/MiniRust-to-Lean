@@ -2,7 +2,7 @@
 """Idiom probes: which Rust idioms a VerificationGym translation may use reach a missing feature.
 
 Each `probes/<name>.rs` is a small `main` that uses one idiom and checks it with `assert!`. For
-each probe (docs/PLAN-VG-SUPPORT.md, A5):
+each probe (see README.md):
 
 1. **native**: compiled with the pinned nightly and run (a probe must pass natively);
 2. **census**: `tools/mir-census`, classified with `docs/features.toml`;

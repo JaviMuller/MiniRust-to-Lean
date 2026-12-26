@@ -188,7 +188,7 @@ theorem collectStep_summary (o : Oracle) (prog : Program)
           (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩,
                    ⟨(stepBytes a e d true).toArray, x1, 8, .Stack, true, ()⟩])
           acc (callFrame1 (Collect.Map_collect nsC 32 stepF 8 8) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
-  have hc0 : 0 < stepCount a e d := by unfold stepCount; rw [if_pos hae]; exact Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_add_right 1 _)
+  have hc0 : 0 < stepCount a e d := by unfold stepCount; rw [ite_eq_left hae]; exact Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_add_right 1 _)
   obtain ⟨v, hv⟩ := stepTyped (pre := pre) ha he (show d < U64_MOD by omega) true
   have hh := stepSizeHint o prog gp fp vp nsH hbH hpH a e ha he d hd pre
   have hb1 := I64.bounds ha
@@ -224,7 +224,7 @@ theorem collectStep_zero_summary (o : Oracle) (prog : Program)
           (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩,
                    ⟨(stepBytes a e d true).toArray, x1, 8, .Stack, true, ()⟩])
           acc (callFrame1 (Collect.Map_collect nsC 32 stepF 8 8) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
-  have hc0 : stepCount a e d = 0 := by unfold stepCount; rw [if_neg (by omega)]
+  have hc0 : stepCount a e d = 0 := by unfold stepCount; rw [ite_eq_right (by omega)]
   obtain ⟨v, hv⟩ := stepTyped (pre := pre) ha he (show d < U64_MOD by omega) true
   have hh := stepSizeHint o prog gp fp vp nsH hbH hpH a e ha he d hd pre
   have hf := stepFills o prog gp fp vp nsF hbF hpF d (by omega) (stepElem a d) _ (stepElem_succ a d) a e ha he (by simp [stepElem])

@@ -80,9 +80,9 @@ theorem vecTruncate_summary (o : Oracle) (prog : Program)
     obtain rfl : nI = 0 := hnI
     obtain rfl : hi = 0 := by omega
     rw [List.set_of_getElem?_eq hX]
-    simp only [vecPtr, vecPtrAt, vecAddr, vecHdr, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [vecPtr, vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, vecHdr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
     minirust_run 60
     minirust_return_unit
   · have hnc1 : nI ≤ cap := by omega
@@ -103,9 +103,9 @@ theorem vecTruncate_summary (o : Oracle) (prog : Program)
     have m10 : hi * (sz : Int) = sz * hi := Int.mul_comm ..
     have m12 : (ab + hi * (sz : Int)) % al = 0 := by rw [m10]; exact m5
     have m11 : (d.length : Int) = sz * cap := by rw [hdl']; push_cast; rfl
-    simp only [vecPtr, vecPtrAt, vecAddr, vecHdr, u64Bytes, ptrBytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [vecPtr, vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, vecHdr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, vecHdr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
     minirust_run 60
     refine Reaches.here (M := BasicMemory) ?_
     unfold CallExit

@@ -112,7 +112,7 @@ theorem rangeFoldUnit_loop (o : Oracle) (prog : Program)
     simp only [soloMachine, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 hC entering 4
-    simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+    simp only [soloMachine, ← hl1] at ⊢
     minirust_steps_to_block 1 0
     simp only [Int.natCast_add, Int.cast_ofNat_Int] at ih
     simp only [hl1] at ⊢
@@ -162,11 +162,11 @@ theorem rangeFoldUnit (o : Oracle) (prog : Program)
   subst heb
   dsimp only [unitV, rangeV, mapFoldV, forEachV, writerV] at *
   minirust_facts
-  simp only [callFrame3, soloMachine, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_zero,
+  simp only [callFrame3, soloMachine, u64Bytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_zero,
     List.toList_toArray] at ⊢
   minirust_steps_to_block 1 0
   refine rangeFoldUnit_loop o prog gp fp vp ns _ fl fs fa xt rt rs ral hb0 hp0 htot8 htot e he eb' mid post hdrop _ r raddr _ _ _ _ _ _ _ _ _ _ _
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ cf callers nb ub out hslot (e - s) s eb pre [] _ _ _ rfl hs rfl rfl rfl ?_ hrow
-  all_goals first | (minirust_call_side; done) | simp
+  all_goals (solve | minirust_call_side)
 
 end MiniRust.Library

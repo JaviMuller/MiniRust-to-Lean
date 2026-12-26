@@ -30,7 +30,7 @@ theorem collectRevStep_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (nsC : CollectNext.Names) (nsN : RevStepNext.Names) (nsH : RevStepSizeHint.Names)
-    (hbC : CollectNext.Body prog nsC 40 revF VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hpC : CollectNext.Ptrs fp nsC)
+    (hbC : CollectNext.Body prog nsC 40 revF .Signed 8 (.Int ⟨.Signed, 8⟩) VEC_WORDS_MAX) (hpC : CollectNext.Ptrs fp nsC)
     (hbN : RevStepNext.Body prog nsN) (hpN : RevStepNext.Ptrs fp nsN) (hbH : RevStepSizeHint.Body prog nsH) (hpH : RevStepSizeHint.Ptrs fp nsH)
     (hn1 : nsN.StepBy_next = nsC.FromIterNext.StepBy_next) (hn2 : nsN.StepBy_next = nsC.FromIterNext.ExtendNext.StepBy_next)
     (hn3 : nsH.StepBy_size_hint = nsC.FromIterNext.StepBy_size_hint)
@@ -52,7 +52,7 @@ theorem collectRevStep_summary (o : Oracle) (prog : Program)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩, ⟨(revBytes lo hi false d true).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (callFrame1 (CollectNext.StepBy_collect nsC 40 revF VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+          acc (callFrame1 (CollectNext.StepBy_collect nsC 40 revF .Signed 8 (.Int ⟨.Signed, 8⟩) VEC_WORDS_MAX) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
   have hb1 := I64.bounds hlo
   have hb2 := I64.bounds hhi
   obtain ⟨w, hw⟩ : ∃ w : Nat, (w : Int) = hi - lo := ⟨(hi - lo).toNat, by omega⟩
@@ -80,7 +80,7 @@ theorem collectRevStep_summary (o : Oracle) (prog : Program)
     exact collectNext_summary o prog gp fp vp nsC 40 revF hbC hpC (by omega) (by omega) (by omega) (revElem hi d) pre _ _ hsz1 v0 hv0
       (hn1 ▸ hy0.symm ▸ revNext_first o prog gp fp vp nsN hbN hpN lo hi hlo hhi d hd h4 pre) (hy0.symm ▸ hhi) v1 hv1 m m cap hcap (by omega) hc2
       (hn3 ▸ revSizeHint o prog gp fp vp nsH hbH hpH lo (hi - 1) hlo (by simp only [I64_iff]; omega) false d hd (by omega) m
-        (by rw [if_neg (by simp; omega), show (hi - 1 - lo + 1).toNat = w by omega]; exact hm) pre)
+        (by rw [ite_eq_right (by simp; omega), show (hi - 1 - lo + 1).toNat = w by omega]; exact hm) pre)
       (hn2 ▸ hr.1 _ rfl (by omega))
   · obtain ⟨v1, hv1⟩ := revTyped (pre := pre) hlo hlo (show d < U64_MOD by omega) true false
     obtain rfl : m = 0 := by rw [hm, show w = 0 by omega]; exact Nat.zero_div _
@@ -95,10 +95,10 @@ theorem collectRevStep_zero_summary (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (nsC : CollectNext.Names) (nsN : RevStepNext.Names) (nsH : RevStepSizeHint.Names)
-    (hbC : CollectNext.Body prog nsC 40 revF VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) (hpC : CollectNext.Ptrs fp nsC)
-    (hbN : RevStepNext.Body prog nsN) (hpN : RevStepNext.Ptrs fp nsN) (hbH : RevStepSizeHint.Body prog nsH) (hpH : RevStepSizeHint.Ptrs fp nsH)
-    (hn1 : nsN.StepBy_next = nsC.FromIterNext.StepBy_next) (hn2 : nsN.StepBy_next = nsC.FromIterNext.ExtendNext.StepBy_next)
-    (hn3 : nsH.StepBy_size_hint = nsC.FromIterNext.StepBy_size_hint)
+    (hbC : CollectNext.Body prog nsC 40 revF .Signed 8 (.Int ⟨.Signed, 8⟩) VEC_WORDS_MAX) (hpC : CollectNext.Ptrs fp nsC)
+    (hbN : RevStepNext.Body prog nsN) (hpN : RevStepNext.Ptrs fp nsN) (_hbH : RevStepSizeHint.Body prog nsH) (_hpH : RevStepSizeHint.Ptrs fp nsH)
+    (hn1 : nsN.StepBy_next = nsC.FromIterNext.StepBy_next) (_hn2 : nsN.StepBy_next = nsC.FromIterNext.ExtendNext.StepBy_next)
+    (_hn3 : nsH.StepBy_size_hint = nsC.FromIterNext.StepBy_size_hint)
     (lo hi : Int) (hlo : I64 lo) (hhi : I64 hi) (d : Nat) (hd : d + 1 < U64_MOD) (pre : List Allocation)
     (hle : hi < lo) :
     ∀ (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
@@ -113,7 +113,7 @@ theorem collectRevStep_zero_summary (o : Oracle) (prog : Program)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ [⟨Array.replicate 24 .Uninit, x0, 8, .Stack, true, ()⟩, ⟨(revBytes lo hi false d true).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (callFrame1 (CollectNext.StepBy_collect nsC 40 revF VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+          acc (callFrame1 (CollectNext.StepBy_collect nsC 40 revF .Signed 8 (.Int ⟨.Signed, 8⟩) VEC_WORDS_MAX) 14 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
   obtain ⟨v0, hv0⟩ := revTyped (pre := pre) hlo hhi (show d < U64_MOD by omega) false true
   exact collectNext_zero_summary o prog gp fp vp nsC 40 revF hbC hpC (by omega) (by omega) (by omega) (fun _ => 0) pre _ _
     (by simp [revBytes, i64Bytes, i64LE, u64Bytes]) v0 hv0

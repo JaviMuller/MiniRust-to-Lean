@@ -64,7 +64,7 @@ theorem mapSum_run (o : Oracle) (prog : Program)
     simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 H entering 4
-    simp only [callFrame3, soloMachine, ← hl] at ⊢
+    simp only [soloMachine, ← hl] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
@@ -187,7 +187,7 @@ theorem sliceMapSum (o : Oracle) (prog : Program)
     (hbA : SumCall.Body prog nsA sg) (hpA : SumCall.Ptrs fp nsA)
     (hn1 : nsS.Map_fold = nsM.Map_fold) (hn2 : nsM.Iter_fold = nsF.Iter_fold) (hn3 : nsF.fold_none__closure_0_ = nsC._closure_0____closure_0_)
     (hn4 : nsC.cmp___closure_0_ = nsA.sum__closure_0_)
-    (hpt : pt.layout T = .Sized es ea) (hes : 0 < es) (hes2 : es ≤ I64_MAX) (hesa : es % ea = 0) (hea : ElemAlign ea)
+    (hpt : pt.layout T = .Sized es ea) (hes : 0 < es) (_hes2 : es ≤ I64_MAX) (hesa : es % ea = 0) (hea : ElemAlign ea)
     (hfa : ElemAlign fa) (hfs : fs % fa = 0) (hfs2 : fs ≤ I64_MAX) (hog : og ≤ fs) (pre : List Allocation)
     (n : Nat) (q : Option (Nat × Int)) (hq : SliceRef es ea pre n q) (env : Nat → Bytes) (g : Nat → Int) (henv : ∀ i, i ≤ n → (env i).length = fs)
     (hf : ∀ i, i < n → ClosureTo o prog gp fp vp nsC.map_max__closure_0_ fs fa ⟨sharedRefTy es ea, 8, 8⟩ ⟨.Int ⟨sg, 8⟩, 8, 8⟩ (env i) (vecPtrAt ea q (es * (i : Nat))) pre (intBytes sg (g i)) (env (i + 1)) pre)

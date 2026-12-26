@@ -109,10 +109,10 @@ theorem sliceFoldVal_loop (o : Oracle) (prog : Program)
     dsimp only at *
     simp only [FnIn, FnAt, Map.get?] at *
     minirust_facts
-    simp only [sliceFoldValLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [sliceFoldValLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 hC entering 4
-    simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+    simp only [soloMachine, ← hl1] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     unfold CallExit
@@ -160,12 +160,12 @@ theorem sliceFoldVal_loop (o : Oracle) (prog : Program)
     dsimp only at *
     simp only [FnIn, FnAt, Map.get?] at *
     minirust_facts
-    simp only [sliceFoldValLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [sliceFoldValLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 hC entering 4
-    simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+    simp only [soloMachine, ← hl1] at ⊢
     minirust_steps_to_block 13 0
-    simp only [sliceFoldValLocals, sliceFoldFrame, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
+    simp only [sliceFoldValLocals, sliceFoldFrame, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append,
       Int.natCast_add, Int.cast_ofNat_Int] at ih
     simp only [hl1] at ⊢
     refine ih (junk ++ _) _ _ ?hj

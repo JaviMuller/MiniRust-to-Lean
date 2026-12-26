@@ -94,7 +94,7 @@ theorem sliceSplitFirst_some_summary (o : Oracle) (prog : Program)
     have hsaI : (sz : Int) % al = 0 := by exact_mod_cast hsa
     rw [Int.add_emod, hsl, hsaI]; simp
   minirust_facts
-  simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`<[T]>::split_first(&self)`** of an empty slice: `None`. -/
@@ -132,17 +132,17 @@ theorem sliceSplitFirst_none_summary (o : Oracle) (prog : Program)
   have ez : (al : Int) % al = 0 := Int.emod_self
   simp only [T, x86_64] at hpt
   rcases q with _ | ⟨ks, a⟩
-  · simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+  · simp only [vecPtr] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hkr : ks ≠ r := hqr _ _ rfl
-    simp only [vecPtr, vecPtrAt] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr] at *
+    simp only [u64Bytes_zero] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- **`Option::<(&T, &[T])>::unwrap(Some((x, s)))`** returns the pair. `None` panics and has no summary. -/
@@ -185,10 +185,10 @@ theorem optSplitUnwrap_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -201,9 +201,9 @@ theorem optSplitUnwrap_summary (o : Oracle) (prog : Program)
     have hnI1 : nI < TWO_POW_63 := by omega
     clear hnI
     have hkr : ks ≠ r := hqr _ _ rfl
-    simp only [vecPtr, vecPtrAt] at *
+    simp only [vecPtr] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 end MiniRust.Library

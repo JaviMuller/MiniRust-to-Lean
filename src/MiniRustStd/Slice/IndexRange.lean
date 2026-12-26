@@ -65,14 +65,14 @@ theorem sliceIndexRange_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr, vecPtrAt] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     obtain rfl : hi = 0 := by omega
     obtain rfl : lo = 0 := by omega
     simp only [Int.mul_zero, Int.sub_zero, Int.add_zero] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_exit
   · have hQ0 := hQ
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -98,8 +98,8 @@ theorem sliceIndexRange_summary (o : Oracle) (prog : Program)
       rw [Int.add_emod, hsl, Int.mul_emod, hsaI]; simp
     have hel' : (sa + sl.length + lo * sz) % al = 0 := by rw [m4]; exact hel
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then ((simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
 
 /-- **`<[T] as IndexMut<Range<usize>>>::index_mut(self, lo..hi)`** in bounds: the slice of those elements. -/
 theorem sliceIndexMutRange_summary (o : Oracle) (prog : Program)
@@ -146,14 +146,14 @@ theorem sliceIndexMutRange_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr, vecPtrAt] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     obtain rfl : hi = 0 := by omega
     obtain rfl : lo = 0 := by omega
     simp only [Int.mul_zero, Int.sub_zero, Int.add_zero] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_exit
   · have hQ0 := hQ
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -179,7 +179,7 @@ theorem sliceIndexMutRange_summary (o : Oracle) (prog : Program)
       rw [Int.add_emod, hsl, Int.mul_emod, hsaI]; simp
     have hel' : (sa + sl.length + lo * sz) % al = 0 := by rw [m4]; exact hel
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); (try simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then ((simp only [Int.mul_comm lo (sz : Int)] at ⊢); minirust_exit)
 
 end MiniRust.Library

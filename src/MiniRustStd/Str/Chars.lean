@@ -50,24 +50,24 @@ theorem strChars_summary (o : Oracle) (prog : Program)
   simp only [Nat.cast_one, Int.one_mul] at hC
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
-    simp only [vecPtr, vecPtrAt, vecAddr, Nat.cast_zero, Int.add_zero] at *
+    simp only [vecPtr, vecPtrAt, Nat.cast_zero, Int.add_zero] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIter.slice_iter]
     minirust_call2 hC entering 2
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · have hQ0 := hQ
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl, rfl, hsl, has, hszn⟩ := hQ
     have hkr : ks ≠ r := hqr _ _ rfl
     simp only [vecPtr, vecPtrAt] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIter.slice_iter]
     minirust_call2 hC entering 2
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 end MiniRust.Library

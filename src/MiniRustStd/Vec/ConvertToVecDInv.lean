@@ -154,7 +154,7 @@ theorem CallExitH.of_memory {prog : Program} {gp : Map GlobalName (ThinPointer B
     {vp : Map VTableName (ThinPointer BasicProvenance)} {pre A : List Allocation} {k r : Nat} {raddr : Int} {al : Nat}
     {bytes : Array (AbstractByte BasicProvenance)} {ids : List Nat} {post : List Allocation → Prop}
     {cf : StackFrame BasicMemory} {callers : List (StackFrame BasicMemory)} {nb : BbName} {out : String} {acc : List Access} {ch : Nat}
-    (hk : pre.length = k) (hl : k ≤ A.length) (h : ∀ i < k, i ≠ r → A[i]? = pre[i]?)
+    (hk : pre.length = k) (_hl : k ≤ A.length) (h : ∀ i < k, i ≠ r → A[i]? = pre[i]?)
     (hr : A[r]? = some ⟨bytes, raddr, al, .Stack, true, ()⟩) (hrk : r < k) (hn : NewBut k [] ids A) (hp : post A) :
     CallExitH prog gp fp vp pre r raddr al bytes ids post cf callers nb out
       (soloMachine prog gp fp vp A acc ({ cf with next_block := nb, next_stmt := 0 } :: callers) out ch) := by
@@ -199,7 +199,7 @@ scoped macro_rules
          minirust_lookup
          done)
       | exact fun h => absurd (hidk _ h) (by (try simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]); omega)
-      | (unfold RetSlot; minirust_lookup; (try rfl); done))
+      | (unfold RetSlot; minirust_lookup_rfl))
 
 end Rules.ConvertToVecD
 

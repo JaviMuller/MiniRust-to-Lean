@@ -97,7 +97,7 @@ theorem pushNew_closure (o : Oracle) (prog : Program)
       have hvl : (vecFree E 8 q D).length = E.length := vecFree_length ..
       refine ⟨_, _, _, acc, c, HeapStep.of_new (ids := (q.map Prod.fst).toList) (kn := kn) (by simp) (fun i h1 h2 => ?_) (fun i hi a ha => ?_) hidl hkn hRj,
         ⟨some (kn, an), gc, D ++ (i64Bytes x ++ List.replicate (8 * gc - D.length - 8) (AbstractByte.Uninit : AbstractByte BasicProvenance)), by rw [hll]; push_cast; rfl, ⟨by omega, by omega, ?_, ?_, hDn⟩, by omega, ?_, by omega, rfl⟩, by rw [vecHdr_length, vecPtr_length],
-        by simp only [Option.map_some, Option.toList_some, List.mem_singleton]; omega, hret (vecFree E 8 q D) _ _ hvl, rfl⟩
+        by simp only [List.mem_singleton]; omega, hret (vecFree E 8 q D) _ _ hvl, rfl⟩
       · rw [List.getElem?_set_ne (Ne.symm h1), vecFree_get fun k a hq h => h2 (by subst hq; simp [h])]
       · rcases q with _ | ⟨kb, ab⟩
         · simp at hi

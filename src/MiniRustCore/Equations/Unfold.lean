@@ -1,6 +1,5 @@
 import MiniRustCore.Equations.Attr
 import MiniRustCore.Equations.Monad
-import Mathlib.Tactic.SplitIfs
 
 /-!
 # The `minirust_unfold` simp set
@@ -350,7 +349,8 @@ copy (2⁵ for the five checks). -/
     | some allocation =>
       simp only [MemM.run'_ite, MemM.run'_bind, MemM.run'_ofResult, MemM.run'_modify, throwUB,
         MemM.run'_throw, MachineM.bindK_error, MachineM.mapK_ite, MachineM.mapK_mk]
-      split_ifs <;> rfl
+      repeat' split
+      all_goals rfl
 
 /-- `==` from a `DecidableEq` instance is `decide (a = b)`; `simp` then decides equalities of
 concrete names with the `injEq` lemmas. -/

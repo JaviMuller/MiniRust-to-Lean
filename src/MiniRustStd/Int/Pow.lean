@@ -179,11 +179,9 @@ theorem u64Pow_loop (o : Oracle) (prog : Program)
     have hq : 1 ≤ q := by omega
     obtain ⟨s0, s1⟩ := u64_pow_sq (ρ := 0) hq hb0 hi (by rw [← hR] at hR1; exact hR1)
     minirust_facts
-    simp only [powFrame, powLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [powFrame, powLocals, soloMachine, u64Bytes, i32Bytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_block 16 0
-    try simp only [List.append_assoc, List.cons_append] at ⊢
     refine ih q (by omega) (base * base) acc _ _ _ _ _ _ (junk ++ _) _ _ hq (by omega) (by omega) (by omega) (by omega) (by omega) ?hi ?hR ?h2 ?h7 ?h8 rfl rfl rfl ?hj
     case hi => exact hi.imp id fun h => by rw [h]; rfl
     case hR => rw [← hR]; exact ((pow_split acc base q).1).symm
@@ -200,20 +198,17 @@ theorem u64Pow_loop (o : Oracle) (prog : Program)
       obtain ⟨hl5, hk5⟩ := hj5
       obtain ⟨hl10, hk10⟩ := hj10
       minirust_facts
-      simp only [powFrame, powLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-          List.toList_toArray, List.append_assoc] at ⊢
+      simp only [powFrame, powLocals, soloMachine, u64Bytes, i32Bytes, Array.replicate, List.replicate_succ,
+          List.replicate_zero, List.cons_append, List.nil_append] at ⊢
       minirust_run 24
       all_goals first | exact not_not.mpr hd1.symm | minirust_return_eq
     · have hq : 1 ≤ q := by omega
       obtain ⟨m0, m1⟩ := u64_pow_acc (q := q) ha0 hb0 (by rw [hR]; exact hR1)
       obtain ⟨s0, s1⟩ := u64_pow_sq (ρ := 1) hq hb0 hi (by rw [← hR] at hR1; exact hR1)
       minirust_facts
-      simp only [powFrame, powLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-          List.toList_toArray, List.append_assoc] at ⊢
+      simp only [powFrame, powLocals, soloMachine, u64Bytes, i32Bytes, Array.replicate, List.replicate_succ,
+          List.replicate_zero, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to_block 16 0
-      try simp only [List.append_assoc, List.cons_append] at ⊢
       refine ih q (by omega) (base * base) (acc * base) _ _ _ _ _ _ (junk ++ _) _ _ hq (by omega) (by omega) (by omega) (by omega) (by omega) ?hi ?hR ?h2 ?h7 ?h8 rfl rfl rfl ?hj
       case hi =>
         rcases hi with h | h
@@ -264,15 +259,13 @@ theorem u64Pow_summary (o : Oracle) (prog : Program)
   by_cases hn : n = 0
   · subst hn
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, i32Bytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero] at ⊢
     minirust_run 24
-    all_goals minirust_return_eq
+    minirust_return_eq
   · minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, i32Bytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero] at ⊢
     minirust_steps_to_block 16 0
     refine u64Pow_loop o prog gp fp vp ns hb0 hp0 (a ^ n) (by omega) (by omega) r raddr _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       hr h0 h1 h2 ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
@@ -325,11 +318,9 @@ theorem i64Pow_loop (o : Oracle) (prog : Program)
     have s1 := i64_pow_sq (ρ := 0) hq hi.2 (by rw [← hR] at hR0; exact hR0) (by rw [← hR] at hR1; exact hR1)
     have s0 : 0 ≤ base * base := mul_self_nonneg base
     minirust_facts
-    simp only [powFrame, powLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [powFrame, powLocals, soloMachine, i64Bytes, i64LE, i32Bytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.cons_append, List.nil_append, List.map_cons, List.map_nil] at ⊢
     minirust_steps_to_block 16 0
-    try simp only [List.append_assoc, List.cons_append] at ⊢
     refine ih q (by omega) (base * base) acc _ _ _ _ _ _ (junk ++ _) _ _ hq (by omega) (by omega) (by omega) (by omega) (by omega) ?hi ?hR ?h2 ?h7 ?h8 rfl rfl rfl ?hj
     case hi => exact ⟨.inr s0, hi.2.imp id fun h => by rw [h]; rfl⟩
     case hR => rw [← hR]; exact ((pow_split acc base q).1).symm
@@ -346,9 +337,8 @@ theorem i64Pow_loop (o : Oracle) (prog : Program)
       obtain ⟨hl5, hk5⟩ := hj5
       obtain ⟨hl10, hk10⟩ := hj10
       minirust_facts
-      simp only [powFrame, powLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-          List.toList_toArray, List.append_assoc] at ⊢
+      simp only [powFrame, powLocals, soloMachine, i64Bytes, i64LE, i32Bytes, Array.replicate, List.replicate_succ,
+          List.replicate_zero, List.cons_append, List.nil_append, List.map_cons, List.map_nil] at ⊢
       minirust_run 24
       all_goals first | exact not_not.mpr hd1.symm | minirust_return_eq
     · have hq : 1 ≤ q := by omega
@@ -356,11 +346,9 @@ theorem i64Pow_loop (o : Oracle) (prog : Program)
       have s1 := i64_pow_sq (ρ := 1) hq hi.2 (by rw [← hR] at hR0; exact hR0) (by rw [← hR] at hR1; exact hR1)
       have s0 : 0 ≤ base * base := mul_self_nonneg base
       minirust_facts
-      simp only [powFrame, powLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-          List.toList_toArray, List.append_assoc] at ⊢
+      simp only [powFrame, powLocals, soloMachine, i64Bytes, i64LE, i32Bytes, Array.replicate, List.replicate_succ,
+          List.replicate_zero, List.cons_append, List.nil_append, List.map_cons, List.map_nil] at ⊢
       minirust_steps_to_block 16 0
-      try simp only [List.append_assoc, List.cons_append] at ⊢
       refine ih q (by omega) (base * base) (acc * base) _ _ _ _ _ _ (junk ++ _) _ _ hq (by omega) (by omega) (by omega) (by omega) (by omega) ?hi ?hR ?h2 ?h7 ?h8 rfl rfl rfl ?hj
       case hi => exact ⟨.inr s0, by_cases (fun hz : base = 0 => .inr (by rw [hz]; rfl)) fun hz => .inl (mul_ne_zero (hi.2.resolve_right hz) hz)⟩
       case hR => rw [← hR]; exact ((pow_split acc base q).2).symm
@@ -406,15 +394,13 @@ theorem i64Pow_summary (o : Oracle) (prog : Program)
   by_cases hn : n = 0
   · subst hn
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, i64Bytes, i64LE, i32Bytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero, List.map_cons, List.map_nil] at ⊢
     minirust_run 24
-    all_goals minirust_return_eq
+    minirust_return_eq
   · minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, i64Bytes, i64LE, i32Bytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero, List.map_cons, List.map_nil] at ⊢
     minirust_steps_to_block 16 0
     refine i64Pow_loop o prog gp fp vp ns hb0 hp0 (a ^ n) (by omega) (by omega) r raddr _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       hr h0 h1 h2 ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩

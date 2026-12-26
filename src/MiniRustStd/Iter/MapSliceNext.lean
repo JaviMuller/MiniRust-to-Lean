@@ -5,11 +5,11 @@ import MiniRustStd.Iter.NextRow
 import MiniRustTools.Closures.RefCallIn
 import MiniRustTools.Types.SliceRef
 /-!
-# `next` of `s.iter().map(f)` for a slice of `i64`s
+# `next` of `s.iter().map(f)` for a slice of `T`s
 
 For a closure without an environment, given by one `ClosureTo`.
+`T` is `i64` or `u64` (`usize`): its sign is the parameter `sg`.
 -/
-
 
 namespace MiniRust.Library
 open MiniRust
@@ -20,15 +20,15 @@ set_option maxRecDepth 100000
 open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist MiniRust.Simps.VecLayout MiniRust.Simps.ElemAlign
 open scoped MiniRust.Simps.Prefix MiniRust.Simps.Payload MiniRust.Simps.TypedTuple
 
-/-- **`<Map<slice::Iter<i64>, F> as Iterator>::next`**, the closure without an environment and with `i64` as its result, with an element left:
+/-- **`<Map<slice::Iter<T>, F> as Iterator>::next`**, the closure without an environment and with `T` as its result, with an element left:
 `Some` of the closure's result, the iterator over the others. -/
-theorem mapSliceNext_some_summary (o : Oracle) (prog : Program)
+theorem mapSliceNext_some_summary {sg : Signedness} (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : MapSliceNext.Names) (hb : MapSliceNext.Body prog ns [] 0 1 16 8 (.Int ⟨.Signed, 8⟩) 8) (hp : MapSliceNext.Ptrs fp ns)
-    (pre : List Allocation) (ks : Nat) (a : Int) (m : Nat) (hs : SliceRef 8 8 pre (m + 1) (some (ks, a))) (v : Int) (hv : I64 v)
-    (hc : ClosureTo o prog gp fp vp ns.map_max__closure_0_ 0 1 ⟨sharedRefTy 8 8, 8, 8⟩ ⟨.Int ⟨.Signed, 8⟩, 8, 8⟩ [] (ptrBytes ks a) pre (i64Bytes v) [] pre) :
+    (ns : MapSliceNext.Names) (hb : MapSliceNext.Body prog ns [] 0 1 16 sg 8 (.Int ⟨sg, 8⟩) 8) (hp : MapSliceNext.Ptrs fp ns)
+    (pre : List Allocation) (ks : Nat) (a : Int) (m : Nat) (hs : SliceRef 8 8 pre (m + 1) (some (ks, a))) (v : Int) (hv : IntIn sg v)
+    (hc : ClosureTo o prog gp fp vp ns.map_max_i64__closure_0_ 0 1 ⟨sharedRefTy 8 8, 8, 8⟩ ⟨.Int ⟨sg, 8⟩, 8, 8⟩ [] (ptrBytes ks a) pre (i64Bytes v) [] pre) :
     ∀ (L : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) (kx : Nat) (ax : Int),
@@ -40,7 +40,7 @@ theorem mapSliceNext_some_summary (o : Oracle) (prog : Program)
         (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
         (soloMachine prog gp fp vp
           (pre ++ L ++ [⟨Array.replicate 16 .Uninit, x0, 8, .Stack, true, ()⟩, ⟨(ptrBytes kx ax).toArray, x1, 8, .Stack, true, ()⟩])
-          acc (callFrame1 (MapSliceNext.Map_next ns [] 0 1 16 8 (.Int ⟨.Signed, 8⟩) 8) 4 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
+          acc (callFrame1 (MapSliceNext.Map_next ns [] 0 1 16 sg 8 (.Int ⟨sg, 8⟩) 8) 4 k x0 x1 nb ub r raddr :: cf :: callers) out c) := by
   intro L k r raddr x0 x1 acc cf callers nb ub c out kx ax hk hslot hr h0 h1 hX hax hkx hxr hsr
   subst hk
   minirust_open hb hp
@@ -50,7 +50,9 @@ theorem mapSliceNext_some_summary (o : Oracle) (prog : Program)
     obtain ⟨sa, als, kd, sl, S, sr, e1, -⟩ := hs
     have := (List.getElem?_eq_some_iff.mp e1).1
     omega
-  obtain ⟨hv1, hv2⟩ := I64.bounds hv
+  have hzT1 := IntIn.typedBytes hv
+  simp only [i64Bytes, i64LE, List.map_cons, List.map_nil] at hzT1
+  obtain ⟨hzd1, hze1, hzc1, hza1, hzr1⟩ := hzT1
   have hbox : BoxAddr ax (([] : Bytes).length + 16 + ([] : Bytes).length) := by simpa [BoxAddr, LocalAddr] using hax
   have hend : a + ((8 : Nat) : Int) * ((m : Int) + 1) = a + 8 * (m + 1) := rfl
   have hn1 : a + ((8 : Nat) : Int) = a + 8 := rfl
@@ -64,7 +66,7 @@ theorem mapSliceNext_some_summary (o : Oracle) (prog : Program)
   have hs2 := hs.append (L.set j ⟨(ptrBytes ks (a + 8) ++ ptrBytes ks (a + 8 * (m + 1))).toArray, ax, 8, .Stack, true, ()⟩)
   have HN := fun (M : List Allocation) (k r : Nat) (raddr x0 x1 : Int) (acc : List Access) (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String) h1 h2 h3 h4 h5 (h7 : kx ≠ r) (h8 : ks ≠ r) =>
-    sliceIterNext_some_summary o prog gp fp vp ns.SliceIterNext (.Int ⟨.Signed, 8⟩) 8 8 h_SliceIterNext p_SliceIterNext rfl (by omega) (by omega) (by simp [ElemAlign]) (pre ++ L ++ M) k r raddr x0 x1 acc cf callers
+    sliceIterNext_some_summary o prog gp fp vp ns.SliceIterNext (.Int ⟨sg, 8⟩) 8 8 h_SliceIterNext p_SliceIterNext rfl (by omega) (by omega) (by simp [ElemAlign]) (pre ++ L ++ M) k r raddr x0 x1 acc cf callers
       nb ub c out kx ax .Stack [] [] ks a m h1 h2 h3 h4 h5 (by rw [List.getElem?_append_left hkl, hend]; simpa using hXs ()) rfl hbox h7 (hs1.append M) h8 hsk
   simp only [List.length_nil, Int.natCast_zero, Int.add_zero, List.nil_append, List.append_nil, hend, hn1, List.set_append_left _ _ hkl] at HN
   have hP1 : (pre ++ L.set j ⟨(ptrBytes ks (a + 8) ++ ptrBytes ks (a + 8 * (m + 1))).toArray, ax, 8, .Stack, true, ()⟩)[kx]? = some ⟨(ptrBytes ks (a + 8) ++ ptrBytes ks (a + 8 * (m + 1))).toArray, ax, 8, .Stack, true, ()⟩ := by
@@ -96,21 +98,20 @@ theorem mapSliceNext_some_summary (o : Oracle) (prog : Program)
   simp only [FnIn, FnAt, Map.get?] at *
   simp only [ptrBytes, List.cons_append, List.nil_append] at hX hP1
   minirust_facts
-  simp only [callFrame1, callFrame2, callFrame3, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_walk_to [SliceIterNext.Iter_next]
   minirust_call2 HN entering 2
-  simp only [callFrame1, callFrame2, callFrame3, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc, ← hPl] at ⊢
+  simp only [soloMachine, ptrBytes, ← hPl] at ⊢
   minirust_walk_to [MiniRust.fn2]
   minirust_call2 H entering 3
-  simp only [callFrame1, callFrame2, callFrame3, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+  simp only [soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil] at ⊢
   minirust_walk_to []
-  all_goals
-    refine Reaches.here (M := BasicMemory) ?_
-    unfold CallExit
-    apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-    on_goal 2 =>
-      (try simp only [callFrame1, callFrame2, callFrame3, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-      first | with_reducible rfl | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
-    on_goal 1 => minirust_junk_parts
+  refine Reaches.here (M := BasicMemory) ?_
+  unfold CallExit
+  apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+  on_goal 2 =>
+    simp only [soloMachine] at ⊢
+    first | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
+  on_goal 1 => minirust_junk_parts
 
 end MiniRust.Library

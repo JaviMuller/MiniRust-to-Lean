@@ -55,7 +55,7 @@ theorem rangeSum (o : Oracle) (prog : Program)
   simp only [callFrame1, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [MiniRust.fn3]
   minirust_call2 H entering 4
-  simp only [callFrame3, soloMachine, ← hl] at ⊢
+  simp only [soloMachine, ← hl] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit

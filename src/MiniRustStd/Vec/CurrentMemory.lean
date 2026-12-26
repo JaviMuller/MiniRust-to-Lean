@@ -67,15 +67,15 @@ theorem currentMemory_summary (o : Oracle) (prog : Program)
   have e4 : (sz : Int) ≤ sz * cap := by
     have := Int.mul_le_mul_of_nonneg_left (show (1 : Int) ≤ cap by omega) (show (0 : Int) ≤ sz by omega)
     omega
-  simp only [u64Bytes, ptrBytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [UncheckedMul.num_unchecked_mul]
   minirust_call2 (uncheckedMul_summary o prog gp fp vp ns.UncheckedMul h_UncheckedMul p_UncheckedMul sz cap (by omega) (by omega) (by omega) (by omega) e2 (by omega)) entering 3
   simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [LayoutFromSizeAlign.Layout_from_size_align_unchecked]
   minirust_call2 (layoutFromSizeAlign_summary o prog gp fp vp ns.LayoutFromSizeAlign h_LayoutFromSizeAlign p_LayoutFromSizeAlign al hal (sz * cap) e2 (by omega)) entering 3
-  simp only [soloMachine, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 /-- **`RawVecInner::current_memory(&self, elem_layout)`** with capacity 0: `None` (the niche is the alignment, 0). -/
@@ -89,7 +89,7 @@ theorem currentMemory_none_summary (o : Oracle) (prog : Program)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
       (kx : Nat) (ax : Int) (kd : AllocationKind) (dl dr : List (AbstractByte BasicProvenance))
-      (p : Bytes) (x : Bytes),
+      (p : Bytes) (_x : Bytes),
       pre.length = k →
       RetSlot pre r raddr 24 8 →
       LocalAddr raddr 8 24 →
@@ -122,9 +122,9 @@ theorem currentMemory_none_summary (o : Oracle) (prog : Program)
   obtain ⟨p0, p1, p2, p3, p4, p5, p6, p7, rfl⟩ : ∃ p0 p1 p2 p3 p4 p5 p6 p7, p = [p0, p1, p2, p3, p4, p5, p6, p7] := by
     match p, hpl with
     | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩
-  simp only [u64Bytes, ptrBytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_return
 
 end MiniRust.Library

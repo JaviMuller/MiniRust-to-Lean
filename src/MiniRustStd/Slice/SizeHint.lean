@@ -56,10 +56,10 @@ theorem sliceSizeHint (o : Oracle) (prog : Program)
   · obtain rfl : n = 0 := hq'
     have hd0 : (0 : Int).tdiv sz = 0 := Int.zero_tdiv _
     have hm0 : (0 : Int).tmod sz = 0 := Int.zero_tmod _
-    simp only [vecPtr, vecPtrAt, u64Bytes, Int.natCast_zero, Int.cast_ofNat_Int, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [vecPtr, vecPtrAt, u64Bytes, Int.cast_ofNat_Int, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append] at hX
     minirust_facts
     simp only [hintBytes, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray,
-      List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      List.cons_append, List.nil_append] at ⊢
     minirust_run 24
     simp only [hd0, Int.zero_emod, Int.zero_ediv, Int.zero_mul, Int.add_zero, Int.toNat_zero, Nat.zero_mod, Nat.zero_div]
     refine Reaches.here (M := BasicMemory) ?_
@@ -82,10 +82,10 @@ theorem sliceSizeHint (o : Oracle) (prog : Program)
     have hq1 : ((sz : Int) * n).tdiv sz < U64_MOD := by omega
     obtain ⟨has0, has1, has2⟩ := has
     have hksl : ks < pre.length := (List.getElem?_eq_some_iff.mp hS).1
-    simp only [vecPtr, vecPtrAt, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [vecPtr, vecPtrAt, ptrBytes, List.cons_append, List.nil_append] at hX
     minirust_facts
     simp only [hintBytes, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray,
-      List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      List.cons_append, List.nil_append] at ⊢
     minirust_run 24
     simp only [hdivt, recombine n (by omega)]
     refine Reaches.here (M := BasicMemory) ?_

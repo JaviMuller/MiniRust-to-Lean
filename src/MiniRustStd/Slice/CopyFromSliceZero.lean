@@ -27,7 +27,7 @@ theorem copyFromSlice_zero_nn (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (hsz : 0 < sz) (hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
+    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (_hsz : 0 < sz) (_hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String),
@@ -69,17 +69,17 @@ theorem copyFromSlice_zero_nn (o : Oracle) (prog : Program)
   have hmk := Ty.meta_kind_of_sized hpt
   simp only [T, x86_64] at hpt
   · clear hQs hQd
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
+    simp only [vecPtr] at *
     minirust_facts
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 40
-    all_goals minirust_return_unit
+    minirust_return_unit
 /-- `copyFromSlice_zero_summary`, one case of the two pointers. -/
 theorem copyFromSlice_zero_ns (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (hsz : 0 < sz) (hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
+    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (_hsz : 0 < sz) (_hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -127,9 +127,9 @@ theorem copyFromSlice_zero_ns (o : Oracle) (prog : Program)
     have hq1 := Int.tdiv_nonneg (a := ad + (dl.length : Int)) (b := (al : Int)) (by omega) (by omega)
     have hq2 := Int.tdiv_le_self (a := ad + (dl.length : Int)) (al : Int) (by omega)
     have hm1 : (ad + (dl.length : Int)).tmod al = 0 := by rw [Int.tmod_eq_emod_of_nonneg (by omega)]; assumption
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
+    simp only [vecPtr] at *
     minirust_facts
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 40
     all_goals minirust_return_unit
 /-- `copyFromSlice_zero_summary`, one case of the two pointers. -/
@@ -137,7 +137,7 @@ theorem copyFromSlice_zero_sn (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (hsz : 0 < sz) (hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
+    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (_hsz : 0 < sz) (_hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -185,9 +185,9 @@ theorem copyFromSlice_zero_sn (o : Oracle) (prog : Program)
     have hq3 := Int.tdiv_nonneg (a := sa + (sl.length : Int)) (b := (al : Int)) (by omega) (by omega)
     have hq4 := Int.tdiv_le_self (a := sa + (sl.length : Int)) (al : Int) (by omega)
     have hm3 : (sa + (sl.length : Int)).tmod al = 0 := by rw [Int.tmod_eq_emod_of_nonneg (by omega)]; assumption
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
+    simp only [vecPtr] at *
     minirust_facts
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 40
     all_goals minirust_return_unit
 /-- `copyFromSlice_zero_summary`, one case of the two pointers. -/
@@ -195,7 +195,7 @@ theorem copyFromSlice_zero_ss (o : Oracle) (prog : Program)
     (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
-    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (hsz : 0 < sz) (hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
+    (ns : CopyFromSlice.Names) (pt : Ty) (sz al : Nat) (M : Int) (hb : CopyFromSlice.Body prog ns pt sz al sz al M) (hp : CopyFromSlice.Ptrs fp ns) (hpt : pt.layout T = .Sized sz al) (_hsz : 0 < sz) (_hsa : sz % al = 0) (hal : ElemAlign al) (hM : 0 ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
       (nb : BbName) (ub : Option BbName) (c : Nat) (out : String)
@@ -247,9 +247,9 @@ theorem copyFromSlice_zero_ss (o : Oracle) (prog : Program)
     have hq3 := Int.tdiv_nonneg (a := sa + (sl.length : Int)) (b := (al : Int)) (by omega) (by omega)
     have hq4 := Int.tdiv_le_self (a := sa + (sl.length : Int)) (al : Int) (by omega)
     have hm3 : (sa + (sl.length : Int)).tmod al = 0 := by rw [Int.tmod_eq_emod_of_nonneg (by omega)]; assumption
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
+    simp only [vecPtr] at *
     minirust_facts
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 40
     all_goals minirust_return_unit
 

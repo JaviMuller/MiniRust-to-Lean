@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Export Miri's test suite (tests/miri/upstream = rust-lang/rust src/tools/miri/tests @ f53b654a8)
-to MiniRust programs for the Lean interpreter (plan step 6).
+to MiniRust programs for the Lean interpreter.
 
 For every test case (one per `//@revisions` entry) of `pass/`, `fail/` and `panic/`:
   * evaluate the ui_test conditions (`only-target`, `ignore-target`, `*-host`, `ignore-bitwidth`)

@@ -129,13 +129,13 @@ theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
   minirust_call2 hC entering 2
   clear hC
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [RawVecCapacity.RawVec_capacity]
   have hX2 := hXs2 ()
   have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 a6 a7 a8 => rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity pl.length hsz hsz2 h_RawVecCapacity p_RawVecCapacity (vecPtr 1 p) (vecPtr_length ..) pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd dl ((u64Bytes cap).toList ++ dr) cap a0 a1 a2 a3 a4 a5 a6 a7 a8 hc2
   minirust_call2 hC entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [RawVecGrowOne.RawVec_grow_one]
   have hX2 := hXs2 ()
   have hsg := hgg ()
@@ -186,12 +186,12 @@ theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
   have hgs := hgs' ()
   have hsg := hgg ()
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs3 ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 1) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   obtain ⟨D, hD⟩ : ∃ D, D = d ++ List.replicate (nsz.toNat - d.length) (AbstractByte.Uninit : AbstractByte BasicProvenance) := ⟨_, rfl⟩
   have hDl : D.length = nsz.toNat := by rw [hD]; simp; omega
   simp only [← hD] at ⊢
@@ -207,13 +207,13 @@ theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
   have ho2 : (off : Int) + (pl.length : Int) ≤ (D.length : Int) := by omega
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd 1 hal i off (by omega) (by omega) hsz2 (by omega) hoffi) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   have hof : ((pl.length : Nat) : Int) * ((i : Nat) : Int) = ((off : Nat) : Int) := by rw [Int.mul_comm]; exact hoffi
   rcases Nat.lt_or_ge i cap with hic | hic
   · have hlt : (i : Int) < cap := by omega
     minirust_steps_to [MutPtrAdd.mut_ptr_add]
     minirust_call2 (mutPtrAddAt_summary o prog gp fp vp ns.MutPtrAdd pl.length h_MutPtrAdd p_MutPtrAdd 1 hal 1 pl.length (by omega) (by omega) hsz2 (by omega) (by omega) off) entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine, ptrBytes] at ⊢
     minirust_steps_to [PtrCopy1.ptr_copy]
     have hl1 : off + L ≤ D.length := by omega
     have hl2 : (off + pl.length) + L ≤ D.length := by omega
@@ -229,18 +229,18 @@ theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
     obtain ⟨D1, hD1⟩ : ∃ x, x = moveBytes D off (off + pl.length) L := ⟨_, rfl⟩
     rw [← hD1] at hD1l
     simp only [← hD1] at ⊢
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [PtrWrite.ptr_write]
     minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length 1 hpt0 hsz hsz2 hal v pl rfl off) entering 3
     minirust_store
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [SetLen.Vec_set_len]
     have hX2 := hXs3 ()
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 => vecSetLen_at o prog gp fp vp ns.SetLen pl.length h_SetLen p_SetLen 1 ((cap + 1 : Nat) : Int) pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 hc0 hc1
     minirust_call2 hC entering 3
     clear hC
     clear hX2
-    simp only [hs3, soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [hs3, soloMachine] at ⊢
     minirust_facts
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
@@ -250,7 +250,6 @@ theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
       rw [hm2 (), List.set_set]
     subst hk0
     have hD := hDs ()
-    (try simp only [← hD] at ⊢)
     simp only [hof, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hg ⊢
     rw [hg]
     unfold CallExitH
@@ -264,14 +263,14 @@ theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
     minirust_steps_to [PtrWrite.ptr_write]
     minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length 1 hpt0 hsz hsz2 hal v pl rfl off) entering 3
     minirust_store
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [SetLen.Vec_set_len]
     have hX2 := hXs3 ()
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 => vecSetLen_at o prog gp fp vp ns.SetLen pl.length h_SetLen p_SetLen 1 ((cap + 1 : Nat) : Int) pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cp n a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 hc0 hc1
     minirust_call2 hC entering 3
     clear hC
     clear hX2
-    simp only [hs3, soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [hs3, soloMachine] at ⊢
     minirust_facts
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
@@ -281,7 +280,6 @@ theorem vecInsertMut1_grow_summary (o : Oracle) (prog : Program)
       rw [hm2 (), List.set_set]
     subst hk0
     have hD := hDs ()
-    (try simp only [← hD] at ⊢)
     simp only [hof, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hg ⊢
     rw [hg]
     unfold CallExitH
@@ -439,7 +437,7 @@ theorem vecInsert1_grow_summary (o : Oracle) (prog : Program)
   have hXs : Unit → _ := fun _ => hX
   clear hX2 hsg hgs
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_steps_to [VecInsertMut1.Vec_insert_mut]
   have hsg := hgg ()
   have hiI := hiIs ()

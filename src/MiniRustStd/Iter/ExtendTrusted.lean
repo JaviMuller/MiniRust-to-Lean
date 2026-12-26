@@ -65,7 +65,7 @@ theorem extendTrusted (o : Oracle) (prog : Program)
   have hXs : Unit → _ := fun _ => hX
   obtain ⟨⟨ph, hph⟩, _, lsh, blh, sth, rfl, hnh, HH⟩ := hh.call
   obtain ⟨-, ⟨pf, hpf⟩, _, lsf, blf, stf, rfl, hnf, H⟩ := hfe
-  simp only [vecHdr, extendEnv, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX H hW
+  simp only [vecHdr, extendEnv, List.append_assoc] at hX H hW
   obtain ⟨hdecW, hencW, hchkW, habiW, hretW⟩ := hW
   obtain ⟨hdecM, hencM, hchkM, habiM, hretM⟩ := hM
   have hkl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
@@ -92,19 +92,19 @@ theorem extendTrusted (o : Oracle) (prog : Program)
   all_goals
     simp only [vecPtr, vecAddr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX H hdecW hencW hchkW habiW hretW hp0' hp1'
     minirust_facts
-    simp only [callFrame2, soloMachine, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine, ptrBytes] at ⊢
     minirust_steps_to_top [MiniRust.refFn]
     minirust_call2 HH entering 2
-    simp only [soloMachine, hintBytes, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [soloMachine, hintBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecReserve.Vec_reserve]
     minirust_call2 HR entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
     minirust_call2 HA entering 2
-    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, List.toList_toArray] at ⊢
     minirust_steps_to_top [MiniRust.fn2]
     minirust_call2 H entering 3
-    simp only [callFrame2, soloMachine, ← hl] at ⊢
+    simp only [soloMachine, ← hl] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine CallExit.unit_junk hR ?_

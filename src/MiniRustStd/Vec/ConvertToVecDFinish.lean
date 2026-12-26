@@ -28,7 +28,7 @@ theorem convertToVecD_finish {α : Type} (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : ConvertToVecD.Names) (pt : Ty) (sz : Nat) (hb : ConvertToVecD.Body prog ns pt sz sz 8 8) (hp : ConvertToVecD.Ptrs fp ns)
-    (hpt : pt.layout T = .Sized sz 8) (hsz : 0 < sz) (hsa : sz % 8 = 0) (hsz2 : sz ≤ I64_MAX)
+    (hpt : pt.layout T = .Sized sz 8) (hsz : 0 < sz) (hsa : sz % 8 = 0) (_hsz2 : sz ≤ I64_MAX)
     (rp : Rep α) (hg : rp.Good) (xs : List α) (n : Nat) (hn0 : 0 < n) (hxn : xs.length = n) (hn : sz * n < TWO_POW_63) (ks : Nat) (sp : Int)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
@@ -79,7 +79,7 @@ theorem convertToVecD_finish {α : Type} (o : Oracle) (prog : Program)
   obtain ⟨r0, r1, r2, r3, r4, r5, r6, r7, l7, K7, K7'⟩ := h35.elim8
   obtain ⟨s0, l8, K8, K8'⟩ := h36.elim1
   have h3s : Unit → _ := fun _ => h3
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at h1 h3 h7 h10
+  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at h1 h3 h7 h10
   have hva : 0 < vecAddr 8 (some (kb, ab)) := hab.2.1
   replace hsp := hsp.symm
   minirust_facts
@@ -91,7 +91,7 @@ theorem convertToVecD_finish {α : Type} (o : Oracle) (prog : Program)
       (ptrBytes ks (sp + (sz * n : Nat)) ++ ptrBytes ks (sp + (sz * n : Nat)) ++ (u64Bytes n).toList)
   minirust_call2 hC entering 2
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SetLen.Vec_set_len]
   all_goals try exact fun h => h hw13.symm
   have hC := fun p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ a1 a2 a3' a4 a5 a6 a7 a8 a9 =>
@@ -99,9 +99,8 @@ theorem convertToVecD_finish {α : Type} (o : Oracle) (prog : Program)
       (some (kb, ab)) n 0 n a1 a2 a3' a4 a5 a6 a7 a8 a9 (by omega) (by omega)
   minirust_call_vec hC entering 3
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
-  all_goals try exact fun h => h hw13.symm
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kb :: ids, vecHdr n (ptrBytes kb ab) n, ?_, ?_, by rfl, ?_⟩
   · intro i hi
@@ -114,7 +113,7 @@ theorem convertToVecD_finish {α : Type} (o : Oracle) (prog : Program)
   · intro i hi hir
     minirust_lookup
     exact hpre i hi
-  · minirust_lookup; try rfl
+  · minirust_lookup; rfl
   · minirust_new_but cloneSlots hnew
   · refine .inr ⟨n, kb, ab, d, ids, hn0, by omega, by omega, rfl, by rw [hxn], ?_, hab.1, hab.2.1, by have := hab.2.2; omega, hdl, ?_⟩
     · minirust_lookup; assumption

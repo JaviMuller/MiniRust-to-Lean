@@ -48,9 +48,9 @@ theorem stepNextU64_some (o : Oracle) (prog : Program)
     all_goals
       minirust_open hb hp
       obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
-      simp only [stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+      simp only [stepU64Bytes, ite_true, ite_false, Bool.false_eq_true, List.append_toArray, u64Bytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at hX
       minirust_facts
-      simp only [callFrame1, soloMachine, stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame1, soloMachine, stepU64Bytes, ite_true, ite_false, Bool.false_eq_true, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
       minirust_run 24
       have hrec : ((s : Int) + ((d : Int) + 1)) % U64_MOD / 256 * 256 + ((s : Int) + ((d : Int) + 1)) % 256 = ((s : Int) + ((d : Int) + 1)) % U64_MOD := by omega
       simp only [hrec] at ⊢
@@ -84,9 +84,9 @@ theorem stepNextU64_none (o : Oracle) (prog : Program)
     all_goals
       minirust_open hb hp
       obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
-      simp only [stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+      simp only [stepU64Bytes, ite_true, ite_false, Bool.false_eq_true, List.append_toArray, u64Bytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at hX
       minirust_facts
-      simp only [callFrame1, soloMachine, stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
       minirust_run 24 then
         refine Reaches.here (M := BasicMemory) ?_
         unfold CallExit
@@ -118,9 +118,9 @@ theorem stepNextUsize_some (o : Oracle) (prog : Program)
     all_goals
       minirust_open hb hp
       obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
-      simp only [stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+      simp only [stepU64Bytes, ite_true, ite_false, Bool.false_eq_true, List.append_toArray, u64Bytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at hX
       minirust_facts
-      simp only [callFrame1, soloMachine, stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame1, soloMachine, stepU64Bytes, ite_true, ite_false, Bool.false_eq_true, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
       minirust_run 24
       have hrec : ((s : Int) + ((d : Int) + 1)) % U64_MOD / 256 * 256 + ((s : Int) + ((d : Int) + 1)) % 256 = ((s : Int) + ((d : Int) + 1)) % U64_MOD := by omega
       simp only [hrec] at ⊢
@@ -154,9 +154,9 @@ theorem stepNextUsize_none (o : Oracle) (prog : Program)
     all_goals
       minirust_open hb hp
       obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
-      simp only [stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+      simp only [stepU64Bytes, ite_true, ite_false, Bool.false_eq_true, List.append_toArray, u64Bytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at hX
       minirust_facts
-      simp only [callFrame1, soloMachine, stepU64Bytes, if_true, if_false, Bool.false_eq_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame1, soloMachine, List.append_toArray, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
       minirust_run 24 then
         refine Reaches.here (M := BasicMemory) ?_
         unfold CallExit

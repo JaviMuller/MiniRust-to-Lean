@@ -115,13 +115,10 @@ theorem optionMap_none
     obtain ⟨hdecE, hencE, hchkE, habiE, hretE⟩ := hE
     minirust_open hb hp
     minirust_facts
-    simp only [callFrame2, soloMachine, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, Array.replicate,
-      List.replicate_succ, List.replicate_zero] at ⊢
+    simp only [callFrame2, soloMachine, Array.replicate] at ⊢
     minirust_walk_to []
-    all_goals first
-      | (refine Reaches.here (M := BasicMemory) ⟨_, _, _, ?_, rfl⟩
-         simp)
-      | minirust_step
+    refine Reaches.here (M := BasicMemory) ⟨_, _, _, ?_, rfl⟩
+    simp
 
 /-- **`Some(x).map(f)`** is `Some(f(x))`. The closure's call on the payload in this memory is a hypothesis with the postcondition `Q`; `hQ` says for every result `res`
 of it what the bytes `ob` of `Some(res)` are, and what holds in the end (`Q'`). The memory of the call has the locals of `map` in it (`M`), which are dead allocations
@@ -208,8 +205,7 @@ theorem optionMap_some
     obtain ⟨hdecE, hencE, hchkE, habiE, hretE⟩ := hE
     minirust_open hb hp
     minirust_facts
-    simp only [callFrame2, soloMachine, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, Array.replicate,
-      List.replicate_succ, List.replicate_zero] at ⊢
+    simp only [callFrame2, soloMachine, Array.replicate] at ⊢
     minirust_walk_to [MiniRust.fn2]
     dsimp only [Run2H] at HC
     minirust_call_h HC entering 3
@@ -234,7 +230,7 @@ theorem optionMap_some
     have hcU := fun a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 => (hU [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9] rfl).1.check []
     have hcV := fun a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 => (hU [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9] rfl).2.check []
     clear hU
-    simp only [List.length_append, List.length_cons, List.length_nil] at hq'
+    simp only [List.length_cons, List.length_nil] at hq'
     simp only [List.append_nil, List.append_assoc, List.cons_append, List.nil_append] at hcU hcV
     rw [List.set_append_right _ _ (by omega), show B.length + 6 - B.length = 6 by omega]
     simp only [List.set_cons_succ, List.set_cons_zero, soloMachine, List.append_assoc, List.cons_append, List.nil_append] at ⊢
@@ -250,7 +246,7 @@ theorem optionMap_some
     refine ⟨hpl, rfl, ?_, ?_⟩
     on_goal 2 =>
       rw [hB]
-      simp only [soloMachine, List.append_assoc, List.cons_append, List.nil_append] at ⊢
+      simp only [soloMachine] at ⊢
       with_reducible rfl
     on_goal 1 => exact hq' [_, _, _, _, _, _, _, _, _, _] rfl (by simp)
 

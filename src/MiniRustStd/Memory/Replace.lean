@@ -114,7 +114,7 @@ theorem boxReplace_summary (o : Oracle) (prog : Program)
   obtain ⟨hn, dn, kdn, hdn, hNn⟩ := hN
   obtain ⟨hs, ds, kds, hds, hSs⟩ := hS
   minirust_facts
-  simp only [soloMachine, callFrame2, ptrBytes, optPtrBytes, Array.replicate,
+  simp only [soloMachine, callFrame2, ptrBytes, Array.replicate,
       List.replicate_succ, List.replicate_zero] at *
   minirust_run 24 then minirust_return
 
@@ -157,11 +157,11 @@ theorem optBoxMemTake_summary (o : Oracle) (prog : Program)
     · -- the box points to the allocation that holds it (a cycle)
       subst hxn
       have he := hX.symm.trans hNn
-      simp only [Option.some.injEq, Allocation.mk.injEq, true_and, and_true] at he
+      simp only [Option.some.injEq, Allocation.mk.injEq, and_true] at he
       obtain ⟨hd, rfl, rfl, rfl⟩ := he
       have hlen : dl.length + 8 + dr.length = sz := by
         have := congrArg Array.size hd
-        simp only [List.size_toArray, List.length_append, optPtrBytes_length, ptrBytes_length] at this; omega
+        simp only [List.size_toArray, List.length_append, optPtrBytes_length] at this; omega
       clear hNn hd
       minirust_facts
       simp only [soloMachine, callFrame1, ptrBytes, optPtrBytes, Array.replicate,

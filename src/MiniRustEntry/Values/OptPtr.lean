@@ -66,7 +66,6 @@ theorem decodeInt_u64_zero :
   (decodeInt_of_encode encodeInt_u64_zero (by decide)).1
 
 theorem length_optPtrBytes_none : (optPtrBytes none).length = 8 := rfl
-theorem length_ptrBytes (k : Nat) (a : Int) : (ptrBytes k a).length = 8 := rfl
 theorem SafePtr.meta_kind {p : PtrType} {sz al : Nat} (h : SafePtr p sz al) : p.meta_kind = .None := by
   obtain ⟨pt, rfl | ⟨_, rfl⟩, hl, _⟩ := h <;> simp [PtrType.meta_kind, hl, LayoutStrategy.meta_kind]
 
@@ -93,7 +92,7 @@ theorem optPtr_encode_some {p : PtrType} (hp : p.meta_kind = .None) {k : Nat} {a
     (h1 : a < U64_MOD) :
     (optPtrTy p).encode (optBoxVal (some ⟨a, some (⟨k⟩, ())⟩)) = .ok (ptrBytes k a) := by
   simp [optPtrTy, optBoxVal, Ty.encode, findVariant, encodePtr, PtrType.as_wide_pair, hp,
-    encode_ptr_bytes h0 h1, encode_discriminant, Nat.le_of_eq (length_ptrBytes k a).symm, headL88, writeSubsliceAtIndex]
+    encode_ptr_bytes h0 h1, encode_discriminant, Nat.le_of_eq (ptrBytes_length k a).symm, headL88, writeSubsliceAtIndex]
 
 theorem optPtr_decode_some {p : PtrType} (hp : p.meta_kind = .None) {k : Nat} {a : Int} (h0 : 0 < a)
     (h1 : a < U64_MOD) :
@@ -103,7 +102,7 @@ theorem optPtr_decode_some {p : PtrType} (hp : p.meta_kind = .None) {k : Nat} {a
   have hn : ¬ (0 ≤ a ∧ a < 1) := by omega
   simp [optPtrTy, optBoxVal, Ty.decode, findVariant, decode_discriminant, decodePtr,
     PtrType.as_wide_pair, hp, decodeInt_ptrBytes (k := k) (by omega) h1,
-    findChild, hs, headL88, liftResult, hn, length_ptrBytes, expectSize_thin hp, ThinPointer.widen]
+    findChild, hs, headL88, liftResult, hn, ptrBytes_length, expectSize_thin hp, ThinPointer.widen]
   simp only [bind, Except.bind, hs, hd]; rfl
 
 theorem check_optPtr_none (M : Machine BasicMemory) (p : PtrType) :

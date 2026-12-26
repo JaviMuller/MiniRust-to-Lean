@@ -72,19 +72,19 @@ theorem specExtendVec_run (o : Oracle) (prog : Program)
   · obtain rfl : cw = 0 := hB.1
     obtain rfl : n = 0 := by omega
     minirust_facts
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at ⊢)
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [intoIterV, vecPtr, vecPtrAt, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [callFrame2, soloMachine, ptrBytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [IntoIterAsSlice.IntoIter_as_slice]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd h1 h2 h3 h4 h5 => intoIterAsSlice_summary o prog gp fp vp ns.IntoIterAsSlice pt sz al h_IntoIterAsSlice p_IntoIterAsSlice hpt hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd none 0 0 ((0 : Nat) : Int) h1 h2 h3 h4 h5 rfl
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [intoIterV, vecPtr, vecPtrAt, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [ptrBytes, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at ⊢)
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [] at ⊢
+    simp only [soloMachine, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to [AppendElements.Vec_append_elements]
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hA)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hA
+    simp only [vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hA
+    simp only [ptrBytes, List.cons_append, List.nil_append] at hA
     minirust_call_h (hA.call hT.1) entering 3
     obtain ⟨i, hi, hNk, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     obtain ⟨hl1, hl2⟩ : (E' i).length = pre.length ∧ ∀ j, j ∉ ts → (E' i)[j]? = pre[j]? := hT.2 i hi
@@ -94,14 +94,14 @@ theorem specExtendVec_run (o : Oracle) (prog : Program)
     rw [← hm1] at hl1 hR1 hpost hB1 hcj
     simp only [← hm1] at ⊢
     replace hm1 : Unit → m1 = E' i := fun _ => hm1
-    (try simp only [← hl1] at ⊢)
+    simp only [← hl1] at ⊢
     minirust_facts
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [IntoIterForget.IntoIter_forget_remaining_elements_and_dealloc]
     have hC := fun LL k r raddr x0 x1 acc cf callers nb ub c out h1 h2 h3 h4 h5 => intoIterForget_summary o prog gp fp vp ns.IntoIterForget sz al h_IntoIterForget p_IntoIterForget hsz hsz2 hal hsa (m1 ++ LL) k r raddr x0 x1 acc cf callers nb ub c out none 0 0 dw h1 h2 h3 h4 h5 (hB1.append LL) (by omega)
     simp only [vecFree_append hB1.lt_length] at hC
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.natCast_zero, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC
+    simp only [intoIterV, vecPtr, vecPtrAt, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
     have hR2 : (vecFree m1 al none dw)[r]? = _ := (vecFree_get (fun k a h e => hrt (by rw [e]; exact hqt k a h))).trans hR1
@@ -110,13 +110,12 @@ theorem specExtendVec_run (o : Oracle) (prog : Program)
     rw [← hm2] at hR2 hv
     simp only [← hm2, soloMachine] at ⊢
     replace hm2 : Unit → m2 = vecFree m1 al none dw := fun _ => hm2
-    (try simp only [← hv] at ⊢)
+    simp only [← hv] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨i, hi, ?_, ?_⟩
     · intro x hx
       have := hNk x hx
-      (try simp only [List.length_append, List.length_cons, List.length_nil] at this)
       have hm3 : m1.length = (E' i).length := congrArg _ (hm1 ())
       have hm4 := (hT.2 i hi).1
       omega
@@ -125,20 +124,20 @@ theorem specExtendVec_run (o : Oracle) (prog : Program)
       rw [List.set_of_getElem?_eq hR2]
       refine ⟨_, _, _, ?_, ?_, rfl⟩
       · minirust_heap_junk hcj
-      · refine hpost.shift (fun x hx => by have := hNk x hx; (try simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at this ⊢); omega) ?_
+      · refine hpost.shift (fun x hx => by have := hNk x hx; (simp only [List.length_append, List.length_cons, List.length_set] at this ⊢); omega) ?_
         minirust_heap_shift
   · obtain ⟨hw0, hw1, hwK, ⟨has0, has1, has2⟩, hdw⟩ := id hB
     rw [hdw] at has2
     minirust_facts
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, intoIterV, vecPtr, vecPtrAt, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [IntoIterAsSlice.IntoIter_as_slice]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd h1 h2 h3 h4 h5 => intoIterAsSlice_summary o prog gp fp vp ns.IntoIterAsSlice pt sz al h_IntoIterAsSlice p_IntoIterAsSlice hpt hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd (some (ks, a)) cw n ((n : Nat) : Int) h1 h2 h3 h4 h5 rfl
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [intoIterV, vecPtr, vecPtrAt, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [AppendElements.Vec_append_elements]
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hA
+    simp only [vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hA
     minirust_call_h (hA.call hT.1) entering 3
     obtain ⟨i, hi, hNk, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     obtain ⟨hl1, hl2⟩ : (E' i).length = pre.length ∧ ∀ j, j ∉ ts → (E' i)[j]? = pre[j]? := hT.2 i hi
@@ -148,13 +147,13 @@ theorem specExtendVec_run (o : Oracle) (prog : Program)
     rw [← hm1] at hl1 hR1 hpost hB1 hcj
     simp only [← hm1] at ⊢
     replace hm1 : Unit → m1 = E' i := fun _ => hm1
-    (try simp only [← hl1] at ⊢)
+    simp only [← hl1] at ⊢
     minirust_facts
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [IntoIterForget.IntoIter_forget_remaining_elements_and_dealloc]
     have hC := fun LL k r raddr x0 x1 acc cf callers nb ub c out h1 h2 h3 h4 h5 => intoIterForget_summary o prog gp fp vp ns.IntoIterForget sz al h_IntoIterForget p_IntoIterForget hsz hsz2 hal hsa (m1 ++ LL) k r raddr x0 x1 acc cf callers nb ub c out (some (ks, a)) cw n dw h1 h2 h3 h4 h5 (hB1.append LL) (by omega)
     simp only [vecFree_append hB1.lt_length] at hC
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.natCast_zero, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil] at hC
+    simp only [intoIterV, vecPtr, vecPtrAt, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
     have hR2 : (vecFree m1 al (some (ks, a)) dw)[r]? = _ := (vecFree_get (fun k a h e => hrt (by rw [e]; exact hqt k a h))).trans hR1
@@ -163,13 +162,12 @@ theorem specExtendVec_run (o : Oracle) (prog : Program)
     rw [← hm2] at hR2 hv
     simp only [← hm2, soloMachine] at ⊢
     replace hm2 : Unit → m2 = vecFree m1 al (some (ks, a)) dw := fun _ => hm2
-    (try simp only [← hv] at ⊢)
+    simp only [← hv] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨i, hi, ?_, ?_⟩
     · intro x hx
       have := hNk x hx
-      (try simp only [List.length_append, List.length_cons, List.length_nil] at this)
       have hm3 : m1.length = (E' i).length := congrArg _ (hm1 ())
       have hm4 := (hT.2 i hi).1
       omega
@@ -178,7 +176,7 @@ theorem specExtendVec_run (o : Oracle) (prog : Program)
       rw [List.set_of_getElem?_eq hR2]
       refine ⟨_, _, _, ?_, ?_, rfl⟩
       · minirust_heap_junk hcj
-      · refine hpost.shift (fun x hx => by have := hNk x hx; (try simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at this ⊢); omega) ?_
+      · refine hpost.shift (fun x hx => by have := hNk x hx; (simp only [List.length_append, List.length_cons, List.length_set] at this ⊢); omega) ?_
         minirust_heap_shift
 
 /-- **`<Vec<T> as Extend<T>>::extend::<Vec<T>>(&mut self, iter)`**: `append_elements` with the elements of `iter`, then its buffer is freed. -/
@@ -234,20 +232,19 @@ theorem extendVec_run (o : Oracle) (prog : Program)
   · obtain rfl : cw = 0 := hB.1
     obtain rfl : n = 0 := by omega
     minirust_facts
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at ⊢)
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [vecHdr, vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [callFrame2, soloMachine, ptrBytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecIntoIterOwned.Vec_into_iter]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out => vecIntoIterOwned_summary o prog gp fp vp ns.VecIntoIterOwned sz al M h_VecIntoIterOwned p_VecIntoIterOwned hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out none 0 0 dw
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hC)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.natCast_zero, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hC
+    simp only [List.cons_append, List.nil_append, List.append_assoc] at hC
     minirust_call2 hC entering 2
     clear hC
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at ⊢)
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [] at ⊢
+    simp only [soloMachine, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SpecExtendVec.Vec_spec_extend]
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at hA)
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hA
-    (try simp only [Int.natCast_zero, Int.mul_zero, Int.add_zero] at hA)
+    simp only [intoIterV, vecPtr, vecPtrAt, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at hA
+    simp only [ptrBytes, List.cons_append, List.nil_append] at hA
     minirust_call_h (hA.call hT.1) entering 3
     obtain ⟨i, hi, hNk, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     obtain ⟨hl1, hl2⟩ : (E' i).length = pre.length ∧ ∀ j, j ∉ ts → (E' i)[j]? = pre[j]? := hT.2 i hi
@@ -256,15 +253,14 @@ theorem extendVec_run (o : Oracle) (prog : Program)
     rw [← hm1] at hl1 hR1 hpost hcj
     simp only [← hm1] at ⊢
     replace hm1 : Unit → m1 = E' i := fun _ => hm1
-    (try simp only [← hl1] at ⊢)
+    simp only [← hl1] at ⊢
     minirust_facts
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨i, hi, ?_, ?_⟩
     · intro x hx
       have := hNk x hx
-      (try simp only [List.length_append, List.length_cons, List.length_nil] at this)
       have hm3 : m1.length = (E' i).length := congrArg _ (hm1 ())
       have hm4 := (hT.2 i hi).1
       omega
@@ -273,21 +269,20 @@ theorem extendVec_run (o : Oracle) (prog : Program)
       rw [List.set_of_getElem?_eq hR1]
       refine ⟨_, _, _, ?_, ?_, rfl⟩
       · minirust_heap_junk hcj
-      · refine hpost.shift (fun x hx => by have := hNk x hx; (try simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at this ⊢); omega) ?_
+      · refine hpost.shift (fun x hx => by have := hNk x hx; (simp only [List.length_append, List.length_cons, List.length_set] at this ⊢); omega) ?_
         minirust_heap_shift
   · obtain ⟨hw0, hw1, hwK, ⟨has0, has1, has2⟩, hdw⟩ := id hB
     rw [hdw] at has2
     minirust_facts
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecIntoIterOwned.Vec_into_iter]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out => vecIntoIterOwned_summary o prog gp fp vp ns.VecIntoIterOwned sz al M h_VecIntoIterOwned p_VecIntoIterOwned hsz hsz2 hal hsa pre k r raddr x0 x1 acc cf callers nb ub c out (some (ks, a)) cw n dw
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.natCast_zero, Int.mul_zero, Int.add_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hC
+    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.mul_zero, Int.add_zero, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [SpecExtendVec.Vec_spec_extend]
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at hA
-    (try simp only [Int.natCast_zero, Int.mul_zero, Int.add_zero] at hA)
+    simp only [intoIterV, vecPtr, vecPtrAt, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hA
     minirust_call_h (hA.call hT.1) entering 3
     obtain ⟨i, hi, hNk, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
     obtain ⟨hl1, hl2⟩ : (E' i).length = pre.length ∧ ∀ j, j ∉ ts → (E' i)[j]? = pre[j]? := hT.2 i hi
@@ -296,15 +291,14 @@ theorem extendVec_run (o : Oracle) (prog : Program)
     rw [← hm1] at hl1 hR1 hpost hcj
     simp only [← hm1] at ⊢
     replace hm1 : Unit → m1 = E' i := fun _ => hm1
-    (try simp only [← hl1] at ⊢)
+    simp only [← hl1] at ⊢
     minirust_facts
-    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine ⟨i, hi, ?_, ?_⟩
     · intro x hx
       have := hNk x hx
-      (try simp only [List.length_append, List.length_cons, List.length_nil] at this)
       have hm3 : m1.length = (E' i).length := congrArg _ (hm1 ())
       have hm4 := (hT.2 i hi).1
       omega
@@ -313,7 +307,7 @@ theorem extendVec_run (o : Oracle) (prog : Program)
       rw [List.set_of_getElem?_eq hR1]
       refine ⟨_, _, _, ?_, ?_, rfl⟩
       · minirust_heap_junk hcj
-      · refine hpost.shift (fun x hx => by have := hNk x hx; (try simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at this ⊢); omega) ?_
+      · refine hpost.shift (fun x hx => by have := hNk x hx; (simp only [List.length_append, List.length_cons, List.length_set] at this ⊢); omega) ?_
         minirust_heap_shift
 
 /-- **`<Vec<T> as Extend<T>>::extend::<Vec<T>>(&mut self, iter)`** of no elements: nothing changes, the buffer of `iter` is freed. -/

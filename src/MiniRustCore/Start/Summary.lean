@@ -522,7 +522,7 @@ theorem ArgsSummary.entry {prog : Program} {fe : Function} {rty : Ty} {lts : Lis
     out c laddrs nb ub hfn (by rw [List.append_assoc]; exact hgl.append _) hslot hret hlocs
   have hlen : (pre ++ [] ++ cellAllocs [(rty, .Stack)] [raddr]).length - 1 = pre.length := by
     simp [cellAllocs]
-  simp only [entryMachine, argsImage, placedCells, List.map_nil, cellPtrs]
+  simp only [entryMachine, argsImage, placedCells, List.map_nil]
   rw [hlen]
   refine this.mono ?_ (fun _ _ h => h)
   rintro m ⟨v, bs, hp, he, junk, acc', c', hj, rfl⟩

@@ -58,7 +58,7 @@ theorem uncheckedMul_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
   minirust_facts
-  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24 then minirust_return
 
 /-- **`Layout::from_size_align_unchecked(size, align)`**. -/
@@ -95,7 +95,7 @@ theorem layoutFromSizeAlign_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24 then minirust_return
 
 end MiniRust.Library

@@ -31,10 +31,7 @@ theorem vecHdr_typed {p : ThinPointer BasicProvenance} {pb : Bytes} {cap n : Int
   abi := by simp [Entry.vecTy, check_abi_compatibility]
   retag := by
     intros
-    first
-      | (simp only [Entry.vecTy, Entry.vecVal, ThinPointer.widen] at ⊢; minirust_exec; done)
-      | (simp [Entry.vecTy, Entry.vecVal, Machine.retag_val, Machine.retagPtr]; done)
-      | (simp [Entry.vecTy, Entry.vecVal, Machine.retag_val]; rfl)
+    simp only [Entry.vecTy, Entry.vecVal, ThinPointer.widen] at ⊢; minirust_exec
 
 /-- **A `Vec` of `n` elements of `sz` bytes, `d` their bytes, that owns its buffer** (`Owns`): of any capacity that holds them, without an allocation if that is 0. -/
 def vecOwn (sz al n : Nat) (d : Bytes) : Owns := fun M a ids => ∃ (q : Option (Nat × Int)) (cap : Nat) (D : Bytes),
@@ -94,7 +91,7 @@ theorem vecOwnB_new {M : List Allocation} : vecOwnB [] M (vecHdr 0 (vecPtr 8 non
 
 /-- A call that writes its return place, changes allocations it took over, and leaves dead locals. -/
 theorem HeapStep.of_dead {E A R : List Allocation} {r : Nat} {ids : List Nat} (hl : A.length = E.length) (hA : ∀ i, i ≠ r → i ∉ ids → A[i]? = E[i]?)
-    (hlt : ∀ i ∈ ids, i < E.length) (hR : ∀ a ∈ R, a.live = false ∧ a.kind = .Stack) : HeapStep E (A ++ R) r ids ids where
+    (_hlt : ∀ i ∈ ids, i < E.length) (hR : ∀ a ∈ R, a.live = false ∧ a.kind = .Stack) : HeapStep E (A ++ R) r ids ids where
   le := by simp [hl]
   keep := fun i hi h1 h2 => by rw [List.getElem?_append_left (by omega), hA i h1 h2]
   sub := fun i hi => .inl hi
@@ -106,7 +103,7 @@ theorem HeapStep.of_dead {E A R : List Allocation} {r : Nat} {ids : List Nat} (h
 
 /-- A call that writes its return place, frees all that it took over, and leaves one new allocation `kn` on the heap. -/
 theorem HeapStep.of_new {E A R : List Allocation} {r kn : Nat} {ids : List Nat} (hl : A.length = E.length) (hA : ∀ i, i ≠ r → i ∉ ids → A[i]? = E[i]?)
-    (hf : ∀ i ∈ ids, ∀ a, A[i]? = some a → a.live = false) (hlt : ∀ i ∈ ids, i < E.length) (hkn : E.length ≤ kn) (hR : CallJunk E.length [kn] R) :
+    (hf : ∀ i ∈ ids, ∀ a, A[i]? = some a → a.live = false) (_hlt : ∀ i ∈ ids, i < E.length) (hkn : E.length ≤ kn) (hR : CallJunk E.length [kn] R) :
     HeapStep E (A ++ R) r ids [kn] where
   le := by simp [hl]
   keep := fun i hi h1 h2 => by rw [List.getElem?_append_left (by omega), hA i h1 h2]

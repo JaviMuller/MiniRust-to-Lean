@@ -6,12 +6,12 @@ Translated: among the cases given to minimize (cases skipped before translation,
 
 | Suite | Cases | Translated by minimize | minirun = suite | interp = minirun (agreement) | interp = suite | agree | disagree | nondeterministic | no-reference | out-of-fuel | timeout | import-error | skipped | not-translated | interp time | interp import+run | minirun time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10.4 s | 1.5 s | 17.4 s |
-| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 343/344 (99.7%) | 333/344 (96.8%) | 343 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 263.6 s | 18.9 s | 3.8 s |
-| miri | 1196 | 573/1032 (55.5%) | 390/573 (68.1%) | 504/573 (88.0%) | 448/573 (78.2%) | 504 | 0 | 2 | 67 | 0 | 0 | 0 | 164 | 459 | 184.4 s | 138.8 s | 2042.2 s |
-| rustc-ui | 4177 | 2379/3575 (66.5%) | 2221/2379 (93.4%) | 2362/2379 (99.3%) | 2231/2379 (93.8%) | 2362 | 0 | 0 | 14 | 3 | 0 | 0 | 602 | 1196 | 4375.3 s | 2882.1 s | 7023.1 s |
-| rustc-mir-opt | 273 | 224/268 (83.6%) | 212/224 (94.6%) | 218/224 (97.3%) | 213/224 (95.1%) | 218 | 0 | 0 | 1 | 2 | 3 | 0 | 5 | 44 | 540.7 s | 130.6 s | 1559.3 s |
-| miri-test-libstd | 3766 | 2556/3368 (75.9%) | 2391/2556 (93.5%) | 2508/2556 (98.1%) | 2435/2556 (95.3%) | 2508 | 0 | 0 | 45 | 2 | 1 | 0 | 398 | 812 | 2576.6 s | 1844.3 s | 28585.1 s |
+| minirust | 141 | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141/141 (100.0%) | 141 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12.2 s | 1.4 s | 17.4 s |
+| minitest | 344 | 344/344 (100.0%) | 333/333 (100.0%) | 343/344 (99.7%) | 333/344 (96.8%) | 343 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 27.8 s | 0.3 s | 3.8 s |
+| miri | 1196 | 573/1032 (55.5%) | 390/573 (68.1%) | 504/573 (88.0%) | 448/573 (78.2%) | 504 | 0 | 2 | 67 | 0 | 0 | 0 | 164 | 459 | 83.3 s | 61.3 s | 2042.2 s |
+| rustc-ui | 4177 | 2379/3575 (66.5%) | 2221/2379 (93.4%) | 2362/2379 (99.3%) | 2231/2379 (93.8%) | 2362 | 0 | 0 | 14 | 3 | 0 | 0 | 602 | 1196 | 696.7 s | 604.7 s | 7023.1 s |
+| rustc-mir-opt | 273 | 224/268 (83.6%) | 212/224 (94.6%) | 218/224 (97.3%) | 213/224 (95.1%) | 218 | 0 | 0 | 1 | 5 | 0 | 0 | 5 | 44 | 248.6 s | 239.2 s | 1559.3 s |
+| miri-test-libstd | 3766 | 2556/3368 (75.9%) | 2391/2556 (93.5%) | 2508/2556 (98.1%) | 2435/2556 (95.3%) | 2508 | 0 | 0 | 45 | 3 | 0 | 0 | 398 | 812 | 1971.1 s | 1851.0 s | 28585.1 s |
 
 Times: sum of per-test process wall times (start to exit, JSON import included) over the tests both interpreters ran, with the same number of parallel jobs as the minirun reference run. *interp import+run* excludes the Lean process start-up (about 20 ms per test; minirun starts in about 1 ms): minirust 141 tests, 16 jobs, minitest 343 tests, 16 jobs, miri 573 tests, 3 jobs, rustc-ui 2379 tests, 2 jobs, rustc-mir-opt 224 tests, 2 jobs, miri-test-libstd 2556 tests, 3 jobs.
 
@@ -33,11 +33,11 @@ Disagreements: none.
 
 Slowest (interp / minirun wall time):
 
-- `ub/ptr_byte_order_matters`: 522 ms / 2028 ms
-- `pass/stdlib_mir`: 295 ms / 1776 ms
-- `pass/catch_unwind`: 184 ms / 151 ms
-- `pass/closure_iterator_combinator`: 181 ms / 811 ms
-- `pass/calls`: 176 ms / 193 ms
+- `ub/ptr_byte_order_matters`: 494 ms / 2028 ms
+- `pass/stdlib_mir`: 363 ms / 1776 ms
+- `pass/tree_borrows/cell_inside_slice_lazy_write_to_surrounding`: 161 ms / 62 ms
+- `pass/tree_borrows/cell_lazy_write_to_surrounding`: 159 ms / 91 ms
+- `pass/ptr.tree`: 149 ms / 222 ms
 
 ## minitest
 
@@ -47,11 +47,11 @@ Agree with another of minirun's runs (not its first): 4.
 
 Slowest (interp / minirun wall time):
 
-- `compute_size/mismatched_meta_ill_formed.0`: 3189 ms / 9 ms
-- `int/unchecked_sub_ub.1`: 2642 ms / 12 ms
-- `int/count_ones_works.0`: 2633 ms / 10 ms
-- `print/print_wrongreturn.0`: 2576 ms / 17 ms
-- `int/bit_and_no_int_bool_mixing.0`: 2548 ms / 12 ms
+- `locks/acquire_non_existent.0`: 158 ms / 13 ms
+- `heap_intrinsics/mem_dealloc_stack.0`: 141 ms / 17 ms
+- `int/rem_zero.0`: 137 ms / 8 ms
+- `heap_intrinsics/mem_dealloc_wrong_align.0`: 136 ms / 13 ms
+- `enum_discriminant/discriminant_get_and_set_work.0`: 133 ms / 10 ms
 
 ## miri
 
@@ -171,11 +171,11 @@ Not translated by minimize, top causes (99 distinct; all in `docs/coverage.json`
 
 Slowest (interp / minirun wall time):
 
-- `pass/align`: 30723 ms / 434 ms
-- `pass/linked-list.tree_implicit_writes`: 6664 ms / 300390 ms
-- `pass/linked-list.tree`: 6503 ms / 300211 ms
-- `pass/intptrcast`: 4835 ms / 2003 ms
-- `pass/binary-heap`: 3011 ms / 300292 ms
+- `pass/align`: 14419 ms / 434 ms
+- `pass/linked-list.tree`: 2481 ms / 300211 ms
+- `pass/linked-list.tree_implicit_writes`: 2443 ms / 300390 ms
+- `pass/intptrcast`: 2327 ms / 2003 ms
+- `pass/binary-heap`: 1520 ms / 300292 ms
 
 ## rustc-ui
 
@@ -242,11 +242,11 @@ Out of fuel: `generics/issue-94923`, `iterators/iter-count-overflow-ndebug`, `it
 
 Slowest (interp / minirun wall time):
 
-- `iterators/iter-count-overflow-ndebug`: 193113 ms / 300373 ms
-- `generics/issue-94923`: 163162 ms / 300259 ms
-- `iterators/iter-position-overflow-ndebug`: 123302 ms / 300454 ms
-- `for-loop-while/long-while`: 67727 ms / 300218 ms
-- `for-loop-while/foreach-external-iterators-nested`: 51226 ms / 300214 ms
+- `iterators/iter-count-overflow-ndebug`: 97984 ms / 300373 ms
+- `generics/issue-94923`: 95830 ms / 300259 ms
+- `iterators/iter-position-overflow-ndebug`: 93484 ms / 300454 ms
+- `for-loop-while/long-while`: 40465 ms / 300218 ms
+- `zero-sized/zero-sized-linkedlist-push`: 15052 ms / 300212 ms
 
 ## rustc-mir-opt
 
@@ -275,17 +275,15 @@ Not translated by minimize, top causes (8 distinct; all in `docs/coverage.json`)
 - 2 × rvalue not supported: ThreadLocalRef
 - 1 × type not supported: f64
 
-Timeouts: `inline/cycle`, `inline/inline_cycle`, `inline/inline_cycle_generic`
-
-Out of fuel: `early_otherwise_branch`, `inline/issue_106141`
+Out of fuel: `early_otherwise_branch`, `inline/cycle`, `inline/inline_cycle`, `inline/inline_cycle_generic`, `inline/issue_106141`
 
 Slowest (interp / minirun wall time):
 
-- `inline/cycle`: 120007 ms / 300222 ms
-- `inline/inline_cycle`: 120001 ms / 300152 ms
-- `inline/inline_cycle_generic`: 120001 ms / 300139 ms
-- `early_otherwise_branch`: 73960 ms / 300111 ms
-- `inline/issue_106141`: 31590 ms / 300106 ms
+- `inline/cycle`: 84607 ms / 300222 ms
+- `inline/inline_cycle`: 53083 ms / 300152 ms
+- `inline/inline_cycle_generic`: 52771 ms / 300139 ms
+- `early_otherwise_branch`: 29729 ms / 300111 ms
+- `inline/issue_106141`: 14875 ms / 300106 ms
 
 ## miri-test-libstd
 
@@ -373,14 +371,12 @@ Not translated by minimize, top causes (40 distinct; all in `docs/coverage.json`
 - 3 × unsupported intrinsic `atomic_store`
 - 3 × unsupported intrinsic `atomic_and`
 
-Timeouts: `alloctests/vec/overaligned_allocations`
-
-Out of fuel: `coretests/num/bignum/test_bit_length_32x40`, `alloctests/vec_deque/test_append_permutations`
+Out of fuel: `coretests/num/bignum/test_bit_length_32x40`, `alloctests/vec/overaligned_allocations`, `alloctests/vec_deque/test_append_permutations`
 
 Slowest (interp / minirun wall time):
 
-- `alloctests/vec/overaligned_allocations`: 600001 ms / 300190 ms
-- `alloctests/vec_deque/test_append_permutations`: 269130 ms / 300327 ms
-- `coretests/num/bignum/test_bit_length_32x40`: 219357 ms / 300144 ms
-- `coretests/num/flt2dec/strategy/dragon/test_mul_pow10`: 74343 ms / 300148 ms
-- `coretests/num/test_can_not_overflow`: 69384 ms / 300173 ms
+- `alloctests/vec/overaligned_allocations`: 479819 ms / 300190 ms
+- `alloctests/vec_deque/test_append_permutations`: 109014 ms / 300327 ms
+- `coretests/num/bignum/test_bit_length_32x40`: 102993 ms / 300144 ms
+- `coretests/num/flt2dec/strategy/dragon/test_mul_pow10`: 62606 ms / 300148 ms
+- `coretests/num/test_can_not_overflow`: 58541 ms / 300173 ms

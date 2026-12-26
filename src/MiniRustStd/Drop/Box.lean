@@ -71,8 +71,7 @@ theorem dropFields1 (o : Oracle) (prog : Program)
     unfold CallExitZ
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try (rintro a (ha) <;> solve_by_elim)
-    try solve_by_elim)
+    (rintro a (ha); solve_by_elim))
 
 /-- **The drop of a struct with two fields that need a drop**: the fields' drops, one after the other. -/
 theorem dropFields2 (o : Oracle) (prog : Program)
@@ -120,8 +119,7 @@ theorem dropFields2 (o : Oracle) (prog : Program)
     unfold CallExitZ
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try (rintro a (ha | ha) <;> solve_by_elim)
-    try solve_by_elim)
+    (rintro a (ha | ha) <;> solve_by_elim))
 
 /-- **The drop of a struct with three fields that need a drop**: the fields' drops, one after the other. -/
 theorem dropFields3 (o : Oracle) (prog : Program)
@@ -179,8 +177,7 @@ theorem dropFields3 (o : Oracle) (prog : Program)
     unfold CallExitZ
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try (rintro a (ha | ha | ha) <;> solve_by_elim)
-    try solve_by_elim)
+    (rintro a (ha | ha | ha) <;> solve_by_elim))
 
 /-- **`drop_in_place::<Box<T>>`**: the drop of the payload, then `Box::drop`, which frees the node `kn`. The
 box is at offset `dl.length` of allocation `kx`, before and after the payload's drop. -/
@@ -234,8 +231,7 @@ theorem dropBox (o : Oracle) (prog : Program)
     unfold CallExitZ
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try (rintro a (ha | ha) <;> solve_by_elim)
-    try solve_by_elim)
+    (rintro a (ha | ha) <;> solve_by_elim))
 
 /-- **`drop_in_place::<Option<Box<T>>>`** of `None` does nothing. -/
 theorem dropOptBox_none (o : Oracle) (prog : Program)
@@ -298,7 +294,7 @@ theorem dropOptBox_some (o : Oracle) (prog : Program)
     unfold CallExitZ
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try solve_by_elim)
+    solve_by_elim)
 
 /-! ## A whole structure -/
 
@@ -571,7 +567,7 @@ theorem boxMemDrop_summary (o : Oracle) (prog : Program)
   rw [List.set_of_getElem?_eq hR1]
   refine ⟨_, _, _, ?_, rfl⟩
   simp
-  try solve_by_elim
+  solve_by_elim
 
 /-- **`mem::drop::<Option<Box<T>>>(x)`** is the drop of the option, in the callee's argument. -/
 theorem optBoxMemDrop_summary (o : Oracle) (prog : Program)
@@ -608,7 +604,7 @@ theorem optBoxMemDrop_summary (o : Oracle) (prog : Program)
     replace hc1 := hc1 []
     simp only [List.append_nil] at hc1
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, optPtrBytes, List.replicate_succ, List.replicate_zero] at ⊢
+    simp only [callFrame1, soloMachine, optPtrBytes, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to_top [MiniRust.glueFn]
     minirust_call' hc1 entering 2
     simp only [soloMachine, ← hlen1] at ⊢
@@ -618,14 +614,14 @@ theorem optBoxMemDrop_summary (o : Oracle) (prog : Program)
     rw [List.set_of_getElem?_eq hR1]
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try solve_by_elim
+    solve_by_elim
   · obtain ⟨hn, dn, kdn, hdn, hNn⟩ := hN
     subst hdn
     generalize killAll pre ids = m at *
     replace hc1 := hc1 []
     simp only [List.append_nil] at hc1
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, optPtrBytes, List.replicate_succ, List.replicate_zero] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, optPtrBytes] at ⊢
     minirust_steps_to_top [MiniRust.glueFn]
     minirust_call' hc1 entering 2
     simp only [soloMachine, ← hlen1] at ⊢
@@ -635,6 +631,6 @@ theorem optBoxMemDrop_summary (o : Oracle) (prog : Program)
     rw [List.set_of_getElem?_eq hR1]
     refine ⟨_, _, _, ?_, rfl⟩
     simp
-    try solve_by_elim
+    solve_by_elim
 
 end MiniRust.Library

@@ -3,18 +3,18 @@
 Bugs only: places where an upstream tool gives a *wrong* answer or crashes on valid input. Missing
 features are in `docs/FEATURES.md`, and semantic choices are listed below as open questions.
 Each entry gives the evidence, the root cause where it was confirmed by reading the code, and a
-fix to propose. The aim is to fix them later and open pull requests or issues upstream:
+fix. Javier reports them upstream, one issue and one pull request per bug, after they are reproduced on upstream's `master`:
 [minirust/minirust](https://github.com/minirust/minirust) for the spec, `minimize`, `minirun` and
 libspecr, and [rust-lang/miri](https://github.com/rust-lang/miri) for Miri. Nothing under
 `upstream/` is edited (CLAUDE.md, rule 1): a fix goes in `patches/` and is applied to a copy, or
-goes directly into the upstream PR.
+goes directly into the upstream PR. `patches/minimize/README.md` says which of them this repository's `minimize` has.
 
 Status words:
 - **confirmed**: the root cause was read in the code at the pinned commit (MiniRust `d55ab41`)
   and matches every failing test;
 - **suspected**: the symptom is real, the cause is not yet established.
 
-Found so far (2026-12-04, M16-M21 and S2 on 2026-12-22): 19 confirmed in `minimize` (M10 turned out not
+Found so far: 19 confirmed in `minimize` (M10 turned out not
 to be a bug), 1 in the MiniRust spec (S2; S1 is a known gap), 0 in `minirun` (beyond libspecr's missing `predict`, a
 known gap), 0 in Miri.
 

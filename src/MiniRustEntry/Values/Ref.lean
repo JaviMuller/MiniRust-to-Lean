@@ -18,7 +18,7 @@ theorem Reads.ptrAt {M : Machine BasicMemory} {p : PtrType} {sz al : Nat} (hp : 
     Reads M (.Ptr p) (ptrBytes k (a + off)) (.Ptr ⟨⟨a + off, some (⟨k⟩, ())⟩, none⟩) := by
   have hmk := hp.meta_kind
   refine ⟨?_, ?_, ?_⟩
-  · simp [Ty.sizeN, Ty.layout, hmk, LayoutStrategy.size?, length_ptrBytes]; rfl
+  · simp [Ty.sizeN, Ty.layout, hmk, LayoutStrategy.size?, ptrBytes_length]; rfl
   · have hd := (decode_ptr_of_encode (encode_ptr_bytes (k := k) (by omega) h1)).1
     simp only [Ty.decode, decodePtr, PtrType.as_wide_pair, hmk, hd, bind, Except.bind]; rfl
   · obtain ⟨pt, hp, hl, hinh⟩ := hp
@@ -28,7 +28,7 @@ theorem Reads.ptrAt {M : Machine BasicMemory} {p : PtrType} {sz al : Nat} (hp : 
       exact ⟨decide_eq_true (by omega), decide_eq_true (by omega)⟩
     have hb2 : Int.inBounds (sz : Int) Signedness.Signed T.PTR_SIZE = true := by
       rw [Int.inBounds_eq_fast]; simp only [Int.inBoundsFast, Size.pow2Bits_eq, T, x86_64]
-      simp only [Size.bits, Nat.reduceMul, Int.reducePow, Bool.and_eq_true]
+      simp only [Size.bits, Nat.reduceMul, Int.reducePow]
       simp; exact hsz2
     have ha0 : a + off ≠ 0 := by omega
     have hal' : Align.isAligned al (a + off) = true := by simp [Align.isAligned, hal]
@@ -41,7 +41,7 @@ theorem Reads.ptrAt {M : Machine BasicMemory} {p : PtrType} {sz al : Nat} (hp : 
       by_cases h : sz = 0 <;> simp [h] <;> rfl
 
 theorem extract_mid {α : Type} (pre bs rest : List α) : (pre ++ bs ++ rest).toArray.extract pre.length (pre.length + bs.length) = bs.toArray := by
-  simp [List.extract_toArray, List.extract_eq_drop_take]
+  simp [List.extract_toArray]
 
 /-- **Reading memory at an offset**: the value `w` of the `τ.sizeN` bytes at `off` in a live allocation. -/
 theorem Reads.readAt {M : Machine BasicMemory} {τ : Ty} {pre bs rest : Bytes} {w : Val BasicMemory} (h : Reads M τ bs w)

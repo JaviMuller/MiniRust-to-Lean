@@ -66,6 +66,10 @@ macro "minirust_lookup_close " h:ident : tactic => `(tactic| (
   minirust_lookup
   exact getElem?_of_index_eq $h (by omega)))
 
+/-- `minirust_lookup_rfl`: a lookup that `minirust_lookup` leaves true by computation. It closes the goal or fails, so that it can be one of several
+ways after `first`. -/
+macro "minirust_lookup_rfl" : tactic => `(tactic| (minirust_lookup; (try rfl); done))
+
 /-- `minirust_call_junk hcj`: the leak condition of a caller's exit (`CallJunk n ids junk`, the
 allocations the caller's call made) from its callee's (`hcj`): split the junk into the caller's
 own locals (dead stack slots), the junk of the calls that leave nothing live (dead, `‹_›`), and

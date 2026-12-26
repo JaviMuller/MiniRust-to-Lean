@@ -117,11 +117,11 @@ theorem rangeFoldVal_loop (o : Oracle) (prog : Program)
       (try simp only [List.length_nil] at *)
       minirust_facts
       simp only [rangeFoldValLocals, rangeFoldValFrame, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append,
-        List.nil_append, List.toList_toArray] at ⊢
+        List.nil_append] at ⊢
       minirust_steps_to_top [MiniRust.refFn]
       minirust_call2 HN entering 2
       simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append,
-        List.nil_append, List.toList_toArray] at ⊢
+        List.nil_append] at ⊢
       minirust_run 24
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
@@ -156,17 +156,17 @@ theorem rangeFoldVal_loop (o : Oracle) (prog : Program)
       (try simp only [List.length_nil] at hdec henc hchk habi hret hC hpc hnc hx3 hesa hes ih)
       minirust_facts
       simp only [rangeFoldValLocals, rangeFoldValFrame, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append,
-        List.nil_append, List.toList_toArray] at ⊢
+        List.nil_append] at ⊢
       minirust_steps_to_top [MiniRust.refFn]
       minirust_call2 HN entering 2
-      simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append,
-        List.nil_append, List.toList_toArray] at ⊢
+      simp only [soloMachine, u64Bytes, List.append_toArray, List.cons_append,
+        List.nil_append] at ⊢
       minirust_steps_to_top [MiniRust.fn3]
       minirust_call2 hC entering 4
-      simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+      simp only [soloMachine, ← hl1] at ⊢
       minirust_steps_to_block 1 0
       simp only [rangeFoldValLocals, rangeFoldValFrame, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append,
-        List.nil_append, List.toList_toArray, Int.natCast_add, Int.cast_ofNat_Int] at ih
+        List.nil_append, Int.natCast_add, Int.cast_ofNat_Int] at ih
       simp only [hl1] at ⊢
       refine ih (junk ++ _) _ _ _ rfl ?_
       intro a ha
@@ -223,10 +223,10 @@ theorem rangeFoldVal (o : Oracle) (prog : Program)
   all_goals
     (try simp only [List.length_nil] at hdec henc hchk habi hret h3 hesa hes H)
     minirust_facts
-    simp only [callFrame3, soloMachine, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero,
+    simp only [callFrame3, soloMachine, u64Bytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero,
       List.toList_toArray] at ⊢
     minirust_steps_to_block 1 0
     refine H _ _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ _ _ _ ?_
-    all_goals first | (minirust_call_side; done) | simp
+    all_goals (solve | minirust_call_side)
 
 end MiniRust.Library

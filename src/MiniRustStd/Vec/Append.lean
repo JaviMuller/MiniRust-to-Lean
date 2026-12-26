@@ -24,7 +24,7 @@ theorem appendElements_zero (o : Oracle) (prog : Program)
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : AppendElements.Names) (sz al : Nat) (M M2 : Int) (hb : AppendElements.Body prog ns M sz al M2) (hp : AppendElements.Ptrs fp ns)
-    (hsz : 0 < sz) (hsz2 : sz ≤ I64_MAX) (hal : ElemAlign al) (hsa : sz % al = 0)
+    (hsz : 0 < sz) (hsz2 : sz ≤ I64_MAX) (hal : ElemAlign al) (_hsa : sz % al = 0)
     (len : Nat) (hlM : (len : Int) ≤ M) :
     ∀ (pre : List Allocation) (k r : Nat) (raddr x0 x1 x2 : Int) (acc : List Access)
       (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory))
@@ -72,23 +72,23 @@ theorem appendElements_zero (o : Oracle) (prog : Program)
   rcases q with _ | ⟨kq, aq⟩
   all_goals
     simp only [vecAddr] at hq0 hq1
-    (try simp only [vecPtr, vecPtrAt, vecAddr, Int.natCast_zero, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢)
+    simp only [vecPtr, Int.natCast_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecReserve.Vec_reserve]
     have hX2 := hXs ()
     have hRes := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 => vecReserve_summary o prog gp fp vp ns.VecReserve sz al h_VecReserve p_VecReserve hsz hsz2 hal len ((0 : Nat) : Int) (by omega) (by omega)
       pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cap g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 hp0 hp1 hc2 (by omega)
-    simp only [Int.natCast_zero, u64Bytes_zero] at hRes
+    simp only [Int.natCast_zero] at hRes
     minirust_call2 hRes entering 3
     clear hRes
     clear hX2
-    simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_steps_to [VecLen.Vec_len]
     have hX2 := hXs ()
     minirust_call2 hLen entering 2
     clear hX2
-    simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine CallExit.unit_junk hR ?_
@@ -177,34 +177,34 @@ theorem appendElements_summary (o : Oracle) (prog : Program)
   generalize sz * n = L at *
   generalize sz * len = off at *
   minirust_facts
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame2, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [VecReserve.Vec_reserve]
   have hX2 := hXs ()
   minirust_call2 (vecReserve_summary o prog gp fp vp ns.VecReserve sz al h_VecReserve p_VecReserve hsz hsz2 hal len n (by omega) (by omega)) entering 3
   clear hX2
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [VecLen.Vec_len]
   have hX2 := hXs ()
   minirust_call2 hLen entering 2
   clear hX2
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr al) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd sz h_MutPtrAdd p_MutPtrAdd al hal len off (by omega) (by omega) hsz2 (by omega) hoff) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [CopyNonoverlapping.ptr_copy_nonoverlapping]
   minirust_call2 (copyNonoverlapping_at o prog gp fp vp ns.CopyNonoverlapping sz al M2 h_CopyNonoverlapping p_CopyNonoverlapping hsz hal n (by omega) hnM L hLc (by omega) a off) entering 4
-  simp only [callFrame2, callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_facts
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
   rw [List.set_of_getElem?_eq ((List.getElem?_set_ne hrk).trans ((List.getElem?_set_ne (Ne.symm hrb)).trans hR))]
-  simp only [vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   refine ⟨_, _, _, ?_, rfl⟩
   minirust_junk_parts
 

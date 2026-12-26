@@ -128,14 +128,11 @@ theorem slicePosition_loop (o : Oracle) (prog : Program)
     have hkxl : kx < A.length := (List.getElem?_eq_some_iff.mp hX).1
     simp only [posIter] at hX
     have hN := sliceIterNext_none_summary o prog gp fp vp ns.SliceIterNext pt sz al h_SliceIterNext p_SliceIterNext hpt0 hsz hsa hal
-    try simp only [FnIn, FnAt, Map.get?] at *
     minirust_facts
-    simp only [posLocals, posFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-      Array.replicate, List.replicate_succ, List.replicate_zero, List.append_assoc] at ⊢
+    simp only [posLocals, posFrame, soloMachine, u64Bytes, ptrBytes, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to_top [SliceIterNext.Iter_next]
     minirust_call' (hN _ _ _ _ _ _ _ _ _ _ _ _ _ kx ax kd dl dr (some (ks, a + sz * i))) entering 2
-    simp only [soloMachine, optPtrBytes_none, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-      Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    simp only [soloMachine, optPtrBytes_none, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_run 24 then minirust_exit
   | succ j ih =>
     intro i eb P junk d16 acc c hij hk heb hd16 hj hrow hn hn0 hn1
@@ -196,8 +193,7 @@ theorem slicePosition_loop (o : Oracle) (prog : Program)
     dsimp only [boolV] at hC hpc hnc
     simp only [FnIn, FnAt, Map.get?] at *
     minirust_facts
-    simp only [posLocals, posFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-      Array.replicate, List.replicate_succ, List.replicate_zero, List.append_assoc] at ⊢
+    simp only [posLocals, posFrame, soloMachine, u64Bytes, ptrBytes, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to_top [SliceIterNext.Iter_next]
     minirust_call' (hN _ _ _ _ _ _ _ _ _ _ _ _ _ kx ax kd dl dr ks (a + sz * i) j) entering 2
     rw [List.set_append_left _ _ hkxl, hset] at ⊢
@@ -210,11 +206,10 @@ theorem slicePosition_loop (o : Oracle) (prog : Program)
       have h := Nat.mul_le_mul_left sz (show 1 ≤ j + 1 by omega)
       omega
     obtain ⟨has0, has1, has2⟩ := has
-    try dsimp only at hC
     clear hi1 hi2 hSl0 hszn
     have hins : (i : Int) < n := by omega
     minirust_facts
-    simp only [soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, ← hlA1] at ⊢
+    simp only [soloMachine, ptrBytes, ← hlA1] at ⊢
     minirust_steps_to_top [MiniRust.fn2]
     minirust_call2 hC entering 3
     clear hC
@@ -224,20 +219,17 @@ theorem slicePosition_loop (o : Oracle) (prog : Program)
     · simp only [Option.elim_some, Option.map_some]
       rw [← hA2] at ⊢
       clear hA2 hA2' ih
-      simp only [soloMachine, boolBytes, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-        ite_true, h12] at ⊢
+      simp only [soloMachine, boolBytes, ite_true, h12] at ⊢
       clear h12
       obtain ⟨r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, hrl', hR⟩ := hsA2.elim16
       minirust_run 24 then minirust_exit
     · clear hA2 hA2'
       have hrows : Unit → _ := fun _ => hrow
       clear hrow
-      simp only [soloMachine, boolBytes, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-        Bool.false_eq_true, ite_false, h12] at ⊢
+      simp only [soloMachine, boolBytes, Bool.false_eq_true, ite_false, h12] at ⊢
       clear h12
       minirust_steps_to_block 6 0
-      simp only [posLocals, posFrame, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
-        Array.replicate, List.replicate_succ, List.replicate_zero, Int.natCast_add, Int.cast_ofNat_Int, ← hlA2] at ih
+      simp only [posLocals, posFrame, u64Bytes, ptrBytes, List.replicate_succ, List.replicate_zero, Int.natCast_add, Int.cast_ofNat_Int, ← hlA2] at ih
       refine ih (junk ++ _) _ _ _ ?h8 ?hj (hrows ())
       · rfl
       intro b hb

@@ -9,7 +9,7 @@ it needs are a **bundle** (`MiniRustStd/Bundles/`): the function with everything
 [`MiniRustStd/rust/`](../src/MiniRustStd/rust/README.md).
 The kernel compares a bundle with a program's own functions when a proof uses it (`minirust_generic_library_in`).
 A program can contain the same generic function twice, for two types or two closures: `… is IterFilter as IterFilter2`
-(`MiniRustTools/Bundles/Instance.lean`) names the second match.
+names the second match.
 
 To see which functions of a program the library covers, compare it with every bundle:
 
@@ -99,7 +99,7 @@ For every `T`, on any part of an allocation.
 | `split_at_mut`, `split_first` | `Slice/SplitAtMut`, `Slice/SplitAtMutBundle`, `Slice/SplitAtMutZero`, `Slice/SplitFirst` | `split_at_mut` in bounds |
 | `copy_from_slice` | `Slice/CopyFromSlice`, `Slice/CopyFromSliceZero` | equal lengths |
 | `==` | `Slice/Eq`, `Slice/CompareBytes` | integers and `char` |
-| `contains` | `Slice/Contains`, `Slice/ContainsAny`, `Slice/ContainsChunks`, `Slice/ContainsEmpty` | `i64` |
+| `contains` | `Slice/Contains`, `Slice/ContainsAny`, `Slice/ContainsChunks`, `Slice/ContainsEmpty` | `i64`, `u64` |
 | `[a, b].concat()` of slices or `Vec`s | `Concat/Concat` and the other modules of `Concat/` | elements that are copied byte by byte |
 | `iter().position(p)` | `Slice/Position`, `Slice/PositionLoop`, `Slice/PositionNil`, `Slice/PositionNilZero` | any closure |
 
@@ -113,22 +113,24 @@ The closure is a hypothesis (`ClosureTo`) for each of its calls. It may change i
 | `Range::next` | `Iter/RangeNext`, `Iter/RangeNextInt` | `usize`, `u64`, `i64`, `i32` |
 | `RangeInclusive::next` | `Iter/RangeInclusiveNext` | `usize`, `u64` |
 | `(a..b).map(f).collect::<Vec<_>>()`, `s.iter().map(f).collect::<Vec<_>>()` | `Iter/CollectRange`, `Iter/CollectSlice`, `Iter/MapAdaptor`, `Iter/MapCollect`, `Iter/MapForEach`, `Iter/MapFoldCall`, `Iter/ExtendTrusted`, `Iter/RangeFold`, `Iter/SliceFold`, `Iter/SliceFoldLoop` | |
-| `collect::<Vec<i64>>()` of an iterator without an exact length | `Iter/CollectNext`, `Iter/ExtendNext`, `Iter/NextRow`; with growth of the buffer: `Iter/CollectGrow` and its parts `Iter/FromIterGrow*`, `Iter/ExtendGrow*`, `Iter/GrowRow` | what `next` (and `size_hint`) does is a hypothesis |
+| `collect::<Vec<i64>>()`, `collect::<Vec<u64>>()` of an iterator without an exact length | `Iter/CollectNext`, `Iter/ExtendNext`, `Iter/NextRow`; with growth of the buffer: `Iter/CollectGrow` and its parts `Iter/FromIterGrow*`, `Iter/ExtendGrow*`, `Iter/GrowRow` | what `next` (and `size_hint`) does is a hypothesis |
 | `s.iter().copied().filter(p).collect::<Vec<i64>>()` | `Iter/FilterCollect`, `Iter/FilterNext`, `Iter/FilterFold`, `Iter/FilterFoldStep`, `Iter/FilterFoldDefs` | the predicate is a hypothesis (`RefPredTo`) |
 | `(a..b).rev()`, its `into_iter` and `next` | `Iter/RangeRev`, `Iter/RangeRevNext`, `Iter/RangeStepByU` | `usize`, `u64`, `i64` |
 | `(a..b).step_by(k)`, its `into_iter` and `next` | `Iter/RangeStepByU`, `Iter/RangeStepNext` | `usize`, `u64` |
 | `(a..b).step_by(k).collect::<Vec<i64>>()`, `(a..=b).rev().step_by(k).collect::<Vec<i64>>()` | `Iter/CollectStep`, `Iter/StepBySizeHint`, `Iter/StepByFold`, `Iter/RangeNthI64`; `Iter/CollectRevStep`, `Iter/RevStepNext*`, `Iter/RevStepSizeHint` | |
 | `fold` of a range, a slice, or a `map` over them | `Iter/RangeFoldVal`, `Iter/SliceFoldVal`, `Iter/SliceFoldValLoop`, `Iter/SliceFoldValEmpty`, `Iter/SliceFoldValEnv`, `Iter/MapFoldVal` | an accumulator of 8 bytes |
-| `sum` | `Iter/RangeSum`, `Iter/MapSum`, `Iter/SumCall` | `u64` ranges; `map` over a range or a slice |
-| `s.iter().map(f).max()` | `Iter/MapSliceMax`, `Iter/MapSliceNext`, `Iter/MaxByValCall`, `Iter/SliceMaxRow` | `i64`, a slice with elements |
-| `s.iter().max()`, `s.iter().min()` | `Iter/SliceMax`, `Iter/MaxCall`, `Iter/MinCall` | `i64`, a slice with elements |
+| `sum` | `Iter/RangeSum`, `Iter/MapSum`, `Iter/SumCall` | `u64` ranges; `map` over a range or a slice, sums in `i64` or `u64` |
+| `s.iter().map(f).max()` | `Iter/MapSliceMax`, `Iter/MapSliceNext`, `Iter/MaxByValCall`, `Iter/SliceMaxRow` | `i64`, `u64`, a slice with elements |
+| `s.iter().max()`, `s.iter().min()` | `Iter/SliceMax`, `Iter/MaxCall`, `Iter/MinCall` | `i64`, `u64`, a slice with elements |
 | `s.iter().filter(p).count()` | `Iter/FilterCount` | the predicate is a hypothesis (`RefPredTo`) |
 | `fold` of a slice with a `bool` as accumulator | `Iter/SliceFoldBool` | a slice with elements |
 | `fold` of a slice into a `Vec` | `Iter/SliceFoldVecLoop` and its parts, `Iter/SliceFoldVecNil`, `Iter/SliceFoldVecEmpty`; the closure that appends the elements not yet there: `Iter/PushNew`, `Iter/ContainsClosure` | |
 
 ## Integers, `Option`s of integers, strings
 
-One theorem per instance; `usize` is `u64` in MiniRust.
+One theorem per instance; `usize` is `u64` in MiniRust. A theorem elsewhere in this file that holds for `i64` and `u64` takes the sign as an
+argument `sg`: `IntIn sg v` says that `v` is a value of the type, and `intBytes sg v` are its bytes (`Int64.lean`; `intBytes .Signed` is
+`i64Bytes` by `rfl`).
 
 | Rust | Modules | Conditions |
 | --- | --- | --- |

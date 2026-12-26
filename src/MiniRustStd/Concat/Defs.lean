@@ -82,24 +82,24 @@ theorem concatMem_get12 {es ks0 : Nat} {a0 : Int} {n al N k7 k12 k18 : Nat} {a7 
     {d18 : Array (AbstractByte BasicProvenance)} (h : k12 < A.length) (n1 : k7 ≠ k12) (n3 : k12 ≠ k18) (gb : ∀ kb ab, p = some (kb, ab) → kb < A.length ∧ kb ≠ k7 ∧ kb ≠ k12 ∧ kb ≠ k18) :
     (concatMem es ks0 a0 n al N k7 k12 k18 a7 a12 a18 p A i len d d18)[k12]? = some ⟨(ptrBytes ks0 (a0 + es * i) ++ ptrBytes ks0 (a0 + es * n)).toArray, a12, 8, .Stack, true, ()⟩ := by
   rcases p with _ | ⟨kb, ab⟩
-  · simp [concatMem, vecMem, List.getElem?_set, h, n1, n3.symm]
+  · simp [concatMem, vecMem, h, n1, n3.symm]
   · have := (gb kb ab rfl).2.2.1
-    simp [concatMem, vecMem, List.getElem?_set, h, n1, n3.symm, this]
+    simp [concatMem, vecMem, h, n1, n3.symm, this]
 
 theorem concatMem_get18 {es ks0 : Nat} {a0 : Int} {n al N k7 k12 k18 : Nat} {a7 a12 a18 : Int} {p : Option (Nat × Int)} {A : List Allocation} {i len : Nat} {d : Bytes}
     {d18 : Array (AbstractByte BasicProvenance)} (h : k18 < A.length) (n2 : k7 ≠ k18) (gb : ∀ kb ab, p = some (kb, ab) → kb < A.length ∧ kb ≠ k7 ∧ kb ≠ k12 ∧ kb ≠ k18) :
     (concatMem es ks0 a0 n al N k7 k12 k18 a7 a12 a18 p A i len d d18)[k18]? = some ⟨d18, a18, 8, .Stack, true, ()⟩ := by
   rcases p with _ | ⟨kb, ab⟩
-  · simp [concatMem, vecMem, List.getElem?_set, h, n2]
+  · simp [concatMem, vecMem, h, n2]
   · have := (gb kb ab rfl).2.2.2
-    simp [concatMem, vecMem, List.getElem?_set, h, n2, this]
+    simp [concatMem, vecMem, h, n2, this]
 
 theorem concatMem_getb {es ks0 : Nat} {a0 : Int} {n al N k7 k12 k18 : Nat} {a7 a12 a18 : Int} {p : Option (Nat × Int)} {A : List Allocation} {i len : Nat} {d : Bytes}
     {d18 : Array (AbstractByte BasicProvenance)} {kb : Nat} {ab : Int} (hp : p = some (kb, ab)) (gb : ∀ kb ab, p = some (kb, ab) → kb < A.length ∧ kb ≠ k7 ∧ kb ≠ k12 ∧ kb ≠ k18) :
     (concatMem es ks0 a0 n al N k7 k12 k18 a7 a12 a18 p A i len d d18)[kb]? = some ⟨d.toArray, ab, al, .Heap, true, ()⟩ := by
   subst hp
   obtain ⟨h1, h2, -, -⟩ := gb kb ab rfl
-  simp [concatMem, vecMem, List.getElem?_set, h1, h2.symm]
+  simp [concatMem, vecMem, h1, h2.symm]
 
 /-- The next iterator and discriminant. -/
 theorem concatMem_set {es ks0 : Nat} {a0 : Int} {n al N k7 k12 k18 : Nat} {a7 a12 a18 : Int} {p : Option (Nat × Int)} {A : List Allocation} {i len : Nat} {d : Bytes}

@@ -46,7 +46,7 @@ theorem pushNew_finish (o : Oracle) (prog : Program)
   rcases hbs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   all_goals
     minirust_facts
-    simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+    simp only [pushNewLocals, pushNewFrame, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       refine hQ () [_, _, _, _, _, _] _ _ rfl ?_

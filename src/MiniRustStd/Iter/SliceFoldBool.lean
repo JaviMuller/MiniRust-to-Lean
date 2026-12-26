@@ -113,10 +113,10 @@ theorem sliceFoldBool_loop (o : Oracle) (prog : Program)
       dsimp only at *
       simp only [FnIn, FnAt, Map.get?] at *
       minirust_facts
-      simp only [sliceFoldBoolLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+      simp only [sliceFoldBoolLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to_top [MiniRust.fn3]
       minirust_call2 hC entering 4
-      simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+      simp only [soloMachine, ← hl1] at ⊢
       minirust_run 24
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit
@@ -164,12 +164,12 @@ theorem sliceFoldBool_loop (o : Oracle) (prog : Program)
       dsimp only at *
       simp only [FnIn, FnAt, Map.get?] at *
       minirust_facts
-      simp only [sliceFoldBoolLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+      simp only [sliceFoldBoolLocals, Array.replicate, List.replicate_succ, List.replicate_zero, sliceFoldFrame, soloMachine, u64Bytes, ptrBytes, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to_top [MiniRust.fn3]
       minirust_call2 hC entering 4
-      simp only [soloMachine, ptrBytes, ← hl1] at ⊢
+      simp only [soloMachine, ← hl1] at ⊢
       minirust_steps_to_block 13 0
-      simp only [sliceFoldBoolLocals, sliceFoldFrame, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append,
+      simp only [sliceFoldBoolLocals, sliceFoldFrame, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append,
         Int.natCast_add, Int.cast_ofNat_Int] at ih
       simp only [hl1] at ⊢
       refine ih (junk ++ _) _ _ ?hj
@@ -285,8 +285,7 @@ theorem sliceFoldBool_cons_env (o : Oracle) (prog : Program)
     obtain ⟨y0, rfl⟩ := Bytes.one ha0
     dsimp only [iterV] at hr h0 h1 h2 h3 hslot hdec henc hchk habi hret hdecA hencA hchkA habiA hretA
     minirust_facts
-    simp only [callFrame3, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero,
-      List.toList_toArray] at ⊢
+    simp only [callFrame3, soloMachine, ptrBytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_walk_to_block 13 0
     have hN := hNs ()
     subst hN
@@ -300,6 +299,6 @@ theorem sliceFoldBool_cons_env (o : Oracle) (prog : Program)
     case hd1 =>
       simp only [List.drop_succ_cons, List.drop_zero, List.take_succ_cons, List.take_zero]
       minirust_junk_parts
-    all_goals first | (minirust_call_side; done) | simp
+    all_goals (solve | minirust_call_side)
 
 end MiniRust.Library

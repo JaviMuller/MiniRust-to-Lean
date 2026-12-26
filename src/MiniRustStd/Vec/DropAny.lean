@@ -84,9 +84,9 @@ theorem dropVec (o : Oracle) (prog : Program)
   · obtain ⟨rfl, rfl⟩ := hB
     obtain rfl : n = 0 := by omega
     simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero, List.replicate_succ, List.replicate_zero] at hc1
-    simp only [soloMachine, vecHdr, vecPtr, vecAddr, u64Bytes, ptrBytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
+    simp only [soloMachine, vecHdr, vecPtr, vecAddr, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
     have hX2 : m1[kx]? = some ⟨(dl' ++ (u64Bytes (0 : Nat)).toList ++ vecPtr al none ++ ((u64Bytes 0).toList ++ dr')).toArray,
-        ax, 8, kd', true, ()⟩ := by rw [hX1]; simp [vecHdr, vecPtr, u64Bytes_align hal, u64Bytes_zero, u64Bytes, alignBytes, ptrBytes]
+        ax, 8, kd', true, ()⟩ := by rw [hX1]; simp [vecPtr, u64Bytes]
     minirust_facts
     simp only [← List.append_assoc] at hc1
     minirust_steps_to_top [MiniRust.sliceGlueFn]
@@ -100,7 +100,7 @@ theorem dropVec (o : Oracle) (prog : Program)
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExitZ
       refine ⟨_, _, _, ?_, rfl⟩
-      simp only [List.forall_mem_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true,
+      simp only [List.forall_mem_append, List.forall_mem_cons, and_true,
         true_and]
       repeat' apply And.intro
       all_goals assumption)
@@ -109,9 +109,9 @@ theorem dropVec (o : Oracle) (prog : Program)
     simp only [vecPtr] at hc1
     have hxn := hxn kb ab rfl
     have hbl := hbl kb ab rfl
-    simp only [soloMachine, vecHdr, vecPtr, vecAddr, u64Bytes, ptrBytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
+    simp only [soloMachine, vecHdr, vecPtr, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
     have hX2 : m1[kx]? = some ⟨(dl' ++ (u64Bytes cap).toList ++ vecPtr al (some (kb, ab)) ++ ((u64Bytes n).toList ++ dr')).toArray,
-        ax, 8, kd', true, ()⟩ := by rw [hX1]; simp [vecHdr, vecPtr, u64Bytes_align hal, u64Bytes_zero, u64Bytes, alignBytes, ptrBytes]
+        ax, 8, kd', true, ()⟩ := by rw [hX1]; simp [vecPtr, u64Bytes, ptrBytes]
     minirust_facts
     simp only [← List.append_assoc] at hc1
     minirust_steps_to_top [MiniRust.sliceGlueFn]
@@ -124,7 +124,7 @@ theorem dropVec (o : Oracle) (prog : Program)
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExitZ
       refine ⟨_, _, _, ?_, rfl⟩
-      simp only [List.forall_mem_append, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true,
+      simp only [List.forall_mem_append, List.forall_mem_cons, and_true,
         true_and]
       repeat' apply And.intro
       all_goals assumption)

@@ -47,7 +47,7 @@ theorem fromIterChars_start (o : Oracle) (prog : Program)
     (hS : pre[ks]? = some ⟨(sl ++ .Init (UInt8.ofNat (v.toNat % 256)) none :: sr).toArray, sa, als, kks, true, ()⟩)
     (has : LocalAddr sa 1 (sl.length + 1 + sr.length)) (hm' : m' ≤ sr.length) (hle : sl.length + 1 + sr.length < TWO_POW_63)
     (hse : sa + sl.length + (m' + 1) = se) (hv0 : 0 ≤ v) (hv1 : v < 128)
-    (N : Nat) (hN : m' + 1 ≤ N) (hN2 : 8 * N + 16 ≤ VEC_BYTES_MAX) (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24) (hkr : ks ≠ r)
+    (N : Nat) (hN : m' + 1 ≤ N) (hN2 : 8 * N + 16 ≤ VEC_BYTES_MAX) (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24) (_hkr : ks ≠ r)
     (x0 x1 : Int) (h0 : LocalAddr x0 8 24) (h1 : LocalAddr x1 8 16) (acc : List Access) (c : Nat) :
     Reaches o (fun m => ∃ cap, 4 ≤ cap ∧ cap ≤ 2 * N + 4 ∧ FromStart prog gp fp vp ns pre k ks cf callers nb ub r raddr out (sa + sl.length + 1) se cap v m) (fun (_ : Outcome) (_ : Machine BasicMemory) => False)
       (soloMachine prog gp fp vp
@@ -68,7 +68,7 @@ theorem fromIterChars_start (o : Oracle) (prog : Program)
   have hu1 : u ≤ m' + 1 := by omega
   minirust_sealed
     minirust_facts
-    simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, callFrame1, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [CharsNext.Chars_next]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       charsNext_ascii_summary o prog gp fp vp ns.CharsNext h_CharsNext p_CharsNext p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ (pre.length + 1) x1 .Stack ks sa als kks sl sr v m'
@@ -76,14 +76,14 @@ theorem fromIterChars_start (o : Oracle) (prog : Program)
     minirust_call2 hC entering 2
     clear hC
     simp only [u32Bytes_ascii hv0 hv1] at ⊢
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [CharsSizeHint.Chars_size_hint]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
       charsSizeHint_summary o prog gp fp vp ns.CharsSizeHint h_CharsSizeHint p_CharsSizeHint m' (by omega) p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ (pre.length + 1) x1 .Stack ks sa als kks (sl ++ .Init (UInt8.ofNat (v.toNat % 256)) none :: sr) (sa + sl.length + 1)
     simp only [hse', hu] at hC
     minirust_call2 hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     by_cases hu4 : u + 1 < 4
     · -- the capacity 4
       minirust_steps_to [VecWithCapacity.Vec_with_capacity]
@@ -103,24 +103,24 @@ theorem fromIterChars_start (o : Oracle) (prog : Program)
       subst hjj
       obtain ⟨kbn, hkbn⟩ : ∃ x, x = kn := ⟨_, rfl⟩
       subst hkn
-      simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_store
-      simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [List.cons_append, List.nil_append, List.append_assoc] at ⊢
       refine Reaches.here (M := BasicMemory) ?_
       refine ⟨4, by omega, by omega, _, _, _, kbn, an, List.replicate (4 * 4) .Uninit, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rfl, ?_, ?_, List.length_replicate, ⟨by omega, by omega, by omega⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals try subst hkbn
+      all_goals subst hkbn
       · constructor <;> first | assumption | (refine ⟨?_, ?_, ?_⟩ <;> omega)
-      · simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]
+      · simp only [List.length_append, List.length_cons]
         refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
       · intro i hi; minirust_lookup
       rotate_right
       · refine NewBut.append_in (fun i a h1 h2 h3 => ?_) ?_
         · have := (List.getElem?_eq_some_iff.mp h3).1; omega
-        all_goals from_new_in
+        from_new_in
       all_goals first
-        | (unfold RetSlot; minirust_lookup; (try rfl); done)
-        | (minirust_lookup; (try rfl); done)
-        | (minirust_lookup; rw [u32Bytes_ascii hv0 hv1]; try rfl; done)
+        | (unfold RetSlot; minirust_lookup_rfl)
+        | minirust_lookup_rfl
+        | (solve | minirust_lookup; rw [u32Bytes_ascii hv0 hv1])
     · -- the capacity `u + 1`
       minirust_steps_to [VecWithCapacity.Vec_with_capacity]
       have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
@@ -139,23 +139,23 @@ theorem fromIterChars_start (o : Oracle) (prog : Program)
       subst hjj
       obtain ⟨kbn, hkbn⟩ : ∃ x, x = kn := ⟨_, rfl⟩
       subst hkn
-      simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_store
-      simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [List.cons_append, List.nil_append, List.append_assoc] at ⊢
       refine Reaches.here (M := BasicMemory) ?_
       refine ⟨u + 1, by omega, by omega, _, _, _, kbn, an, List.replicate (4 * (u + 1 : Nat)) .Uninit, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, rfl, ?_, ?_, List.length_replicate, ⟨by omega, by omega, by omega⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      all_goals try subst hkbn
+      all_goals subst hkbn
       · constructor <;> first | assumption | (refine ⟨?_, ?_, ?_⟩ <;> omega)
-      · simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]
+      · simp only [List.length_append, List.length_cons]
         refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
       · intro i hi; minirust_lookup
       rotate_right
       · refine NewBut.append_in (fun i a h1 h2 h3 => ?_) ?_
         · have := (List.getElem?_eq_some_iff.mp h3).1; omega
-        all_goals from_new_in
+        from_new_in
       all_goals first
-        | (unfold RetSlot; minirust_lookup; (try rfl); done)
-        | (minirust_lookup; (try rfl); done)
-        | (minirust_lookup; rw [u32Bytes_ascii hv0 hv1]; try rfl; done)
+        | (unfold RetSlot; minirust_lookup_rfl)
+        | minirust_lookup_rfl
+        | (solve | minirust_lookup; rw [u32Bytes_ascii hv0 hv1])
 
 end MiniRust.Library

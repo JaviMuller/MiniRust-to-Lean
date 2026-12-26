@@ -30,7 +30,7 @@ theorem winLoop_short (o : Oracle) (prog : Program)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName) (out : String)
     (kx : Nat) (ax : Int) (hax : LocalAddr ax 8 24) (ke : Nat) (ae : Int) (hae : LocalAddr ae 8 16) (kn : Nat) (pn : Int) (nd : List UInt8) (hnd : 0 < nd.length)
     (kh : Nat) (ah : Int) (alh : Align) (kdh : AllocationKind) (dl dr : Bytes) (Hl : Nat) (hah : LocalAddr ah 1 (dl.length + Hl + dr.length)) (hHl : Hl < 9223372036854775808)
-    (hxr : kx ≠ r) (hhr : kh ≠ r) (her : ke ≠ r) (hnr : kn ≠ r) (hxh : kx ≠ kh) (hxe : kx ≠ ke) (hxn : kx ≠ kn) :
+    (_hxr : kx ≠ r) (_hhr : kh ≠ r) (_her : ke ≠ r) (_hnr : kn ≠ r) (_hxh : kx ≠ kh) (_hxe : kx ≠ ke) (_hxn : kx ≠ kn) :
     ∀ (ht hl : List UInt8) (pre : List Allocation) (p : Int) (d9 d18 : Array (AbstractByte BasicProvenance)) (J : List Allocation) (accs : List Access) (c : Nat),
       RetSlot pre r raddr 1 1 → hl.length + ht.length = Hl → p = ah + dl.length + hl.length →
       pre[kx]? = some ⟨(winBytes kh p ht.length nd.length).toArray, ax, 8, .Stack, true, ()⟩ →
@@ -48,7 +48,7 @@ theorem winLoop_short (o : Oracle) (prog : Program)
           (winFrame ns pre.length r raddr x0 x1 x2 x3 a6 a9 a18 a20 a23 a25 a27 a4 a5 nb ub :: cf :: callers) out c) := by
   intro ht hl pre p d9 d18 J accs c hslot hlen hpp hW hE hH hN s9 s18 hj hs
   rw [hasSub_short hs, winUsed_short hs, Nat.sub_zero, List.set_of_getElem?_eq (by simpa using hW)]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   obtain ⟨p0, p1, p2, p3, p4, p5, p6, p7, rfl⟩ := Bytes.eightArray s9
   obtain ⟨t0, t1, t2, t3, t4, t5, t6, t7, rfl⟩ := Bytes.eightArray s18
   minirust_open hb hp
@@ -61,11 +61,11 @@ theorem winLoop_short (o : Oracle) (prog : Program)
   have hp1 : p + ht.length < 18446744073709551616 := by have := hah.2.2; omega
   have hsb : (strBytes (hl ++ ht)).length = hl.length + ht.length := by simp [strBytes]
   subst hpp
-  simp only [winBytes, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hW hE
+  simp only [winBytes, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hW hE
   minirust_facts
-  simp only [winFrame, winLocals, winBytes, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+  simp only [winFrame, winLocals, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24
-  all_goals minirust_return_junk
+  minirust_return_junk
 
 #print axioms winLoop_short
 

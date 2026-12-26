@@ -72,7 +72,7 @@ theorem memDrop_summary (o : Oracle) (prog : Program)
   rw [List.set_of_getElem?_eq hR1]
   refine ⟨_, _, _, ?_, rfl⟩
   simp
-  try solve_by_elim
+  solve_by_elim
 
 /-- The type of a struct of two `Option<Rc<RefCell<_>>>`. -/
 def links2Ty : Ty := .Tuple [(0, optRcTy), (8, optRcTy)] ⟨16, 8, none⟩ none

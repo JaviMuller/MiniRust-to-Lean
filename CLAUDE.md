@@ -1,24 +1,35 @@
 # CLAUDE.md — MiniRust-to-Lean
 
-You are building a **Lean 4 executable interpreter for MiniRust**, faithful to the MiniRust spec at a
-pinned commit, so that AI agents can later prove Rust programs correct by proving theorems about
+This repository is a **Lean 4 executable interpreter for MiniRust**, faithful to the MiniRust spec at a
+pinned commit, so that AI agents can prove Rust programs correct by proving theorems about
 this interpreter. It is the trusted Rust semantics of Javier's **VerificationGym** benchmark.
 
-**The full brief is `docs/BRIEF.md`. Read all of it before your first change, and re-read it before
-each new plan step.** This file is the short operational version. When they disagree, the
-"Decisions" section of the brief wins, then this file.
+Before your first change, read `docs/PROGRESS.md` (where the work stands and what comes next) and `docs/DECISIONS.md` (the goal, and
+the decisions in force with their reasons).
 
 ## Repository layout
 
 ```
 CLAUDE.md                 this file (agent instructions)
-PROMPT.md                 kickoff/resume prompts Javier gives to a fresh session
+README.md                 overview, layout, getting started, Lean modules and spec files
 PINS.toml                 exact versions of everything vendored + toolchains
-docs/BRIEF.md             full implementation brief (goals, design requirements, plan, definition of done)
-docs/PROGRESS.md          your running status: plan step, what's done, pass rates, next, open questions
-docs/DECISIONS.md         log of design decisions you make, one entry each, with the reason
-docs/DEVIATIONS.md        every place the Lean code differs from the spec, and why
+docs/PROGRESS.md          where the work stands, what comes next, open questions, working habits
+docs/DECISIONS.md         the goal and the design decisions in force, by topic, with the reasons
+docs/DEVIATIONS.md        every place where the Lean code differs from the spec, and why
+docs/UPSTREAM-AND-OURS.md what comes from MiniRust and what is ours; the patches and their upstream status
+docs/UPSTREAM-BUGS.md     bugs found in upstream's tools, with evidence and fix
+docs/SETUPS.md            the five Lean libraries: what a proof needs and what only helps
+docs/PROOF-TACTICS.md     how to write a proof: which tactic when
+docs/LIBRARY.md           the functions of std with a proved summary, and what is missing
+docs/PERFORMANCE.md       proofs that check fast, rules for optimisations, measuring, quick rebuilds
+docs/COMPARISON.md        this project beside Anneal and lean-miri
+docs/COVERAGE.md, FEATURES.md   generated (with coverage.json, features.json); features.toml is the feature catalog
+docs/perf/                data of the scripts: build costs per module, baseline of tests/minirust
+lakefile.toml, lake-manifest.json   the Lake project (sources in src/)
 lean-toolchain            leanprover/lean4:v4.36.0 (pinned; do not change)
+src/                      all Lean sources (layout below)
+vg-tests/                 proofs of whole VerificationGym problems, as tests of the proof layer (not in `lake build`)
+patches/                  our changes to upstream's tools, applied to copies under build/
 upstream/minirust/        READ-ONLY MiniRust @ d55ab41: spec/ (what you port) + tooling/{minimize,minirun,minitest,miniutil}
 tests/                    one directory per test suite, see tests/README.md
   minirust/               MiniRust's Rust-level tests      (upstream/ is a symlink into upstream/minirust)
@@ -28,20 +39,15 @@ tests/                    one directory per test suite, see tests/README.md
   rustc-mir-opt/          rustc's MIR tests                 (rust-lang/rust @ f53b654a8)
   miri-test-libstd/       std/core/alloc tests + Miri harness (rust-lang/rust library/ + miri-test-libstd)
 LICENSES/                 upstream licenses not already inside a vendored tree
-scripts/
-  setup_toolchain.py      installs + verifies the pinned Rust nightly (the compiler that produces the MIR)
-  vendor_upstream.py      re-creates every vendored tree from PINS.toml
-  minimize.sh             runs the built minimize with the right env (nightly, sysroot, intrinsics crate)
-  export_minirust_tests.py  builds minimize+minirun, exports tests/minirust/{json,manifest.json}, --verify with minirun
-  feature_filter.py       census of every test → tests/<suite>/features.json; docs/FEATURES.md from docs/features.toml
+scripts/                  toolchain, vendoring, exporters, builds, checks (table in README.md; every script has --help)
 tools/mir-census/         rustc driver: the features a program reaches in MIR (std included), independent of minimize
+tools/idiom-probes/       small programs that show which Rust idioms translate
 build/                    git-ignored scratch: cargo targets, sysroots, vendor clones, temp outputs
 ```
 
 Every suite directory has the same shape: `upstream/` (vendored sources, read-only), `json/` (the
-MiniRust programs `minimize` produced, i.e. what the interpreter runs), `manifest.json` (one entry
-per test case with the expected result), and optionally `adapted/`. All but `upstream/` are
-generated by `scripts/export_<suite>_tests.py`. The schema is in `tests/README.md`.
+MiniRust programs `minimize` produced, i.e. what the interpreter runs) and `manifest.json` (one entry
+per test case with the expected result). All but `upstream/` are generated by `scripts/export_<suite>_tests.py`. The schema is in `tests/README.md`.
 
 `f53b654a8` is the rust-lang/rust commit that `nightly-2026-05-01` was built from. That is the
 nightly `minimize` needs, so the rustc and Miri tests match the compiler that translates them.
@@ -51,38 +57,39 @@ that toolchain for anything that produces MIR or an oracle result: minimize, nat
 tests, and Miri. The std MIR comes from minimize compiling the toolchain's `rust-src`, which is
 identical to `tests/miri-test-libstd/upstream/library`.
 
-The Lake project is at the repo root (`lakefile.toml`, `lake-manifest.json`, `lean-toolchain`);
-**all Lean sources are in `src/`** (José's request, `docs/DECISIONS.md`). Layout, mirroring the
-spec file by file:
+The Lake project is at the repo root; **all Lean sources are in `src/`** (José's request). They are five libraries, in the order in which they
+may import each other (`scripts/check_imports.py` checks it):
 
 ```
-src/MiniRustLean/Prelude/{Main,Target}.lean          ← spec/prelude/*.md (+ the libspecr parts used)
-src/MiniRustLean/Mem/{Interface,Pointer,Basic,Concurrent,IntPtrCast}.lean  ← spec/mem/*.md (TreeBorrows/ later)
-src/MiniRustLean/Lang/{Types,Syntax,Values,Representation,WellFormed,Machine,Run}.lean ← spec/lang/*.md
-src/MiniRustLean/Lang/Step/{Operators,Expressions,Statements,Intrinsics,Terminators}.lean ← spec/lang/step/*.md
-src/MiniRustLean/Interp.lean                         the one `interp` (fuel loop over Machine.step)
-src/MiniRustLean/Frontend/Json.lean                  ← mirrors miniutil's serde JSON format
-src/MiniRustLean/Frontend/Elab.lean                  `minirust_program s from "f.json"` → `s : Program`
-src/MiniRustLean/Proof/...                           run' equations, minirust_unfold simp set, triples, fuel monotonicity (WP, loop rule: step 2)
-src/Examples/...                                     example programs (rust/*.rs + minimize JSON) and proofs
-src/Harness/Main.lean                                `lake exe minirust-lean` test runner over tests/*/manifest.json
-scripts/check_trusted.sh                             trusted-base check (axioms, opaque constants, sorry)
-scripts/check_constructs.sh                          spec-lemma audit: every construct reduces under minirust_unfold
+src/MiniRustLean/    the interpreter, one module per spec file (table in README.md). The only trusted library
+  Prelude/{Main,Target}.lean                              ← spec/prelude/*.md (+ the libspecr parts used)
+  Mem/{Interface,Memory,Pointer,Basic,Concurrent,IntPtrCast}.lean, Mem/TreeBorrows/{Memory,ReborrowSettings,StateMachine,Tree}.lean  ← spec/mem/
+  Lang/{Types,Syntax,Values,Representation,WellFormed,Machine,Run}.lean                      ← spec/lang/*.md
+  Lang/Step/{Operators,Expressions,Statements,Intrinsics,Terminators}.lean                   ← spec/lang/step/*.md
+  Interp.lean        the one `interp` (fuel loop over Machine.step)
+  Entry.lean         `Entry.call`: run one function on given arguments, for VerificationGym's adapter
+  Frontend/          the JSON importer (mirrors miniutil's serde format), the commands that import a program, the type tables
+src/MiniRustCore/    essential: equations, program logic (partial and total correctness, loops, recursion), symbolic execution, start of a program
+src/MiniRustEntry/   essential: arguments and results of a function in memory
+src/MiniRustTools/   optional: Speed/ (faster execution), shared tactics and lemmas
+src/MiniRustStd/     optional: summaries of std, one folder per topic; bundles in Bundles/, which import no proof; their Rust programs in rust/
+src/Examples/        example programs (rust/*.rs + minimize JSON) and proofs
+src/Harness/         `lake exe minirust-lean`, the test runner
 ```
 
 ## Hard rules
 
 1. **Never edit `upstream/minirust/` or any `tests/*/upstream/`.** They are byte-exact snapshots.
-   Adapt tests through an exporter script that writes to `tests/<suite>/adapted/` and records the
-   reason per test in the manifest. Patches you need for upstream tools (e.g. the minitest exporter)
-   go in `patches/` and are applied to a copy under `build/` by a script.
+   Adapt tests through the suite's exporter, which records the reason per test in the manifest.
+   Patches of upstream tools go in `patches/` and are applied to a copy under `build/` by a script.
 2. **Pins are fixed** (`PINS.toml`): Lean `v4.36.0`, Mathlib tag `v4.36.0`, MiniRust `d55ab41`,
    rust-lang/rust `f53b654a8`, miri-test-libstd `b19123a`, nightly `nightly-2026-05-01`,
    specr-transpile `0.1.41`. Don't bump anything without asking Javier.
 3. **Trusted-base rules for everything `interp` or any theorem depends on:** no `sorry`, no
    `partial def`, no `native_decide`, no axioms beyond `propext`, `Quot.sound`,
    `Classical.choice`. Use fuel; `outOfFuel` is an explicit outcome. Check with
-   `#print axioms` on the main theorems, and keep a script that does that check.
+   `scripts/check_trusted.sh`. `autoImplicit` is off for the whole project; `lake build` reads that option,
+   `lake env lean` does not.
 4. **Exactly one `interp`.** The definition tests run is the definition proofs are about. No
    separate fast or reference version.
 5. **Faithfulness over convenience.** Hand-port spec files one module at a time; each Lean
@@ -95,7 +102,9 @@ scripts/check_constructs.sh                          spec-lemma audit: every con
    ill-formed, deadlock, memory leak, plus out-of-fuel. Never merge UB and abort.
    Nondeterminism (e.g. allocation addresses) comes from an explicit oracle/seed argument.
 8. **A construct is done only when** it passes its tests *and* has its `@[simp]` step equation or
-   `@[spec]` lemma. Keep the proof layer building at every commit.
+   `@[spec]` lemma. A function of `std` is done only when it has a summary in `src/MiniRustStd/` and a row in
+   `docs/LIBRARY.md`. An essential library never gets what a proof can do without: that goes to `MiniRustTools` or
+   `MiniRustStd`. Keep the proof layer building at every commit.
 9. **Git:** commit locally in small, coherent steps with clear messages. **Do not push or pull.**
    Javier does that from his own shell; this environment has no credentials. Never commit
    `build/` or `.lake/`.
@@ -111,7 +120,6 @@ MINIRUST_PROFILE_FILE=$PWD/build/prof.txt scripts/capped.sh lake env lean -Dweak
                                   # per-step profile streamed to a file (time, goal size, rss, omega)
 
 # Lean
-lake update                       # first time only, after you write the lakefile (pins Mathlib v4.36.0)
 lake exe cache get                # fetch Mathlib build cache
 lake build
 python3 -I scripts/parallel_build.py [--dry-run]   # full rebuild: stale modules in parallel within the
@@ -127,7 +135,7 @@ lake exe minirust-lean run tests/minirust/json/pass/bool.json # run one program
 scripts/check_trusted.sh                                      # no sorry/partial/native_decide/axioms under interp + theorems
 scripts/check_constructs.sh                                   # every construct + memory method has its equation (rule 8)
 python3 -I scripts/check_imports.py                           # every module of src/ is in the main build (check_trusted.sh calls it)
-python3 -I scripts/compare_results.py docs/perf/baseline-minirust.json build/results-minirust.json  # step-4 gate: no test may stop agreeing
+python3 -I scripts/compare_results.py docs/perf/baseline-minirust.json build/results-minirust.json  # no test may stop agreeing
 lake env lean -Dweak.minirust.profileSteps=true F.lean        # time of every symbolic step (and goal size)
 lake env lean -Dweak.minirust.collectSimp=true F.lean         # simp? per step: lemmas the curated set may be missing
 lake env lean -Dweak.minirust.fullSimp=true F.lean            # fallback: whole default simp set instead of minirust_simps
@@ -159,74 +167,42 @@ function's Rust name. Still re-verify every export with `minirun`.
 
 Details and status: `tests/README.md` and each `tests/<suite>/README.md`.
 
-| # | Suite | Oracle | Exported? |
+| # | Suite | Oracle | Exporter |
 |---|-------|--------|-----------|
-| 1 | `tests/minirust`: MiniRust Rust-level tests (141 cases) | `.stdout`/`.stderr`, verified with `minirun` | **yes**, 141/141, `minirun` agrees 141/141 |
-| 2 | `tests/minitest`: MiniRust spec-level tests (50 modules, 345 programs) | minitest's own assertions, `minirun` | **yes**: `patches/minitest-export.patch` + `scripts/export_minitest_tests.py` |
-| 3 | `tests/miri`: Miri tests (pass 356, pass-dep 59, fail 514, fail-dep 84, panic 13) | Miri's `.stdout`/`.stderr`, `minirun`, native | **you**: `scripts/export_miri_tests.py` |
-| 4 | `tests/rustc-ui`: rustc UI run-pass (3,697) / run-fail (173), adapted | native rustc binary, `minirun` | **you**: `scripts/export_rustc_ui_tests.py` |
-| 5 | `tests/rustc-mir-opt`: rustc MIR tests (270 of 390 have `fn main`; 65 `custom_mir`) | native binary, `minirun`, Miri | **you**: `scripts/export_mir_opt_tests.py` |
-| 6 | `tests/miri-test-libstd`: coretests/alloctests/std tests (heavy, use last) | Miri | **you**: ask Javier about the approach first |
+| 1 | `tests/minirust`: MiniRust's Rust-level tests (141 cases) | `.stdout`/`.stderr`, verified with `minirun` | `export_minirust_tests.py` |
+| 2 | `tests/minitest`: MiniRust's spec-level tests (344 programs) | minitest's own assertions | `export_minitest_tests.py` (with `patches/minitest-export.patch`) |
+| 3 | `tests/miri`: Miri's tests | Miri's `.stdout`/`.stderr` | `export_miri_tests.py` |
+| 4 | `tests/rustc-ui`: rustc's UI tests that run a program | native binary | `export_rustc_ui_tests.py` |
+| 5 | `tests/rustc-mir-opt`: rustc's MIR tests with a `fn main` | native binary | `export_mir_opt_tests.py` |
+| 6 | `tests/miri-test-libstd`: tests of `core` and `alloc` (heavy, run last) | the tests' own asserts | `export_libstd_tests.py` |
 
-## Making the test suites runnable in Lean
+## What the suites are for
 
-Every suite in `tests/` must end up runnable by the Lean interpreter through one `lake exe`
-runner. **Nobody expects the suites to pass in full.** MiniRust itself lacks features: `minimize`
-rejects some programs, and `minirun` gets some upstream expectations wrong. Some tests are out of
-scope (FFI, processes, …). **Your target is MiniRust, not the suite:** on every test that
-`minimize` translates, `interp` should give the same result as `minirun`. Report how far
-both are from the suite's own expectations, side by side.
+**The target is `minirun`, not the suite:** on every test that `minimize` translates, `interp` must give `minirun`'s result. Nobody
+expects the suites to pass in full: MiniRust lacks features, and `minirun` gets some upstream expectations wrong. `docs/COVERAGE.md` reports how
+far both are from the suites' own expectations, side by side. How it works: `tests/README.md` (export, manifest) and `docs/DECISIONS.md`, "Tests".
 
-How you get there is **your decision**: whether to normalise all suites into one common format
-before running them (a shared exporter library, one manifest schema, pre-filtered and adapted
-tests), or to keep per-suite formats and let the runner handle them. Record the choice and its
-reason in `docs/DECISIONS.md`. Whatever you choose, the pipeline must provide:
+Each test lands in exactly one category:
 
-1. **Export** (Python under `scripts/`, outside Lean): for each test case (per revision), the
-   source, flags, machine flags, whether `minimize` translated it (with the error if not), the
-   translated program in `tests/<suite>/json/`, and the suite's own expected result with its
-   oracle (`.stdout`/`.stderr`, Miri, native run, minitest assertion). Record skipped and adapted
-   tests with a reason. Commit manifests. Commit `json/` too, unless a suite's exported JSON gets
-   large (more than about 50 MB). Then commit only the manifest and make the export reproducible.
-2. **Reference run:** `minirun`'s result on every translated program: outcome, UB message,
-   stdout, and wall time, stored with the test. This is what `interp` is compared against.
-   For `tests/minirust` it already equals the expected result (verified 141/141).
-3. **Lean run:** the `lake exe` runner loads each program through the Lean JSON importer, runs
-   the one `interp` with the test's machine flags, a fixed oracle/seed and a fuel bound, and
-   compares with the reference. Each test lands in exactly one category:
-   - `not-translated`: `minimize` failed, a MiniRust gap, not counted against you;
-   - `skipped`: out of scope, or excluded by adaptation, with its reason;
-   - `import-error`: the Lean JSON importer rejected the program (or the runner cannot parse a
-     machine flag), always your bug;
-   - `agree` / `disagree`: compared with `minirun` on outcome, UB message and stdout;
-     `disagree` is a bug in your interpreter until shown otherwise;
-   - `nondeterministic`: a difference on a test whose result depends on `minirun`'s random
-     choices (repeated-run assertions, thread schedules);
-   - `no-reference`: `minirun` has no result (it cannot run `int2ptr`'s `predict`, or it timed out); compared with
-     the suite's expectation only;
-   - `out-of-fuel` / `timeout`.
-   The whole spec is ported, so there is no `unsupported` category or outcome any more
-   (removed 2026-12-04, Javier).
-   Record separately whether `minirun` matches the suite's own expectation. A mismatch there is a
-   MiniRust gap or a model difference (see Miri below), not your bug.
-4. **Report:** the runner writes `docs/COVERAGE.md` (and a machine-readable copy) with one row
-   per suite. Columns: total cases; *translation coverage* (the share `minimize` accepts, which
-   measures MiniRust, not you); the share where `minirun` matches the suite's expectation; the
-   share where `interp` agrees with `minirun` (the brief's *agreement* number, your main
-   metric); the share where `interp` matches the suite's expectation; the counts per category;
-   and total wall time of `interp` against `minirun`, to check that the interpreter is fast
-   enough to run every suite. List every `disagree` and every `import-error`.
-   Update `docs/PROGRESS.md` from it.
-5. **Feature filter (Javier, 2026-12-04):** besides `minimize`'s verdict, every test is
-   classified beforehand by the features it reaches (`scripts/feature_filter.py`: the
-   `tools/mir-census` driver walks the program's MIR, std included, independently of
-   `minimize`; `docs/features.toml` says which features are supported, with scope and cause).
-   `docs/FEATURES.md` lists every feature with the tests it filters. A test the filter passes
-   but `minimize` rejects, or the reverse, is a problem in one of the two tools: investigate it
-   and fix the catalog, the census, or log the `minimize` bug.
+- `not-translated`: `minimize` failed, a MiniRust gap, not counted against you;
+- `skipped`: out of scope, with its reason;
+- `import-error`: the Lean JSON importer rejected the program (or the runner cannot parse a machine flag), always your bug;
+- `agree` / `disagree`: compared with `minirun` on outcome, UB message and stdout; `disagree` is a bug in the interpreter until shown
+  otherwise;
+- `nondeterministic`: a difference on a test whose result depends on `minirun`'s random choices (repeated-run assertions, thread
+  schedules);
+- `no-reference`: `minirun` has no result (it cannot run `int2ptr`'s `predict`, or it timed out); compared with the suite's
+  expectation only;
+- `out-of-fuel` / `timeout`.
+
+A test where `minirun` does not match the suite's own expectation is a MiniRust gap or a model difference, not your bug.
+
+The **feature filter** (Javier, 2026-12-04) classifies every test by the features it reaches (`scripts/feature_filter.py`,
+`tools/mir-census`, `docs/features.toml`), independently of `minimize`. A test the filter passes but `minimize` rejects, or the reverse, is a
+problem in one of the two tools: investigate it and fix the catalog or the census, or log the `minimize` bug.
 
 Run the runner on every suite after every change of the interpreter, its runner, a suite or the build
-setup, and treat a drop in agreement as a regression. Changes of the proof layer or `Library/` cannot
+setup, and treat a drop in agreement as a regression. Changes of the proof libraries cannot
 change a result, so they need no suite run (Javier, 2026-12-23): `scripts/rebuild_impact.py` says
 whether the suites are needed.
 
@@ -235,25 +211,22 @@ Further rules for the suites:
 - **`minirun` is the primary oracle.** Miri's `fail/` tests use Stacked Borrows; `minirun` uses
   the basic model, or Tree Borrows with `--minirust-tree-borrows`. When Miri and `minirun`
   disagree, that is a model difference, not your bug: log it separately.
-- **rustc UI adaptation (Javier's request):** remove implementation-specific details through the
-  exporter, as described in `tests/rustc-ui/README.md`. Record every exclusion with a reason.
+- **rustc UI adaptation (Javier's request):** the exporter removes implementation-specific details, as
+  described in `tests/rustc-ui/README.md`. Record every exclusion with a reason.
 - **Fixed seed:** MiniRust tests run one execution. Match `minirun`'s choices in tests. Mark
   minitest cases that rely on repeated runs (`assert_ub_eventually`, `assert_stop_always`)
   instead of expecting a single-run match.
 
 ## How to work
 
-- Follow the plan in `docs/BRIEF.md` ("Implementation plan", steps 1–7; step 4, performance, is
-  detailed in `docs/PERFORMANCE.md`) in order. Don't start
-  step N+1 until step N meets its bar. The first milestone is the end of step 3, checklist in
-  "Definition of done".
-- Keep `docs/PROGRESS.md` current: the step you're on, pass rates, what's next, blockers. Update
+- What comes next is in `docs/PROGRESS.md`; its order is Javier's to decide.
+- Keep `docs/PROGRESS.md` current: state, pass rates, what's next, blockers. Update
   it at the end of every work session, so a fresh session can resume from it plus this file.
-- Once the harness exists (step 3), measure every change of the interpreter by its pass rate on `tests/minirust`.
+- Measure every change of the interpreter by its pass rate on `tests/minirust`.
   A regression is a bug.
-- When the brief marks something **Recommended** and you deviate, write the reason in
-  `docs/DECISIONS.md`. For questions the brief does not cover, ask Javier. If you can't ask, take
+- A design decision goes into `docs/DECISIONS.md` with its reason. For open questions, ask Javier. If you can't ask, take
   the smallest choice that keeps both options open, and log it.
+- Documents describe the present state, not how it came about (`git log` has that).
 - Port from `upstream/minirust/spec/*.md`, not from `upstream/minirust/tooling/minirust-rs` (the
   specr→Rust output generated during the build). You may read the generated Rust to resolve
   ambiguities, and `miniutil/src/json.rs` plus its serde derives define the JSON format.

@@ -66,7 +66,6 @@ theorem maybeUninitWrite_summary (o : Oracle) (prog : Program)
     omega
   minirust_facts
   simp only [soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk)
-  all_goals omega
+  minirust_run 24 then minirust_return
 
 end MiniRust.Library

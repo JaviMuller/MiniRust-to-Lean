@@ -115,7 +115,7 @@ theorem Rep.vec_cases {α : Type} {sz : Nat} (hsz : 0 < sz) {rp : Rep α} {A : L
       (vecAddr 8 q % 8 = 0 ∧ 0 < vecAddr 8 q ∧ vecAddr 8 q < U64_MOD) ∧
       (∀ i ∈ ids', i ∈ ids) ∧ (∀ k a, q = some (k, a) → k ∈ ids) ∧ SliceVals sz rp A xs ids' q ∧ ∃ d, VecBuf sz 8 A cap q d := by
   rcases h with ⟨rfl, rfl, rfl⟩ | ⟨cap, kb, ab, d, ids', h1, h2, h3, rfl, rfl, h4, h5, h6, h7, h8, h9⟩
-  · exact ⟨0, none, [], by simp [vecPtr, vecAddr], by omega, by simp, by simp, by simp [vecAddr], by simp, by simp, ⟨rfl, rfl⟩, [], rfl, rfl⟩
+  · exact ⟨0, none, [], by simp [vecPtr], by omega, by simp, by simp, by simp [vecAddr], by simp, by simp, ⟨rfl, rfl⟩, [], rfl, rfl⟩
   · have hc : cap ≤ sz * cap := Nat.le_mul_of_pos_left cap hsz
     have hm : sz * xs.length ≤ sz * cap := Nat.mul_le_mul_left _ h2
     refine ⟨cap, some (kb, ab), ids', rfl, by omega, h2, by omega, ⟨h5, h6, by simp only [vecAddr]; omega⟩,
@@ -168,7 +168,7 @@ theorem convertToVecD_vals {α : Type} (o : Oracle) (prog : Program)
       hr h0 h1 h2 (hQ.sliceRef rfl (by simp)) hqr).mono (fun m hm => ?_) fun _ _ h => h
     refine ⟨[], vecHdr 0 (vecPtr 8 none) 0, by simp, .nil, by rfl, ?_⟩
     obtain ⟨junk, accs, ch, hj, e⟩ := hm
-    exact ⟨junk, accs, ch, .of_dead hj, .inl ⟨rfl, rfl, by simp [vecPtr, vecAddr]⟩, e⟩
+    exact ⟨junk, accs, ch, .of_dead hj, .inl ⟨rfl, rfl, by simp [vecPtr]⟩, e⟩
   · have hl : 0 < xs.length := List.length_pos_iff.mpr h
     rcases q with _ | ⟨ks, sp⟩
     · exact absurd hQ.1 h

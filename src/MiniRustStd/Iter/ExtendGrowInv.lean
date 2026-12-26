@@ -3,13 +3,13 @@ import MiniRustStd.Iter.ExtendNext
 import MiniRustStd.Iter.GrowRow
 import MiniRustStd.Common
 import MiniRustTools.Closures.RefClone
-
 /-!
-# `Vec::<i64>::extend_desugared(iter)` with growth: the loop invariant
+# `Vec::<T>::extend_desugared(iter)` with growth: the loop invariant
 
 The machine at the loop head (`ExtHead`), before the write of an element (`ExtMid`) and after the return (`ExtExit`), for any iterator given by
 what `next` and `size_hint` do (`GrowRow`). The buffer is replaced by a larger one when it is full; `extendNext_summary` is the case where it never is.
 The proof is in `Iter/ExtendGrow{Next,Reserve,Write,Enter}.lean` and `Iter/ExtendGrow.lean`.
+`T` is `i64` or `u64` (`usize`): its sign is the parameter `sg`.
 -/
 
 namespace MiniRust.Library.ExtendGrow
@@ -20,23 +20,18 @@ set_option maxRecDepth 100000
 
 open scoped MiniRust.Simps.Field MiniRust.Simps.Sublist MiniRust.Simps.VecLayout MiniRust.Simps.ElemAlign MiniRust.Simps.Prefix MiniRust.Simps.Payload MiniRust.Simps.TypedTuple
 
-/-- A slot whose bytes the postcondition does not name, only their number. -/
-theorem slot_size {A : List Allocation} {i n al : Nat} {a : Int} {w : Array (AbstractByte BasicProvenance)}
-    (h : A[i]? = some ⟨w, a, al, .Stack, true, ()⟩) (hw : w.size = n) :
-    ∃ w : Array (AbstractByte BasicProvenance), w.size = n ∧ A[i]? = some ⟨w, a, al, .Stack, true, ()⟩ := ⟨w, hw, h⟩
-
 /-- `extend_desugared`'s frame at its loop head (block 1). -/
-def extFrame (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (k : Nat) (a0 a1 a2 a3 a6 a32 a34 a35 : Int) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) :
+def extFrame (sg : Signedness) (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (k : Nat) (a0 a1 a2 a3 a6 a32 a34 a35 : Int) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) :
     StackFrame BasicMemory :=
-  { func := ExtendNext.Vec_extend_desugared ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)
+  { func := ExtendNext.Vec_extend_desugared ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)
     locals := [(⟨0⟩, ⟨a0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨a1, some (⟨k + 1⟩, ())⟩), (⟨2⟩, ⟨a2, some (⟨k + 2⟩, ())⟩), (⟨3⟩, ⟨a3, some (⟨k + 3⟩, ())⟩), (⟨6⟩, ⟨a6, some (⟨k + 4⟩, ())⟩), (⟨32⟩, ⟨a32, some (⟨k + 5⟩, ())⟩), (⟨34⟩, ⟨a34, some (⟨k + 6⟩, ())⟩), (⟨35⟩, ⟨a35, some (⟨k + 7⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨1⟩, next_stmt := 0, extra := () }
 
 /-- `extend_desugared`'s frame before it writes the element (block 11). -/
-def extFrameMid (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (k i4 i7 i8 i10 i11 : Nat) (a0 a1 a2 a3 a6 a32 a34 a35 a4 a7 a8 a10 a11 : Int) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) :
+def extFrameMid (sg : Signedness) (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (k i4 i7 i8 i10 i11 : Nat) (a0 a1 a2 a3 a6 a32 a34 a35 a4 a7 a8 a10 a11 : Int) (nb : BbName) (ub : Option BbName) (r : Nat) (raddr : Int) :
     StackFrame BasicMemory :=
-  { func := ExtendNext.Vec_extend_desugared ns isz mf VEC_WORDS_MAX 8 (.Int ⟨.Signed, 8⟩)
+  { func := ExtendNext.Vec_extend_desugared ns isz mf sg 8 VEC_WORDS_MAX (.Int ⟨sg, 8⟩)
     locals := [(⟨0⟩, ⟨a0, some (⟨k⟩, ())⟩), (⟨1⟩, ⟨a1, some (⟨k + 1⟩, ())⟩), (⟨2⟩, ⟨a2, some (⟨k + 2⟩, ())⟩), (⟨3⟩, ⟨a3, some (⟨k + 3⟩, ())⟩), (⟨6⟩, ⟨a6, some (⟨k + 4⟩, ())⟩), (⟨32⟩, ⟨a32, some (⟨k + 5⟩, ())⟩), (⟨34⟩, ⟨a34, some (⟨k + 6⟩, ())⟩), (⟨35⟩, ⟨a35, some (⟨k + 7⟩, ())⟩), (⟨4⟩, ⟨a4, some (⟨i4⟩, ())⟩), (⟨7⟩, ⟨a7, some (⟨i7⟩, ())⟩), (⟨8⟩, ⟨a8, some (⟨i8⟩, ())⟩), (⟨10⟩, ⟨a10, some (⟨i10⟩, ())⟩), (⟨11⟩, ⟨a11, some (⟨i11⟩, ())⟩)]
     stack_pop_action := .BackToCaller (some nb) ub ⟨raddr, some (⟨r⟩, ())⟩
     next_block := ⟨11⟩, next_stmt := 0, extra := () }
@@ -87,28 +82,28 @@ structure ExtSlots (A : List Allocation) (k kv : Nat) (av : Int) (ib : Bytes) (a
 def extSlots (k : Nat) : List Nat := [k, k + 1, k + 2, k + 3, k + 4, k + 5, k + 6, k + 7]
 
 /-- The machine at the loop head. -/
-def ExtHead (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
+def ExtHead (sg : Signedness) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (pre : List Allocation) (k kv kb0 : Nat) (av : Int)
     (kd : AllocationKind) (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String) (a0 a1 a2 a3 a6 a32 a34 a35 : Int) (ib : Bytes) (cap len : Nat) (D : Bytes)
     (m : Machine BasicMemory) : Prop :=
   ∃ (A : List Allocation) (acc : List Access) (c kb : Nat) (ab : Int) (d : Bytes) (ids : List Nat),
-    m = soloMachine prog gp fp vp A acc (extFrame ns isz mf k a0 a1 a2 a3 a6 a32 a34 a35 nb ub r raddr :: cf :: callers) out c ∧
+    m = soloMachine prog gp fp vp A acc (extFrame sg ns isz mf k a0 a1 a2 a3 a6 a32 a34 a35 nb ub r raddr :: cf :: callers) out c ∧
     k + 7 < A.length ∧ (kb = kb0 ∨ k + 7 < kb) ∧ d.take (8 * len) = D ∧
     ExtVec pre A k kv kb0 av kd cap len kb ab d ids ∧ ExtSlots A k kv av ib a0 a1 a2 a3 a6 a32 a34 a35 ∧
     A[k + 7]? = some ⟨#[.Init 0 none], a35, 1, .Stack, true, ()⟩ ∧
     NewBut k (extSlots k) ids A
 
 /-- The machine before the element `v` is written: the capacity suffices. -/
-def ExtMid (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
+def ExtMid (sg : Signedness) (prog : Program) (gp : Map GlobalName (ThinPointer BasicProvenance))
     (fp : Map FnName (ThinPointer BasicProvenance))
     (vp : Map VTableName (ThinPointer BasicProvenance)) (ns : ExtendNext.Names) (isz : Nat) (mf : List (Nat × Ty)) (pre : List Allocation) (k kv kb0 : Nat) (av : Int)
     (kd : AllocationKind) (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String) (a0 a1 a2 a3 a6 a32 a34 a35 : Int) (ib : Bytes) (cap len : Nat) (D : Bytes) (v : Int)
     (m : Machine BasicMemory) : Prop :=
   ∃ (A : List Allocation) (acc : List Access) (c kb : Nat) (ab : Int) (d : Bytes) (ids : List Nat) (i4 i7 i8 i10 i11 : Nat) (a4 a7 a8 a10 a11 : Int),
-    m = soloMachine prog gp fp vp A acc (extFrameMid ns isz mf k i4 i7 i8 i10 i11 a0 a1 a2 a3 a6 a32 a34 a35 a4 a7 a8 a10 a11 nb ub r raddr :: cf :: callers) out c ∧
+    m = soloMachine prog gp fp vp A acc (extFrameMid sg ns isz mf k i4 i7 i8 i10 i11 a0 a1 a2 a3 a6 a32 a34 a35 a4 a7 a8 a10 a11 nb ub r raddr :: cf :: callers) out c ∧
     ExtAddrs2 a4 a7 a8 a10 a11 ∧ (k + 7 < i4 ∧ i4 < i7 ∧ i7 < i8 ∧ i8 < i10 ∧ i10 < i11 ∧ i11 < A.length) ∧
     (kb = kb0 ∨ (k + 7 < kb ∧ kb < i4) ∨ i11 < kb) ∧
     len < cap ∧ d.take (8 * len) = D ∧

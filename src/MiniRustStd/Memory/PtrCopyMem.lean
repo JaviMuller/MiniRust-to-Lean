@@ -30,16 +30,16 @@ theorem moveBytes_get {d : Bytes} {a b L i : Nat} (ha : a + L ≤ d.length) (hb 
     (moveBytes d a b L)[i]? = if b ≤ i ∧ i < b + L then d[i - b + a]? else d[i]? := by
   unfold moveBytes
   by_cases h1 : i < b
-  · rw [List.getElem?_append_left (by simp; omega), List.getElem?_take_of_lt h1, if_neg (by omega)]
+  · rw [List.getElem?_append_left (by simp; omega), List.getElem?_take_of_lt h1, ite_eq_right (by omega)]
   · rw [List.getElem?_append_right (by simp; omega)]
     have e : (d.take b).length = b := by simp; omega
     rw [e]
     by_cases h2 : i < b + L
     · rw [List.getElem?_append_left (by simp; omega), List.getElem?_take_of_lt (by omega), List.getElem?_drop,
-        if_pos ⟨by omega, h2⟩]
+        ite_eq_left ⟨by omega, h2⟩]
       congr 1; omega
     · have e2 : ((d.drop a).take L).length = L := by simp; omega
-      rw [List.getElem?_append_right (by omega), e2, List.getElem?_drop, if_neg (by omega)]
+      rw [List.getElem?_append_right (by omega), e2, List.getElem?_drop, ite_eq_right (by omega)]
       congr 1; omega
 
 /-- One byte more, upwards (`b ≤ a`): the byte at `a + j` has not been overwritten. -/
@@ -58,11 +58,11 @@ theorem moveBytes_up {d : Bytes} {a b j : Nat} (hab : b ≤ a) (ha : a + j < d.l
     moveBytes_get (by omega) (by omega)]
   by_cases h : b + j = i
   · subst h
-    rw [if_pos rfl, if_pos (by omega), if_pos (by omega), show b + j - b + a = a + j by omega, List.getElem?_eq_getElem ha]
-  · rw [if_neg h]
+    rw [ite_eq_left rfl, ite_eq_left (by omega), ite_eq_left (by omega), show b + j - b + a = a + j by omega, List.getElem?_eq_getElem ha]
+  · rw [ite_eq_right h]
     by_cases h2 : b ≤ i ∧ i < b + j
-    · rw [if_pos h2, if_pos (by omega)]
-    · rw [if_neg h2, if_neg (by omega)]
+    · rw [ite_eq_left h2, ite_eq_left (by omega)]
+    · rw [ite_eq_right h2, ite_eq_right (by omega)]
 
 /-- One byte more, downwards (`a ≤ b`). -/
 theorem moveBytes_down {d : Bytes} {a b j L : Nat} (hab : a ≤ b) (hj : j + 1 ≤ L) (hb : b + L ≤ d.length) :
@@ -83,13 +83,13 @@ theorem moveBytes_down {d : Bytes} {a b j L : Nat} (hab : a ≤ b) (hj : j + 1 �
     moveBytes_get (by omega) (by omega)]
   by_cases h : b + j = i
   · subst h
-    rw [if_pos rfl, if_pos (by omega), if_pos (by omega), show b + j - (b + j) + (a + j) = a + j by omega,
+    rw [ite_eq_left rfl, ite_eq_left (by omega), ite_eq_left (by omega), show b + j - (b + j) + (a + j) = a + j by omega,
       List.getElem?_eq_getElem ha]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     by_cases h2 : b + (j + 1) ≤ i ∧ i < b + (j + 1) + (L - (j + 1))
-    · rw [if_pos h2, if_pos (by omega)]
+    · rw [ite_eq_left h2, ite_eq_left (by omega)]
       congr 1; omega
-    · rw [if_neg h2, if_neg (by omega)]
+    · rw [ite_eq_right h2, ite_eq_right (by omega)]
 
 /-- The frame of `ptr::copy`'s shim at the head of one of its loops (block `bl`: 8 upwards, 13 downwards), locals 4
 (the byte count) and 5 (the counter) at `a4`, `a5`. -/
@@ -366,16 +366,14 @@ theorem copyOverlap_summary (o : Oracle) (prog : Program)
         kkd a b L d ha hb1 hL2 had hkd hslot hrk hr h0 (by omega)
       iterate 2 apply Exists.intro
       rw [List.set_of_getElem?_eq hK]
-      first | rfl | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := by omega
-                                                rfl)
+      first | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := (by omega); rfl)
   · minirust_steps_to_block 13 0
     all_goals
       apply copyOverlap_down o prog gp fp vp ns M sz al hb' hp' pre x0 x1 x2 x3 _ _ cf callers nb ub r raddr out cnt kd ad ald
         kkd a b L d ha hb1 hL2 had hkd hslot hrk hr h0 (by omega)
       iterate 2 apply Exists.intro
       rw [List.set_of_getElem?_eq hK]
-      first | rfl | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := by omega
-                                                rfl)
+      first | (simp only [hcomm]; rfl) | (obtain rfl : L = 0 := (by omega); rfl)
 
 /-- **`ptr::copy::<T>(src, dst, cnt)`** within one allocation: the `L = sz * cnt` bytes at offset `a` are moved to offset
 `b`; the ranges may overlap. -/

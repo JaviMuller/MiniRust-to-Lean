@@ -84,8 +84,8 @@ theorem splitAtMut_some_summary (o : Oracle) (prog : Program)
   have hel' : (sa + sl.length + m * sz) % al = 0 := by rw [m4]; exact hel
   have ha0 : 0 < sa := has.2.1
   minirust_facts
-  simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then ((try simp only [m4, m5] at ⊢); minirust_exit)
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then ((simp only [m4] at ⊢); minirust_exit)
 
 /-- **`<[T]>::split_at_mut(&mut self, m)`**, `m ≤ n`: the first `m` elements and the others. -/
 theorem splitAtMut_summary (o : Oracle) (prog : Program)

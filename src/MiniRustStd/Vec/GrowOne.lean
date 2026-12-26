@@ -78,7 +78,7 @@ theorem growOneInner_summary (o : Oracle) (prog : Program)
   have hc4 : (cap : Int) < cap + 1 := by omega
   have hc5 : (cap : Int) + 1 < TWO_POW_63 := by omega
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [GrowAmortized.RawVecInner_grow_amortized]
   have hC := fun pre k r raddr x0 x1 x2 x3 x4 acc cf callers nb ub c out a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 => growAmortized_summary o prog gp fp vp ns.GrowAmortized h_GrowAmortized p_GrowAmortized sz al hsz hsz2 hal cap 1 (by omega) (by omega) pre k r raddr x0 x1 x2 x3 x4 acc cf callers nb ub c out kx ax kd dl dr p cap d a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 (by omega) (by omega) (by omega)
   minirust_call_h hC entering 5
@@ -107,13 +107,13 @@ theorem growOneInner_summary (o : Oracle) (prog : Program)
   obtain ⟨kn0, hk0⟩ : ∃ x, x = kn := ⟨_, rfl⟩
   subst hkn
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn0, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
   subst hk0
   have hm1 := hms ()
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hm1
+  simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hm1
   rw [← hm1]
   unfold CallExitH
   rw [hsr' ()]
@@ -173,7 +173,7 @@ theorem rawVecGrowOne_summary (o : Oracle) (prog : Program)
   have hc4 : (cap : Int) < cap + 1 := by omega
   have hc5 : (cap : Int) + 1 < TWO_POW_63 := by omega
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_steps_to [GrowOneInner.RawVecInner_grow_one]
   have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 => growOneInner_summary o prog gp fp vp ns.GrowOneInner h_GrowOneInner p_GrowOneInner sz al hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out kx ax kd dl dr p cap d a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 hsg
   minirust_call_h hC entering 3
@@ -202,13 +202,13 @@ theorem rawVecGrowOne_summary (o : Oracle) (prog : Program)
   obtain ⟨kn0, hk0⟩ : ∃ x, x = kn := ⟨_, rfl⟩
   subst hkn
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn0, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
   subst hk0
   have hm1 := hms ()
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hm1
+  simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hm1
   rw [← hm1]
   unfold CallExitH
   rw [hsr' ()]

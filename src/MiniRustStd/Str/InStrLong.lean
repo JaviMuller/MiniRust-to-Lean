@@ -60,25 +60,25 @@ theorem strInStr_long (o : Oracle) (prog : Program)
   subst hNp hHp
   rcases Nat.lt_or_eq_of_le hle with hlo | hlo
   · have hq : ¬ nd = hs := fun e => by subst e; omega
-    rw [if_neg hq]
+    rw [ite_eq_right hq]
     have hlo' : (hs.length : Int) < nd.length := by omega
     minirust_facts
-    simp only [winFrame, winLocals, winBytes, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
     minirust_walk_at [SliceEq.cmp_eq] hE entering 3
-    try rw [if_neg hq]
+    rw [ite_eq_right hq]
     minirust_walk_to []
-    all_goals minirust_exit
+    minirust_exit
   · generalize hgl : hs.length = l at *
     subst hlo
     minirust_facts
-    simp only [winFrame, winLocals, winBytes, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
     minirust_walk_at [SliceEq.cmp_eq] hE entering 3
     by_cases hq : nd = hs
-    · rw [if_pos hq]
+    · rw [ite_eq_left hq]
       minirust_walk_to []
-      all_goals minirust_exit
-    · rw [if_neg hq]
+      minirust_exit
+    · rw [ite_eq_right hq]
       minirust_walk_to []
-      all_goals minirust_exit
+      minirust_exit
 
 end MiniRust.Library

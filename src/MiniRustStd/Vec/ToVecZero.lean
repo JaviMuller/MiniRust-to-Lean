@@ -69,26 +69,26 @@ theorem toVecIn_zero_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, sa⟩
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ConvertToVec.i64_to_vec]
-    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => convertToVec_zero_summary o prog gp fp vp ns.ConvertToVec pt sz al M h_ConvertToVec p_ConvertToVec hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (none) a0 a1 a2 a3 a4 a5 (by first | exact hq0 | simp [vecAddr]) hq1 hq2
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => convertToVec_zero_summary o prog gp fp vp ns.ConvertToVec pt sz al M h_ConvertToVec p_ConvertToVec hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (none) a0 a1 a2 a3 a4 a5 (by exact hq0) hq1 hq2
     clear hq0
-    simp only [vecPtr, vecAddr, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return | minirust_return_junk)
+    simp only [soloMachine, vecHdr, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_return
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ConvertToVec.i64_to_vec]
-    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => convertToVec_zero_summary o prog gp fp vp ns.ConvertToVec pt sz al M h_ConvertToVec p_ConvertToVec hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa)) a0 a1 a2 a3 a4 a5 (by first | exact hq0 | simp [vecAddr]) hq1 hq2
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => convertToVec_zero_summary o prog gp fp vp ns.ConvertToVec pt sz al M h_ConvertToVec p_ConvertToVec hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa)) a0 a1 a2 a3 a4 a5 (by exact hq0) hq1 hq2
     clear hq0
-    simp only [vecPtr, vecAddr, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return | minirust_return_junk)
+    simp only [soloMachine, vecHdr, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_return
 
 /-- **`<[T]>::to_vec(&self)`** (`T: Copy`) of an empty slice at `vecAddr al q`: the empty `Vec`
 without a buffer. -/
@@ -126,26 +126,26 @@ theorem sliceToVec_zero_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, sa⟩
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ToVecIn.slice_to_vec_in]
-    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (none) a0 a1 a2 a3 a4 a5 (by first | exact hq0 | simp [vecAddr]) hq1 hq2
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (none) a0 a1 a2 a3 a4 a5 (by exact hq0) hq1 hq2
     clear hq0
-    simp only [vecPtr, vecAddr, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return | minirust_return_junk)
+    simp only [soloMachine, vecHdr, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_return
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [ToVecIn.slice_to_vec_in]
-    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa)) a0 a1 a2 a3 a4 a5 (by first | exact hq0 | simp [vecAddr]) hq1 hq2
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa)) a0 a1 a2 a3 a4 a5 (by exact hq0) hq1 hq2
     clear hq0
-    simp only [vecPtr, vecAddr, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-    minirust_run 24 then (first | minirust_return | minirust_return_junk)
+    simp only [soloMachine, vecHdr, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    minirust_run 24 then minirust_return
 
 /-- **`<Vec<T> as Clone>::clone(&self)`** (`T: Copy`) of an empty `Vec`, with or without a buffer: the empty
 `Vec` without a buffer. -/
@@ -184,29 +184,29 @@ theorem vecClone_zero_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   obtain ⟨hq0, hq1, hq2⟩ := VecBuf.addr hal hB
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [VecDeref.Vec_deref]
   minirust_call_vec (vecDeref_summary o prog gp fp vp ns.VecDeref pt sz al h_VecDeref p_VecDeref hpt hsz hsa hal (p := p) (n := 0)) entering 2
   rcases p with _ | ⟨ks, sa⟩
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
-    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_steps_to [ToVecIn.slice_to_vec_in]
-    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (none) a0 a1 a2 a3 a4 a5 (by first | exact hq0 | simp [vecAddr]) hq1 hq2
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (none) a0 a1 a2 a3 a4 a5 (by exact hq0) hq1 hq2
     clear hq0
-    simp only [vecPtr, vecAddr, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecHdr, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then (first | minirust_return | minirust_return_junk)
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
-    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
     minirust_steps_to [ToVecIn.slice_to_vec_in]
-    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa)) a0 a1 a2 a3 a4 a5 (by first | exact hq0 | simp [vecAddr]) hq1 hq2
+    have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out a0 a1 a2 a3 a4 a5 => toVecIn_zero_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal pre k r raddr x0 x1 x2 acc cf callers nb ub c out (some (ks, sa)) a0 a1 a2 a3 a4 a5 (by exact hq0) hq1 hq2
     clear hq0
-    simp only [vecPtr, vecAddr, u64Bytes_align hal, u64Bytes_zero] at hC
+    simp only [vecPtr, u64Bytes_align hal, u64Bytes_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecHdr, u64Bytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 end MiniRust.Library

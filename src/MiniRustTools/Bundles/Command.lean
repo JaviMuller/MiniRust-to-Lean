@@ -466,30 +466,38 @@ partial def instBundle (progName B : Name) (k : Nat) : CommandElabM (Expr × Exp
       pfs := pfs.push (← liftTermElabM <| Meta.mkEqRefl someInst)
   return (nsE, mkAppN (mkConst (B ++ `Body ++ `mk)) pfs)
 
+/-- What both `…_in` commands end with: define `prog.C_names := nsE` and prove `prog.C_body : B.Body prog prog.C_names v₀ …` by `pf`. The kernel
+checks it: every lookup `prog.functions.get? n` reduces to the template. -/
+def addMatch (cmd : String) (progName B : Name) (short : String) (nsE : Expr) (vals : Array Expr) (pf : Expr) : CommandElabM Unit := do
+  let nsName := progName ++ Name.mkSimple s!"{short}_names"
+  addDef nsName (mkConst (B ++ `Names)) nsE
+  let ns := mkConst nsName
+  let type := mkAppN (mkConst (B ++ `Body)) (#[mkConst progName, ns] ++ vals)
+  let value := pf.replace fun e => if e == nsE then some ns else none
+  try
+    liftCoreM <| addDecl <| .thmDecl { name := progName ++ Name.mkSimple s!"{short}_body", levelParams := [], type, value }
+  catch e =>
+    throwError "{cmd}: {progName} does not have {B}'s bodies under the names found: {e.toMessageData}"
+
+/-- The name of a match: `C` of `… is B as C`, else the bundle's own. -/
+def matchName (B : Name) (as? : Option Ident) : String := (as?.map (·.getId.toString)).getD B.getString!
+
 /-- The command behind `minirust_library_in`. -/
-def elabLibraryIn (progId : Ident) (k : Nat) (bId : Ident) : CommandElabM Unit := do
+def elabLibraryIn (progId : Ident) (k : Nat) (bId : Ident) (as? : Option Ident) : CommandElabM Unit := do
   let progName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo progId
   let B := (← liftCoreM <| realizeGlobalConstNoOverloadWithInfo
     (mkIdent (bId.getId ++ `Names))).getPrefix
   let (nsE, pf) ← instBundle progName B k
-  let short := B.getString!
-  let nsName := progName ++ Name.mkSimple s!"{short}_names"
-  addDef nsName (mkConst (B ++ `Names)) nsE
-  let type := mkApp2 (mkConst (B ++ `Body)) (mkConst progName) (mkConst nsName)
-  try
-    -- checked by the kernel: every lookup `prog.functions.get? n` reduces to the template
-    liftCoreM <| addDecl <| .thmDecl
-      { name := progName ++ Name.mkSimple s!"{short}_body", levelParams := [], type, value := pf }
-  catch e =>
-    throwError "minirust_library_in: {progName} does not have {B}'s bodies under the names \
-      found: {e.toMessageData}"
+  addMatch "minirust_library_in" progName B (matchName B as?) nsE #[] pf
 
 /-- `minirust_library_in prog fn k is B`: `prog`'s function `k` is `B`'s root; define
 `prog.B_names : B.Names` (the names of `B`'s functions in `prog`, found by following the calls
 from `k`, into the bundles `B` uses) and prove `prog.B_body : B.Body prog prog.B_names`
-(checked by the kernel). -/
-elab "minirust_library_in " p:ident " fn " k:num " is " b:ident : command =>
-  elabLibraryIn p k.getNat b
+(checked by the kernel). `… is B as C` calls them `prog.C_names` and `prog.C_body`: a program can contain the same code twice. -/
+syntax "minirust_library_in " ident " fn " num " is " ident (" as " ident)? : command
+
+elab_rules : command
+  | `(minirust_library_in $p fn $k is $b $[as $c]?) => elabLibraryIn p k.getNat b c
 
 /-! ## Type-generic library bundles
 
@@ -537,7 +545,8 @@ minirust_generic_library_in prog from "prog.json" fn k is RcStrongG
 matches function `k` of the program (and its closure, into the used bundles) against the
 templates, finds the names and the parameters' values, and proves
 `prog.RcStrongG_body : RcStrongG.Body prog ns v₀ … vₘ`, checked by the kernel (`prog` is the
-program of `prog.json`, from `minirust_program`). Without `fn k`, it reports every function of
+program of `prog.json`, from `minirust_program`). `… is RcStrongG as C` calls the match `prog.C_names` and `prog.C_body`: a program can contain
+the same generic function for several types or closures, and each is a match of the same bundle. Without `fn k`, it reports every function of
 the program that matches the root (to find an instance in a program without names).
 
 The instances only guide the abstraction: a program with a new payload type is accepted when its
@@ -1069,7 +1078,7 @@ elab_rules : command
       ((us.map (·.getElems)).getD #[]) ((ls.map (·.getElems.map (·.getNat))).getD #[])
 
 /-- The command behind `minirust_generic_library_in`. -/
-def elabGenericLibraryIn (progId : Ident) (path : String) (k? : Option Nat) (bId : Ident) :
+def elabGenericLibraryIn (progId : Ident) (path : String) (k? : Option Nat) (bId : Ident) (as? : Option Ident) :
     CommandElabM Unit := do
   let progName ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo progId
   let B := (← liftCoreM <| realizeGlobalConstNoOverloadWithInfo
@@ -1082,27 +1091,15 @@ def elabGenericLibraryIn (progId : Ident) (path : String) (k? : Option Nat) (bId
     logInfo m!"{B}'s root matches the functions {hits.toList} of {path}"
   let some (nsE, vals, some pf) ← genericInst B prog k (some progName)
     | throwError "minirust_generic_library_in: function {k} of {path} does not match {B}"
-  let short := B.getString!
-  let nsName := progName ++ Name.mkSimple s!"{short}_names"
-  addDef nsName (mkConst (B ++ `Names)) nsE
-  let ns := mkConst nsName
-  let type := mkAppN (mkConst (B ++ `Body)) (#[mkConst progName, ns] ++ vals)
-  let pf := pf.replace fun e => if e == nsE then some ns else none
-  try
-    liftCoreM <| addDecl <| .thmDecl
-      { name := progName ++ Name.mkSimple s!"{short}_body", levelParams := [], type, value := pf }
-  catch e =>
-    throwError "minirust_generic_library_in: {progName} does not have {B}'s bodies: \
-      {e.toMessageData}"
+  let short := matchName B as?
+  addMatch "minirust_generic_library_in" progName B short nsE vals pf
   let shown ← liftTermElabM <| vals.mapM fun v => do pure (m!"{← ppExpr v}")
   logInfo m!"{progName}.{short}_body: parameters {MessageData.joinSep shown.toList ", "}"
 
-syntax "minirust_generic_library_in " ident " from " str (" fn " num)? " is " ident : command
+syntax "minirust_generic_library_in " ident " from " str (" fn " num)? " is " ident (" as " ident)? : command
 
 elab_rules : command
-  | `(minirust_generic_library_in $p from $path fn $k is $b) =>
-    elabGenericLibraryIn p path.getString (some k.getNat) b
-  | `(minirust_generic_library_in $p from $path is $b) =>
-    elabGenericLibraryIn p path.getString none b
+  | `(minirust_generic_library_in $p from $path $[fn $k]? is $b $[as $c]?) =>
+    elabGenericLibraryIn p path.getString (k.map (·.getNat)) b c
 
 end MiniRust

@@ -41,7 +41,7 @@ theorem concatLen_closure (o : Oracle) (prog : Program)
   have hkA : ke < (pre ++ L ++ L2).length := by simp at hkel ⊢; omega
   have hqk : ∀ k a, q = some (k, a) → k < pre.length := fun k a h => by
     subst h; obtain ⟨_, _, _, _, _, _, hS, -⟩ := hQ; exact (List.getElem?_eq_some_iff.mp hS).1
-  have hqr : ∀ k a, q = some (k, a) → k ≠ r := fun k a h => by have := hqk k a h; have := hrl0.1; (try simp only [List.length_append] at this); omega
+  have hqr : ∀ k a, q = some (k, a) → k ≠ r := fun k a h => by have := hqk k a h; have := hrl0.1; omega
   replace hx := (hx.append L).append L2
   replace hQ := (hQ.append L).append L2
   replace hbor := (hbor.append L).append L2
@@ -61,7 +61,7 @@ theorem concatLen_closure (o : Oracle) (prog : Program)
   simp only [FnIn, FnAt, Map.get?] at hpb hnb
   have hmk := Ty.meta_kind_of_sized hvt
   simp only [T, x86_64] at hvt
-  simp only [List.length_nil, List.nil_append, ptrBytes, List.toList_toArray] at hE1 hE2 hE3 hBo ⊢
+  simp only [List.length_nil, List.nil_append, ptrBytes] at hE1 hE2 hE3 hBo ⊢
   have hQ0 := hQ
   have e0 : (0 : Int) < al := by exact_mod_cast hal.pos
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
@@ -69,16 +69,16 @@ theorem concatLen_closure (o : Oracle) (prog : Program)
   have ez : (al : Int) % al = 0 := Int.emod_self
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
-    simp only [vecPtr, vecPtrAt, vecAddr, Nat.cast_zero, u64Bytes_align hal, u64Bytes_zero] at hBo hLe ⊢
-    simp only [alignBytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hBo hLe ⊢
+    simp only [vecPtr, Nat.cast_zero, u64Bytes_align hal, u64Bytes_zero] at hBo hLe ⊢
+    simp only [alignBytes, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at hBo hLe ⊢
     minirust_facts
-    simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_walk_to [MiniRust.refFn]
     minirust_call2 hBo entering 2
-    simp only [callFrame1, soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_walk_to [SliceLen.slice_len]
     minirust_call2 hLe entering 2
-    simp only [callFrame1, soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     unfold CallExit
@@ -89,15 +89,15 @@ theorem concatLen_closure (o : Oracle) (prog : Program)
     have hSJ : (S'.length : Int) ≤ (n : Int) * sz ∧ (n : Int) * sz ≤ S'.length := by rw [hSI', Int.mul_comm]; exact ⟨Int.le_refl _, Int.le_refl _⟩
     obtain ⟨hSJ1, hSJ2⟩ := hSJ
     obtain ⟨m1, m2, m3, m4, m5, m6⟩ := sizeFacts hsz hszn'
-    simp only [vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, Int.toNat_natCast, List.toList_toArray, List.cons_append, List.nil_append] at hBo hLe ⊢
+    simp only [vecPtr, u64Bytes, ptrBytes, Int.toNat_natCast, List.toList_toArray, List.cons_append, List.nil_append] at hBo hLe ⊢
     minirust_facts
-    simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_walk_to [MiniRust.refFn]
     minirust_call2 hBo entering 2
-    simp only [callFrame1, soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_walk_to [SliceLen.slice_len]
     minirust_call2 hLe entering 2
-    simp only [callFrame1, soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     unfold CallExit
@@ -162,9 +162,9 @@ theorem concatSum_nil (o : Oracle) (prog : Program)
     (hbM : MapFold.Body prog nsM .Unsigned concatMapF 16 [] sliceIterF [(0, .Tuple [] ⟨0, 1, none⟩ none), (0, .Tuple [] ⟨0, 1, none⟩ none)] 0 1 []) (hpM : MapFold.Ptrs fp nsM)
     (hbF : SliceFold.Body prog nsF 0 1 vt es 8 (.Int ⟨.Unsigned, 8⟩) [(0, .Tuple [] ⟨0, 1, none⟩ none), (0, .Tuple [] ⟨0, 1, none⟩ none)] es) (hpF : SliceFold.Ptrs fp nsF)
     (hbC : MapFoldCall.Body prog nsC [(0, .Tuple [] ⟨0, 1, none⟩ none), (0, .Tuple [] ⟨0, 1, none⟩ none)] 0 1 (sharedRefTy es 8) .Unsigned) (hpC : MapFoldCall.Ptrs fp nsC)
-    (hbA : SumCall.Body prog nsA .Unsigned) (hpA : SumCall.Ptrs fp nsA) (hb : ConcatLen.Body prog ns vt es pt sz al) (hp : ConcatLen.Ptrs fp ns)
+    (hbA : SumCall.Body prog nsA .Unsigned) (hpA : SumCall.Ptrs fp nsA) (_hb : ConcatLen.Body prog ns vt es pt sz al) (_hp : ConcatLen.Ptrs fp ns)
     (hn1 : nsS.Map_fold = nsM.Map_fold) (hn2 : nsM.Iter_fold = nsF.Iter_fold) (hn3 : nsF.fold_none__closure_0_ = nsC._closure_0____closure_0_)
-    (hn4 : nsC.cmp___closure_0_ = nsA.sum__closure_0_) (hn5 : nsC.map_max__closure_0_ = ns.concat__closure_0_)
+    (hn4 : nsC.cmp___closure_0_ = nsA.sum__closure_0_) (_hn5 : nsC.map_max__closure_0_ = ns.concat__closure_0_)
     (hvt : vt.layout T = .Sized es 8) (hes : 0 < es) (hes2 : es ≤ 9223372036854775807) (hesa : es % 8 = 0) (pre : List Allocation) :
     Fn1To o prog gp fp vp nsS.Map_sum (mapV concatMapF 16) ⟨.Int ⟨.Unsigned, 8⟩, 8, 8⟩ (vecPtr 8 none ++ vecPtr 8 none) pre (u64Bytes (0 : Nat)).toList pre := by
   have hz : TypedAt pre (.Tuple [] ⟨0, 1, none⟩ none) (.Tuple []) [] :=

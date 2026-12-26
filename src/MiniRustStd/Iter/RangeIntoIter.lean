@@ -50,7 +50,7 @@ theorem rangeIntoIter_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+  simp only [callFrame1, soloMachine, List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`<RangeInclusive<usize> as IntoIterator>::into_iter`**: the identity. -/
@@ -86,7 +86,7 @@ theorem rangeInclusiveIntoIter_summary (o : Oracle) (prog : Program)
   rcases x with _ | _ <;> [skip; skip]
   all_goals
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+    simp only [callFrame1, soloMachine, List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_true, ite_false, Bool.false_eq_true] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- **`RangeInclusive::<usize>::new(s, e)`** (`s..=e`). -/
@@ -125,7 +125,7 @@ theorem rangeInclusiveNew_summary (o : Oracle) (prog : Program)
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
     b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+  simp only [soloMachine, List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, ite_false, Bool.false_eq_true] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`<Range<i64> as IntoIterator>::into_iter`**: the identity. -/
@@ -158,7 +158,7 @@ theorem rangeIntoIterI64_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hR, hR'⟩ := hslot.elim16
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`<Range<i32> as IntoIterator>::into_iter`**: the identity. -/
@@ -191,7 +191,7 @@ theorem rangeIntoIterI32_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
   minirust_facts
-  simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+  simp only [callFrame1, soloMachine, List.append_toArray, i32Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`<slice::Iter<T> as IntoIterator>::into_iter`**: the identity. -/
@@ -232,13 +232,12 @@ theorem sliceIterIntoIter_summary (o : Oracle) (prog : Program)
   · obtain rfl := g5 rfl
     simp only [vecPtr, vecPtrAt, vecAddr] at g1 g2 g3 g4 ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
+    simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
-  all_goals
-    simp only [vecPtr, vecPtrAt, vecAddr] at g1 g2 g3 g4 ⊢
-    minirust_facts
-    simp only [callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, i32Bytes, List.map_cons, List.map_nil, ptrBytes, u64Bytes, vecPtr, vecPtrAt, vecAddr, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, if_true, if_false, Bool.false_eq_true] at ⊢
-    minirust_run 24 then minirust_exit
+  simp only [vecPtr, vecPtrAt, vecAddr] at g1 g2 g3 g4 ⊢
+  minirust_facts
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_exit
 
 end MiniRust.Library

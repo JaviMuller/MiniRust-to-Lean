@@ -105,9 +105,9 @@ theorem vecPop_some_summary (o : Oracle) (prog : Program)
   subst hdA
   rw [show (i : Int) = nI - 1 by omega]
   clear hnI
-  simp only [vecPtr, vecPtrAt, vecAddr, vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecPtr, vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, vecHdr, vecPtr, vecPtrAt, vecAddr] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, vecHdr, vecPtr] at ⊢
   minirust_steps_to_block 2 2
   -- the memory with the new length gets a name
   obtain ⟨m1, hm1⟩ : ∃ m, m = pre.set kx ⟨(dl ++ vecHdr cap (ptrBytes kb ab) (nI - 1) ++ dr).toArray, ax, 8, kd, true, ()⟩ := ⟨_, rfl⟩
@@ -125,12 +125,12 @@ theorem vecPop_some_summary (o : Oracle) (prog : Program)
   simp only [Int.toNat_natCast, vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX1 hm1
   simp only [← hm1] at ⊢
   clear hm1 hm1f hT hO hX hK hR hB
-  try simp only [← hlen1] at *
+  simp only [← hlen1] at *
   minirust_facts
   -- the address of the last element, as the offset of its bytes in the buffer
   have hoffc : (el.length : Int) * (nI - 1) = dA.length := by rw [Int.mul_comm]; exact hoff
   minirust_steps_to [VecPop.ptr_read]
-  simp only [hoff, hoffc] at ⊢
+  simp only [hoff] at ⊢
   minirust_run 40
   minirust_exit
 
@@ -175,9 +175,9 @@ theorem vecPop_none_summary (o : Oracle) (prog : Program)
   obtain ⟨q0, q1, q2, q3, q4, q5, q6, q7, hq⟩ : ∃ q0 q1 q2 q3 q4 q5 q6 q7, vecPtr al p = [q0, q1, q2, q3, q4, q5, q6, q7] := by
     match vecPtr al p, vecPtr_length al p with
     | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩
-  simp only [vecHdr, hq, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, hq, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes] at ⊢
-  minirust_run 40 then (first | minirust_return | minirust_return_junk)
+  simp only [callFrame1, soloMachine, ptrBytes] at ⊢
+  minirust_run 40 then minirust_return
 
 end MiniRust.Library

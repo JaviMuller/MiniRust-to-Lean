@@ -19,6 +19,7 @@ The same function has the same body in every program, so what is proved about a 
 | `iter`, `next`, `step`, `loops` | `map(f).collect()`; `collect` of iterators without an exact length; ranges with a step; `for` over `rev` and `step_by` |
 | `fold`, `foldvec`, `pushnew` | `fold`, `max`, `min`, `sum`, `count`; folds into a `Vec`; the closure that appends new elements |
 | `filter`, `copied` | `filter`, `contains`; `copied().filter(f).collect()` |
+| `ints` | `map(f).max()` and `collect` of an iterator without an exact length, for `i64` and for `u64` |
 | `int`, `int2`, `int3` | integer methods, comparisons, conversions, `Option`s of integers |
 | `str`, `vec12` | `str::contains`; `chars().collect()` |
 | `rc`, `rc2`, `rc3`, `rc4` | `Rc<RefCell<_>>` and `Weak`: one node type per layout in VerificationGym's translations; the small functions |

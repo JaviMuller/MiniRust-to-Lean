@@ -90,8 +90,7 @@ theorem dropArray_loop (o : Oracle) (prog : Program)
       unfold CallExitZ
       refine ⟨_, _, _, ?_, rfl⟩
       simp
-      try (rintro a (ha) <;> solve_by_elim)
-      try solve_by_elim)
+      solve_by_elim)
   | succ j ih =>
     intro i pre junk d9 d10 acc c hij hk hd9 hd10 hj hrow
     subst hk
@@ -194,8 +193,8 @@ theorem glue_array {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPoint
     ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
     ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
     cf callers nb ub out post _ _ _ _
-    (by simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] <;> minirust_bytes_eq)
-    (by simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] <;> minirust_bytes_eq)
+    (by simp only [ptrBytes])
+    (by simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append]; minirust_bytes_eq)
     (by minirust_bytes_eq) (by minirust_bytes_eq) pre _ _ _ _ rfl rfl rfl hch
 
 end MiniRust.Library

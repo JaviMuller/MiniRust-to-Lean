@@ -108,9 +108,9 @@ theorem vecSetLen_summary (o : Oracle) (prog : Program)
   obtain ⟨p0, p1, p2, p3, p4, p5, p6, p7, hpb⟩ : ∃ p0 p1 p2 p3 p4 p5 p6 p7, vecPtr al p = [p0, p1, p2, p3, p4, p5, p6, p7] := by
     rcases p with _ | ⟨kb, ab⟩ <;> exact ⟨_, _, _, _, _, _, _, _, rfl⟩
   rw [hpb] at hX
-  simp only [vecHdr, hpb, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes, vecHdr, hpb, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, vecHdr, hpb, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
@@ -233,13 +233,13 @@ theorem vecWithCapacityIn_summary (o : Oracle) (prog : Program)
     have := Int.mul_le_mul_of_nonneg_left (show (1 : Int) ≤ n by omega) (show (0 : Int) ≤ sz by omega)
     omega
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [WithCapacityInner.RawVecInner_with_capacity_in]
   minirust_call_h (withCapacityInner_summary o prog gp fp vp ns.WithCapacityInner h_WithCapacityInner p_WithCapacityInner sz al hsz hsz2 hal n hn0 hn) entering 4
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
   simp only [vecHdr, vecPtr] at ⊢
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, by omega, ⟨ha0, ha1, ha2, hfr⟩, ?_⟩
@@ -282,11 +282,11 @@ theorem vecWithCapacityIn_zero_summary (o : Oracle) (prog : Program)
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [WithCapacityInner.RawVecInner_with_capacity_in]
   minirust_call2 (withCapacityInner_zero_summary o prog gp fp vp ns.WithCapacityInner h_WithCapacityInner p_WithCapacityInner sz al hsz hsz2 hal) entering 4
   simp only [vecHdr, vecPtr] at ⊢
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 /-- **`<[T]>::as_ptr(&self)`** of the slice of `n` elements `S` at offset `sl.length` of the allocation `ks`: the pointer
@@ -329,8 +329,8 @@ theorem sliceAsPtr_summary (o : Oracle) (prog : Program)
     omega
   have hcomm : n * (sz : Int) = sz * n := Int.mul_comm _ _
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk)
+  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_return
 
 /-- **`<T as ConvertVec>::to_vec(s, Global)`** (`T: Copy`) of the slice of `n > 0` elements `S` at `sp`, offset
 `sl.length` of the allocation `ks`: a new `Vec` of capacity and length `n` whose buffer, a new heap allocation `kn`,
@@ -391,7 +391,7 @@ theorem convertToVec_summary (o : Oracle) (prog : Program)
     omega
   have hcomm : n * (sz : Int) = sz * n := Int.mul_comm _ _
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
   minirust_call_h (vecWithCapacityIn_summary o prog gp fp vp ns.VecWithCapacityIn sz al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn n hn0 (by omega)) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
@@ -403,15 +403,15 @@ theorem convertToVec_summary (o : Oracle) (prog : Program)
   subst hkn
   have hnoheap₁ := CallExit.junk_noHeap hd₁
   have hnoheap₂ := CallExit.junk_noHeap hd₂
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_assoc, List.cons_append] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_store
   simp only [vecHdr, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.append_assoc, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SliceAsPtr.slice_as_ptr]
   minirust_call2 (sliceAsPtr_summary o prog gp fp vp ns.SliceAsPtr pt sz al h_SliceAsPtr p_SliceAsPtr hsz hal n (by omega) (by omega)) entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   minirust_call_vec (vecAsMutPtr_local_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr al (kd := .Stack) (p := some (pre.length + 15 + j₁.length, an)) (cap := n) (n := 0)) entering 2
-  simp only [soloMachine, vecPtr, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   have hks : ks < pre.length := (List.getElem?_eq_some_iff.mp hS).1
   have hov : an + sz * n ≤ sa + sl.length ∨ sa + sl.length + sz * n ≤ an := by
     have := hfr.disjoint hS
@@ -420,11 +420,11 @@ theorem convertToVec_summary (o : Oracle) (prog : Program)
   have hloc : LocalAddr an 1 (sz * n).toNat := ⟨by simp, ha1, by omega⟩
   minirust_steps_to [CopyToNonoverlapping.const_ptr_copy_to_nonoverlapping]
   minirust_call2 (copyToNonoverlapping_fresh_summary o prog gp fp vp ns.CopyToNonoverlapping sz al M h_CopyToNonoverlapping p_CopyToNonoverlapping hsz hal n hn0 hM (by omega)) entering 4
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_store
   minirust_steps_to [SetLen.Vec_set_len]
   minirust_call_vec (vecSetLen_local_summary o prog gp fp vp ns.SetLen sz h_SetLen p_SetLen al (kd := .Stack) (p := some (pre.length + 15 + j₁.length, an)) (cap := n) (n := 0)) entering 3
-  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.append_assoc, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_store
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
@@ -475,17 +475,17 @@ theorem convertToVec_zero_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, sa⟩
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
     minirust_call2 (vecWithCapacityIn_zero_summary o prog gp fp vp ns.VecWithCapacityIn sz al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn) entering 3
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecHdr, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then (first | minirust_return | minirust_return_junk)
   · simp only [vecPtr, vecAddr] at hq0 hq1 hq2 ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
     minirust_call2 (vecWithCapacityIn_zero_summary o prog gp fp vp ns.VecWithCapacityIn sz al hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn) entering 3
-    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecHdr, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 /-- **`<[T]>::to_vec_in(&self, Global)`** (`T: Copy`), `n > 0`: `convertToVec_summary`. -/
@@ -545,17 +545,17 @@ theorem toVecIn_summary (o : Oracle) (prog : Program)
     omega
   have hcomm : n * (sz : Int) = sz * n := Int.mul_comm _ _
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [ConvertToVec.i64_to_vec]
   minirust_call_h (convertToVec_summary o prog gp fp vp ns.ConvertToVec pt sz al M h_ConvertToVec p_ConvertToVec hsz hsz2 hal n hn0 hn hM) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  (try minirust_store)
+  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  (minirust_store)
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
-  case hk => (try simp only [List.length_append, List.length_cons, List.length_nil] at hkn ⊢); omega
+  case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
@@ -614,17 +614,17 @@ theorem sliceToVec_summary (o : Oracle) (prog : Program)
     omega
   have hcomm : n * (sz : Int) = sz * n := Int.mul_comm _ _
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [ToVecIn.slice_to_vec_in]
   minirust_call_h (toVecIn_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal n hn0 hn hM) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  (try minirust_store)
+  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  (minirust_store)
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
-  case hk => (try simp only [List.length_append, List.length_cons, List.length_nil] at hkn ⊢); omega
+  case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl
@@ -696,7 +696,7 @@ theorem vecClone_summary (o : Oracle) (prog : Program)
   have has' : LocalAddr ab 1 (([] : Bytes).length + (d.take (sz * n).toNat).length + (d.drop (sz * n).toNat).length) := by
     simp only [LocalAddr, List.length_nil, List.length_take, List.length_drop]; omega
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [callFrame1, soloMachine, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [VecDeref.Vec_deref]
   minirust_call2 (vecDeref_summary o prog gp fp vp ns.VecDeref pt sz al h_VecDeref p_VecDeref hpt hsz hsa hal) entering 2
   simp only [soloMachine, vecPtr, ptrBytes, u64Bytes] at ⊢
@@ -704,12 +704,12 @@ theorem vecClone_summary (o : Oracle) (prog : Program)
   minirust_call_h (toVecIn_summary o prog gp fp vp ns.ToVecIn pt sz al M h_ToVecIn p_ToVecIn hsz hsz2 hal n hn0 hn hM (ks := kb) (sa := ab) (als := al) (kks := .Heap) (sl := []) (S := (d.take (sz * n).toNat)) (sr := d.drop (sz * n).toNat)) entering 3
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  (try minirust_store)
+  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  (minirust_store)
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
-  case hk => (try simp only [List.length_append, List.length_cons, List.length_nil] at hkn ⊢); omega
+  case hk => omega
   unfold CallExitH
   refine ⟨?junk, ?accs, ?chs, ?cj, ?post, ?eq⟩
   case eq => rfl

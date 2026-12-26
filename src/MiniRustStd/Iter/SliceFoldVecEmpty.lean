@@ -92,10 +92,9 @@ theorem sliceFoldVec_cons_empty (o : Oracle) (prog : Program)
     obtain ⟨y0, y1, y2, y3, y4, y5, y6, y7, y8, y9, y10, y11, y12, y13, y14, y15, y16, y17, y18, y19, y20, y21, y22, y23, rfl⟩ := Bytes.twentyfour ha0
     dsimp only [vecV, Entry.vecTy] at hdecA hencA hchkA habiA hretA
     subst he
-    (try simp only [List.length_nil] at hdec henc hchk habi hret h3 hesa hes)
+    simp only [List.length_nil] at hdec henc hchk habi hret h3 hesa hes
     minirust_facts
-    simp only [callFrame3, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero,
-      List.toList_toArray] at ⊢
+    simp only [callFrame3, soloMachine, ptrBytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_steps_to_block 13 0
     obtain ⟨hN, hrow, hS, hOk, hTy, hO, hids0, hlt, htk, hslot⟩ := hfacts ()
     subst hN
@@ -108,6 +107,6 @@ theorem sliceFoldVec_cons_empty (o : Oracle) (prog : Program)
     case hd1 =>
       simp only [List.drop_succ_cons, List.drop_zero, List.take_succ_cons, List.take_zero]
       minirust_junk_parts
-    all_goals first | (minirust_call_side; done) | simp
+    all_goals (solve | minirust_call_side)
 
 end MiniRust.Library

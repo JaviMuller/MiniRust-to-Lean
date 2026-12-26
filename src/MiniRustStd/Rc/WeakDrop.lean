@@ -118,7 +118,6 @@ theorem weakDropLast_summary (o : Oracle) (prog : Program)
   minirust_run 200
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExitZ
-  try simp only [List.append_assoc]
   refine ⟨?wdJunk, ?wdAcc, ?wdCh, ?wdHj, ?heq⟩
   case heq => congr 1 <;> rfl
   case wdHj =>

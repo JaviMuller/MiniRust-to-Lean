@@ -74,17 +74,16 @@ theorem pushNew_spare (o : Oracle) (prog : Program)
     A2.length r raddr x0 x1 x2 x3 a4 a5 acc cf callers nb ub c out rfl hslot2 hr h0 h1 h2 h3 h4 h5 Q
   clear hH0 hH1 hA2 hset hB
   replace hQ : Unit → _ := fun _ => hQ
-  try dsimp only [Entry.vecTy] at *
-  (try dsimp only [PushNew.c0, PushNew.c1, PushNew.c2, PushNew.c3, PushNew.c4] at *)
-  (try simp only [FnIn, FnAt, Map.get?] at *)
-  simp only [pushNewLocals, pushNewFrame, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, boolBytes, Array.replicate, ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc, List.set_cons_succ, List.set_cons_zero, Bool.false_eq_true, ite_false] at HF
-  simp only [i64Bytes, i64LE, List.map_cons, List.map_nil, boolBytes, Array.replicate, ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_nil, List.set_cons_succ, List.set_cons_zero, Bool.false_eq_true, ite_false] at HP
+  dsimp only [Entry.vecTy] at *
+  dsimp only [PushNew.c0, PushNew.c1, PushNew.c2, PushNew.c3, PushNew.c4] at *
+  simp only [pushNewLocals, pushNewFrame, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, boolBytes, Array.replicate, List.replicate_succ, List.replicate_zero, Bool.false_eq_true, ite_false] at HF
+  simp only [i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes] at HP
   minirust_facts
-  simp only [pushNewLocals, pushNewFrame, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, boolBytes, Array.replicate, ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc, List.set_cons_succ, List.set_cons_zero, Bool.false_eq_true, ite_false] at ⊢
+  simp only [pushNewLocals, pushNewFrame, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, boolBytes, Array.replicate, List.replicate_succ, List.replicate_zero, Bool.false_eq_true, ite_false] at ⊢
   minirust_steps_to [VecPush.Vec_push]
   minirust_call2 HP entering 3
   clear HP
-  simp only [soloMachine, ← hA2l, boolBytes, Array.replicate, ptrBytes, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc, List.set_cons_succ, List.set_cons_zero, Bool.false_eq_true, ite_false] at ⊢
+  simp only [soloMachine, ← hA2l, List.set_cons_succ, List.set_cons_zero] at ⊢
   minirust_steps_to_block 5 3
   refine HF _ _ _ ?_
   intro R acc c hR6 hRd

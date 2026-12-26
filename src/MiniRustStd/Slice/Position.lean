@@ -106,13 +106,13 @@ theorem slicePosition_elems (o : Oracle) (prog : Program)
     have he0 := hea.pos
     have he1 := hea.le
     minirust_facts
-    simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, Array.replicate,
+    simp only [callFrame2, soloMachine, ptrBytes, Array.replicate,
       List.replicate_succ, List.replicate_zero] at ⊢
     minirust_walk_to_block 6 0
     obtain rfl := hNs ()
     refine slicePosition_start o prog gp fp vp ns _ ea pt sz al fl hb0 hp0 hpt0 hsz hsa hal hea hes hesa n ks _ res post P L jx hjx ax kd dl dr hdl hax
       46 A.length r raddr x0 x1 x2 _ _ _ _ _ _ _ _ hr h0 h1 h2 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ cf callers nb ub out (hslots ()) hrl' hrx _ A _ _ _ (hAs ()) rfl rfl
       ?_ ?_ ?_ (hrows ()) (by omega) (by omega) (by omega)
-    all_goals first | rfl | (refine ⟨?_, ?_, ?_⟩ <;> omega) | (simp; done)
+    all_goals first | rfl | (refine ⟨?_, ?_, ?_⟩ <;> omega) | (solve | simp)
 
 end MiniRust.Library

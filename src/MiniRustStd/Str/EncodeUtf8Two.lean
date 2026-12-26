@@ -56,18 +56,16 @@ theorem encodeUtf8_2 (o : Oracle) (prog : Program)
   have hd2 : UInt8.ofNat (128 + (ch : Int) % 64).toNat = 128 + UInt8.ofNat (ch % 64) := by
     apply UInt8.toNat_inj.mp; simp only [UInt8.toNat_ofNat, UInt8.toNat_add, UInt8.toNat_ofNat']; omega
   have hu : utf8Of ch = [192 + .ofNat (ch / 64), 128 + .ofNat (ch % 64)] := by
-    unfold utf8Of; repeat (first | rw [if_neg (by omega)] | rw [if_pos (by omega)])
+    unfold utf8Of; repeat (first | rw [ite_eq_right (by omega)] | rw [ite_eq_left (by omega)])
     simp only [UInt8.ofNat_add]; rfl
   have hl : u64Bytes 2 = #[.Init 2 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none, .Init 0 none] := rfl
   rw [hu, hl]
   minirust_facts
   simp only [strBytes] at ⊢
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+  simp only [callFrame2, soloMachine, u64Bytes, i32Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray] at ⊢
   minirust_walk_to_block 2 0
   minirust_walk_to []
-  all_goals
-    try simp only [hb1, hb2, hd2]
-    minirust_exit
+  minirust_exit
 
 #print axioms encodeUtf8_2
 

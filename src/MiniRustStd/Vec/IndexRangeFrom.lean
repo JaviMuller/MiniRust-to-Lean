@@ -75,18 +75,18 @@ theorem vecIndexRangeFrom_summary (o : Oracle) (prog : Program)
     obtain rfl : n = 0 := by omega
     obtain rfl : nI = 0 := hnI
     obtain rfl : lo = 0 := by omega
-    simp only [vecPtrAt, vecAddr, Int.mul_zero, Int.sub_zero, Int.add_zero] at *
+    simp only [vecPtrAt, Int.mul_zero, Int.sub_zero, Int.add_zero] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecDeref.Vec_deref]
     minirust_call_vec (vecDeref_summary o prog gp fp vp ns.VecDeref pt sz al h_VecDeref p_VecDeref hpt0 hsz hsa hal (p := none) (cap := 0) (n := 0) (d := [])) entering 2
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIndexRangeFrom.index_index]
     have hC := sliceIndexRangeFrom_summary o prog gp fp vp ns.SliceIndexRangeFrom pt sz al h_SliceIndexRangeFrom p_SliceIndexRangeFrom hpt0 hsz hsa hal (q := none) (n := 0) (nI := 0) (lo := 0)
-    simp only [vecPtr, vecPtrAt, vecAddr, u64Bytes_align hal, u64Bytes_zero, Int.mul_zero, Int.sub_zero, Int.add_zero] at hC
+    simp only [vecPtr, vecPtrAt, u64Bytes_align hal, u64Bytes_zero, Int.mul_zero, Int.sub_zero, Int.add_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, List.replicate_succ, List.replicate_zero, alignBytes, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · have hnIs : Unit → nI = n := fun _ => hnI
     clear hnI
@@ -111,17 +111,17 @@ theorem vecIndexRangeFrom_summary (o : Oracle) (prog : Program)
     have n9 : ((n : Int) - lo) * (sz : Int) = sz * ((n : Int) - lo) := Int.mul_comm ..
     have n7 : (n : Int) * (sz : Int) = sz * n := Int.mul_comm ..
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecDeref.Vec_deref]
     minirust_call_vec (vecDeref_summary o prog gp fp vp ns.VecDeref pt sz al h_VecDeref p_VecDeref hpt0 hsz hsa hal (p := some (kb, ab)) (cap := cap) (n := nI) (d := d)) entering 2
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIndexRangeFrom.index_index]
     have hC := sliceIndexRangeFrom_summary o prog gp fp vp ns.SliceIndexRangeFrom pt sz al h_SliceIndexRangeFrom p_SliceIndexRangeFrom hpt0 hsz hsa hal (q := some (kb, ab)) (n := n) (nI := nI)
-    simp only [vecPtr, vecPtrAt, vecAddr, u64Bytes_align hal, u64Bytes_zero, Int.mul_zero, Int.sub_zero, Int.add_zero] at hC
+    simp only [vecPtr, vecPtrAt] at hC
     have hnI := hnIs ()
     minirust_call2 hC entering 3
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 /-- **`<Vec<T> as IndexMut<RangeFrom<usize>>>::index_mut(self, lo..)`** in bounds: the slice of those elements of the buffer. -/
@@ -182,18 +182,18 @@ theorem vecIndexMutRangeFrom_summary (o : Oracle) (prog : Program)
     obtain rfl : n = 0 := by omega
     obtain rfl : nI = 0 := hnI
     obtain rfl : lo = 0 := by omega
-    simp only [vecPtrAt, vecAddr, Int.mul_zero, Int.sub_zero, Int.add_zero] at *
+    simp only [vecPtrAt, Int.mul_zero, Int.sub_zero, Int.add_zero] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecDerefMut.Vec_deref_mut]
     minirust_call_vec (vecDerefMut_summary o prog gp fp vp ns.VecDerefMut pt sz al h_VecDerefMut p_VecDerefMut hpt0 hsz hsa hal (p := none) (cap := 0) (n := 0) (d := [])) entering 2
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIndexMutRangeFrom.index_index_mut]
     have hC := sliceIndexMutRangeFrom_summary o prog gp fp vp ns.SliceIndexMutRangeFrom pt sz al h_SliceIndexMutRangeFrom p_SliceIndexMutRangeFrom hpt0 hsz hsa hal (q := none) (n := 0) (nI := 0) (lo := 0)
-    simp only [vecPtr, vecPtrAt, vecAddr, u64Bytes_align hal, u64Bytes_zero, Int.mul_zero, Int.sub_zero, Int.add_zero] at hC
+    simp only [vecPtr, vecPtrAt, u64Bytes_align hal, u64Bytes_zero, Int.mul_zero, Int.sub_zero, Int.add_zero] at hC
     minirust_call2 hC entering 3
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, List.replicate_succ, List.replicate_zero, alignBytes, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · have hnIs : Unit → nI = n := fun _ => hnI
     clear hnI
@@ -218,17 +218,17 @@ theorem vecIndexMutRangeFrom_summary (o : Oracle) (prog : Program)
     have n9 : ((n : Int) - lo) * (sz : Int) = sz * ((n : Int) - lo) := Int.mul_comm ..
     have n7 : (n : Int) * (sz : Int) = sz * n := Int.mul_comm ..
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecDerefMut.Vec_deref_mut]
     minirust_call_vec (vecDerefMut_summary o prog gp fp vp ns.VecDerefMut pt sz al h_VecDerefMut p_VecDerefMut hpt0 hsz hsa hal (p := some (kb, ab)) (cap := cap) (n := nI) (d := d)) entering 2
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIndexMutRangeFrom.index_index_mut]
     have hC := sliceIndexMutRangeFrom_summary o prog gp fp vp ns.SliceIndexMutRangeFrom pt sz al h_SliceIndexMutRangeFrom p_SliceIndexMutRangeFrom hpt0 hsz hsa hal (q := some (kb, ab)) (n := n) (nI := nI)
-    simp only [vecPtr, vecPtrAt, vecAddr, u64Bytes_align hal, u64Bytes_zero, Int.mul_zero, Int.sub_zero, Int.add_zero] at hC
+    simp only [vecPtr, vecPtrAt] at hC
     have hnI := hnIs ()
     minirust_call2 hC entering 3
     clear hC
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 end MiniRust.Library

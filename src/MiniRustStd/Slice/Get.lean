@@ -82,8 +82,8 @@ theorem sliceGet_some_summary (o : Oracle) (prog : Program)
     rw [Int.add_emod, hsl, Int.mul_emod, hsaI]; simp
   have hel' : (sa + sl.length + i * sz) % al = 0 := by rw [m4]; exact hel
   minirust_facts
-  simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then ((try simp only [Int.mul_comm i (sz : Int)] at ⊢); minirust_exit)
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then ((simp only [Int.mul_comm i (sz : Int)] at ⊢); minirust_exit)
 
 /-- **`<[T]>::get(&self, i)`** out of bounds: `None`. -/
 theorem sliceGet_none_summary (o : Oracle) (prog : Program)
@@ -130,10 +130,10 @@ theorem sliceGet_none_summary (o : Oracle) (prog : Program)
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
     obtain rfl : nI = 0 := hnI
-    simp only [vecPtr, vecPtrAt, vecAddr] at *
-    try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
+    simp only [vecPtr] at *
+    simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
   · obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
     have hn3 : n < TWO_POW_63 := by
@@ -146,9 +146,9 @@ theorem sliceGet_none_summary (o : Oracle) (prog : Program)
     have hnI1 : nI < TWO_POW_63 := by omega
     clear hnI
     have hkr : ks ≠ r := hqr _ _ rfl
-    simp only [vecPtr, vecPtrAt] at *
+    simp only [vecPtr] at *
     minirust_facts
-    simp only [callFrame1, soloMachine, vecPtr, vecPtrAt, vecAddr, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, ptrBytes, optPtrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then minirust_exit
 
 end MiniRust.Library

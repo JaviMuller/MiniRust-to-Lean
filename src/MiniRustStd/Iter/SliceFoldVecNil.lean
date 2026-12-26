@@ -62,14 +62,13 @@ theorem sliceFoldVec_nil (o : Oracle) (prog : Program)
   simp only [T, x86_64] at hpt
   subst heb
   dsimp only [vecV, Entry.vecTy] at hdecA hencA hchkA habiA hretA
-  (try simp only [FnIn, FnAt, Map.get?] at *)
   obtain ⟨hq1, hq2⟩ := hq
   rcases (show eb = [] ∨ eb ≠ [] by exact Classical.em _) with rfl | hne <;> rcases q with _ | ⟨ks, a⟩
   all_goals
     (try simp only [List.length_nil] at *)
     simp only [vecAddr] at hq1 hq2
     minirust_facts
-    simp only [callFrame3, soloMachine, vecPtr, u64Bytes, ptrBytes, List.append_toArray, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero,
+    simp only [callFrame3, soloMachine, vecPtr, u64Bytes, ptrBytes, List.cons_append, List.nil_append, Array.replicate, List.replicate_succ, List.replicate_zero,
       List.toList_toArray] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_

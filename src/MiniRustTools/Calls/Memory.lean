@@ -115,7 +115,7 @@ theorem CallPost.callExitH
     (h : CallPost prog gp fp vp (pre ++ L) (pre ++ L).length pre.length w kx kb r H B ⟨res, raddr, ra, .Stack, true, ()⟩
       cf callers nb out m) (hL : w ≤ L.length)
     (hLd : ∀ i a, w ≤ i → pre.length + i ≠ kb → L[i]? = some a → a.live = false ∧ a.kind = .Stack)
-    (hx : kx < pre.length) (hb : pre.length + w ≤ kb) (hbL : kb < pre.length + L.length) (hB : B.kind = .Heap)
+    (hx : kx < pre.length) (hb : pre.length + w ≤ kb) (_hbL : kb < pre.length + L.length) (hB : B.kind = .Heap)
     (hr : r < pre.length) (hrx : r ≠ kx) :
     CallExitH prog gp fp vp (pre.set kx H) r raddr ra res [kb] (fun allocs => allocs[kb]? = some B)
       cf callers nb out m := by

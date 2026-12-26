@@ -25,8 +25,10 @@ partial def sealBelow (limit : Nat) (m : MVarId) : StateRefT MVarIdSet MetaM Nat
         let v ← instantiateMVars v
         if ty.hasMVar || v.hasMVar then return none
         unless ← isProp ty do return none
-        -- the stored proof of a goal inside `cases` or `generalize` may be about the substituted term already: then a goal above it is taken
-        try some <$> withOptions (Elab.async.set · false) (mkAuxTheorem ty v (zetaDelta := true) (cache := false)) catch _ => return none
+        -- the stored proof of a goal inside `cases` or `generalize` may be about the substituted term already: then a goal above it is taken.
+        -- Lean leaves a theorem that the kernel refuses as an axiom in the environment, so that is put back
+        let env ← getEnv
+        try some <$> withOptions (Elab.async.set · false) (mkAuxTheorem ty v (zetaDelta := true) (cache := false)) catch _ => setEnv env; return none
       | return n
     modifyMCtx fun mctx => { mctx with eAssignment := mctx.eAssignment.insert m c }
     return 1

@@ -54,7 +54,7 @@ theorem dropSliceNop (o : Oracle) (prog : Program)
   rcases p with _ | ⟨kb, ab⟩
   · obtain ⟨rfl, rfl⟩ := hB
     obtain rfl : n = 0 := by omega
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
+    simp only [vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
     minirust_run 24 then (
       refine Reaches.here (M := BasicMemory) ?_
@@ -63,7 +63,7 @@ theorem dropSliceNop (o : Oracle) (prog : Program)
       refine ⟨_, _, _, ?_, rfl⟩
       simp)
   · obtain ⟨hc0, hc1, hK, ⟨hab1, hab2, hab3⟩, hdl'⟩ := hB
-    simp only [soloMachine, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
+    simp only [vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at *
     minirust_facts
     minirust_run 24 then (
       refine Reaches.here (M := BasicMemory) ?_

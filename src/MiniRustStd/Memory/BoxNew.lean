@@ -59,7 +59,7 @@ theorem boxNew_summary (o : Oracle) (prog : Program)
   simp only [T, x86_64] at hpt
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := RetSlot.elim8 hslot
-  simp only [soloMachine, callFrame1, List.cons_append, List.nil_append, List.replicate_succ,
+  simp only [soloMachine, callFrame1, List.replicate_succ,
     List.replicate_zero, Array.replicate] at ⊢
   minirust_steps_to [BoxNewUninit.boxed_box_new_uninit]
   minirust_call_h (boxNewUninit_summary o prog gp fp vp ns.BoxNewUninit h_BoxNewUninit p_BoxNewUninit

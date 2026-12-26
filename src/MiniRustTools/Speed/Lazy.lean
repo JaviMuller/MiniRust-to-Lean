@@ -99,6 +99,6 @@ simproc_decl lazyNdK (NdMemM.ndK _ _ _) := fun e => do
   lazyK e 5
 
 initialize hooks.modify fun h => { h with
-  simprocs := #[``lazyRun', ``lazyMemRun', ``lazyNdMemRun', ``lazyBindK, ``lazyCatchK, ``lazyNdK] }
+  simprocs := h.simprocs ++ #[``lazyRun', ``lazyMemRun', ``lazyNdMemRun', ``lazyBindK, ``lazyCatchK, ``lazyNdK] }
 
 end MiniRust.Simprocs

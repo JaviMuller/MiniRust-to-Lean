@@ -1,6 +1,5 @@
 import MiniRustTools.Bundles.Command
 import MiniRustTools.Bundles.Find
-import MiniRustTools.Bundles.Instance
 import MiniRustTools.Bundles.Open
 import MiniRustTools.Calls.Apply
 import MiniRustTools.Calls.Basic

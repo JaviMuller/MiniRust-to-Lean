@@ -94,7 +94,7 @@ theorem i32Bytes_char {ch : Nat} (h : ch < 1114112) : i32Bytes (ch : Int) =
   rfl
 
 theorem utf8Of_length {ch : Nat} (h : 128 ≤ ch) : 2 ≤ (utf8Of ch).length ∧ (utf8Of ch).length ≤ 4 := by
-  unfold utf8Of; rw [if_neg (by omega)]; split
+  unfold utf8Of; rw [ite_eq_right (by omega)]; split
   · simp
   · split <;> simp
 
@@ -104,7 +104,7 @@ theorem utf8Of_ends {ch : Nat} (h : 128 ≤ ch) (h' : ch < 1114112) : (utf8Of ch
     have := congrArg UInt8.toNat e
     simp only [UInt8.toNat_ofNat'] at this
     omega
-  unfold utf8Of; rw [if_neg (by omega)]
+  unfold utf8Of; rw [ite_eq_right (by omega)]
   split
   · exact fun e => key (128 + ch % 64) (192 + ch / 64) (by omega) (by omega) (by omega) (Option.some.inj e)
   · split

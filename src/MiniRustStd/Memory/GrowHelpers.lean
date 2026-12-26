@@ -47,9 +47,9 @@ theorem layoutAlign_summary (o : Oracle) (prog : Program)
   have e0 : (0 : Int) < al := by exact_mod_cast hal.pos
   have e1 : (al : Int) ≤ 8 := by exact_mod_cast hal.le
   have ep := hal.pow2
-  simp only [u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hL
+  simp only [u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append] at hL
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [callFrame1, soloMachine, alignBytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_run 24 then minirust_return
 
 /-- `checked_add`'s frame right after the `Call` (block 5 is its start block). -/
@@ -182,13 +182,13 @@ theorem minNonZeroCap_summary (o : Oracle) (prog : Program)
   by_cases h1 : sz = 1
   · subst h1
     minirust_facts
-    simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
     minirust_run 24 then minirust_return
   · by_cases h2 : sz ≤ 1024
     all_goals
       simp only [h1, h2, ite_true, ite_false] at ⊢
       minirust_facts
-      simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+      simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
       minirust_run 24 then minirust_return
 
 end MiniRust.Library

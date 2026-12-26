@@ -67,7 +67,7 @@ theorem filterFold_end (P0 : List Allocation) (sl : Bytes) (he0 : 0 < e) (he1 : 
       cf callers nb ub c out kx ax ab kd [] eb (some (ks, e)) g1 g2 g3 g4 g5
       (by rw [List.getElem?_append_left hkx1, hX0]; simp only [filterCell, vecPtr, List.nil_append, List.append_assoc]) rfl
       ⟨hax, hax'.2.1, by have := hax'.2.2; simp only [List.length_nil]; omega⟩ g7 he0 he1
-  simp only [List.length_nil, Int.natCast_zero, Nat.cast_zero, Int.add_zero] at HN
+  simp only [List.length_nil, Nat.cast_zero, Int.add_zero] at HN
   obtain ⟨l0, l1, l2, l3, l6, l9, l18, l20, l23, l25, l27, l4, l5⟩ := hL
   obtain ⟨u0, u1, u2, u3, u4, u5, u6, u7, rfl⟩ := Bytes.eightArray h9
   obtain ⟨w0, w1, w2, w3, w4, w5, w6, w7, rfl⟩ := Bytes.eightArray h18
@@ -75,20 +75,20 @@ theorem filterFold_end (P0 : List Allocation) (sl : Bytes) (he0 : 0 < e) (he1 : 
   clear hr0 h9 h18 hrl0 hS0 hsa
   have hPl : pre.length ≤ P0.length := hSt0.length
   subst heb
-  simp only [filterCell, ptrBytes, List.cons_append, List.nil_append, List.append_assoc] at hX0
+  simp only [filterCell, ptrBytes, List.cons_append, List.nil_append] at hX0
   subst hk0
   minirust_facts
-  simp only [soloMachine, filterLocals, filterFrame, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, filterLocals, filterFrame, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to_top [SliceIterNext.Iter_next]
   minirust_call2 HN entering 2
-  simp only [soloMachine, u64Bytes, ptrBytes, optPtrBytes_none, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, optPtrBytes_none] at ⊢
   minirust_walk_to []
   refine Reaches.here (M := BasicMemory) ?_
   unfold CallExit
   apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
   on_goal 2 =>
-    (try simp only [soloMachine, noneI64, List.replicate_succ, List.replicate_zero, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-    first | with_reducible rfl | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
+    simp only [soloMachine, noneI64, List.replicate_succ, List.replicate_zero, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+    first | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
   on_goal 1 => minirust_junk_parts
 
 /-- **From the call of `try_fold`** (`self`: the iterator in `kx`, the closure `Filter::next` passes: a reference to the predicate's environment) to the head of its loop. -/
@@ -114,10 +114,10 @@ theorem filterFold_enter (P0 : List Allocation) (hP : P0.length = k) (a : Int) (
   have hxe : (ax + 16) % ea = 0 := by
     rcases hea with rfl | rfl | rfl | rfl <;> omega
   subst heb
-  simp only [filterCell, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hcell
+  simp only [filterCell, ptrBytes, List.cons_append, List.nil_append] at hcell
   minirust_open hb hp
   minirust_facts
-  simp only [soloMachine, callFrame3, filterLocals, filterFrame, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append, List.append_assoc] at cont ⊢
+  simp only [soloMachine, callFrame3, filterLocals, filterFrame, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero] at cont ⊢
   have cont' : Unit → _ := fun _ => cont
   clear cont
   minirust_steps_to_block 1 0
@@ -171,7 +171,7 @@ theorem filterFold_pass (vs : List Int) (R : Machine BasicMemory → Prop) :
     · intro P1 d9 d18 junk acc c hP1 hM h9 h18 hj
       have e1 : a + 8 + 8 * (us.length : Int) = a + 8 * ((us.length + 1 : Nat) : Int) := by push_cast; omega
       refine cont P1 d9 d18 junk acc c ?_ ?_ h9 h18 hj
-      · rw [if_neg (List.cons_ne_nil _ _), hP1, ← e1]
+      · rw [ite_eq_right (List.cons_ne_nil _ _), hP1, ← e1]
         split
         · next h => subst h; simp
         · rw [List.set_set]

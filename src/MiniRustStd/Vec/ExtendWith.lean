@@ -235,7 +235,7 @@ theorem extendWith_tail (o : Oracle) (prog : Program)
   have hof1 : 0 < n → pl.length * len + (n - 1) * pl.length + pl.length ≤ d.length := fun h => by have := hns h; omega
   have hoa1 := hoa (n - 1)
   simp only [ewMem, ← (hnI ()), ← (hL ()), ← (hJ ())] at H2 H16 ⊢
-  try simp only [ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at H1 H2 H16
+  simp only [ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at H1 H2 H16
   generalize hBd : fillBytes d pl (pl.length * len) (n - 1) = bj at *
   generalize pl.length * len + (n - 1) * pl.length = off at *
   have hel : (ab + (off : Int)) % al = 0 := by
@@ -264,7 +264,7 @@ theorem extendWith_tail (o : Oracle) (prog : Program)
     minirust_facts
     minirust_steps_to [PtrWrite.ptr_write]
     minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length al hpt0 hsz hsz2 hal v pl rfl off) entering 3
-    simp only [soloMachine, ptrBytes, u64Bytes, hfs] at ⊢
+    simp only [soloMachine, hfs] at ⊢
     minirust_steps_to_block 22 0
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
@@ -446,19 +446,19 @@ theorem extendWith_rest (o : Oracle) (prog : Program)
   have hlM : lI ≤ M := by omega
   simp only [← hvn, ← hvl] at H2 hX hXs hoff
   clear hvn hvl
-  simp only [ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at H1 H2 H5
+  simp only [ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at H1 H2 H5
   minirust_facts
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr al) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [VecLen.Vec_len]
   have hX2 := hXs ()
   minirust_call2 (vecLen_summary o prog gp fp vp ns.VecLen M h_VecLen p_VecLen al) entering 2
   clear hX2
-  simp only [soloMachine, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_steps_to_block 7 0
   obtain rfl := hnI ()
   obtain rfl := hlI ()
@@ -470,8 +470,7 @@ theorem extendWith_rest (o : Oracle) (prog : Program)
     hx0 hx1 hx2 hx3 ha20 ha25 ha26 ha42 hab hra hdl hax _ _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ _ _)
     (by minirust_depth_le) (fun m h => Reaches.here (by simpa only [ptrBytes, List.append_assoc] using h))
   all_goals first
-    | assumption
-    | (try simp only [List.length_append, List.length_cons, List.length_nil]); omega
+    | omega
     | (minirust_lookup; done)
     | (minirust_lookup; rfl)
     | (rw [hcm]; minirust_lookup; done)
@@ -544,7 +543,7 @@ theorem extendWith_summary (o : Oracle) (prog : Program)
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
   have hkbl : kb < pre.length := (List.getElem?_eq_some_iff.mp hK).1
   have hXs : Unit → _ := fun _ => hX
-  simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   subst hl
   have hT0 := hT
   obtain ⟨hdec, henc, hchk, habi, hret⟩ := hT
@@ -556,15 +555,14 @@ theorem extendWith_summary (o : Oracle) (prog : Program)
   minirust_int_var nI hnI : (n : Int)
   have hn0 : 0 ≤ nI := by have := hnI (); omega
   have hn1 : (len : Int) + nI ≤ cap := by have := hnI (); omega
-  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   minirust_steps_to [VecReserve.Vec_reserve]
   have hX2 := hXs ()
   minirust_call2 (vecReserve_summary o prog gp fp vp ns.VecReserve pl.length al h_VecReserve p_VecReserve hsz hsz2 hal len nI (by omega) hn0) entering 3
   clear hX2
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to_block 1 3
   obtain rfl := hnI ()
-  try simp only [List.append_assoc, List.cons_append, List.nil_append] at ⊢
   rw [← List.append_assoc dl]
   have hkL : ∀ (L : List Allocation) (j : Nat), (pre ++ L)[pre.length + j]? = L[j]? := fun L j => by
     rw [List.getElem?_append_right (by omega)]; congr 1; omega

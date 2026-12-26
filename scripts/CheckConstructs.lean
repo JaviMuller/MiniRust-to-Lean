@@ -2,8 +2,7 @@ import Lean
 import MiniRustCore
 
 /-!
-Spec-lemma audit (`docs/BRIEF.md`, Definition of done: "every spec construct has a spec lemma";
-`CLAUDE.md` rule 8), run by `scripts/check_constructs.sh`.
+Spec-lemma audit (`CLAUDE.md`, rule 8: every construct of the specification has its equation), run by `scripts/check_constructs.sh`.
 
 For every syntactic construct of MiniRust (each constructor of `Statement`, `Terminator`,
 `ValueExpr`, `PlaceExpr`, `ArgumentExpr`, `Constant`, the operators, `IntrinsicOp`, and `Ty` for

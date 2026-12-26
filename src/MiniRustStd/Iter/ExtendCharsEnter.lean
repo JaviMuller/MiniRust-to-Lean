@@ -25,7 +25,7 @@ theorem extendChars_enter (o : Oracle) (prog : Program)
     (vp : Map VTableName (ThinPointer BasicProvenance))
     (ns : ExtendChars.Names) (hb : ExtendChars.Body prog ns) (hp : ExtendChars.Ptrs fp ns)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k) (kv kb0 ks : Nat)
-    (hsv : ks < kv) (hvb : kv < kb0) (hbk : kb0 < k) (av : Int) (kd : AllocationKind) (hav : LocalAddr av 8 24)
+    (_hsv : ks < kv) (hvb : kv < kb0) (hbk : kb0 < k) (av : Int) (kd : AllocationKind) (hav : LocalAddr av 8 24)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
     (x0 x1 x2 : Int) (h0 : LocalAddr x0 1 0) (h1 : LocalAddr x1 8 8) (h2 : LocalAddr x2 8 16) (acc : List Access) (c : Nat)
@@ -47,9 +47,9 @@ theorem extendChars_enter (o : Oracle) (prog : Program)
   obtain ⟨hab0, hab1, hab2⟩ := id hab
   have hpv : kv < pre.length := by omega
   have hvs : Unit → _ := fun _ => hv
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hv
+  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hv
   minirust_facts
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to_block 1 0
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨_, _, _, _, _, ?_, _, _, _, kb0, ab, d, [], rfl, ?_, .inl rfl, rfl, ?_, ?_, ?_, ?_⟩
@@ -66,16 +66,15 @@ theorem extendChars_enter (o : Oracle) (prog : Program)
     case hidk => intro i hi; cases hi
     case hids => intro i hi; cases hi
   · constructor <;> first
-      | (unfold RetSlot; minirust_lookup; (try rfl); done)
-      | (minirust_lookup; (try rfl); done)
-  · minirust_lookup; try rfl
+      | (unfold RetSlot; minirust_lookup_rfl)
+      | minirust_lookup_rfl
+  · minirust_lookup
   · refine NewBut.append_in (fun i a h1 h2 h3 => ?_) ?_
     · have := (List.getElem?_eq_some_iff.mp h3).1; omega
-    · simp only [NewIn.append_iff, NewIn.cons_iff, true_and, and_true, true_or, or_true, reduceCtorEq, false_and, and_false, or_false, false_or]
+    · simp only [NewIn.cons_iff, and_true, reduceCtorEq, false_and, or_false]
       repeat' apply And.intro
       all_goals first
         | exact NewIn.nil _ _ _
-        | (simp only [extSlots, List.mem_cons, List.mem_append, List.not_mem_nil, or_false, List.length_append, List.length_cons, List.length_nil, true_or, or_true]; done)
-        | (simp only [extSlots, List.mem_cons, List.mem_append, List.not_mem_nil, or_false, List.length_append, List.length_cons, List.length_nil, true_or, or_true]; omega)
+        | (solve | simp only [extSlots, List.mem_cons, List.not_mem_nil, or_false, true_or, or_true])
 
 end MiniRust.Library

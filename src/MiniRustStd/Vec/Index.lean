@@ -87,8 +87,8 @@ theorem vecIndex_summary (o : Oracle) (prog : Program)
   simp only [soloMachine, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
   minirust_facts
   minirust_run 24
-  all_goals rw [Int.mul_comm i sz] at *
-  all_goals (first | minirust_return | minirust_return_junk)
+  rw [Int.mul_comm i sz] at *
+  (first | minirust_return | minirust_return_junk)
 
 /-- **`<Vec<T> as IndexMut<usize>>::index_mut(&mut self, i)`** with `i` below the length: the pointer to element `i`. -/
 theorem vecIndexMut_summary (o : Oracle) (prog : Program)
@@ -159,7 +159,7 @@ theorem vecIndexMut_summary (o : Oracle) (prog : Program)
   simp only [soloMachine, vecPtr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at *
   minirust_facts
   minirust_run 24
-  all_goals rw [Int.mul_comm i sz] at *
-  all_goals (first | minirust_return | minirust_return_junk)
+  rw [Int.mul_comm i sz] at *
+  (first | minirust_return | minirust_return_junk)
 
 end MiniRust.Library

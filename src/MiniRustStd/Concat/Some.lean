@@ -107,21 +107,21 @@ theorem sliceConcat_some (o : Oracle) (prog : Program)
   clear hnm hfe hst
   have hU : Unit → _ := fun _ => And.intro hpt (And.intro hes (And.intro hesa (And.intro hsz (And.intro hsz2 (And.intro hal (And.intro hN (And.intro hNs (And.intro ha1 hI))))))))
   clear hpt hes hesa hsz hsz2 hal hN hNs ha1 hI hz hesA has1
-  simp only [ptrBytes, u64Bytes, Int.toNat_natCast, List.toList_toArray, List.append_toArray, List.cons_append, List.nil_append] at hIt hIi hMp hSu hWc
+  simp only [ptrBytes, u64Bytes, Int.toNat_natCast, List.toList_toArray, List.cons_append, List.nil_append] at hIt hIi hMp hSu hWc
   minirust_facts
   simp only [callFrame1] at ⊢
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_walk_to [SliceIter.slice_iter]
   minirust_call' hIt entering 2
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_tidy
   minirust_walk_to [IterMap.Range_map]
   minirust_call2 hMp entering 3
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_tidy
   minirust_walk_to [MiniRust.refFn]
   minirust_call2 hSu entering 2
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_tidy
   rename List Allocation => jk
   minirust_walk_to [VecWithCapacity.Vec_with_capacity]
@@ -131,7 +131,7 @@ theorem sliceConcat_some (o : Oracle) (prog : Program)
   have hsplit := CallJunk.split hcj (by simp) hpost (by simpa using hkn)
   clear hcj hpost hkn
   obtain ⟨j₁, j₂, rfl, hkn, hd₁, hd₂⟩ := hsplit
-  simp only [List.length_append, List.length_cons, List.length_nil, List.length_set] at hkn
+  simp only [List.length_append, List.length_cons, List.length_nil] at hkn
   have hn00 : (0 : Int) ≤ (sz : Int) * N := Int.mul_nonneg (by omega) (by omega)
   have han : an < 18446744073709551616 := by omega
   have hA : LocalAddr an al (sz * N) := ⟨ha0, ha1, by rw [Int.natCast_mul]; exact ha2⟩
@@ -139,10 +139,10 @@ theorem sliceConcat_some (o : Oracle) (prog : Program)
   clear hkn hfr hA
   have hnoheap₁ := CallExit.junk_noHeap hd₁
   have hnoheap₂ := CallExit.junk_noHeap hd₂
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_walk_to [SliceIntoIter.iter_into_iter]
   minirust_call' hIi entering 2
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_walk_to_block 6 0
   obtain ⟨hkn, hfr, hA⟩ := hU1 ()
   obtain ⟨hb0, hp0, hpt0, hNm, hs, hbor, hext⟩ := hU0 ()
@@ -181,13 +181,13 @@ theorem sliceConcat_some (o : Oracle) (prog : Program)
     refine ⟨by omega, ?_, by omega, by omega, by refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega⟩
     rw [hkn]
     minirust_lookup
-    try simp [hsN]
+    simp [hsN]
   case hext =>
     intro L0 len j d s q g1 g2
     refine hext _ _ kn an (by omega) ?_ (by omega) (by omega) hA hfr L0 len j d s q g1 (g2 _ _ rfl)
-    all_goals (unfold LocalAddr; omega)
-  case e7 => simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, Int.toNat_natCast, List.toList_toArray, List.cons_append, List.nil_append, Nat.cast_zero]; minirust_lookup; try rfl
-  case e12 => simp only [ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, Nat.cast_zero, Int.mul_zero, Int.add_zero]; minirust_lookup; try rfl
+    (unfold LocalAddr; omega)
+  case e7 => simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, Int.toNat_natCast, List.toList_toArray, List.cons_append, List.nil_append, Nat.cast_zero]; minirust_lookup; rfl
+  case e12 => simp only [ptrBytes, List.cons_append, List.nil_append, Nat.cast_zero, Int.mul_zero, Int.add_zero]; minirust_lookup
   all_goals first
     | rfl
     | assumption

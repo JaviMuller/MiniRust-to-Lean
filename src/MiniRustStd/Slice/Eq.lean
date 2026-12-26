@@ -140,12 +140,12 @@ theorem sliceEq_short (o : Oracle) (prog : Program)
       first
       | (exfalso; omega)
       | (first
-         | rw [if_neg hne]
-         | (obtain ⟨he1, he2⟩ := hne; (try subst he1); (try subst he2); rw [if_pos rfl]))
-        simp only [vecPtr, vecPtrAt, vecAddr] at *
+         | rw [ite_eq_right hne]
+         | (obtain ⟨he1, he2⟩ := hne; (try subst he1); (try subst he2); rw [ite_eq_left rfl]))
+        simp only [vecPtr] at *
         try simp only [u64Bytes_align hal, u64Bytes_zero, alignBytes] at ⊢
         minirust_facts
-        simp only [cmpFrame, cmpLocals, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+        simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
         minirust_run 24 then minirust_exit
 
 theorem sliceEq_elems (o : Oracle) (prog : Program)
@@ -210,18 +210,18 @@ theorem sliceEq_elems (o : Oracle) (prog : Program)
     pre k r raddr x0 x1 x2 x3 acc cf callers nb ub c out ks1 sa1 als1 kd1 sl1 sr1 ks2 sa2 als2 kd2 sl2 sr2 xs ys
   have hz := cmpBytes_eq_zero (xs := xs) (ys := ys) hll.symm
   have hrg := cmpBytes_range xs ys
-  simp only [vecPtr, vecPtrAt, vecAddr] at *
+  simp only [vecPtr] at *
   minirust_facts
-  simp only [cmpFrame, cmpLocals, callFrame0, callFrame1, callFrame2, soloMachine, vecPtr, vecPtrAt, vecAddr, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil, List.toList_toArray, List.append_assoc] at ⊢
+  simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
   minirust_call_at [CompareBytes.shim_CompareBytes] hC entering 4
   by_cases hxy : xs = ys
-  · rw [if_pos hxy]
+  · rw [ite_eq_left hxy]
     have hv := hz.mpr hxy
     rw [hv]
     simp only [i32Bytes] at ⊢
     minirust_run 24
-    all_goals minirust_return_eq
-  · rw [if_neg hxy]
+    minirust_return_eq
+  · rw [ite_eq_right hxy]
     have hv : cmpBytes xs ys ≠ 0 := fun h => hxy (hz.mp h)
     rcases hrg with h | h | h
     · exact absurd h hv
@@ -229,7 +229,7 @@ theorem sliceEq_elems (o : Oracle) (prog : Program)
       rw [h]
       simp only [i32Bytes] at ⊢
       minirust_run 24
-      all_goals minirust_return_eq
+      minirust_return_eq
 
 /-- **`a == b`** of two slices of integers or `char`s, of `sz` bytes each: whether their bytes are equal. -/
 theorem sliceEq_summary (o : Oracle) (prog : Program)

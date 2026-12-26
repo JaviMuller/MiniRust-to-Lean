@@ -171,7 +171,7 @@ theorem TypedAt.ref {pre : List Allocation} {k : Nat} {ax : Int} {ab : Nat} {kd 
       Machine.check_ptr_metadata, PtrType.meta_kind, LayoutStrategy.meta_kind, Machine.compute_size,
       Machine.compute_align, Machine.compute_size_and_align, basicMemory_dereferenceable, BasicMemory.check_ptr,
       ConcurrentMemory.dereferenceable, hb1, hb2, ha0, hal', AllocList.ofArray, hk', Allocation.size]
-    rw [if_neg (show ¬ sz = 0 by omega), if_neg (show ¬ (((dl.length : Nat) : Int) < 0 ∨ (m.length : Int) + (dr.length : Int) < (sz : Int)) by omega)]
+    rw [ite_eq_right (show ¬ sz = 0 by omega), ite_eq_right (show ¬ (((dl.length : Nat) : Int) < 0 ∨ (m.length : Int) + (dr.length : Int) < (sz : Int)) by omega)]
     rfl
   · minirust_exec
   · intros

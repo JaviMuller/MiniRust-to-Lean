@@ -44,16 +44,16 @@ theorem sliceRefBorrow (o : Oracle) (prog : Program)
   simp only [T, x86_64] at hpt
   rcases q with _ | ⟨ks, a⟩
   · obtain rfl : n = 0 := hQ
-    simp only [callFrame1, soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX ⊢
+    simp only [callFrame1, soloMachine, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX ⊢
     minirust_facts
-    minirust_run 24 then (first | minirust_return | minirust_return_junk)
+    minirust_run 24 then minirust_return
   · obtain ⟨sa, als, kks, sl, S, sr, hS, hSl, rfl, hsm, ⟨hsa1, hsa2, hsa3⟩, hszn⟩ := hQ
     have hSI : (S.length : Int) = sz * n := by exact_mod_cast hSl
     have hSJ : (S.length : Int) ≤ (n : Int) * sz ∧ (n : Int) * sz ≤ S.length := by rw [hSI, Int.mul_comm]; exact ⟨Int.le_refl _, Int.le_refl _⟩
     obtain ⟨hSJ1, hSJ2⟩ := hSJ
     obtain ⟨m1, m2, m3, m4, m5, m6⟩ := sizeFacts hsz hszn
-    simp only [callFrame1, soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX ⊢
+    simp only [callFrame1, soloMachine, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX ⊢
     minirust_facts
-    minirust_run 24 then (first | minirust_return | minirust_return_junk)
+    minirust_run 24 then minirust_return
 
 end MiniRust.Library

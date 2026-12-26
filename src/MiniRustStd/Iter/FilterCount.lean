@@ -90,21 +90,20 @@ theorem toUsizeCall (o : Oracle) (prog : Program)
   simp only [FnIn, FnAt, Map.get?] at *
   cases b
   all_goals
-    simp only [if_true, if_false, Bool.false_eq_true] at hF ⊢
+    simp only [ite_true, ite_false, Bool.false_eq_true] at hF ⊢
     minirust_facts
     simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray] at ⊢
     minirust_walk_to [MiniRust.fn2]
     minirust_call2 hF entering 3
-    simp only [callFrame2, soloMachine, ptrBytes, List.toList_toArray] at ⊢
+    simp only [soloMachine] at ⊢
     minirust_walk_to []
-    all_goals
-      refine Reaches.here (M := BasicMemory) ?_
-      unfold CallExit
-      apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-      on_goal 2 =>
-        (try simp only [soloMachine] at ⊢)
-        first | (minirust_simp; done) | (minirust_simp; with_reducible rfl) | with_reducible rfl
-      on_goal 1 => minirust_junk_parts
+    refine Reaches.here (M := BasicMemory) ?_
+    unfold CallExit
+    apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+    on_goal 2 =>
+      simp only [soloMachine] at ⊢
+      first | (minirust_simp; done) | (minirust_simp; with_reducible rfl)
+    on_goal 1 => minirust_junk_parts
 
 /-- **`<Filter<slice::Iter<T>, P> as Iterator>::count`**, `P` without an environment: what `Map::sum` returns, the closure over the predicate being given to `map`.
 It is at most the `n` elements that `size_hint` gives. -/
@@ -142,22 +141,21 @@ theorem filterCount_run (o : Oracle) (prog : Program)
   clear hh hnI hcI hcn hn hi
   simp only [FnIn, FnAt, Map.get?] at *
   minirust_facts
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [callFrame1, soloMachine, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_walk_to [MiniRust.refFn]
   minirust_call2 HH entering 2
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_walk_to [MiniRust.refFn]
   minirust_call2 HS entering 2
-  simp only [callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
+  simp only [soloMachine, u64Bytes, List.toList_toArray] at ⊢
   minirust_walk_to []
-  all_goals
-    refine Reaches.here (M := BasicMemory) ?_
-    unfold CallExit
-    apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-    on_goal 2 =>
-      (try simp only [soloMachine] at ⊢)
-      first | (minirust_simp; done) | (minirust_simp; with_reducible rfl) | with_reducible rfl
-    on_goal 1 => minirust_junk_parts
+  refine Reaches.here (M := BasicMemory) ?_
+  unfold CallExit
+  apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+  on_goal 2 =>
+    simp only [soloMachine] at ⊢
+    with_reducible rfl
+  on_goal 1 => minirust_junk_parts
 
 /-- How many of `p 0`, …, `p (n - 1)` hold. -/
 def countIf (p : Nat → Bool) : Nat → Nat

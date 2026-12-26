@@ -59,12 +59,10 @@ theorem offsetFrom_summary (o : Oracle) (prog : Program)
     have hz2 : Int.tdiv 0 (sz : Int) = 0 := Int.zero_tdiv _
     have hz3 : (0 : Int) % sz = 0 := Int.zero_emod _
     have hz4 : (0 : Int) / sz = 0 := Int.zero_ediv _
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at *)
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes] at *)
+    simp only [vecPtr, vecPtrAt, Int.mul_zero, Int.add_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes] at *
     minirust_facts
-    (try simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, List.length_nil, Int.natCast_zero, Int.mul_zero, Int.add_zero, Int.sub_zero, u64Bytes_align hal, u64Bytes_zero, alignBytes, layoutBytes] at ⊢)
-    (try simp only [callFrame3, callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-    minirust_run 24 then ((try simp only [hz1, hz2, hz3, hz4, Int.zero_emod, Int.zero_ediv, Int.zero_mul, Int.zero_add, Int.add_zero, Int.toNat_zero, Nat.zero_mod, Nat.zero_div] at ⊢); minirust_exit)
+    simp only [callFrame2, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then ((simp only [hz2, Int.zero_emod, Int.zero_ediv, Int.zero_mul, Int.add_zero, Int.toNat_zero, Nat.zero_mod, Nat.zero_div] at ⊢); minirust_exit)
   · have hQ0 := hQ
     have hnIs : Unit → _ := fun _ => hnI
     obtain ⟨sa, als, kks, sl, S, sr, hS, hSl0, rfl, hsl, has, hszn⟩ := hQ
@@ -82,9 +80,9 @@ theorem offsetFrom_summary (o : Oracle) (prog : Program)
     have hkr : ks ≠ r := hqr _ _ rfl
     obtain ⟨has0, has1, has2⟩ := has
     clear hnI hSl0 hszn
-    simp only [intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at *
+    simp only [vecPtr, vecPtrAt, u64Bytes, ptrBytes, List.toList_toArray, List.append_assoc] at *
     minirust_facts
-    (try simp only [callFrame3, callFrame2, callFrame1, soloMachine, intoIterV, vecHdr, vecPtr, vecPtrAt, vecAddr, u64Bytes, ptrBytes, layoutBytes, alignBytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-    minirust_run 24 then ((try simp only [Int.mul_comm nI (sz : Int)] at ⊢); minirust_exit)
+    simp only [callFrame2, soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+    minirust_run 24 then minirust_exit
 
 end MiniRust.Library

@@ -68,10 +68,10 @@ theorem stepSizeHint (o : Oracle) (prog : Program)
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18,
       b19, b20, b21, b22, b23, hrl, hR, hR'⟩ := RetSlot.elim24 hslot
     have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-    simp only [stepBytes, if_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+    simp only [stepBytes, ite_true, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at hX
     rcases Int.lt_or_le a e with hse | hse
     · obtain ⟨m, hm⟩ : ∃ m : Nat, (m : Int) = e - a - 1 := ⟨(e - a - 1).toNat, by omega⟩
-      have hc : stepCount a e d = 1 + m / (d + 1) := by rw [stepCount, if_pos hse, show (e - a).toNat - 1 = m by omega]
+      have hc : stepCount a e d = 1 + m / (d + 1) := by rw [stepCount, ite_eq_left hse, show (e - a).toNat - 1 = m by omega]
       have hq : m / (d + 1) ≤ m := Nat.div_le_self _ _
       have hq1 : ((e - a - 1) : Int).tdiv (d + 1) = (m / (d + 1) : Nat) := by
         rw [← hm, Int.natCast_ediv, Int.tdiv_eq_ediv_of_nonneg (by omega)]; rfl
@@ -82,36 +82,31 @@ theorem stepSizeHint (o : Oracle) (prog : Program)
       rw [← hqi] at hq1 hq2
       have hcq : ((1 + q : Nat) : Int) = 1 + qi := by push_cast; rw [hqi]
       minirust_facts
-      simp only [hintBytes, hcq, callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [hintBytes, hcq, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       obtain ⟨hqb, hqb1, hqb2⟩ : 0 ≤ qi ∧ qi ≤ e - a - 1 ∧ qi < U64_MAX := by omega
       clear hcq hqi hq hc hm
       minirust_walk_to []
-      all_goals
-        (try simp only [hq1, hq2] at ⊢)
-        refine Reaches.here (M := BasicMemory) ?_
-        unfold CallExit
-        apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-        on_goal 2 =>
-          (try simp only [soloMachine, hintBytes, stepBytes, if_true, if_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-          (try minirust_simp)
-          (try with_reducible rfl)
-          done
-        on_goal 1 => minirust_junk_parts
-    · have hc : stepCount a e d = 0 := by rw [stepCount, if_neg (by omega)]
+      refine Reaches.here (M := BasicMemory) ?_
+      unfold CallExit
+      apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+      on_goal 2 =>
+        simp only [soloMachine] at ⊢
+        minirust_simp
+        with_reducible rfl
+      on_goal 1 => minirust_junk_parts
+    · have hc : stepCount a e d = 0 := by rw [stepCount, ite_eq_right (by omega)]
       rw [hc]
       minirust_facts
-      simp only [hintBytes, callFrame1, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [hintBytes, callFrame1, soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_walk_to []
-      all_goals
-        refine Reaches.here (M := BasicMemory) ?_
-        unfold CallExit
-        apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
-        on_goal 2 =>
-          (try simp only [soloMachine, hintBytes, stepBytes, if_true, if_false, Bool.false_eq_true, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_nil, List.append_assoc] at ⊢)
-          (try minirust_simp)
-          (try with_reducible rfl)
-          done
-        on_goal 1 => minirust_junk_parts
+      refine Reaches.here (M := BasicMemory) ?_
+      unfold CallExit
+      apply Exists.intro; apply Exists.intro; apply Exists.intro; apply And.intro
+      on_goal 2 =>
+        simp only [soloMachine] at ⊢
+        minirust_simp
+        with_reducible rfl
+      on_goal 1 => minirust_junk_parts
 
 /-- **`(s..e).step_by(n)`**, `0 < n`: the step less one is stored, and that no element was taken yet. -/
 theorem rangeStepBy (o : Oracle) (prog : Program)
@@ -142,7 +137,7 @@ theorem rangeStepBy (o : Oracle) (prog : Program)
     obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31, rfl⟩ := Bytes.thirtytwo (by simpa using hds)
     have hcq : ((d + 1 : Nat) : Int) = (d : Int) + 1 := by push_cast; rfl
     minirust_facts
-    simp only [stepBytes, if_true, hcq, callFrame2, soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [stepBytes, ite_true, hcq, callFrame2, soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then
       refine Reaches.here (M := BasicMemory) ?_
       unfold CallExit

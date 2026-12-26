@@ -77,20 +77,20 @@ theorem spareCapacity_summary (o : Oracle) (prog : Program)
   generalize hoffd : sz * n = off at *
   generalize hcd : sz * cap = cb at *
   minirust_facts
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 8) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [MutPtrAdd.mut_ptr_add]
   minirust_call2 (mutPtrAdd_summary o prog gp fp vp ns.MutPtrAdd sz h_MutPtrAdd p_MutPtrAdd 8 hal n off (by omega) (by omega) hsz2 (by omega) hoff) entering 3
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [RawVecCapacity.RawVec_capacity]
   have hX2 := hXs2 ()
   minirust_call2 (rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity sz hsz hsz2 h_RawVecCapacity p_RawVecCapacity (ptrBytes kb ab) rfl) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_facts
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
@@ -139,19 +139,19 @@ theorem spareCapacity_none (o : Oracle) (prog : Program)
   have hXs : Unit → _ := fun _ => hX
   have hXs2 : Unit → _ := fun _ => hX2
   clear hX2
-  simp only [vecHdr, vecPtr, vecAddr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [vecHdr, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
   minirust_facts
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hX2 := hXs ()
   minirust_call2 (vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 8 (p := none)) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, vecAddr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, vecPtr, u64Bytes] at ⊢
   minirust_steps_to [RawVecCapacity.RawVec_capacity]
   have hX2 := hXs2 ()
   minirust_call2 (rawVecCapacity_summary o prog gp fp vp ns.RawVecCapacity sz hsz hsz2 h_RawVecCapacity p_RawVecCapacity (vecPtr 8 none) rfl (cap := 0)) entering 2
   clear hX2
-  simp only [soloMachine, vecPtr, vecAddr, u64Bytes, ptrBytes] at ⊢
+  simp only [soloMachine, u64Bytes] at ⊢
   minirust_facts
   minirust_run 24 then (first | minirust_return | minirust_return_junk)
 

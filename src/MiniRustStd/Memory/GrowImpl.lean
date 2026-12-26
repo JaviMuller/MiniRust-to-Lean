@@ -67,7 +67,7 @@ theorem reallocNonnull_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   have hkh : kh < pre.length := (List.getElem?_eq_some_iff.mp hK).1
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [RustRealloc.alloc___rust_realloc]
   minirust_call_h (realloc_summary o prog gp fp vp ns.RustRealloc h_RustRealloc p_RustRealloc al hal kh ah d nsz hd0 hdn hn) entering 5
   obtain ⟨an, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
@@ -137,7 +137,7 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   have hkh : kh < pre.length := (List.getElem?_eq_some_iff.mp hK).1
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [ReallocNonnull.alloc_realloc_nonnull]
   minirust_call_h (reallocNonnull_summary o prog gp fp vp ns.ReallocNonnull h_ReallocNonnull p_ReallocNonnull al hal kh ah d nsz hd0 hdn hn) entering 4
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
@@ -148,7 +148,7 @@ theorem growImplRuntime_summary (o : Oracle) (prog : Program)
   simp only [soloMachine, ptrBytes] at ⊢
   minirust_steps_to [SliceFromRaw.NonNull_slice_from_raw_parts]
   minirust_call (sliceFromRaw_summary o prog gp fp vp ns.SliceFromRaw h_SliceFromRaw p_SliceFromRaw kn an nsz ha1 (by omega) (by omega) (by omega)) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩
@@ -212,12 +212,12 @@ theorem globalGrow_summary (o : Oracle) (prog : Program)
   have ep := hal.pow2
   have hkh : kh < pre.length := (List.getElem?_eq_some_iff.mp hK).1
   minirust_facts
-  simp only [callFrame1, soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
+  simp only [soloMachine, layoutBytes, alignBytes, List.cons_append, List.nil_append, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero] at ⊢
   minirust_steps_to [GrowImplRuntime.Global_grow_impl_runtime]
   minirust_call_h (growImplRuntime_summary o prog gp fp vp ns.GrowImplRuntime h_GrowImplRuntime p_GrowImplRuntime al hal kh ah d nsz hd0 hdn hn) entering 6
   obtain ⟨kn, an, hkn, ⟨ha0, ha1, ha2, hfr⟩, junk, accs, chs, hcj, hpost, rfl⟩ := hexit
   minirust_fresh hfr
-  simp only [soloMachine, ptrBytes, u64Bytes, List.append_toArray, layoutBytes, alignBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_run 24
   refine Reaches.here (M := BasicMemory) ?_
   refine ⟨kn, an, ?hk, ⟨ha0, ha1, ha2, hfr⟩, ?hx⟩

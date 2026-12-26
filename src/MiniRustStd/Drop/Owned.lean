@@ -73,7 +73,7 @@ structure FG where
 /-- The glue functions of the fields that need a drop, with their offsets. -/
 def FG.glues : List FG → List (FnName × Nat)
   | [] => []
-  | ⟨f, none⟩ :: xs => glues xs
+  | ⟨_f, none⟩ :: xs => glues xs
   | ⟨f, some n⟩ :: xs => (n, f.off) :: glues xs
 
 section

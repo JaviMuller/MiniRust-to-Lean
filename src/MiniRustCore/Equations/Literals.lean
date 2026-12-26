@@ -21,11 +21,31 @@ evaluation), so no lemma is needed. They run before `simp` visits the arguments 
 the cons-cell lemmas fire first; a result that contains the arguments is returned for `simp` to
 visit (`.visit`), since they have not been simplified yet. -/
 
-/-- `[a₁, …, aₙ].length = n`. -/
+/-- `e` without its first `n` elements, or fewer if fewer are written out, and the number of elements that were taken off. -/
+def peel (e : Expr) (n : Nat) (k : Nat := 0) : Expr × Nat :=
+  match n with
+  | 0 => (e, k)
+  | n + 1 => if e.isAppOfArity ``List.cons 3 then peel e.appArg! n (k + 1) else (e, k)
+
+/-- `e` without the elements that are written out, and their number. -/
+def peelAll (k : Nat := 0) : Expr → Expr × Nat
+  | e@(.app (.app (.app (.const c _) _) _) t) => if c == ``List.cons then peelAll (k + 1) t else (e, k)
+  | e => (e, k)
+
+/-- `some x` for an element `x` of a list with the element type `α`; `f` is a constant about that list, which has its universe. Built without a check:
+the type in the list and the one of `x` may be written differently (`Prov BasicMemory`, `BasicProvenance`), and `mkAppM` refuses that. -/
+def mkSomeOf (f α x : Expr) : Expr := mkApp2 (.const ``Option.some f.constLevels!) α x
+
+/-- `none` in the same way. -/
+def mkNoneOf (f α : Expr) : Expr := .app (.const ``Option.none f.constLevels!) α
+
+/-- `[a₁, …, aₙ].length = n`, and `(a₁ :: … :: aₙ :: l).length = l.length + n`: a memory often ends in a list that is a variable. -/
 dsimproc ↓ [minirust_unfold] reduceListLengthLit (List.length _) := fun e => do
   unless e.isAppOfArity ``List.length 2 do return .continue
-  let some (_, xs) := e.appArg!.listLit? | return .continue
-  return .done (mkNatLit xs.length)
+  let (t, n) := peelAll 0 e.appArg!
+  if t.isAppOfArity ``List.nil 1 then return .done (mkNatLit n)
+  if n == 0 then return .continue
+  return .visit (mkNatAdd (mkApp e.appFn! t) (mkNatLit n))
 
 /-- `#[a₁, …, aₙ].size = n`. -/
 dsimproc ↓ [minirust_unfold] reduceArraySizeLit (Array.size _) := fun e => do
@@ -35,47 +55,58 @@ dsimproc ↓ [minirust_unfold] reduceArraySizeLit (Array.size _) := fun e => do
   let some (_, xs) := a.appArg!.listLit? | return .continue
   return .done (mkNatLit xs.length)
 
-/-- `[a₀, …, aₙ][i] = aᵢ` for a literal index `i`. -/
-dsimproc ↓ reduceListGetElemLit (@GetElem.getElem (List _) Nat _ _ _ _ _ _) :=
+/-- `(a₀ :: … :: l)[i] = aᵢ` for a literal index `i`. -/
+dsimproc ↓ [minirust_unfold] reduceListGetElemLit (@GetElem.getElem (List _) Nat _ _ _ _ _ _) :=
     fun e => do
   unless e.getAppNumArgs == 8 do return .continue
-  let some (_, xs) := (e.getArg! 5).listLit? | return .continue
   let some i := (e.getArg! 6).nat? | return .continue
-  let some x := xs[i]? | return .continue
-  return .visit x
+  let (t, _) := peel (e.getArg! 5) i
+  unless t.isAppOfArity ``List.cons 3 do return .continue
+  return .visit (t.getArg! 1)
 
-/-- `[a₀, …, aₙ][i]? = some aᵢ` (or `none` past the end) for a literal index `i`. -/
-dsimproc ↓ reduceListGetElem?Lit (@GetElem?.getElem? (List _) Nat _ _ _ _ _) :=
+/-- `(a₀ :: … :: l)[i]?` is `some aᵢ` for a literal index `i`, `none` past the end, and `l[i - n]?` if only `n ≤ i` elements are written out. -/
+dsimproc ↓ [minirust_unfold] reduceListGetElem?Lit (@GetElem?.getElem? (List _) Nat _ _ _ _ _) :=
     fun e => do
   unless e.getAppNumArgs == 7 do return .continue
-  let some (α, xs) := (e.getArg! 5).listLit? | return .continue
   let some i := (e.getArg! 6).nat? | return .continue
-  match xs[i]? with
-  | some x => return .visit (← mkAppOptM ``Option.some #[α, x])
-  | none => return .done (← mkAppOptM ``Option.none #[α])
+  let (t, n) := peel (e.getArg! 5) i
+  if t.isAppOfArity ``List.cons 3 then return .visit (mkSomeOf t.getAppFn (t.getArg! 0) (t.getArg! 1))
+  if t.isAppOfArity ``List.nil 1 then return .done (mkNoneOf t.getAppFn t.appArg!)
+  if n == 0 then return .continue
+  return .visit (mkAppN e.getAppFn ((e.getAppArgs.set! 5 t).set! 6 (mkNatLit (i - n))))
 
-/-- `[a₀, …, aₙ].set i v` for a literal index `i`. -/
+/-- The first `n` elements of `e`, which are written out, put before `t`. -/
+def consFirst (e : Expr) (n : Nat) (t : Expr) : Expr :=
+  match n with
+  | 0 => t
+  | n + 1 => mkApp e.appFn! (consFirst e.appArg! n t)
+
+/-- `(a₀ :: … :: l).set i v` for a literal index `i` within the elements that are written out. -/
 dsimproc ↓ [minirust_unfold] reduceListSetLit (List.set _ _ _) := fun e => do
   unless e.isAppOfArity ``List.set 4 do return .continue
-  let some (α, xs) := (e.getArg! 1).listLit? | return .continue
   let some i := (e.getArg! 2).nat? | return .continue
-  return .visit (← mkListLit α (xs.set i (e.getArg! 3)))
+  let l := e.getArg! 1
+  let (t, _) := peel l i
+  unless t.isAppOfArity ``List.cons 3 do return .continue
+  return .visit (consFirst l i (mkApp3 t.getAppFn (t.getArg! 0) (e.getArg! 3) t.appArg!))
 
-/-- `[a₁, …] ++ [b₁, …]` of two literals. -/
+/-- `(a₁ :: … :: l) ++ m = a₁ :: … :: (l ++ m)`. -/
 dsimproc ↓ [minirust_unfold] reduceListAppendLit (@HAppend.hAppend (List _) (List _) (List _) _ _ _) :=
     fun e => do
   unless e.getAppNumArgs == 6 do return .continue
-  let some (α, xs) := (e.getArg! 4).listLit? | return .continue
-  let some (_, ys) := (e.getArg! 5).listLit? | return .continue
-  return .visit (← mkListLit α (xs ++ ys))
+  let l := e.getArg! 4
+  let (t, n) := peelAll 0 l
+  if t.isAppOfArity ``List.nil 1 then return .visit (consFirst l n e.appArg!)
+  if n == 0 then return .continue
+  return .visit (consFirst l n (mkAppN e.getAppFn (e.getAppArgs.set! 4 t)))
 
 /-- `[a₁, …, aₙ].getLast? = some aₙ` (`none` for `[]`). -/
 dsimproc ↓ [minirust_unfold] reduceListGetLast?Lit (List.getLast? _) := fun e => do
   unless e.isAppOfArity ``List.getLast? 2 do return .continue
   let some (α, xs) := e.appArg!.listLit? | return .continue
   match xs.getLast? with
-  | some x => return .visit (← mkAppOptM ``Option.some #[α, x])
-  | none => return .done (← mkAppOptM ``Option.none #[α])
+  | some x => return .visit (mkSomeOf e.getAppFn α x)
+  | none => return .done (mkNoneOf e.getAppFn α)
 
 /-- `[a₁, …, aₙ].reverse` of a literal. -/
 dsimproc ↓ [minirust_unfold] reduceListReverseLit (List.reverse _) := fun e => do

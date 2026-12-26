@@ -82,8 +82,8 @@ theorem revRest (o : Oracle) (prog : Program)
     (ns : RevStepNext.Names) (hb : RevStepNext.Body prog ns) (hp : RevStepNext.Ptrs fp ns)
     (lo hi : Int) (hlo : I64 lo) (hhi : I64 hi) (d : Nat) (hd : d + 1 < U64_MOD) (y : Nat → Int) (cnt : Nat) (hy : ∀ i, y (i + 1) = y i - (d + 1))
     (hy0 : y 0 = hi) (hin : ∀ i, i < cnt → lo ≤ y i) (hout : y cnt < lo) (pre : List Allocation) :
-    ∀ j i, i + j = cnt → 0 < i → (∀ h : Int, h = y (i - 1) - 1 → lo ≤ h → NextRow o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo h false d false)) ∧
-      (y (i - 1) = lo → NextRow o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo lo true d false)) := by
+    ∀ j i, i + j = cnt → 0 < i → (∀ h : Int, h = y (i - 1) - 1 → lo ≤ h → NextRow .Signed o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo h false d false)) ∧
+      (y (i - 1) = lo → NextRow .Signed o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo lo true d false)) := by
   have hle : ∀ i, y i ≤ hi := by
     intro i
     induction i with
@@ -92,8 +92,8 @@ theorem revRest (o : Oracle) (prog : Program)
   have hb1 := I64.bounds hlo
   have hb2 := I64.bounds hhi
   have hI : ∀ i, i < cnt → I64 (y i) := fun i h => by have := hin i h; have := hle i; simp only [I64_iff]; omega
-  have rest : ∀ j i, i + j = cnt → 0 < i → (∀ h : Int, h = y (i - 1) - 1 → lo ≤ h → NextRow o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo h false d false)) ∧
-      (y (i - 1) = lo → NextRow o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo lo true d false)) := by
+  have rest : ∀ j i, i + j = cnt → 0 < i → (∀ h : Int, h = y (i - 1) - 1 → lo ≤ h → NextRow .Signed o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo h false d false)) ∧
+      (y (i - 1) = lo → NextRow .Signed o prog gp fp vp ns.StepBy_next 40 8 (mapV revF 40).ty y pre j i (revBytes lo lo true d false)) := by
     intro j
     induction j with
     | zero =>

@@ -57,10 +57,9 @@ theorem i64AddRef_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, hrl, hR, hR'⟩ := hslot.elim8
   minirust_facts
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+  simp only [callFrame2, soloMachine, i64Bytes, i64LE, ptrBytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero, List.map_cons, List.map_nil] at ⊢
+  minirust_run 24 then minirust_return_eq
 
 /-- **`<i64 as AddAssign<&i64>>::add_assign(&mut a, &b)`** without overflow; the two in different allocations. -/
 theorem i64AddAssignRef_summary (o : Oracle) (prog : Program)
@@ -107,9 +106,8 @@ theorem i64AddAssignRef_summary (o : Oracle) (prog : Program)
   minirust_open hb hp
   obtain ⟨hrl, hR⟩ := hslot.elim0
   minirust_facts
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
+  simp only [callFrame2, soloMachine, i64Bytes, i64LE, ptrBytes, Array.replicate, List.replicate_zero, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
+      List.append_assoc] at ⊢
   minirust_run 24 then minirust_exit
 
 /-- **`<&u64 as Rem<u64>>::rem(&a, b)`** for `b ≠ 0`. -/
@@ -154,11 +152,10 @@ theorem u64RefRem_summary (o : Oracle) (prog : Program)
   have hd0 : 0 ≤ a.tdiv b := Int.tdiv_nonneg (by omega) (by omega)
   have hd1 : a.tdiv b ≤ a := by rw [Int.tdiv_eq_ediv_of_nonneg (by omega)]; exact Int.ediv_le_self b (by omega)
   minirust_facts
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
+  simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero] at ⊢
   minirust_run 24
-  all_goals (try rw [hqt]); minirust_return_eq
+  (rw [hqt]); minirust_return_eq
 
 /-- **`<&u8 as Add<u8>>::add(&a, b)`** without overflow. -/
 theorem u8RefAdd_summary (o : Oracle) (prog : Program)
@@ -196,10 +193,9 @@ theorem u8RefAdd_summary (o : Oracle) (prog : Program)
   obtain ⟨b0, hrl, hR, hR'⟩ := hslot.elim1
   simp only [byteOf] at *
   minirust_facts
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+  simp only [callFrame2, soloMachine, ptrBytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero] at ⊢
+  minirust_run 24 then minirust_return_eq
 
 /-- **`<&u8 as Add>::add(&a, &b)`** without overflow. -/
 theorem u8RefAddRef_summary (o : Oracle) (prog : Program)
@@ -241,10 +237,9 @@ theorem u8RefAddRef_summary (o : Oracle) (prog : Program)
   obtain ⟨b0, hrl, hR, hR'⟩ := hslot.elim1
   simp only [byteOf] at *
   minirust_facts
-  simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return_eq | minirust_exit)
+  simp only [callFrame2, soloMachine, ptrBytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero] at ⊢
+  minirust_run 24 then minirust_return_eq
 
 /-- **`u64::div_ceil(a, b)`** for `b ≠ 0`: `a / b` rounded up. -/
 theorem u64DivCeil_summary (o : Oracle) (prog : Program)
@@ -290,25 +285,23 @@ theorem u64DivCeil_summary (o : Oracle) (prog : Program)
     · subst hb1; simp at hne
     · have := Int.mul_le_mul_of_nonneg_right (show (2 : Int) ≤ b by omega) hq0; omega
   by_cases h : a % b = 0
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     clear hq2
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero] at ⊢
     simp only [← hdt, ← hmt] at *
     minirust_run 24
-    all_goals minirust_return_eq
-  · rw [if_neg h]
+    minirust_return_eq
+  · rw [ite_eq_right h]
     have hq3 := hq2 h
     clear hq2
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero] at ⊢
     simp only [← hdt, ← hmt] at *
     minirust_run 24
-    all_goals minirust_return_eq
+    minirust_return_eq
 
 /-- **`i64::div_euclid(a, m)`** for `0 < m` is `a / m`, rounded down. -/
 theorem i64DivEuclid_summary (o : Oracle) (prog : Program)
@@ -347,7 +340,7 @@ theorem i64DivEuclid_summary (o : Oracle) (prog : Program)
   have hq := ediv_of_tdiv a m (by omega)
   have ht2 := tdiv_sub_one_bounds a m (by omega) (by omega)
   by_cases h : a.tmod m < 0
-  · rw [if_pos h] at hq
+  · rw [ite_eq_left h] at hq
     have ht3 := ht2 h
     clear ht2
     rw [hq]
@@ -355,21 +348,19 @@ theorem i64DivEuclid_summary (o : Oracle) (prog : Program)
     case' pos => subst hamin
     all_goals
       minirust_facts
-      simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+      simp only [callFrame2, soloMachine, i64Bytes, i64LE, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.map_cons, List.map_nil] at ⊢
       minirust_run 24
     all_goals minirust_return_eq
-  · rw [if_neg h] at hq
+  · rw [ite_eq_right h] at hq
     clear ht2
     rw [hq]
     by_cases hamin : a = I64_MIN
     case' pos => subst hamin
     all_goals
       minirust_facts
-      simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+      simp only [callFrame2, soloMachine, i64Bytes, i64LE, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.map_cons, List.map_nil] at ⊢
       minirust_run 24
     all_goals minirust_return_eq
 

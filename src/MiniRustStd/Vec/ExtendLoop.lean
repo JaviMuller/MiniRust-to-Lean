@@ -199,10 +199,10 @@ theorem extendWith_loop_step (o : Oracle) (prog : Program)
   simp only [soloMachine, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to_top [MiniRust.refFn]
   minirust_call2 hcc entering 2
-  simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
+  simp only [soloMachine] at ⊢
   minirust_steps_to [PtrWrite.ptr_write]
   minirust_call2 (ptrWrite_summary o prog gp fp vp ns.PtrWrite pt h_PtrWrite p_PtrWrite pl.length al hpt0 hsz hsz2 hal v pl rfl off) entering 3
-  simp only [soloMachine, ptrBytes, u64Bytes, hfs] at ⊢
+  simp only [soloMachine, hfs] at ⊢
   have hfl' : (fillBytes d pl (pl.length * len) (j + 1)).length = d.length := by rw [← hfs]; simp; omega
   generalize hBd' : fillBytes d pl (pl.length * len) (j + 1) = bj' at *
   minirust_steps_to_block 7 0
@@ -284,7 +284,7 @@ theorem extendWith_loop_exit (o : Oracle) (prog : Program)
   iterate 11 apply Exists.intro
   constructor
   swap
-  · simp only [ewMem, ewUpd, hBd, ← (hP ()), ← (hL ()), ← (hJ ()), ← (hN ()), List.append_assoc]; rfl
+  · simp only [ewMem, ewUpd, hBd, ← (hP ()), ← (hL ()), ← (hJ ()), ← (hN ())]; rfl
   · minirust_junk_parts
 
 /-- The whole loop: `n - 1` writes. -/

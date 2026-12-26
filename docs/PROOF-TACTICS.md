@@ -94,6 +94,7 @@ A loop is proved by `Exec.of_cycle` or, with a variant, by the rules of `Logic/T
 | `minirust_steps_to_rec [f, …]` | the same from inside `f` (a recursive call) |
 | `minirust_steps_to_block b s` | up to statement `s` of block `b`: a loop's head |
 | `minirust_walk_to`, `minirust_walk_to_block` | as `minirust_steps_to_rec` and `minirust_steps_to_block`, and clear the facts nobody needs after each step (`minirust_tidy`). Prefer these in long functions |
+| `minirust_walk_to_top [f, …]` | as `minirust_steps_to_top`, and clears the facts nobody needs: up to where `f` itself runs again, past the closures that its loop calls |
 
 ## Tools: calling a proved function
 
@@ -128,6 +129,7 @@ new for the caller too.
 | Tactic | What it does |
 | --- | --- |
 | `minirust_lookup` | finds which part of a list of allocations holds index `i` |
+| `minirust_lookup_rfl` | the same, and closes the goal by computation or fails |
 | `minirust_store` | the same for a write |
 | `minirust_junk_dead`, `minirust_junk_parts`, `minirust_junk_split` | prove that all that a function left behind is dead (the leak condition) |
 | `minirust_bytes_eq` | two expressions have the same bytes |
@@ -142,7 +144,9 @@ new for the caller too.
 - The last step is done but Lean goes on for a long time: usually not the kernel but the linter `linter.unusedSectionVars`, which walks the finished
   proof without sharing if the file has `variable`s. While a proof is being developed, switch it off with
   `set_option linter.unusedSectionVars false`; the final file keeps it on. To see what a silent run does, take its
-  stack: `gdb -p PID -batch -ex "thread apply all bt"`.
+  stack: `gdb -p PID -batch -ex "thread apply all bt"`. In the finished file, write
+  the hypotheses into the statements instead of `variable` and `include`: the theorem is the same, and the linter has nothing to walk
+  (`MiniRustStd/Iter/FilterFoldStep.lean`: from more than two hours to 13 minutes).
 - The program is large and only matched against bundles: `minirust_program_defs` instead of `minirust_program`.
 - A condition of a summary is not proved automatically: prove it before the call with `have`, or add a rule for the whole file with
   `macro_rules | `(tactic| minirust_call_side_ext) => …`. Rules that fit one kind of proof only are `scoped`: `open scoped MiniRust.Rules.NewBuffer`

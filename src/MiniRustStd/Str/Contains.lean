@@ -82,7 +82,7 @@ theorem memchrNaive_loop (o : Oracle) (prog : Program)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName) (ub : Option BbName)
     (out : String) (pre : List Allocation) (hslot : RetSlot pre r raddr 16 8)
     (kh : Nat) (ah : Int) (alh : Align) (kdh : AllocationKind) (dl dr : List (AbstractByte BasicProvenance)) (n : Nat)
-    (hah : LocalAddr ah 1 (dl.length + n + dr.length)) (hn : n < TWO_POW_63) (hrh : kh ≠ r) :
+    (hah : LocalAddr ah 1 (dl.length + n + dr.length)) (hn : n < TWO_POW_63) (_hrh : kh ≠ r) :
     ∀ (ht hl : List UInt8) (d3 d14 d15 : Array (AbstractByte BasicProvenance)) (junk : List Allocation) (accs : List Access) (c : Nat),
       hl.length + ht.length = n → (∀ b ∈ hl, b ≠ x) →
       pre[kh]? = some ⟨(dl ++ strBytes (hl ++ ht) ++ dr).toArray, ah, alh, kdh, true, ()⟩ →
@@ -96,8 +96,7 @@ theorem memchrNaive_loop (o : Oracle) (prog : Program)
   intro ht
   induction ht with
   | nil =>
-    intro hl
-    intro d3 d14 d15 junk accs c hlen hne hX hd3 hd14 hd15 hj
+    intro hl d3 d14 d15 junk accs c hlen hne hX hd3 hd14 hd15 hj
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hS, hS'⟩ := hslot.elim16
     obtain ⟨t0, t1, t2, t3, t4, t5, t6, t7, rfl⟩ := Bytes.eightArray hd14
@@ -110,14 +109,12 @@ theorem memchrNaive_loop (o : Oracle) (prog : Program)
     have hsl : (strBytes hl).length = hl.length := by simp [strBytes]
     generalize strBytes hl = S at *
     minirust_facts
-    simp only [memchrFrame, memchrLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-      List.toList_toArray, List.append_assoc] at ⊢
+    simp only [memchrFrame, memchrLocals, soloMachine, optU64Bytes, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+      List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
     minirust_run 24
-    all_goals minirust_return_eq
+    minirust_return_eq
   | cons b ht ih =>
-    intro hl
-    intro d3 d14 d15 junk accs c hlen hne hX hd3 hd14 hd15 hj
+    intro hl d3 d14 d15 junk accs c hlen hne hX hd3 hd14 hd15 hj
     minirust_open hb hp
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, hrl, hS, hS'⟩ := hslot.elim16
     obtain ⟨t0, t1, t2, t3, t4, t5, t6, t7, rfl⟩ := Bytes.eightArray hd14
@@ -140,11 +137,10 @@ theorem memchrNaive_loop (o : Oracle) (prog : Program)
       rw [memchrIdx_hit hne]
       clear ih hX1
       minirust_facts
-      simp only [memchrFrame, memchrLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-          List.toList_toArray, List.append_assoc] at ⊢
+      simp only [memchrFrame, memchrLocals, soloMachine, optU64Bytes, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
       minirust_run 24
-      all_goals minirust_return_eq
+      minirust_return_eq
     · have ih := ih (hl ++ [b])
       simp only [List.append_assoc, List.singleton_append, List.length_append, List.length_singleton] at ih
       have ih1 : Unit → _ := fun _ => ih
@@ -154,11 +150,9 @@ theorem memchrNaive_loop (o : Oracle) (prog : Program)
       have hb1 : (b.toNat : Int) < 256 := by have := b.toNat_lt; omega
       have hx1 : (x.toNat : Int) < 256 := by have := x.toNat_lt; omega
       minirust_facts
-      simp only [memchrFrame, memchrLocals, callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-          List.toList_toArray, List.append_assoc] at ⊢
+      simp only [memchrFrame, memchrLocals, soloMachine, optU64Bytes, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+          List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
       minirust_steps_to_block 1 0
-      try simp only [List.append_assoc, List.cons_append] at ⊢
       have ih := ih1 ()
       refine ih _ _ _ (junk ++ _) _ _ (by omega) ?hne (by simpa only [List.append_assoc] using hX1 ()) ?h3 rfl rfl ?hj
       case hne =>
@@ -207,11 +201,9 @@ theorem memchrNaive_summary (o : Oracle) (prog : Program)
   by_cases hz : hs = []
   · subst hz
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, optU64Bytes, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
     minirust_steps_to_block 1 0
-    skip
     refine memchrNaive_loop o prog gp fp vp ns hb0 hp0 x r raddr _ _ _ _ _ _ _ _ _ _ _
       hr h0 h1 h2 ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
       ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
@@ -219,11 +211,9 @@ theorem memchrNaive_summary (o : Oracle) (prog : Program)
     minirust_bytes_eq
   · have hpos : 0 < hs.length := List.length_pos_iff.mpr hz
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, optU64Bytes, u64Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
     minirust_steps_to_block 1 0
-    skip
     refine memchrNaive_loop o prog gp fp vp ns hb0 hp0 x r raddr _ _ _ _ _ _ _ _ _ _ _
       hr h0 h1 h2 ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
       ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
@@ -267,21 +257,20 @@ theorem strContains_summary (o : Oracle) (prog : Program)
   by_cases hz : hs = []
   · subst hz
     have hi : memchrIdx (UInt8.ofNat ch) [] = none := rfl
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => memchrNaive_summary o prog gp fp vp ns.MemchrNaive h_MemchrNaive p_MemchrNaive
       pre k r raddr x0 x1 x2 acc cf callers nb ub c out kh ah alh kdh dl dr [] (UInt8.ofNat ch)
     have hb8 : u64Bytes (([] : List UInt8).length : Int) = #[.Init (UInt8.ofNat ([] : List UInt8).length) none, .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none,
         .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none] := by minirust_bytes_eq
     simp only [hb8] at hC
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, i32Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
     minirust_call_at [MemchrNaive.memchr_memchr_naive] hC entering 3
     rw [hi]
     simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24
-    all_goals minirust_return_eq
+    minirust_return_eq
   · have hpos : 0 < hs.length := List.length_pos_iff.mpr hz
     have hC := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => memchrNaive_summary o prog gp fp vp ns.MemchrNaive h_MemchrNaive p_MemchrNaive
       pre k r raddr x0 x1 x2 acc cf callers nb ub c out kh ah alh kdh dl dr hs (UInt8.ofNat ch)
@@ -289,22 +278,21 @@ theorem strContains_summary (o : Oracle) (prog : Program)
         .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none, .Init (UInt8.ofNat 0) none] := by minirust_bytes_eq
     simp only [hb8] at hC
     minirust_facts
-    simp only [callFrame0, callFrame1, callFrame2, soloMachine, optU64Bytes, optI64Bytes, u64Bytes, i64Bytes, i64LE, i32Bytes, byteOf, ptrBytes, Array.replicate, List.replicate_succ,
-        List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append, List.map_cons, List.map_nil,
-        List.toList_toArray, List.append_assoc] at ⊢
+    simp only [callFrame2, soloMachine, u64Bytes, i32Bytes, ptrBytes, Array.replicate, List.replicate_succ,
+        List.replicate_zero, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
     minirust_call_at [MemchrNaive.memchr_memchr_naive] hC entering 3
     by_cases hm : UInt8.ofNat ch ∈ hs
     · obtain ⟨i, hi, hi0, hi1⟩ := memchrIdx_mem hm
-      rw [if_pos hm]
+      rw [ite_eq_left hm]
       rw [hi]
-      simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+      simp only [optU64Bytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_run 24
-      all_goals minirust_return_eq
+      minirust_return_eq
     · have hi := memchrIdx_miss (x := UInt8.ofNat ch) (hl := hs) (fun b hb e => hm (e ▸ hb))
-      rw [if_neg hm]
+      rw [ite_eq_right hm]
       rw [hi]
       simp only [optU64Bytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_run 24
-      all_goals minirust_return_eq
+      minirust_return_eq
 
 end MiniRust.Library

@@ -86,7 +86,7 @@ theorem revSwap_summary (o : Oracle) (prog : Program)
   have hxe : (xs.flatten.length : Int) = oN := by rw [hoN', hxf]
   have hye : (ys.flatten.length : Int) = oN := by rw [hoN', hyf]
   have hTe : (Tl : Int) = L.length + oN + Md.length + oN + R.length := by rw [hoN', hTl]; push_cast; rfl
-  have hpe : pb = ax + L.length + oN + Md.length := by rw [hoN', hpb]; push_cast; (try omega)
+  have hpe : pb = ax + L.length + oN + Md.length := by rw [hoN', hpb]; push_cast; (omega)
   have hCa := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => splitAtMut_full_summary o prog gp fp vp ns.SplitAtMut pt sz al h_SplitAtMut p_SplitAtMut hpt hsz hsa hal
     xs.length kx pa N oN hN hoN pre k r raddr x0 x1 x2 acc cf callers nb ub c out
   have hCb := fun pre k r raddr x0 x1 x2 acc cf callers nb ub c out => splitAtMut_full_summary o prog gp fp vp ns.SplitAtMut pt sz al h_SplitAtMut p_SplitAtMut hpt hsz hsa hal
@@ -110,11 +110,11 @@ theorem revSwap_summary (o : Oracle) (prog : Program)
   have hQ0 : Unit → _ := fun _ => hQ
   clear hQ
   minirust_facts
-  simp only [callFrame2, soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_call_at [SplitAtMut.slice_split_at_mut] hCa entering 3
-  try simp only [soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_call_at [SplitAtMut.slice_split_at_mut] hCb entering 3
-  try simp only [soloMachine, u64Bytes, ptrBytes, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to_block 15 0
   obtain ⟨hTl, hpa, hpb, hN, hszn⟩ := keep ()
   obtain ⟨hX, hxt, hyt⟩ := keep2 ()
@@ -122,11 +122,11 @@ theorem revSwap_summary (o : Oracle) (prog : Program)
   exact revSwap_loop o prog gp fp vp ns pt sz al hb0 hp0 hpt0 hsz hsa hal r raddr x0 x1 x2 x3 _ _ _ _ _ _ _ _ _ _ _ _ 
     hr h0 h1 h2 h3 ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩ ⟨by omega, by omega, by omega⟩
     cf callers nb ub out pre.length _ _ _ (_ :: _ :: _ :: _ :: _ :: _ :: _ :: _) (_ :: _ :: _ :: _)
-    (by first | minirust_junk_parts | minirust_junk_dead) (by first | minirust_junk_parts | minirust_junk_dead)
-    (by simp only [List.length_cons]; (try omega)) (by simp only [List.length_cons]; (try omega)) (by simp only [List.length_cons]; (try omega))
+    (by minirust_junk_parts) (by minirust_junk_parts)
+    (by simp only [List.length_cons]) (by simp only [List.length_cons]; (omega)) (by simp only [List.length_cons]; (omega))
     kx ax alx kdx hrx pa pb N Tl hax hpaa hpba (by omega) (by rw [hNc2]; omega) (by omega) (by rw [hNc2]; omega) (by omega) (by rw [hNc2]; omega) Md
     xs ys.reverse pre L R 0 _ _ _ _ _ _ [] _ _ rfl hslot (Int.le_refl _) (by rw [hN]; omega) (by rw [List.length_reverse]; exact hyl)
     hxt (fun a ha => hyt a (List.mem_reverse.mp ha)) (by rw [List.reverse_reverse]; exact hX) hTl (by rw [Int.mul_zero, Int.add_zero]; exact hpa)
-    (by rw [hpb]; (try push_cast); (try omega)) rfl rfl rfl rfl rfl rfl (fun _ h => nomatch h)
+    (by rw [hpb]) rfl rfl rfl rfl rfl rfl (fun _ h => nomatch h)
 
 end MiniRust.Library

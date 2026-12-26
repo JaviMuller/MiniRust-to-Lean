@@ -1,7 +1,7 @@
 import MiniRustStd.Bundles.Filter
 import MiniRustStd.Iter.FilterCount
 import MiniRustStd.Iter.GrowRow
-import MiniRustStd.Slice.IterNextAt
+import MiniRustStd.Slice.IterNext
 
 /-!
 # `s.iter().copied().filter(p)`: the search for the next element
@@ -50,7 +50,7 @@ theorem RefPredTo.run {o : Oracle} {prog : Program} {gp : Map GlobalName (ThinPo
       exact ⟨by omega, q2, by simp only [List.length_nil, hx]; exact q3⟩)
     [] k r raddr x0 x1 x2 acc cf callers nb ub c out
   rw [e] at this
-  simp only [List.append_nil, List.length_nil, Int.natCast_zero, Int.add_zero, Nat.cast_zero, g15] at this
+  simp only [List.append_nil, List.length_nil, Int.add_zero, Nat.cast_zero, g15] at this
   exact this g1 ⟨g8, g9, g10⟩ g2 g3 g4 g5 g6
 
 /-- The `Filter` over a slice iterator from `a` to `e`, in the allocation `kx`: the iterator, then the predicate's environment. -/

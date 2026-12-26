@@ -31,14 +31,14 @@ minirust_generic_library SumCall from "../rust/fold.json" fn 199 also 203, 248, 
 minirust_generic_library RangeSum from "../rust/fold.json" fn 46 also 49 leaving 154
 minirust_generic_library MapSum from "../rust/fold.json" fn 39 also 41, 48, 51, 94, 100 leaving 148
 -- the closures of `max_by` and `min_by` on references and of `max_by` on values, `slice::Iter::{max, min}`
-minirust_generic_library MaxByValCall from "../rust/fold.json" fn 268
+minirust_generic_library MaxByValCall from "../rust/ints.json" fn 302 also 306
 minirust_generic_library MaxByCall from "../rust/fold.json" fn 215 also 216
 minirust_generic_library MinByCall from "../rust/fold.json" fn 217 also 218
 minirust_generic_library SliceMax from "../rust/fold.json" fn 27 also 29 uses SliceIterNext leaving 179
 minirust_generic_library SliceMin from "../rust/fold.json" fn 31 also 32 uses SliceIterNext leaving 184
 -- `<Map<slice::Iter, F> as Iterator>::next`, and `max` of a `Map`, with `next` and `fold` left open
-minirust_generic_library MapSliceNext from "../rust/fold.json" fn 186 also 190 uses SliceIterNext leaving 267
-minirust_generic_library MapMax from "../rust/fold.json" fn 34 also 37 leaving 186, 188
+minirust_generic_library MapSliceNext from "../rust/ints.json" fn 138 also 142, 146 uses SliceIterNext leaving 301
+minirust_generic_library MapMax from "../rust/ints.json" fn 28 also 31, 34 leaving 138, 140
 -- `count` of a `Filter`: the closure that calls the predicate, and the call of `Map::sum` (which is left open)
 minirust_generic_library ToUsizeCall from "../rust/fold.json" fn 271 also 273 leaving 281
 minirust_generic_library FilterCount from "../rust/fold.json" fn 43 also 45 leaving 90, 94

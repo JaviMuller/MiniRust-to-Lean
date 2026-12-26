@@ -66,21 +66,21 @@ theorem convertToVecD_zero_some (o : Oracle) (prog : Program)
   subst hsp
   minirust_sealed
     minirust_facts
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [VecWithCapacityIn.Vec_with_capacity_in]
     minirust_call2 (vecWithCapacityIn_zero_summary o prog gp fp vp ns.VecWithCapacityIn sz 8 hsz hsz2 hal h_VecWithCapacityIn p_VecWithCapacityIn) entering 3
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecHdr, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SpareCapacity.Vec_spare_capacity_mut]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax =>
       spareCapacity_none o prog gp fp vp ns.SpareCapacity pt sz h_SpareCapacity p_SpareCapacity hpt0 hsz hsz2
         pre k r raddr x0 x1 acc cf callers nb ub c out kx ax .Stack [] []
-    simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Int.add_zero, List.nil_append, List.append_nil] at hC
+    simp only [List.length_nil, Nat.cast_zero, Int.add_zero, List.nil_append, List.append_nil] at hC
     minirust_call_vec hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SliceIter.slice_iter]
     minirust_call2 (sliceIter_summary o prog gp fp vp ns.SliceIter pt sz 8 h_SliceIter p_SliceIter hpt0 hsz hal (q := some (ks, sa + (sl.length : Int))) (n := 0) (nI := 0)) entering 2
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecPtr, vecPtrAt, ptrBytes, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [TakeEnumNext.Take_next]
     have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out kx ax d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 =>
       takeEnumNext_none_summary o prog gp fp vp ns.TakeEnumNext pt sz h_TakeEnumNext p_TakeEnumNext hpt0 hsz hsa
@@ -88,14 +88,14 @@ theorem convertToVecD_zero_some (o : Oracle) (prog : Program)
     simp only [u64Bytes, List.cons_append, List.nil_append] at hC
     minirust_call_vec hC entering 2
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to [SetLen.Vec_set_len]
     have hC := fun p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ kx ax a1 a2 a3 a4 a5 a6 a7 a8 a9 =>
       vecSetLen_local_summary o prog gp fp vp ns.SetLen sz h_SetLen p_SetLen 8 p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ kx ax .Stack
         none 0 0 0 a1 a2 a3 a4 a5 a6 a7 a8 a9 (by decide) (by decide)
     minirust_call_vec hC entering 3
     clear hC
-    simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, vecAddr, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+    simp only [soloMachine, vecHdr, vecPtr, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_run 24 then (first | minirust_return | minirust_return_junk)
 
 end MiniRust.Library

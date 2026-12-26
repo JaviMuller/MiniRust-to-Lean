@@ -52,7 +52,7 @@ theorem forEachDrop (o : Oracle) (prog : Program)
     rw [hel] at heb
     clear hea
     have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
-    simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hE hX
+    simp only [extendEnv, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at hE hX
     minirust_facts
     simp only [dropFrame1, soloMachine, ptrBytes] at ⊢
     minirust_run 24
@@ -108,7 +108,7 @@ theorem fromFnFold_loop (o : Oracle) (prog : Program)
     (hin : ∀ i, i < cnt → I64 (y i) ∧ y i < e) (hout : e ≤ y cnt) (eb' : Bytes) (heb' : eb'.length = 24) (mid post : List Allocation)
     (hdrop : EnvDropsTo o prog gp fp vp ns.ForEachDrop.ptr_drop_in_place 8 eb' mid post)
     (L0 : List Allocation) (jr : Nat) (ar : Int) (dr : Bytes) (hjr : jr < L0.length) (har : LocalAddr ar 8 (16 + dr.length))
-    (k0 k r : Nat) (hk0 : k0 + L0.length = k) (hrk : k0 + jr ≠ r) (raddr x0 x1 x2 x3 a6 a9 a16 a18 a19 a4 a5 : Int)
+    (k0 k r : Nat) (hk0 : k0 + L0.length = k) (_hrk : k0 + jr ≠ r) (raddr x0 x1 x2 x3 a6 a9 a16 a18 a19 a4 a5 : Int)
     (hr : LocalAddr raddr 1 0) (hx0 : LocalAddr x0 1 0) (hx1 : LocalAddr x1 8 16) (hx2 : LocalAddr x2 1 0) (hx3 : LocalAddr x3 8 24)
     (h6 : LocalAddr a6 1 0) (h9 : LocalAddr a9 8 8) (h16 : LocalAddr a16 1 0) (h18 : LocalAddr a18 1 0) (h19 : LocalAddr a19 1 1)
     (h4 : LocalAddr a4 1 0) (h5 : LocalAddr a5 1 0)
@@ -220,7 +220,7 @@ theorem fromFnFold_loop (o : Oracle) (prog : Program)
       simp only [soloMachine, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, ← hP2] at ⊢
       minirust_steps_to_top [MiniRust.fn3]
       minirust_call2 hC entering 4
-      simp only [soloMachine, ptrBytes, hP2, ← hQ] at ⊢
+      simp only [soloMachine, hP2, ← hQ] at ⊢
       minirust_steps_to_block 1 0
       simp only [hQ] at ⊢
       refine ih (junk ++ _) _ _ _ ?h8 ?hj
@@ -233,7 +233,7 @@ theorem fromFnFold_loop (o : Oracle) (prog : Program)
         minirust_junk_parts
 
 theorem _root_.MiniRust.RetSlot.setBehind {P : List Allocation} {pre post : List Allocation} {r kr : Nat} {addr : Int} {size align : Nat} {x : Allocation}
-    (h : RetSlot P r addr size align) (hP : P.take pre.length = pre) (hl : post.length = pre.length) (hr : pre.length ≤ r) (hkr : pre.length ≤ kr) (hne : kr ≠ r) :
+    (h : RetSlot P r addr size align) (_hP : P.take pre.length = pre) (hl : post.length = pre.length) (hr : pre.length ≤ r) (hkr : pre.length ≤ kr) (hne : kr ≠ r) :
     RetSlot (post ++ (P.drop pre.length).set (kr - pre.length) x) r addr size align := by
   unfold RetSlot at h ⊢
   rw [List.getElem?_append_right (by omega), hl, List.getElem?_set_ne (by omega), List.getElem?_drop, Nat.add_sub_cancel' hr]
@@ -294,14 +294,13 @@ theorem fromFnFold (o : Oracle) (prog : Program)
     clear hslot' hPe hP hrow hdrop hl hl'
     obtain ⟨hdec, henc, hchk, habi, hret⟩ := hE'
     obtain ⟨w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, w21, w22, w23, rfl⟩ := Bytes.twentyfour heb
-    try dsimp only [forEachV, writerV] at *
     have hdrl : LocalAddr ar 1 16 := ⟨by omega, har.2.1, by have := har.2.2; omega⟩
     have hX0 := hX
     minirust_facts
-    simp only [callFrame3, soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append, List.toList_toArray] at ⊢
+    simp only [callFrame3, soloMachine, ptrBytes, u64Bytes, List.append_toArray, List.cons_append, List.nil_append] at ⊢
     minirust_steps_to_block 1 0
     refine HL _ _ _ _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ _ ?_
-    all_goals first | (minirust_call_side; done) | simp
+    all_goals (solve | minirust_call_side)
 
 /-- `StepBy<Range<i64>>`'s fields. -/
 abbrev stepF : List (Nat × Ty) :=
@@ -384,10 +383,10 @@ theorem stepSpecFold (o : Oracle) (prog : Program)
       dsimp only [unitV, mapV, stepF, forEachV, writerV] at *
       simp only [FnIn, FnAt, Map.get?] at *
       minirust_facts
-      simp only [callFrame3, soloMachine, stepBytes, if_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame3, soloMachine, stepBytes, ite_true, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to [RangeNextI64.range_next]
       minirust_call' (rangeNextI64_in_none o prog gp fp vp ns.RangeNextI64 h_RangeNextI64 p_RangeNextI64 a e ha he hae) entering 2
-      simp only [soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine, List.append_toArray, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to_top [MiniRust.glueFn]
       minirust_call' hD entering 2
       simp only [soloMachine, ← hl1] at ⊢
@@ -412,17 +411,17 @@ theorem stepSpecFold (o : Oracle) (prog : Program)
       dsimp only [unitV, mapV, stepF, forEachV, writerV] at *
       simp only [FnIn, FnAt, Map.get?] at *
       minirust_facts
-      simp only [callFrame3, soloMachine, stepBytes, if_true, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [callFrame3, soloMachine, stepBytes, ite_true, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to [RangeNextI64.range_next]
       minirust_call' (rangeNextI64_in_some o prog gp fp vp ns.RangeNextI64 h_RangeNextI64 p_RangeNextI64 a e ha he hae) entering 2
-      simp only [soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, u64Bytes, List.cons_append, List.nil_append] at ⊢
       minirust_steps_to_top [MiniRust.fn3]
       minirust_call2 hC entering 4
-      simp only [soloMachine, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc, ← hl1] at ⊢
+      simp only [soloMachine, ← hl1] at ⊢
       minirust_steps_to [StepSpecFold.FromFn_fold]
       minirust_call' HF entering 4
-      simp only [soloMachine, List.append_assoc, List.drop_left, Nat.add_sub_cancel_left, List.cons_append, List.nil_append, List.set_cons_succ, List.set_cons_zero] at ⊢
-      simp only [← hl2, ← hl3, List.append_toArray, i64Bytes, i64LE, List.map_cons, List.map_nil, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+      simp only [soloMachine, List.drop_left, Nat.add_sub_cancel_left, List.set_cons_succ, List.set_cons_zero] at ⊢
+      simp only [← hl2, ← hl3, i64Bytes, i64LE, List.map_cons, List.map_nil, List.cons_append, List.nil_append] at ⊢
       minirust_run 24
       refine Reaches.here (M := BasicMemory) ?_
       refine CallExit.unit_junk hR ?_
@@ -466,10 +465,10 @@ theorem stepForEach (o : Oracle) (prog : Program)
     dsimp only [Run3, unitV, forEachV, writerV, mapV, stepF] at *
     simp only [FnIn, FnAt, Map.get?] at *
     minirust_facts
-    simp only [callFrame2, soloMachine, Array.replicate, List.replicate_zero, List.cons_append, List.nil_append] at ⊢
+    simp only [callFrame2, soloMachine, Array.replicate, List.replicate_zero] at ⊢
     minirust_steps_to_top [MiniRust.fn3]
     minirust_call2 H entering 4
-    simp only [callFrame3, soloMachine, ← hl] at ⊢
+    simp only [soloMachine, ← hl] at ⊢
     minirust_run 24
     refine Reaches.here (M := BasicMemory) ?_
     refine CallExit.unit_junk hR ?_

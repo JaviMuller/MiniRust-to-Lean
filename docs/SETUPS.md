@@ -50,7 +50,8 @@ use all five libraries.
 ## Setting one up
 
 An agent is held to a setup by the `.olean` files and sources it can see: leave out `src/MiniRustStd*` (and `src/MiniRustTools*`) and their part of
-`.lake/build/lib/lean/`, and an import of them fails. Leave out `vg-tests/` in every setup, since it holds solutions. The documents to give:
+`.lake/build/lib/lean/`, and an import of them fails. Without `MiniRustTools`, also delete the three `MiniRustTools.Speed` lines under `MiniRustNative` in
+`lakefile.toml`. Leave out `vg-tests/` in every setup, since it holds solutions. The documents to give:
 
 | Setup | Documents |
 | --- | --- |

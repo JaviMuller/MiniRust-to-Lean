@@ -79,16 +79,15 @@ theorem takeEnumNext_some_summary (o : Oracle) (prog : Program)
   have hksl : ks < pre.length := (List.getElem?_eq_some_iff.mp hS).1
   have hkxl : kx < pre.length := (List.getElem?_eq_some_iff.mp hX).1
   obtain ⟨hax0, hax1, hax2⟩ := id hax
-  simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at hX
+  simp only [ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
   minirust_facts
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SliceIterNext.Iter_next]
   subst he
-  try simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
   have hC := fun pre k r raddr x0 x1 acc cf callers nb ub c out =>
     sliceIterNext_some_summary o prog gp fp vp ns.SliceIterNext pt sz 8 h_SliceIterNext p_SliceIterNext hpt0 hsz hsa hal
       pre k r raddr x0 x1 acc cf callers nb ub c out kx ax kd [] ((u64Bytes i).toList ++ (u64Bytes t).toList) ks (sa + sl.length) m
-  simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Int.add_zero, List.nil_append] at hC
+  simp only [List.length_nil, Nat.cast_zero, Int.add_zero, List.nil_append] at hC
   minirust_call2 hC entering 2
   clear hC
   simp only [soloMachine, ptrBytes, u64Bytes] at ⊢
@@ -137,7 +136,7 @@ theorem takeEnumNext_none_summary (o : Oracle) (prog : Program)
   clear hdl
   simp only [u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at hX
   minirust_facts
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
-  minirust_run 24 then (first | minirust_return | minirust_return_junk)
+  simp only [soloMachine, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.cons_append, List.nil_append] at ⊢
+  minirust_run 24 then minirust_return
 
 end MiniRust.Library

@@ -32,7 +32,7 @@ theorem fromIterChars_rest (o : Oracle) (prog : Program)
     (pre : List Allocation) (k : Nat) (hk : pre.length = k) (ks : Nat)
     (cf : StackFrame BasicMemory) (callers : List (StackFrame BasicMemory)) (nb : BbName)
     (ub : Option BbName) (r : Nat) (raddr : Int) (out : String)
-    (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24) (hkr : ks ≠ r)
+    (hslot : RetSlot pre r raddr 24 8) (hr : LocalAddr raddr 8 24) (_hkr : ks ≠ r)
     (sa : Int) (als : Nat) (kks : AllocationKind) (sl sr : Bytes) (v : Int) (cs : List Int) (hcs : ∀ v ∈ cs, 0 ≤ v ∧ v < 128)
     (hv0 : 0 ≤ v) (hv1 : v < 128)
     (hS : pre[ks]? = some ⟨((sl ++ [(.Init (UInt8.ofNat (v.toNat % 256)) none : AbstractByte BasicProvenance)]) ++ (asciiBytes cs ++ sr)).toArray, sa, als, kks, true, ()⟩)
@@ -61,30 +61,30 @@ theorem fromIterChars_rest (o : Oracle) (prog : Program)
   obtain ⟨hab0, hab1, hab2⟩ := id hab
   minirust_open hb hp
   rw [u32Bytes_ascii hv0 hv1] at g7
-  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at g1 g7 g14
+  simp only [vecHdr, u64Bytes, ptrBytes, List.toList_toArray, List.cons_append, List.nil_append] at g1 g7 g14
   minirust_facts
   simp only [soloMachine, fromFrame] at ⊢
   minirust_steps_to [VecAsMutPtr.Vec_as_mut_ptr]
   have hC := fun p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
     vecAsMutPtr_summary o prog gp fp vp ns.VecAsMutPtr h_VecAsMutPtr p_VecAsMutPtr 4 p₁ k₁ r₁ s₁ y0 y1 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ i14 a14 .Stack [] [] (some (kb, ab)) cap 0
-  simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
+  simp only [List.length_nil, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
   minirust_call_vec hC entering 2
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecPtr, ptrBytes] at ⊢
   minirust_steps_to [PtrWrite.ptr_write]
   have hC := fun p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
     ptrWrite_summary o prog gp fp vp ns.PtrWrite (.Int ⟨.Unsigned, 4⟩) h_PtrWrite p_PtrWrite 4 4 rfl (by decide) (by decide) hal4 (.Int v) [.Init (UInt8.ofNat v.toNat) none, .Init 0 none, .Init 0 none, .Init 0 none] rfl 0 p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ kb ab .Heap d
   simp only [Nat.cast_zero, Int.add_zero, List.take_zero, List.nil_append, Nat.zero_add] at hC
   minirust_call2 hC entering 3
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [SetLen.Vec_set_len]
   have hC := fun p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ =>
     fun a300 a301 a302 a303 a304 a305 a306 a307 a308 a309 => vecSetLen_summary o prog gp fp vp ns.SetLen 4 h_SetLen p_SetLen 4 p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ i14 a14 .Stack [] [] (some (kb, ab)) cap 0 1 a300 a301 a302 a303 a304 a305 a306 a307 a308 a309 (by omega) (by omega)
-  simp only [List.length_nil, Int.ofNat_zero, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
+  simp only [List.length_nil, Nat.cast_zero, Nat.zero_add, Int.add_zero, List.nil_append, List.append_nil] at hC
   minirust_call_vec hC entering 3
   clear hC
-  simp only [soloMachine, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_steps_to [ExtendChars.Vec_extend_desugared]
   have hC := fun p₁ k₁ r₁ s₁ y0 y1 y2 acc₁ cf₁ cs₁ nb₁ ub₁ c₁ o₁ a0 h1 h2 h3 h4 h5 h6 h7 h8 h9 =>
     extendChars_summary o prog gp fp vp ns.ExtendChars h_ExtendChars p_ExtendChars p₁ k₁ a0 (k + 6) kb ks (by omega) (by omega) h1 a2 .Stack ha2
@@ -94,9 +94,9 @@ theorem fromIterChars_rest (o : Oracle) (prog : Program)
   clear hC
   obtain ⟨cap2, kb2, ab2, d2, ids2, Z, hlc2, hcN2, hD2, hdl2, hab2, hZk, hkb2, hidk, junk, accs, chs, hcj, ⟨hp1, hp2⟩, rfl⟩ := hexit
   obtain ⟨hab20, hab21, hab22⟩ := id hab2
-  simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [soloMachine, vecHdr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append] at ⊢
   minirust_store
-  simp only [soloMachine, callFrame1, vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, Array.replicate, List.replicate_succ, List.replicate_zero, List.append_toArray, List.toList_toArray, List.cons_append, List.nil_append, List.append_assoc] at ⊢
+  simp only [List.cons_append, List.nil_append, List.append_assoc] at ⊢
   clear hS hSA
   minirust_facts
   minirust_run 60
@@ -109,7 +109,6 @@ theorem fromIterChars_rest (o : Oracle) (prog : Program)
     rcases List.mem_cons.mp hi with rfl | hi
     · omega
     · have := hidk i hi
-      try simp only [List.length_append, List.length_cons, List.length_set, List.length_nil] at this
       omega
   · rintro _ _ h
     cases h
@@ -118,13 +117,13 @@ theorem fromIterChars_rest (o : Oracle) (prog : Program)
     · rw [h]; exact List.mem_cons_self ..
     · exact List.mem_cons_of_mem _ h
   refine CallExitH.of_memory hk ?_ ?_ ?_ hrl ?_ ?_
-  · simp only [List.length_append, List.length_cons, List.length_set, List.length_nil]; omega
+  · simp only [List.length_append, List.length_cons, List.length_set]; omega
   · intro i hi hir
     minirust_lookup
     exact hpre i hi
   · minirust_lookup
-    try refine congrArg (fun b => some (⟨b, raddr, 8, .Stack, true, ()⟩ : Allocation)) ?_
-    simp only [vecHdr, vecPtr, vecPtrAt, ptrBytes, u64Bytes, List.toList_toArray, List.length_cons, List.cons_append, List.nil_append]
+    refine congrArg (fun b => some (⟨b, raddr, 8, .Stack, true, ()⟩ : Allocation)) ?_
+    simp only [vecHdr, vecPtr, ptrBytes, u64Bytes, List.toList_toArray, List.cons_append, List.nil_append]
     minirust_bytes_eq
   · minirust_new_but fromSlots hnew
   · refine ⟨⟨by omega, by omega, ?_, hdl2 ▸ hab2, hdl2⟩, ?_⟩
@@ -132,10 +131,8 @@ theorem fromIterChars_rest (o : Oracle) (prog : Program)
       rcases hkb2 with h | ⟨h, -, -⟩
       · subst h
         minirust_lookup
-        try rfl
-      · try simp only [List.length_append, List.length_cons, List.length_set, List.length_nil] at h
-        minirust_lookup
-        first | done | rfl | (refine congrArg (fun n => junk[n]?) ?_; omega)
+      · minirust_lookup
+        first | done | (refine congrArg (fun n => junk[n]?) ?_; omega)
     · intro i hi hn
       rcases List.mem_cons.mp hi with e | hi
       · rw [e] at hn ⊢
@@ -143,14 +140,12 @@ theorem fromIterChars_rest (o : Oracle) (prog : Program)
         · exact absurd (by rw [h]) (hn ab2)
         · refine ⟨Z, ?_, hZl, hZk⟩
           minirust_lookup
-          try rfl
       · by_cases e : i = kb2
         · exact absurd (by rw [e]) (hn ab2)
         · obtain ⟨b, hb, h1, h2⟩ := hp2 i hi e
           have hi2 := hidk i hi
-          try simp only [List.length_append, List.length_cons, List.length_set, List.length_nil] at hi2
           refine ⟨b, Eq.trans ?_ hb, h1, h2⟩
           minirust_lookup
-          first | done | rfl | (refine congrArg (fun n => junk[n]?) ?_; omega)
+          first | done | (refine congrArg (fun n => junk[n]?) ?_; omega)
 
 end MiniRust.Library
