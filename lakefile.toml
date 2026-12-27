@@ -70,8 +70,12 @@ roots = [
   "MiniRustCore.Step.Omega",
   "MiniRustCore.Step.Profile",
   "MiniRustCore.Values.Constants",
+  "MiniRustTools.Speed.Assumption",
   "MiniRustTools.Speed.Lazy",
+  "MiniRustTools.Speed.ListIndex",
+  "MiniRustTools.Speed.Obtain",
   "MiniRustTools.Speed.OmegaMemo",
+  "MiniRustTools.Speed.OmegaNear",
   "MiniRustTools.Speed.Step",
 ]
 precompileModules = true

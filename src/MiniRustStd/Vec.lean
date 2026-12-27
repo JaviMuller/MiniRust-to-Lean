@@ -4,6 +4,7 @@ import MiniRustStd.Vec.AppendGrow
 import MiniRustStd.Vec.AppendRun
 import MiniRustStd.Vec.Basic
 import MiniRustStd.Vec.CloneD
+import MiniRustStd.Vec.CloneRec
 import MiniRustStd.Vec.ConvertToVecD
 import MiniRustStd.Vec.ConvertToVecDEnter
 import MiniRustStd.Vec.ConvertToVecDFinish
@@ -47,6 +48,7 @@ import MiniRustStd.Vec.IntoIterSlice
 import MiniRustStd.Vec.Iter
 import MiniRustStd.Vec.OptionTy
 import MiniRustStd.Vec.Own
+import MiniRustStd.Vec.OwnedCalls
 import MiniRustStd.Vec.Pop
 import MiniRustStd.Vec.Push
 import MiniRustStd.Vec.PushD

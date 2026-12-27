@@ -35,6 +35,61 @@ theorem myFn_summary … (hb : MyFn.Body prog ns) (hp : MyFn.Ptrs fp ns) … : �
   minirust_return_any
 ```
 
+## The entry function: from its call to the entry lemma
+
+The entry lemmas ask for the summary in the form of `ArgsSummary` or `EntrySummaryH`, with the arguments as values. These lemmas give it back as
+allocations with bytes, the form of every other summary (`MiniRustEntry/Call.lean`, `MiniRustCore/Start/Summary.lean`):
+
+| Step | Lemma |
+| --- | --- |
+| scalar arguments | `ArgsSummary.of_call`; `(h : ArgsSummary …).entry` is the `EntrySummary` that the entry lemma takes |
+| a `Vec`, a struct or a reference | `EntrySummaryH.of_call`: `A` is the caller's memory with the arguments' cells |
+| where the functions are | `FnIn.ptr (n := ⟨4⟩) rfl hfn` for one function, `B.ptrs_of_fns body hfn` for a bundle `B` (`body : B.Body …`) |
+| the bounds of the locals' addresses | `AddrFit.bounds`; `AddrFit.of_cell h rfl rfl` with the size and alignment as numbers |
+| the arguments' bytes | `simp only [argLocals, encBytes, …]` with `encodeInt_u64` and its like |
+
+The program facts `EntryFacts` are computations. For arguments of any types:
+
+```lean
+theorem facts : EntryFacts program entry fe rty lts where     -- entry : FnName, lts : List (LocalName × Ty)
+  wf := program.check_wf_eq                                   -- from `minirust_program`
+  gs := by decide +kernel
+  ng := by decide +kernel
+  abiS := by
+    intro f hf rty hr
+    obtain rfl := Option.some.inj (hf.symm.trans rfl)
+    obtain rfl := Option.some.inj (hr.symm.trans rfl)
+    decide +kernel
+  start := ⟨_, _, _, _, _, _, _, rfl, rfl, rfl⟩
+  entryFn := rfl
+  ret := rfl
+  args := rfl
+  argTys := by simp only [lts, List.forall_mem_cons]; exact ⟨rfl, rfl, by simp⟩                   -- one `rfl` per argument
+  nd := by decide +kernel
+  loc := by
+    simp only [localCells, lts, List.map_cons, List.map_nil, List.forall_mem_cons]
+    exact ⟨⟨_, _, rfl, rfl⟩, ⟨_, _, rfl, rfl⟩, ⟨_, _, rfl, rfl⟩, by simp⟩                         -- the result, then one per argument
+  abi := by
+    simp only [localCells, lts, List.map_cons, List.map_nil, List.forall_mem_cons]
+    exact ⟨by decide +kernel, by decide +kernel, by decide +kernel, by simp⟩
+```
+
+## The hypotheses of a summary
+
+The execution decides every bounds check, overflow and branch from the hypotheses in the context. It uses them only in these forms:
+
+- **One comparison per hypothesis.** A conjunction `0 < x ∧ x < n` is not looked into, and the step then hangs or gets stuck. Take it apart with `obtain`
+  before the first step; the statement itself may have it.
+- **An equation with a variable alone on one side is a rewrite rule.** `n = ↑ys.length` replaces every `n` (or every length) in the machine, and the next
+  summary does not match. Turn it round, use `subst`, or clear it.
+- **Lookups** of functions, globals and vtables as `FnAt` unfolds to them, `List.lookup … = some p`, not `Map.get?`: take `FnAt` apart with `obtain`.
+- **Lengths:** `pre.length = k` with `subst` first.
+- **No large literal around a cast of a length:** with a hypothesis such as `↑ys.length * 8 < 2^63`, `minirust_call` can fail with "maximum recursion depth".
+  State the fact about an `Int` variable, and keep its connection to the length outside the call.
+- **Nonlinear terms** (`a * b`, `a % n`) as variables with their bounds: `omega` treats them as unknowns anyway. `minirust_int_var` does it for the machine's integers.
+
+An execution takes more than Lean's default limit: `set_option maxHeartbeats 0 in` before the theorem.
+
 # Essential: `MiniRustCore`
 
 ## Programs and the start
@@ -139,6 +194,13 @@ new for the caller too.
 # When a proof is stuck or too large
 
 - A step fails without a message inside `repeat`: put one plain `minirust_step` there to see why.
+- "symbolic execution of the step is stuck" does not say which fact is missing: run `minirust_exec` there instead and read what is left of the code in the goal.
+- "minirust_split_allocs: the allocations do not end with a list literal" at a call can also mean that an argument is still an `if` or a `match`: split on it before the call.
+- The bytes of a number are folded (`u64Bytes n`) in one place and written out in another: `simp only [u64Bytes]` on both, or `u64Bytes_small` for a small number.
+- The context grows with every call, and so does each step's time. After a call, `clear` the facts that only it needed (`minirust_walk_at` does it), and give a function
+  with several calls one theorem per part.
+- A check that runs out of time or memory prints nothing. Find the slow step with `minirust.profileSteps`, whose file is written during the run
+  ([`PERFORMANCE.md`](PERFORMANCE.md), "Measuring"), and leave the finished parts as `sorry` while you look for it.
 - A lemma is missing from the simp set: `-Dweak.minirust.collectSimp=true` and `fullSimp` ([`PERFORMANCE.md`](PERFORMANCE.md), "Measuring").
 - The kernel needs too much memory for a finished proof: split the proof, or `minirust_sealed`.
 - The last step is done but Lean goes on for a long time: usually not the kernel but the linter `linter.unusedSectionVars`, which walks the finished

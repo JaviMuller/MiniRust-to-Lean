@@ -24,14 +24,21 @@ again by every step. -/
 initialize problemAnswers : IO.Ref (Std.HashMap (Expr × Array (FVarId × Expr)) (Option Expr)) ←
   IO.mkRef {}
 
-/-- Results of `omega` on propositions that no fact is connected to (`omegaFactsFor` empty),
-keyed by the proposition with its free variables abstracted (`∀ x₁ … xₙ, p`, the variables in
-order of first occurrence): without facts the answer depends only on that shape. Most such
-questions come from code under binders (`a < allocation.addr` inside a `find?` predicate) and
-mention fresh variables each time, so `problemAnswers` never matched them; ~3 ms each, thousands per
-proof. A success is stored as an auxiliary theorem of the closed statement and applied to the
-current variables. -/
-initialize shapeAnswers : IO.Ref (Std.HashMap Expr (Option Name)) ← IO.mkRef {}
+/-- Proofs of propositions that no fact is connected to (`omegaFactsFor` empty), keyed by the theorem that is being elaborated and the
+proposition with its free variables abstracted (`∀ x₁ … xₙ, p`, the variables in order of first occurrence): without facts the answer
+depends only on that shape. Most such questions come from code under binders (`a < allocation.addr` inside a `find?` predicate) and mention
+fresh variables each time, so `problemAnswers` never matched them; ~3 ms each, thousands per proof. A success is stored as an auxiliary
+theorem of the closed statement and applied to the current variables.
+
+The key has the theorem because Lean elaborates the theorems of a file in parallel: looking up an auxiliary theorem of another one
+(`Environment.find?`) waits until that one is elaborated completely, so a shared proof made the theorems of a file run one after the other. -/
+initialize shapeProofs : IO.Ref (Std.HashMap (Name × Expr) Name) ← IO.mkRef {}
+
+/-- Closed propositions that `omega` does not prove: the same in every theorem. -/
+initialize shapeFailures : IO.Ref (Std.HashSet Expr) ← IO.mkRef {}
+
+/-- The theorem that is being elaborated. -/
+def currentTheorem : MetaM Name := return ((← getEnv).asyncPrefix?).getD .anonymous
 
 /-- Whether a result of `problemAnswers` for the question `p` can be used: a failure always; a proof
 (an auxiliary theorem applied to the question's variables) if its constant exists and still states
@@ -55,13 +62,18 @@ def rememberAll : OmegaMemo where
     if ← memoProofUsable key.1 r then return some r else return none
   setProblem key r := problemAnswers.modify (·.insert key r)
   shape? closed := do
-    match (← shapeAnswers.get).get? closed with
-    | some (some c) =>
-      -- the constant must still be the theorem stored (see `memoProofUsable`)
-      let some info := (← getEnv).find? c | return none
-      if info.type == closed then return some (some c) else return none
-    | r => return r
-  setShape closed r := shapeAnswers.modify (·.insert closed r)
+    if (← shapeFailures.get).contains closed then return some none
+    let some c := (← shapeProofs.get).get? (← currentTheorem, closed) | return none
+    let env ← getEnv
+    -- never wait for another branch of the environment
+    unless env.containsOnBranch c do return none
+    -- the constant must still be the theorem stored (see `memoProofUsable`)
+    let some info := env.find? c | return none
+    if info.type == closed then return some (some c) else return none
+  setShape closed r := do
+    match r with
+    | none => shapeFailures.modify (·.insert closed)
+    | some c => shapeProofs.modify (·.insert (← currentTheorem, closed) c)
 
 initialize hooks.modify fun h => { h with omega := rememberAll }
 

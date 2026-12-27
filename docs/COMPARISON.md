@@ -42,7 +42,7 @@ from Anneal (see [Ideas to borrow](#ideas-to-borrow)).
 | A theorem says | Always returns, with a correct result | No undefined behaviour, plus an optional stated property | No undefined behaviour, plus an optional stated property |
 | Pointer aliasing in proofs | No | Only in an experimental profile | Yes (Tree Borrows) |
 | Lean version | 4.36.0 | 4.35.0 | 4.35.0 |
-| Maturity | 18 benchmark problems proved; the library covers what the benchmark's programs call most | Alpha | Under development, experimental interfaces |
+| Maturity | 20 benchmark problems proved; the library covers what the benchmark's programs call most | Alpha | Under development, experimental interfaces |
 
 ## What each project does
 
@@ -211,7 +211,7 @@ tests and 76% of the standard-library tests. That share measures how much of Rus
 
 | Project | Programs |
 | --- | --- |
-| MiniRust-to-Lean | 18 VerificationGym problems ([`vg-tests/`](../vg-tests/README.md)): integer arithmetic, loops over slices and `Vec`s, Bellman-Ford, search trees, a splay tree, a rope, insertion into and deletion from doubly linked lists |
+| MiniRust-to-Lean | 20 VerificationGym problems ([`vg-tests/`](../vg-tests/README.md)): integer arithmetic, loops over slices and `Vec`s, Bellman-Ford, search trees, a splay tree, a rope, insertion into and deletion from doubly linked lists |
 | Anneal | Byte-order code from Starnix, `split_at` from zerocopy, and test programs for each feature |
 | lean-miri | An empty function, `1 + 1`, and separate cases of a function that copies a slice prefix, each with conditions on the starting state |
 

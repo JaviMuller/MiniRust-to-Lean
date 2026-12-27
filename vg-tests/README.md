@@ -12,12 +12,13 @@ Each folder proves `Impl.Correct` for the problem's Rust translation: `Proof.lea
 | Problem | What it exercises | Time | Peak memory |
 | --- | --- | --- | --- |
 | SB0032 | integer methods | 1 min | |
-| CL0159 | integer methods; the shortest example of a whole proof | 7 min | |
+| CL0159 | integer methods; the shortest example of a whole proof | 40 s | 7.3 GB, of which 0.7 GB the proof and the rest mapped Mathlib files |
 | SB0027 | integer methods | | |
 | SB0030 | a `Vec` by value, `slice::swap` | 8 min | 10.8 GB |
 | SV0022 | five recursive functions | 8 min | 19.4 GB |
 | ACSL0036 | a loop over a slice | | |
 | W30263 | mutual recursion, `Vec::remove` | 5 min | 26 GB |
+| W30979 | the even numbers of a range, `step_by` and `rev`, `collect` (5 modules) | 18 min | 5.7 GB |
 | VE0045 | recursion on slices, `vec![..]`, `insert` (8 modules) | 122 min | 27.1 GB |
 | AV0055 | ring buffer: `Vec` with `resize`, `clone`, `map`, `collect` (13 modules) | 106 min | 14.0 GB |
 | AV0002 | Bellman-Ford: loops over adjacency lists (8 modules) | 83 min | 25.6 GB |
@@ -28,6 +29,7 @@ Each folder proves `Impl.Correct` for the problem's Rust translation: `Proof.lea
 | SV0034 | queue of `Rc<RefCell<_>>` cells | | |
 | SV0004 | insertion into a doubly linked list with `Weak` links (21 modules) | 138 min | 18.6 GB |
 | SB0002 | deletion of a range from a rope, a tree of boxes with a `Vec<u8>` in each node (42 modules) | 244 min | 8.9 GB |
+| SB0023 | `del_min` of a binomial heap: trees whose children are a `Vec` of trees; recursive functions that take and return owned values (30 modules) | 126 min | 24.6 GB |
 | HS0070 | deletion from a doubly linked list with `Weak` links | 49 min | 22.6 GB |
 
 Times are the sum over the modules on one machine, for orientation. An empty cell was not recorded.
@@ -51,6 +53,6 @@ MEM=6G SECS=3600 <this repository>/scripts/capped.sh lake env lean <this reposit
 ```
 
 The proofs in several modules import each other as `<ID>.<module>`, so each module is compiled in order into a folder on `LEAN_PATH`.
-`AV0055/check.sh`, `AV0063/check.sh`, `SB0002/check.sh` and `VE0045/check.sh` do that. For AV0002 and SV0004, the header of `Proof.lean` names the modules in order.
+`AV0055/check.sh`, `AV0063/check.sh`, `SB0002/check.sh`, `SB0023/check.sh`, `VE0045/check.sh` and `W30979/check.sh` do that. For AV0002 and SV0004, the header of `Proof.lean` names the modules in order.
 
 A change of `src/` needs a new check only of the proofs that import a changed module.

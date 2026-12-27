@@ -12,3 +12,5 @@ lake build MiniRustCore >/dev/null
 out=$(lake env lean scripts/CheckConstructs.lean 2>&1) || true
 echo "$out"
 if echo "$out" | grep -qE ":[0-9]+:[0-9]+: error"; then exit 1; fi
+# a check that was killed or crashed prints no verdict
+if ! echo "$out" | grep -qF "construct check ok"; then echo "no verdict: the check did not finish" >&2; exit 1; fi

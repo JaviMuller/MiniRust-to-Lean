@@ -38,3 +38,5 @@ out=$(lake env lean scripts/CheckTrusted.lean 2>&1) || true
 echo "$out"
 # Lean error messages only (`file:line:col: error`): theorem names such as `bindK_error` are not
 if echo "$out" | grep -qE ":[0-9]+:[0-9]+: error"; then exit 1; fi
+# a check that was killed or crashed prints no verdict
+if ! echo "$out" | grep -qF "trusted-base check ok"; then echo "no verdict: the check did not finish" >&2; exit 1; fi

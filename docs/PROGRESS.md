@@ -15,7 +15,7 @@ as they are, in [`DECISIONS.md`](DECISIONS.md)._
 - **VerificationGym's interface:** the entry lemma covers all 307 translations. Its MiniRust half is here (`src/MiniRustLean/Entry.lean`,
   `src/MiniRustCore/Start/`, `src/MiniRustEntry/`), the other half is VerificationGym's `adapters/rust/minirust/`. How a proof uses it: its
   `docs/PROVING-RUST.md`.
-- **Whole problems proved:** 18 ([`vg-tests/README.md`](../vg-tests/README.md)). In progress on branch `vg-last-proofs`: W30979 and SB0023.
+- **Whole problems proved:** 20 ([`vg-tests/README.md`](../vg-tests/README.md)), among them the whole optimisation sample.
 - **First delivery:** one commit in VerificationGym, on its branch `rust-delivery`: the code, the libraries, the test suites and the Rust adapter.
   Javier pushes and merges it.
 

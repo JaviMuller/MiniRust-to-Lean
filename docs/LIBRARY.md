@@ -35,6 +35,8 @@ What the names mean in the statements:
 | `SliceRef` | a slice: any part of an allocation | `MiniRustTools/Types/SliceRef.lean` |
 | `Rep.…` | how a value lies in memory (`Rep.otree`: lists and trees of boxes; `Rep.rcChain`, `Rep.rcTree`: shared nodes) | `MiniRustEntry/Layout/` |
 | `TypedAt`, `TypedBytes` | bytes that are a valid value of a type | `MiniRustTools/Types/TypedAt.lean`, `MiniRustTools/Types/TypedBytes.lean` |
+| `CallExitO`, `CallExitL` | the machine after a function that took owned values: what is still alive of them and of its own allocations belongs to the values it returns; `CallExitL` for one that also changes a local of the caller | `MiniRustTools/Calls/Own.lean` |
+| `Takes1`, `Takes2` | a function of the program that takes one or two owned values, as a hypothesis of its callers | `MiniRustTools/Closures/OwnedCall.lean` |
 | `DropsTo`, `DropsV` | what a drop does to the memory, for a pointer and for an owned value | `MiniRustTools/Drop/Glue.lean`, `MiniRustStd/Drop/Owned.lean` |
 | `ClosureTo`, `RefCallTo` | what one call of a closure, or of a function of the element type (`clone`, `is_zero`), does: a hypothesis of the summary | `MiniRustTools/Closures/Closure.lean`, `MiniRustTools/Closures/RefCall.lean` |
 
@@ -65,6 +67,7 @@ elements that own memory (`…D`), the function's body differs for them.
 | --- | --- | --- |
 | lists and trees of `Box`es, any number of children | `Drop/BoxGlue`, `Drop/Box` | up to 3 fields that need a drop per node |
 | any owned value built from structs, tuples, `Box`, `Option<Box>`, `Vec` | `Drop/Owned` (how to use it: its header; examples: `vg-tests/Drop/`) | up to 3 fields that need a drop per struct |
+| any owned value, at the end of its scope in a function that owns several | `Drop/Own` (`glue_at`) | |
 | enums | `Drop/Enum` | 2 or 3 variants with at most 1, 2 or 3 fields that need a drop, 8-byte aligned, tag read by a one-level discriminator |
 | arrays of elements with a drop | `Drop/Array` | |
 | `Vec<T>` | `Vec/DropAny`, `Drop/SliceNop` (`T` without a drop), `Drop/SliceGlue` (`T` with one), `Vec/CurrentMemory`, `Vec/RawVecDealloc` | |
@@ -83,6 +86,8 @@ elements that own memory (`…D`), the function's body differs for them.
 | `extend_from_slice`, `extend` by a `Vec` | `Vec/ExtendFromSlice`, `Vec/Extend`, `Vec/Append`, `Vec/AppendGrow`, `Vec/AppendRun` | elements that own nothing |
 | `to_vec`, `clone` | `Vec/ToVec`, `Vec/ToVecZero`, `Vec/ToVec1` | `T: Copy` |
 | `to_vec`, `clone` of elements that own memory | `Vec/CloneD`, `Vec/ConvertToVecD` and its parts | alignment 8; the clone of one element is a hypothesis (`RefCloneTo`, `MiniRustTools/Closures/RefClone.lean`), and the theorem has the same form, for recursive types |
+| `clone` of a type with a `Vec` of itself (`struct Node { children: Vec<Node> }`) and of the `Vec` | `Vec/CloneRec` | alignment 8; the induction over the value, from the clone of one node |
+| `is_empty`, `len`, `v[0]`, `insert(0, x)`, `remove(0)` on a `Vec` that the caller owns, elements that own memory | `Vec/OwnedCalls` (example: `vg-tests/SB0023/`) | alignment 8; in the form of a hypothesis for the caller, with the ownership of `MiniRustTools/Calls/Own.lean` |
 | `into_iter` of `&Vec` and of `Vec` | `Vec/Iter`, `Vec/IntoIterOwned`, `Vec/IntoIterParts`, `Vec/IntoIterSlice`, `Vec/IntoIterForget` | |
 
 ## Slices

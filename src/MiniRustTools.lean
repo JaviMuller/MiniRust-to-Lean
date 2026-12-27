@@ -12,6 +12,8 @@ import MiniRustTools.Calls.IntVar
 import MiniRustTools.Calls.KillAll
 import MiniRustTools.Calls.Lookup
 import MiniRustTools.Calls.Memory
+import MiniRustTools.Calls.Own
+import MiniRustTools.Calls.OwnTactic
 import MiniRustTools.Calls.Pack
 import MiniRustTools.Calls.Return
 import MiniRustTools.Calls.Room
@@ -21,6 +23,7 @@ import MiniRustTools.Calls.Walk
 import MiniRustTools.Closures.Closure
 import MiniRustTools.Closures.ClosureHeap
 import MiniRustTools.Closures.HeapCall
+import MiniRustTools.Closures.OwnedCall
 import MiniRustTools.Closures.Predicate
 import MiniRustTools.Closures.RefCall
 import MiniRustTools.Closures.RefCallIn
@@ -45,6 +48,7 @@ import MiniRustTools.Types.SliceRef
 import MiniRustTools.Types.Tuple
 import MiniRustTools.Types.TypedAt
 import MiniRustTools.Types.TypedBytes
+import MiniRustTools.Types.TypedHeap
 import MiniRustTools.Types.VecGrowth
 import MiniRustTools.Types.VecLayout
 

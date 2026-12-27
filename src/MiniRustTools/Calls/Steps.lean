@@ -37,22 +37,9 @@ def countFrames (fs : Array Name) (tgt : Expr) : MetaM Nat := do
     return true
   n.get
 
-/-- `minirust_step` on `g`, depth-first, until `stop` holds of the goal or the step fails; those goals, in order. -/
-partial def stepsUntil (stop : Expr → MetaM Bool) (g : MVarId) : TacticM (List MVarId) := do
-  if ← g.isAssigned then return []
-  let tgt ← instantiateMVars (← g.getType)
-  if ← g.withContext (stop tgt) then return [g]
-  let s ← saveState
-  setGoals [g]
-  try
-    evalTactic (← `(tactic| minirust_step))
-  catch _ =>
-    s.restore
-    return [g]
-  let mut out := []
-  for g' in ← getGoals do
-    out := out ++ (← stepsUntil stop g')
-  return out
+/-- `minirust_step` on `g`, depth-first, until `stop` holds of the goal or the step fails; those goals, in order. In segments (`Speed/Segment.lean`). -/
+def stepsUntil (stop : Expr → MetaM Bool) (g : MVarId) : TacticM (List MVarId) :=
+  return (← quietly (stepsInSegments stop none g)).map (·.1)
 
 /-- `stepsUntil` on every goal; `stop` is computed from the goal where the execution starts. -/
 def stepsUntilAll (stop : Expr → MetaM (Expr → MetaM Bool)) : TacticM Unit := do
@@ -102,20 +89,6 @@ def topFramePos? (tgt : Expr) : Option (Name × Nat × Nat × Nat) := do
   let s ← (top.getArg! 6).nat? <|> (top.getArg! 6).rawNatLit?
   return (f, b, s, depth)
 
-/-- `minirust_step` on every goal, depth-first, at least once, until the function `pos.1` is back on
-top of a stack as deep as at the start, at block `b`, statement `s`. -/
-partial def stepsToBlock (f : Name) (depth b s : Nat) (g : MVarId) (first : Bool) :
-    TacticM (List MVarId) := do
-  if ← g.isAssigned then return []
-  unless first do
-    if topFramePos? (← instantiateMVars (← g.getType)) == some (f, b, s, depth) then return [g]
-  setGoals [g]
-  evalTactic (← `(tactic| minirust_step))
-  let mut out := []
-  for g' in ← getGoals do
-    out := out ++ (← stepsToBlock f depth b s g' false)
-  return out
-
 /-- `minirust_steps_to_block b s`: execute the goal (at least one step) up to block `b`, statement
 `s` of the function that runs now, at the same stack depth: a loop's head, reached for the next
 time. Every branch is executed; the goals at `b`, `s` are left. It fails where a step fails. -/
@@ -124,7 +97,21 @@ elab "minirust_steps_to_block " b:num ppSpace s:num : tactic => do
   let some (f, _, _, depth) := topFramePos? (← instantiateMVars (← g.getType))
     | throwError "minirust_steps_to_block: no top frame with a literal position in the goal"
   let rest := (← getGoals).drop 1
-  let gs ← stepsToBlock f depth b.getNat s.getNat g true
+  let at_ : Expr → MetaM Bool := fun tgt => return topFramePos? tgt == some (f, b.getNat, s.getNat, depth)
+  -- already there: one step first
+  let start ← if ← at_ (← instantiateMVars (← g.getType)) then
+      setGoals [g]
+      evalTactic (← `(tactic| minirust_step))
+      getGoals
+    else pure [g]
+  let mut gs := []
+  for g' in start do gs := gs ++ (← stepsUntil at_ g')
+  for g' in gs do
+    unless ← at_ (← instantiateMVars (← g'.getType)) do
+      -- the step that fails reports why
+      setGoals [g']
+      evalTactic (← `(tactic| minirust_step))
+      throwError "minirust_steps_to_block: the execution stops before block {b.getNat}, statement {s.getNat}"
   setGoals (gs ++ rest)
 
 end MiniRust
