@@ -317,7 +317,7 @@ inductive TerminationInfo where
 /-- The outcome of running the interpreter, and the error type of its monad.
 
 `term` is a spec outcome (`TerminationInfo`). The other cases have no counterpart in the spec:
-* `outOfFuel`: the fuel bound was reached (the brief's explicit fuel outcome);
+* `outOfFuel`: the fuel bound was reached (an explicit outcome, never confused with the others);
 * `noBehavior`: the oracle answered a `pick` with a value that fails the spec's predicate, so
   this oracle describes no execution of the spec (theorems exclude it like `outOfFuel`);
 * `specPanic`: the spec would `panic!`/`unwrap`/`assert!`. `Machine.init` checks
@@ -392,7 +392,7 @@ structure IntDistribution where
 def IntDistribution.contains (d : IntDistribution) (x : Int) : Bool :=
   d.start ≤ x && x < d.«end» && x % d.divisor == 0
 
-/-- The explicit source of non-determinism (the brief's oracle). It answers the `n`-th
+/-- The explicit source of non-determinism. It answers the `n`-th
 `pick` of an execution. It sees the distribution, a hint (a suggestion computed by the
 interpreter for the deterministic test oracle; it has no semantic meaning) and the spec's
 predicate. Whatever it answers is checked against the support of the distribution and the

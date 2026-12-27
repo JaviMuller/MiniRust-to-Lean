@@ -23,67 +23,90 @@ structure Leaf where
   pat : RCasesPatt
   /-- For `rcases` afterwards. -/
   later : Bool
+  /-- How many leaves there were when the pair with this leaf was opened: `rcases` introduces both halves of a pair at once. -/
+  start : Nat
 deriving Inhabited
 
-partial def go (e ty : Expr) (tgt : Expr) (pat : RCasesPatt) (acc : Array Leaf) (k : Array Leaf → MetaM Expr) : MetaM Expr := do
-  let leaf (later : Bool) := k (acc.push ⟨e, pat, later⟩)
+partial def go (e ty : Expr) (tgt : Expr) (pat : RCasesPatt) (acc : Array Leaf) (start : Nat) (k : Array Leaf → MetaM Expr) : MetaM Expr := do
+  let leaf (later : Bool) := k (acc.push ⟨e, pat, later, start⟩)
   match pat with
   | .one _ n => leaf (n == `rfl)
   | .clear _ => leaf false
   | _ =>
     let some (p, q) := two? pat | leaf true
     let ty ← whnfD ty
-    let nm : RCasesPatt → MetaM Name := fun p => do
-      match p with | .one _ n => if n == `rfl || n == `_ then mkFreshUserName `h else pure n | _ => mkFreshUserName `h
+    let nm : RCasesPatt → Name → MetaM Name := fun p x => do
+      match p with | .one _ n => if n == `rfl || n == `_ then mkFreshUserName x else pure n | _ => mkFreshUserName x
     match_expr ty with
     | And a b =>
-      withLocalDeclD (← nm p) a fun x => do withLocalDeclD (← nm q) b fun y => do
-        let body ← go x a tgt p acc fun acc => go y b tgt q acc k
+      withLocalDeclD (← nm p `left) a fun x => do withLocalDeclD (← nm q `right) b fun y => do
+        let body ← go x a tgt p acc acc.size fun acc' => go y b tgt q acc' acc.size k
         return mkApp5 (.const ``And.casesOn [Level.zero]) a b (.lam `x ty tgt .default) e (← mkLambdaFVars #[x, y] body)
     | Exists α f =>
       let .const _ us := ty.getAppFn | leaf true
-      withLocalDeclD (← nm p) α fun x => do
+      withLocalDeclD (← nm p `w) α fun x => do
         let b := (mkApp f x).headBeta
-        withLocalDeclD (← nm q) b fun y => do
-          let body ← go x α tgt p acc fun acc => go y b tgt q acc k
+        withLocalDeclD (← nm q `h) b fun y => do
+          let body ← go x α tgt p acc acc.size fun acc' => go y b tgt q acc' acc.size k
           return mkApp5 (.const ``Exists.casesOn us) α f (.lam `x ty tgt .default) e (← mkLambdaFVars #[x, y] body)
     | _ => leaf true
 
 def fast (g : MVarId) (e ty : Expr) (pat : RCasesPatt) : TermElabM (List MVarId) := g.withContext do
   let tgt ← instantiateMVars (← g.getType)
   let leaves ← IO.mkRef (#[] : Array Leaf)
-  let pf ← go e ty tgt pat #[] fun ls => do
+  let pf ← go e ty tgt pat #[] 0 fun ls => do
     leaves.set ls
     let xs := ls.map (·.var)
     let t ← mkForallFVars xs tgt
     let ng ← g.withContext do mkFreshExprSyntheticOpaqueMVar t (← g.getTag)
-    leaves.set (ls.push ⟨ng, default, false⟩)
+    leaves.set (ls.push ⟨ng, default, false, 0⟩)
     return mkAppN ng xs
   let ls ← leaves.get
   let ng := ls.back!.var.mvarId!
   let ls := ls.pop
   g.assign pf
   let (vs, g) ← ng.introNP ls.size
-  -- names of what `rcases` does afterwards, stable under its substitutions
+  -- `rcases` treats the patterns that are left one by one. It opens the pairs behind such a pattern only after it, so their hypotheses come behind those
+  -- that a substitution moves: here they go to the end again after each one. Until then they have names that no substitution changes.
   let mut g := g
   let mut todo := #[]
+  let mut names : Array (Name × Name × Nat) := #[]
   let mut clears : Array FVarId := if e.isFVar then #[e.fvarId!] else #[]
-  for v in vs, l in ls do
+  for v in vs, l in ls, i in [0:ls.size] do
     if l.later then
       let n ← mkFreshUserName `later
       g ← g.rename v n
-      todo := todo.push (n, l.pat)
+      names := names.push (n, n, l.start)
+      todo := todo.push (n, l.pat, i)
     else match l.pat with
       | .clear _ => clears := clears.push v
-      | .one ref n => if n != `_ then g.withContext <| Term.addLocalVarInfo ref (mkFVar v)
+      | .one ref n =>
+        if n != `_ then g.withContext <| Term.addLocalVarInfo ref (mkFVar v)
+        unless todo.isEmpty do
+          let x ← mkFreshUserName `leaf
+          names := names.push (x, ← g.withContext v.getUserName, l.start)
+          g ← g.rename v x
       | _ => pure ()
   let mut gs := [← tryClearMany' g clears]
-  for (n, p) in todo do
+  for (n, p, i) in todo do
     gs := (← gs.mapM fun g => g.withContext do
       -- as an identifier: then `rcases` clears it, as in the original
-      rcases #[(none, (mkIdent n).raw)] p g).flatten
+      (← rcases #[(none, (mkIdent n).raw)] p g).mapM (toEnd · (names.filterMap fun (x, _, start) => if start > i then some x else none))).flatten
+  gs ← gs.mapM fun g => names.foldlM (init := g) fun g (x, n, _) => do
+    match (← g.getDecl).lctx.findFromUserName? x with
+    | some d => if x == n then return g else g.rename d.fvarId n
+    | none => return g
   return gs
-where tryClearMany' (goal : MVarId) (fvarIds : Array FVarId) : MetaM MVarId := goal.tryClearMany fvarIds
+where
+  tryClearMany' (goal : MVarId) (fvarIds : Array FVarId) : MetaM MVarId := goal.tryClearMany fvarIds
+  /-- The hypotheses of these names (those that are still there) become the last ones, in this order. -/
+  toEnd (g : MVarId) (names : Array Name) : MetaM MVarId := g.withContext do
+    let lctx ← getLCtx
+    let fs := names.filterMap fun n => (lctx.findFromUserName? n).map (·.fvarId)
+    let all := lctx.getFVarIds
+    if fs.isEmpty || all.extract (all.size - fs.size) all.size == fs then return g
+    let (rs, g) ← g.revert fs (preserveOrder := true)
+    return (← g.introNP rs.size).2
 
 partial def parse (stx : Syntax) : MetaM RCasesPatt :=
   match stx with
@@ -108,13 +131,13 @@ partial def nested : RCasesPatt → Bool | .paren _ p => nested p | p => (two? p
     let g ← getMainGoal
     g.withContext do
       unless ← isProp (← g.getType) do Lean.Elab.throwUnsupportedSyntax
-      let e ← Term.withSynthesize do
+      -- the stated type is elaborated once: the proof can fill in its holes
+      let (e, ty) ← Term.withSynthesize do
         let ty ← ty?.mapM fun t => Term.elabType t
-        Term.ensureHasType ty (← Term.elabTerm val ty)
+        let e ← Term.ensureHasType ty (← Term.elabTerm val ty)
+        return (e, ty)
       let e ← instantiateMVars e
-      let ty ← match ty? with
-        | some t => Term.withSynthesize (Term.elabType t)
-        | none => inferType e
+      let ty ← instantiateMVars (← match ty with | some ty => pure ty | none => inferType e)
       let w ← whnfD ty
       unless w.isAppOf ``And || w.isAppOf ``Exists do Lean.Elab.throwUnsupportedSyntax
       -- a hypothesis that the goal or another hypothesis mentions is replaced there as well: `rcases`

@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import VE0045.Add
 import Problems.VE0045.Problem
 import Problems.VE0045.rust.Impl
@@ -157,12 +158,12 @@ theorem post_addAux {l1 l2 : List Nat} (h : addTwoNumbers_precond l1 l2) : addTw
 
 open VG.Rust Problems.VE0045.rust
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_types types from "types.json"
 minirust_generic_library_in program from "program.json" fn 3 is AddTwo
 
 /-- The translation as the Rust adapter runs it. -/
-def impl : VG.Impl VG.Rust.adapter Problems.VE0045.problem where
+noncomputable def impl : VG.Impl VG.Rust.adapter Problems.VE0045.problem where
   prog := ⟨program, types⟩
   binding := ⟨binding, Problems.VE0045.problem.sig⟩
 

@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import Problems.SV0022.Problem
 import Problems.SV0022.rust.Impl
 import VGRustAdapterEntry
@@ -955,12 +956,12 @@ theorem order_all {m n : Nat} (hm0 : 0 < m) (hm : m < U64_MOD) (hn : n < U64_MOD
 
 /-! ## The entry function -/
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_types types from "types.json"
 minirust_generic_library_in program from "program.json" fn 3 is Order
 
 /-- The translation as the Rust adapter runs it. -/
-def impl : VG.Impl VG.Rust.adapter problem where
+noncomputable def impl : VG.Impl VG.Rust.adapter problem where
   prog := ⟨program, types⟩
   binding := ⟨binding, problem.sig⟩
   restrictions := restrictions

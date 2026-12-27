@@ -1,7 +1,7 @@
 # minimize: provide the memory intrinsics copy_nonoverlapping (also MIR's CopyNonOverlapping
 # statement), copy, write_bytes, compare_bytes and typed_swap_nonoverlapping as MiniRust functions
 #
-# docs/PLAN-VG-SUPPORT.md A2 (feature mem-intrinsics). Not a bug: a missing feature (minimize:
+# Adds feature mem-intrinsics. Not a bug: a missing feature (minimize:
 # "unsupported Rust intrinsic copy", "NonDivergingIntrinsic not supported: CopyNonOverlapping").
 # Byte loops over one-byte unions (they keep uninitialised bytes and provenance), with the
 # intrinsics' alignment, null, size-overflow and overlap conditions checked through Assume; no

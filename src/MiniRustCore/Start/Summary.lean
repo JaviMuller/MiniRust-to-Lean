@@ -5,7 +5,7 @@ import MiniRustCore.Start.Entry
 
 `entry_spec` (`MiniRustCore/Start/Entry.lean`) gives `Entry.call` from a statement about every machine
 `Machine.init` and `Entry.begin` may build. A proof about a translation is a summary of its entry
-function instead (`docs/PLAN-VG-SUPPORT.md`, C6; VerificationGym's `docs/PROVING-RUST.md`): from
+function instead (VerificationGym's `docs/PROVING-RUST.md`): from
 the machine right after the `Call` of the entry function, for any caller, to its return. This
 module states that summary for an entry function whose arguments are passed by value and hold no
 pointers (`EntrySummary`), and proves once that it gives `Entry.call`'s result

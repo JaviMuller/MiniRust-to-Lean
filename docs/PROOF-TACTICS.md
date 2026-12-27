@@ -88,7 +88,40 @@ The execution decides every bounds check, overflow and branch from the hypothese
   State the fact about an `Int` variable, and keep its connection to the length outside the call.
 - **Nonlinear terms** (`a * b`, `a % n`) as variables with their bounds: `omega` treats them as unknowns anyway. `minirust_int_var` does it for the machine's integers.
 
+- **Values with a structure of their own** (`t.left.max`) as variables: `obtain ⟨m, hm⟩ := Hidden.name t.left.max`, then rewrite the hypotheses with `hm.out`.
+- **A general statement, such as an induction hypothesis,** can make a step hang: `minirust_hide ih` until the call that needs it, then `minirust_unhide ih`.
+
 An execution takes more than Lean's default limit: `set_option maxHeartbeats 0 in` before the theorem.
+
+## A long execution in several files
+
+One check of a long execution takes many minutes, and every attempt at its end repeats its beginning. Cut it after a call:
+`stage` stops the execution and stores the goal that is left, with its hypotheses, as a statement; the next declaration or file proves that statement.
+
+```lean
+-- First.lean
+import MiniRustTools.Speed.Stage
+def Spec : Prop := ∀ (o : Oracle) …, Leads o …          -- the theorem to prove, as a definition
+
+noncomputable def first : Stage Spec := by
+  stage =>
+    intro o …
+    minirust_steps_to [Max.max]
+    minirust_call_h (max_summary …) entering 3
+    minirust_forget_dead                                -- the bytes of dead allocations become variables
+
+-- Second.lean, which imports First
+theorem second : first.1 := by
+  stage_intro first                                     -- the same goal, the same names
+  …                                                     -- or `noncomputable def second : Stage first.1 := by stage => …` and a third file
+
+theorem spec : Spec := first.2 second
+```
+
+- One goal may be left at the end of a stage. For a branch, prove the two sides as two statements before the first cut, each with its own files.
+- Clear what the rest does not need before the cut, above all large hypotheses with an accessible name: they are part of the statement.
+- Rules of thumb: a file per call or two, and at most a few minutes per file. Files of different branches are checked at the same time.
+- A complete example: `src/Examples/Stages/`.
 
 # Essential: `MiniRustCore`
 
@@ -128,8 +161,12 @@ A loop is proved by `Exec.of_cycle` or, with a variant, by the rules of `Logic/T
 | Module | What | Without it |
 | --- | --- | --- |
 | `Speed.Engine` | nothing to call: every tactic above is faster | the same proof, 25 times slower ([`SETUPS.md`](SETUPS.md)) |
-| `Speed.Stage`: `minirust_split => tacs` | the rest of a long execution as a theorem of its own | more memory; the largest proofs exceed 18 GB |
-| `Speed.Stage`: `minirust_prune` | clears the facts that no later step can use | larger goals |
+| `Speed.Stage`: `stage => tacs`, `stage_intro A` | one execution over several declarations or files ("A long execution in several files" above) | every attempt repeats the whole execution |
+| `Speed.Stage`: `minirust_forget_dead` | the bytes of dead allocations in the goal become variables | the statement of the next stage is longer |
+| `Speed.Stage`: `minirust_hide h`, `minirust_unhide h`, `Hidden.name a` | the execution does not see `h`; a variable for the term `a` | steps hang on general hypotheses and on terms that are not variables |
+| `Speed.Stage`: `minirust_split => tacs` | the rest of a long execution as a theorem of its own, inside one proof | more memory |
+| `Speed.Tidy`: `minirust_tidy` | clears the facts about dead locals; the executors do it after every step for the facts without a name | larger goals |
+| `Speed.Stage`: `minirust_prune` | clears more: every `noOverlap`, and every fact about an address that the goal does not mention | larger goals |
 | `Speed.Seal`: `minirust_sealed tacs` | splits a finished proof into auxiliary theorems | the kernel needs several times the memory of the execution |
 | `Speed.ProgramDefs`: `minirust_program_defs s from "f.json"` | a large program without the equations of its fields | `minirust_program` takes long on programs with hundreds of functions |
 

@@ -75,9 +75,6 @@ system for random numbers), and the rare constructs of [`FEATURES.md`](FEATURES.
 - A stepper that normalises `Int.toNat (a + c - a)` itself (`set_next` and `set_prev` in `vg-tests/HS0070/Proof.lean` do it by hand).
 - About 20 older library proofs open their function by hand where newer ones use `minirust_open` and `minirust_facts`
   ([`PROOF-TACTICS.md`](PROOF-TACTICS.md)). It changes no statement.
-- Comments that cite removed documents (the brief, the plan): `Examples/Programs.lean`, `Examples/Total.lean`, `Examples/Slice/SumSlice.lean`,
-  `MiniRustCore/Start/Summary.lean`, `MiniRustCore/Logic/Fuel.lean`, `MiniRustCore/Logic/Partial.lean`, `MiniRustCore/Values/Slice.lean`, `MiniRustLean/Entry.lean`,
-  `MiniRustLean/Prelude/Main.lean`, and the headers of patches 11 to 13. A changed comment makes every importing module stale, so they wait.
 
 ## Open questions for Javier
 

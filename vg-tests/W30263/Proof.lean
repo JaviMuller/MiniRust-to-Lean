@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import Problems.W30263.Problem
 import Problems.W30263.rust.Impl
 import VGRustAdapterEntry.OwnedUse
@@ -379,12 +380,12 @@ theorem run_iff (xs : List char) : run false xs = true ↔ mem xs r1 := by
 
 open VG.Rust Problems.W30263.rust
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_types types from "types.json"
 minirust_generic_library_in program from "program.json" fn 3 is AState
 
 /-- The translation as the Rust adapter runs it. -/
-def impl : VG.Impl VG.Rust.adapter problem where
+noncomputable def impl : VG.Impl VG.Rust.adapter problem where
   prog := ⟨program, types⟩
   binding := ⟨binding, problem.sig⟩
 

@@ -1,3 +1,5 @@
+import Batteries.Linter.UnreachableTactic
+import Mathlib.Tactic.Linter.UnusedTactic
 import MiniRustTools.Speed.Tidy
 
 /-!
@@ -16,6 +18,18 @@ open Lean Elab Tactic Meta MiniRust.Tactic
 private def note (s : String) : MetaM Unit := do
   if minirust.profileSteps.get (← getOptions) then MiniRust.Simprocs.profileAppend s!"SEGMENT in place: {s}"
 
+/-- The hypotheses of a goal and its statement closed over them. `closed` can hold metavariables; `lets`: a hypothesis is a local definition. -/
+structure ClosedGoal where
+  hyps : Array Expr
+  closed : Expr
+  lets : Bool
+
+/-- `g` closed over its context. `segment` and `stage` (`Speed/Stage.lean`) cut an execution here. -/
+def closeGoal (g : MVarId) : MetaM ClosedGoal := g.withContext do
+  let ds := (← getLCtx).foldl (init := #[]) fun (acc : Array LocalDecl) d => if d.isImplementationDetail then acc else acc.push d
+  let hyps := ds.map (·.toExpr)
+  return { hyps, closed := ← instantiateMVars (← mkForallFVars hyps (← instantiateMVars (← g.getType))), lets := ds.any (·.isLet) }
+
 /-- The part of a proof that `run` does from the goal `g`, as an auxiliary theorem over the local context whose further
 hypotheses are the goals that `run` leaves, each closed over its own context. The rest of the proof starts from these closed
 statements: the proof term of a long execution is then a row of theorems, each instantiated and checked by the kernel on
@@ -23,14 +37,11 @@ its own, instead of one term under the binders of all steps (whose instantiation
 metavariables of the part are dropped. The Boolean of a goal is passed on. A goal that cannot be closed (metavariables,
 `let` hypotheses) is run in place. -/
 def segment (g : MVarId) (run : MVarId → TacticM (List (MVarId × Bool))) : TacticM (List (MVarId × Bool)) := do
-  let decls := fun (lctx : LocalContext) =>
-    lctx.foldl (init := #[]) fun (acc : Array LocalDecl) d => if d.isImplementationDetail then acc else acc.push d
   let mctx0 ← getMCtx
-  let (ty, ds) ← g.withContext do return (← instantiateMVars (← g.getType), decls (← getLCtx))
-  let fvars := ds.map (·.toExpr)
-  let closed ← g.withContext do instantiateMVars (← mkForallFVars fvars ty)
-  if closed.hasMVar || ds.any (·.isLet) then
-    note s!"not closed: metavariables {closed.hasMVar}, `let` {ds.any (·.isLet)}"
+  let ty ← instantiateMVars (← g.getType)
+  let { hyps := fvars, closed, lets } ← closeGoal g
+  if closed.hasMVar || lets then
+    note s!"not closed: metavariables {closed.hasMVar}, `let` {lets}"
     return ← run g
   let top ← g.withContext do mkFreshExprSyntheticOpaqueMVar ty (← g.getTag)
   let gs ← (← run top.mvarId!).filterM fun (g', _) => return !(← g'.isAssigned)
@@ -38,10 +49,9 @@ def segment (g : MVarId) (run : MVarId → TacticM (List (MVarId × Bool))) : Ta
     setMCtx mctx0
     return [(g, true)]
   -- the goals left, closed
-  let left ← gs.mapM fun (g', b) => g'.withContext do
-    let ds' := decls (← getLCtx)
-    let c ← instantiateMVars (← mkForallFVars (ds'.map (·.toExpr)) (← instantiateMVars (← g'.getType)))
-    return (g', b, c, ds'.map (·.toExpr), ds'.any (·.isLet), ← g'.getTag)
+  let left ← gs.mapM fun (g', b) => do
+    let c ← closeGoal g'
+    return (g', b, c.closed, c.hyps, c.lets, ← g'.getTag)
   if left.any fun (_, _, c, _, l, _) => c.hasMVar || l then
     note "a goal left is not closed"
     g.assign top
@@ -133,6 +143,13 @@ partial def runThen (fin : Syntax) (g : MVarId) : TacticM (List MVarId) := do
   for (g', stopped) in ← segment g part do
     out := out ++ (← if stopped then pure [g'] else runThen fin g')
   return out
+
+/-- The linters for tactics that never run look for them in the info trees. They skip what is inside a tactic that runs `quietly`. -/
+def skipInLinters (k : Name) : IO Unit := do
+  Batteries.Linter.UnreachableTactic.addIgnoreTacticKind k
+  Mathlib.Linter.UnusedTactic.addIgnoreTacticKind k
+
+initialize skipInLinters ``Tactic.tacticMinirust_run_Then_
 
 elab_rules : tactic
   | `(tactic| minirust_run $[$k]?) => quietly do

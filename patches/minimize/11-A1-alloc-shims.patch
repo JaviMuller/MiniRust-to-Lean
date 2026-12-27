@@ -1,7 +1,7 @@
 # minimize: provide the global allocator's functions (__rust_alloc, __rust_alloc_zeroed,
 # __rust_dealloc, __rust_realloc, __rust_no_alloc_shim_is_unstable_v2) as MiniRust functions
 #
-# docs/PLAN-VG-SUPPORT.md A1 (feature std-alloc). Not a bug: a missing feature (minimize: "cannot
+# Adds feature std-alloc. Not a bug: a missing feature (minimize: "cannot
 # call foreign function alloc::alloc::__rust_alloc"). Built from MiniRust's Allocate/Deallocate
 # intrinsics, no spec change. Upstream (https://github.com/minirust/minirust): #202 (Box support,
 # "a reasonable system for providing them without having to hard-code that into the spec"); not

@@ -10,7 +10,7 @@ import MiniRustCore.Values.IntRange
 `rust/sum_slice.rs` sums `static INPUT: &[i64]` with an index loop (`s = s.wrapping_add(v[i])`)
 and prints the sum. `sumSliceProg xs` is that program with its two globals (the slice reference
 and the elements) rebuilt from any list `xs`: the theorem is about every input slice, not one
-constant (`docs/PLAN-VG-SUPPORT.md`, part C).
+constant.
 
 * Initialisation: `check_wf` holds by `rfl` with `xs` symbolic; storing the elements' global
   (`foldl_setIfInBounds_range`) gives `(xs.flatMap i64LE)` as bytes.

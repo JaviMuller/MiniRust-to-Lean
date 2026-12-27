@@ -7,3 +7,5 @@ import Examples.Slice.KadaneMax
 import Examples.Slice.Kadane
 import Examples.Heap.GetNext
 import Examples.Heap.BstSearch
+import Examples.Stages.Second
+import Examples.Obtain

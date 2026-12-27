@@ -100,7 +100,7 @@ macro "own_drop " hD:term:max ppSpace n:num " at " b:num ppSpace s:num : tactic 
   check_ok
   clear hc1 hf1 hp1
   have o := hO _ (by assumption)
-  clear hO hlen1
+  clear hO; (try clear hlen1)
   (try clear hPe)
   (try norm_exit at o)
   seg_split hS caller hP with o

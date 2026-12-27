@@ -3,7 +3,7 @@ import MiniRustCore.Equations.Unfold
 /-!
 # Partial-correctness triples about `interp`
 
-The brief's theorem shape is
+The shape of a theorem is
 `∀ n σ σ' o, P σ → interp n s σ = (σ', o) → o ≠ outOfFuel → Q σ' o`.
 Here the initial state is fixed by the program (`Machine::new`), non-determinism is an explicit
 oracle, and the interpreter has two interpreter-only "no result" outcomes: `outOfFuel` and

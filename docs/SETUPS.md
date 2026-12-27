@@ -23,8 +23,8 @@ reasonable way, without it. It is optional if an agent could write it itself for
 | **+ tools** | also `MiniRustTools` | summaries of the `std` functions that the program calls |
 | **+ std** | also `MiniRustStd` | the program's own functions |
 
-`Speed.Engine` changes how fast `minirust_step` runs, not what it proves: the same proof text works with and without it. The other modules of
-`Speed/` add tactics and commands for large proofs (`minirust_sealed`, `minirust_split`, `minirust_prune`, `minirust_program_defs`). They too only
+`Speed.Engine` changes how fast `minirust_step` runs, not what it proves: the same proof text works with and without it, unless it uses a fact without a name about a
+dead local, which the engine clears after each step. The other modules of `Speed/` add tactics and commands for large proofs (`stage`, `minirust_split`, `minirust_sealed`, `minirust_hide`, `minirust_program_defs`). They too only
 save time and memory, but a proof that exceeds the memory of the machine without them is out of reach in practice.
 
 The setup without the speed modules is measured separately because its cost is large. The same proof files of `src/Examples/Triples/`, one at a

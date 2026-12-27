@@ -2,7 +2,7 @@
 # select_unpredictable), the bit intrinsics (cttz, ctlz and their _nonzero forms, bswap,
 # bitreverse, rotate_left, rotate_right) and Miri's miri_promise_symbolic_alignment
 #
-# docs/PLAN-VG-SUPPORT.md A3 and A4 (features hint-intrinsics, bit-intrinsics, miri-extern). Not
+# Adds features hint-intrinsics, bit-intrinsics, miri-extern. Not
 # bugs: missing features (minimize: "unsupported Rust intrinsic cttz_nonzero", "cannot call
 # foreign function ...miri_promise_symbolic_alignment"). The hints become identities or `false`;
 # select_unpredictable and the bit intrinsics become MiniRust functions with straight-line integer

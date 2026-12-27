@@ -4,7 +4,7 @@ import Examples.Total.SumTo
 import Examples.Total.Factorial
 
 /-!
-# Total-correctness examples (`docs/PLAN-VG-SUPPORT.md`, part B)
+# Total-correctness examples
 
 Each theorem is a `TotallyCorrect` statement (`MiniRustCore.Logic.Total`): for every oracle, the
 run ends within some fuel (and every larger fuel) with an outcome accepted by the postcondition,

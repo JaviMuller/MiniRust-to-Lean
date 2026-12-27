@@ -4,7 +4,7 @@ import MiniRustCore.Logic.Partial
 # Fuel monotonicity
 
 A result reached with fuel `n` (other than `outOfFuel`) is reached, with the same final machine,
-with any larger fuel (the brief's "prove fuel monotonicity once"). Consequently a triple only
+with any larger fuel. Consequently a triple only
 needs to be proved for all sufficiently large fuel (`PartialCorrect.of_add`).
 -/
 

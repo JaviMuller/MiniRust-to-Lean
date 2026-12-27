@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import Problems.SV0034.Problem
 import Problems.SV0034.rust.Impl
 import MiniRustCore.Start.Program
@@ -820,7 +821,7 @@ def args (xs : List Int) (h : ∀ i ∈ xs, IntTy.i32.Fits i) : List SliceSpec :
   [.obj (rcRefArg tt 2 Problems.SV0034.rust.queue D dTy (listV xs) (listPl xs) (counted_ref safeQ sizeAlign_d (by decide) (encs xs h).good) (listCh xs))]
 
 /-- The translation `prog` as the Rust adapter runs it. -/
-def impl (prog : MiniRust.Program) : VG.Impl VG.Rust.adapter problem where
+noncomputable def impl (prog : MiniRust.Program) : VG.Impl VG.Rust.adapter problem where
   prog := ⟨prog, tt⟩
   binding := ⟨binding, problem.sig⟩
 
@@ -1060,7 +1061,7 @@ set_option maxHeartbeats 0
 
 /-! ## The translation -/
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_generic_library_in program from "program.json" fn 3 is Pop
 minirust_generic_library_in program from "program.json" fn 13 is Free
 minirust_generic_library_in program from "program.json" fn 4 is OptRcClone

@@ -6,7 +6,7 @@ import MiniRustLean.Lang.Machine
 # Slices of any length in proofs
 
 A theorem about every input slice abstracts the global that holds its elements: its bytes are
-`(xs.flatMap i64LE).map some` for a list `xs` of any length (plan part C). This file has what
+`(xs.flatMap i64LE).map some` for a list `xs` of any length. This file has what
 symbolic execution needs to run over such a global:
 
 * `foldl_setIfInBounds_range`: storing all the bytes of a global into its fresh allocation

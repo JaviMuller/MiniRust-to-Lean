@@ -16,7 +16,7 @@ set_option maxRecDepth 100000
 
 /-! ## The arguments and the result -/
 
-def impl : VG.Impl VG.Rust.adapter problem where
+noncomputable def impl : VG.Impl VG.Rust.adapter problem where
   prog := ⟨program, types⟩
   binding := ⟨binding, problem.sig⟩
   restrictions := restrictions

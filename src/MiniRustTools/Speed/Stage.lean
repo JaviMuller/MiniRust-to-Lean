@@ -1,4 +1,4 @@
-import MiniRustCore.Step.Run
+import MiniRustTools.Speed.Segment
 
 /-!
 # Long executions in less memory (optimisation)
@@ -6,9 +6,12 @@ import MiniRustCore.Step.Run
 Lean keeps the goals and the proof term of a declaration in memory until its end. These tactics cut a long execution into parts that are released
 earlier. They change no statement.
 
-* **Stages.** `noncomputable def A : Stage G := by intro …; stage => tacs` runs `tacs` and stops: the goal that is left, with all its
-  hypotheses, becomes the statement `A.1`, and `A.2 : A.1 → G`; the context starts empty there. The next declaration goes on, in the same module
-  or in the next one: `theorem B : A.1 := by stage_intro A; tacs` (or `def B : Stage A.1`), and `A.2 B : G`.
+* **Stages: one execution over several declarations or files.** `noncomputable def A : Stage G := by stage => tacs` runs `tacs` and stops: the goal
+  that is left, with all its hypotheses, becomes the statement `A.1`, and `A.2 : A.1 → G`; the context starts empty there. The next declaration goes
+  on, in the same module or in one that imports it: `theorem B : A.1 := by stage_intro A; tacs` (or `def B : Stage A.1`), and `A.2 B : G`.
+  Example: `src/Examples/Stages/`.
+* **`minirust_forget_dead`**, before a cut: the bytes of dead allocations become variables.
+* **`minirust_hide h`**: the execution no longer sees the hypothesis `h`; `minirust_unhide h` brings it back.
 * **`minirust_split => tacs`**: the main goal as a theorem of its own, inside one proof.
 * **`minirust_prune`**: clear the facts about allocations that are dead.
 * **`quiet => tacs`**: without the data that Lean keeps for the editor. **`check_ok`**: stop at the first logged error.
@@ -23,15 +26,15 @@ open Lean Elab Tactic Meta
 
 /-- `quiet => tacs`: `tacs` without info trees and without a saved state for every tactic. Lean keeps both until the end of the
 declaration, with the whole goal at every step. -/
-elab "quiet" " => " t:tacticSeq : tactic =>
-  Term.withoutTacticIncrementality true <| withEnableInfoTree false <| evalTactic t
+elab (name := quietTactic) "quiet" " => " t:tacticSeq : tactic =>
+  quietly <| evalTactic t
 
 /-- Stops the proof when an earlier step logged an error (a call with a side condition left goes on with unknowns). -/
 elab "check_ok" : tactic => do
   if (← Lean.Core.getMessageLog).hasErrors then throwError "stopped after the first error"
 
 /-- Proves `Stage G` by `tacs`, which leave one goal: the statement. -/
-elab "stage" " => " t:tacticSeq : tactic => do
+elab (name := stageTactic) "stage" " => " t:tacticSeq : tactic => do
   let g ← getMainGoal
   g.withContext do
     let tgt ← whnf (← g.getType)
@@ -39,17 +42,13 @@ elab "stage" " => " t:tacticSeq : tactic => do
     let .lam _ _ (.forallE _ _ G _) _ := p | throwError "stage: not a Stage"
     let top ← mkFreshExprSyntheticOpaqueMVar G
     setGoals [top.mvarId!]
-    Term.withoutTacticIncrementality true <| withEnableInfoTree false <| evalTactic t
+    quietly <| evalTactic t
     let gs ← getUnsolvedGoals
-    let [g'] := gs | throwError "stage: {gs.length} goals are left, not one"
-    -- the goal left, closed over its whole context
-    let (T, xs) ← g'.withContext do
-      let mut xs := #[]
-      for d in ← getLCtx do
-        if !d.isImplementationDetail then
-          if d.isLet then throwError "stage: a local definition {d.userName}"
-          xs := xs.push d.toExpr
-      return (← instantiateMVars (← mkForallFVars xs (← instantiateMVars (← g'.getType))), xs)
+    let [g'] := gs | throwError "stage: {gs.length} goals are left, not one: close the others, or begin a stage for each branch"
+    -- the goal left, closed over what the rest can need of its context
+    let g' ← tidyVars g' (auto := true)
+    let { hyps := xs, closed := T, lets } ← closeGoal g'
+    if lets then throwError "stage: the context has a local definition"
     if T.hasMVar then throwError "stage: the goal has unknowns"
     if T.hasFVar then throwError "stage: the goal depends on a variable outside its context"
     let pf ← withLocalDeclD `h T fun h => do
@@ -57,6 +56,8 @@ elab "stage" " => " t:tacticSeq : tactic => do
       mkLambdaFVars #[h] (← instantiateMVars top)
     g.assign (mkApp4 (.const ``Subtype.mk [1]) (mkSort 0) p T pf)
   setGoals []
+
+initialize do skipInLinters ``quietTactic; skipInLinters ``stageTactic
 
 /-- Starts the next stage: the statement `A.1`, its hypotheses under their names. -/
 elab "stage_intro " a:ident : tactic => do
@@ -80,6 +81,48 @@ elab "stage_intro " a:ident : tactic => do
   let (_, g) ← g.introNP n
   replaceMainGoal [g]
 
+/-- The bytes of the dead allocations in the goal become variables: no step reads them, and written out they make the goal of the next stage longer
+with every call. Only the goal changes; a live allocation with the same bytes keeps them. -/
+elab "minirust_forget_dead" : tactic => liftMetaTactic1 fun g => g.withContext do
+  let ty ← instantiateMVars (← g.getType)
+  let isDead (e : Expr) : Bool := e.isAppOfArity ``Allocation.mk 8 && (e.getArg! 6).isConstOf ``Bool.false &&
+    !(e.getArg! 2).isFVar && !(e.getArg! 2).hasLooseBVars
+  let found ← IO.mkRef (#[] : Array Expr)
+  Meta.forEachExpr' ty fun e => do
+    if isDead e then
+      unless (← found.get).contains (e.getArg! 2) do found.modify (·.push (e.getArg! 2))
+    return true
+  let datas ← found.get
+  if datas.isEmpty then return g
+  let decls ← datas.mapM fun d => return (`dead, fun (_ : Array Expr) => inferType d)
+  let ty' ← withLocalDeclsD decls fun xs => do
+    let new := ty.replace fun e =>
+      if isDead e then (datas.idxOf? (e.getArg! 2)).map fun i => mkAppN e.getAppFn (e.getAppArgs.set! 2 xs[i]!) else none
+    mkForallFVars xs new
+  let g' ← mkFreshExprSyntheticOpaqueMVar ty' (← g.getTag)
+  g.assign (mkAppN g' datas)
+  return (← g'.mvarId!.introNP datas.size).2
+
+/-- A fact that the execution does not see (`minirust_hide`). -/
+@[irreducible] def Hidden (p : Prop) : Prop := p
+
+theorem Hidden.intro {p : Prop} (h : p) : Hidden p := by unfold Hidden; exact h
+
+theorem Hidden.out {p : Prop} (h : Hidden p) : p := by unfold Hidden at h; exact h
+
+/-- A variable for the term `a`; the execution does not see that they are equal. -/
+theorem Hidden.name {α : Sort _} (a : α) : ∃ x, Hidden (a = x) := ⟨a, .intro rfl⟩
+
+/-- `minirust_hide h₁ h₂ …`: the execution no longer sees these hypotheses, for example an induction hypothesis, or an equation that it would use to
+rewrite the machine. A term becomes a variable by `obtain ⟨x, hx⟩ := Hidden.name a`. -/
+macro "minirust_hide" hs:(ppSpace colGt ident)+ : tactic => do
+  let ts ← hs.mapM fun h => `(tactic| replace $h:ident := MiniRust.Hidden.intro $h)
+  `(tactic| ($[$ts]*))
+
+/-- `minirust_unhide h₁ h₂ …`: the hypotheses that `minirust_hide` took away. -/
+macro "minirust_unhide" hs:(ppSpace colGt ident)+ : tactic => do
+  let ts ← hs.mapM fun h => `(tactic| replace $h:ident := MiniRust.Hidden.out $h)
+  `(tactic| ($[$ts]*))
 
 /-- Clear what a long execution no longer needs: the hypotheses an earlier one already states, the freshness facts of
 the allocations made so far (`noOverlap`), and the facts about the addresses of allocations that are dead or that only

@@ -50,8 +50,11 @@ that are part of a simp set or that shape the term of a step.
 | lazy evaluation: the code after a step's first computation is simplified only once that has a result (`lazyRun'`, `lazyBindK`, `lazyCatchK`) | `MiniRustTools/Speed/Lazy.lean` |
 | one lemma for the fixed part of a step, one per storage statement, statement and terminator | `MiniRustTools/Speed/Step.lean` |
 | `omega`'s answers remembered across steps | `MiniRustTools/Speed/OmegaMemo.lean` |
+| every execution in theorems of 24 steps, each checked on its own | `MiniRustTools/Speed/Segment.lean` |
+| facts about dead locals are cleared after every step | `MiniRustTools/Speed/Tidy.lean` |
+| `omega` and `assumption` try the hypotheses close to the goal first; `obtain` on a long pattern as one term | `MiniRustTools/Speed/{OmegaNear,Assumption,Obtain}.lean` |
+| list cells at an index `variable + literal` in one step | `MiniRustTools/Speed/ListIndex.lean` |
 | long executions and finished proofs in parts; large programs without field equations | `MiniRustTools/Speed/{Stage,Seal,ProgramDefs}.lean` |
-| facts that no later step can use are cleared | `MiniRustTools/Calls/Walk.lean` |
 | curated simp set instead of Mathlib's default one (about 4 times faster per step) | `MiniRustCore/Equations/SimpSet.lean` |
 | `omega` gets only facts that share variables with the question | `MiniRustCore/Step/Omega.lean` |
 | list lookups, updates, lengths and `++` by `dsimproc`s, also when only the front of the list is written out | `MiniRustCore/Equations/Literals.lean` |

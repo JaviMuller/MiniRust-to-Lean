@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import Problems.AV0002.rust.Impl
 import VGRustAdapterEntry.OwnedUse
 import MiniRustEntry.Call
@@ -13,7 +14,7 @@ open MiniRust.Entry VG.Rust Problems.AV0002 Problems.AV0002.rust
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_types types from "types.json"
 minirust_generic_library_in program from "program.json" fn 3 is BF
 minirust_generic_library_in program from "program.json" fn 64 is DropSliceNop
