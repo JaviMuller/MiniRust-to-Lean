@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import Problems.SV0004.Problem
 import Problems.SV0004.rust.Impl
 import MiniRustCore.Start.Program
@@ -715,7 +716,7 @@ set_option maxHeartbeats 0
 
 /-! ## The translation -/
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_generic_library_in program from "program.json" fn 3 is Ins
 minirust_generic_library_in program from "program.json" fn 4 is OptRcIsNone
 minirust_generic_library_in program from "program.json" fn 5 is RefCellNew

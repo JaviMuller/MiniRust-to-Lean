@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import Problems.SB0030.Problem
 import Problems.SB0030.rust.Impl
 import VGRustAdapterEntry.OwnedUse
@@ -273,11 +274,11 @@ theorem sort_three_summary (o : Oracle) (prog : Program) (gp : Map GlobalName (T
 
 /-! ## The entry function -/
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_types types from "types.json"
 minirust_generic_library_in program from "program.json" fn 3 is SortThree
 
-def impl : VG.Impl VG.Rust.adapter problem where
+noncomputable def impl : VG.Impl VG.Rust.adapter problem where
   prog := ⟨program, types⟩
   binding := ⟨binding, problem.sig⟩
   restrictions := []

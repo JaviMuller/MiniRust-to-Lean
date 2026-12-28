@@ -11,28 +11,31 @@ Each folder proves `Impl.Correct` for the problem's Rust translation: `Proof.lea
 
 | Problem | What it exercises | Time | Peak memory |
 | --- | --- | --- | --- |
-| SB0032 | integer methods | 1 min | |
-| CL0159 | integer methods; the shortest example of a whole proof | 40 s | 7.3 GB, of which 0.7 GB the proof and the rest mapped Mathlib files |
-| SB0027 | integer methods | | |
-| SB0030 | a `Vec` by value, `slice::swap` | 8 min | 10.8 GB |
-| SV0022 | five recursive functions | 8 min | 19.4 GB |
-| ACSL0036 | a loop over a slice | | |
-| W30263 | mutual recursion, `Vec::remove` | 5 min | 26 GB |
-| W30979 | the even numbers of a range, `step_by` and `rev`, `collect` (5 modules) | 18 min | 5.7 GB |
-| VE0045 | recursion on slices, `vec![..]`, `insert` (8 modules) | 122 min | 27.1 GB |
-| AV0055 | ring buffer: `Vec` with `resize`, `clone`, `map`, `collect` (13 modules) | 106 min | 14.0 GB |
-| AV0002 | Bellman-Ford: loops over adjacency lists (8 modules) | 83 min | 25.6 GB |
-| AV0009 | search in a tree of boxes | 10 min | |
-| SV0001 | rotation of a tree of boxes | | |
-| SV0005 | a balancing step of a red-black tree | 62 min | 4.6 GB |
-| AV0063 | splay tree (9 modules) | about 12 h | 14.4 GB |
-| SV0034 | queue of `Rc<RefCell<_>>` cells | | |
-| SV0004 | insertion into a doubly linked list with `Weak` links (21 modules) | 138 min | 18.6 GB |
-| SB0002 | deletion of a range from a rope, a tree of boxes with a `Vec<u8>` in each node (42 modules) | 244 min | 8.9 GB |
-| SB0023 | `del_min` of a binomial heap: trees whose children are a `Vec` of trees; recursive functions that take and return owned values (30 modules) | 126 min | 24.6 GB |
-| HS0070 | deletion from a doubly linked list with `Weak` links | 49 min | 22.6 GB |
+| SB0032 | integer methods | 1 min | 2.5 GB |
+| CL0159 | integer methods; the shortest example of a whole proof | 1 min | 6.7 GB |
+| SB0027 | integer methods | 34 min | 9.2 GB |
+| SB0030 | a `Vec` by value, `slice::swap` | 8 min | 7.8 GB |
+| SV0022 | five recursive functions | 8 min | 10.0 GB |
+| ACSL0036 | a loop over a slice | 13 min | 8.2 GB |
+| W30263 | mutual recursion, `Vec::remove` | 7 min | 11.7 GB |
+| W30979 | the even numbers of a range, `step_by` and `rev`, `collect` (5 modules) | 16 min | 4.2 GB |
+| VE0045 | recursion on slices, `vec![..]`, `insert` (8 modules) | 58 min | 9.0 GB |
+| AV0055 | ring buffer: `Vec` with `resize`, `clone`, `map`, `collect` (13 modules) | 90 min | 13.6 GB |
+| AV0002 | Bellman-Ford: loops over adjacency lists (8 modules) | 51 min | 14.8 GB |
+| AV0009 | search in a tree of boxes | 8 min | 7.0 GB |
+| SV0001 | rotation of a tree of boxes | 27 min | 5.3 GB |
+| SV0005 | a balancing step of a red-black tree | 14 min | 10.9 GB |
+| AV0063 | splay tree (9 modules) | 156 min | 13.1 GB |
+| SV0034 | queue of `Rc<RefCell<_>>` cells | 12 min | 10.2 GB |
+| SV0004 | insertion into a doubly linked list with `Weak` links (21 modules) | 74 min | 10.2 GB |
+| SB0002 | deletion of a range from a rope, a tree of boxes with a `Vec<u8>` in each node (41 modules) | 80 min | 8.5 GB |
+| SB0023 | `del_min` of a binomial heap: trees whose children are a `Vec` of trees; recursive functions that take and return owned values (30 modules) | 63 min | 14.1 GB |
+| AV0060 | update of a segment tree, a recursive function that takes and returns a tree of boxes by value (29 modules, one execution over several files) | 70 min | 10.6 GB |
+| AV0029 | unbounded knapsack: `vec![0; n]`, two nested loops over ranges, reads and writes by index (17 modules) | 36 min | 8.4 GB |
+| HS0070 | deletion from a doubly linked list with `Weak` links | 25 min | 12.5 GB |
 
-Times are the sum over the modules on one machine, for orientation. An empty cell was not recorded.
+Times are the sum over the modules and upper bounds: the checks ran side by side on shared servers that load every file over the network. On a laptop with the files on its
+own disk, CL0159 takes 40 s, AV0029 15 min and AV0060 37 min. The peak is that of the largest module and counts the mapped `.olean` files (2 to 7 GB, mostly Mathlib).
 
 ## Parts of problems
 
@@ -53,6 +56,6 @@ MEM=6G SECS=3600 <this repository>/scripts/capped.sh lake env lean <this reposit
 ```
 
 The proofs in several modules import each other as `<ID>.<module>`, so each module is compiled in order into a folder on `LEAN_PATH`.
-`AV0055/check.sh`, `AV0063/check.sh`, `SB0002/check.sh`, `SB0023/check.sh`, `VE0045/check.sh` and `W30979/check.sh` do that. For AV0002 and SV0004, the header of `Proof.lean` names the modules in order.
+`AV0029/check.sh`, `AV0055/check.sh`, `AV0060/check.sh`, `AV0063/check.sh`, `SB0002/check.sh`, `SB0023/check.sh`, `VE0045/check.sh` and `W30979/check.sh` do that. For AV0002 and SV0004, the header of `Proof.lean` names the modules in order.
 
 A change of `src/` needs a new check only of the proofs that import a changed module.

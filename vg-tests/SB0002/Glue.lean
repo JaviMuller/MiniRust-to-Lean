@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import MiniRustStd.Drop.BoxGlue
 import MiniRustStd.Option.Box
 import MiniRustTools.Closures.Closure
@@ -15,7 +16,7 @@ set_option maxRecDepth 100000
 /-- A fact about the numbers of a layout. -/
 local macro "minirust_num" : tactic => `(tactic| first | decide | (dsimp only <;> decide) | (simp only [ElemAlign]; decide))
 
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_generic_library_in program from "program.json" fn 4 is DropFields3
 minirust_generic_library_in program from "program.json" fn 8 is DropOptBox
 minirust_generic_library_in program from "program.json" fn 19 is DropBox

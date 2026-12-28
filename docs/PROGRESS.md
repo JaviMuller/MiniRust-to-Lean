@@ -15,7 +15,7 @@ as they are, in [`DECISIONS.md`](DECISIONS.md)._
 - **VerificationGym's interface:** the entry lemma covers all 307 translations. Its MiniRust half is here (`src/MiniRustLean/Entry.lean`,
   `src/MiniRustCore/Start/`, `src/MiniRustEntry/`), the other half is VerificationGym's `adapters/rust/minirust/`. How a proof uses it: its
   `docs/PROVING-RUST.md`.
-- **Whole problems proved:** 20 ([`vg-tests/README.md`](../vg-tests/README.md)), among them the whole optimisation sample.
+- **Whole problems proved:** 22 ([`vg-tests/README.md`](../vg-tests/README.md)), among them the whole optimisation sample.
 - **First delivery:** one commit in VerificationGym, on its branch `rust-delivery`: the code, the libraries, the test suites and the Rust adapter.
   Javier pushes and merges it.
 
@@ -38,14 +38,20 @@ Measure each proof alone: wall time, peak memory, profile per step. Only general
 change"); the library and the examples are the check that a change does not only fit the sample. Done when the total time and memory have dropped by
 a factor agreed with Javier, and nothing else got slower.
 
-Candidates:
+Done, all in `MiniRustTools/Speed/` ([`PERFORMANCE.md`](PERFORMANCE.md) lists them): every execution in theorems of 24 steps; facts about dead locals are cleared after
+each step; faster `assumption`, `omega`, `obtain` and list lookups; theorems of a file run side by side; `minirust_program_defs` in the 13
+problems where it lowers the peak; one execution over several files (`stage`, `minirust_forget_dead`, `minirust_hide`). The library builds in 31% less compute time, and 5 of its modules
+need more than 8 GB instead of 21.
 
-- **`minirust_program_defs`** instead of `minirust_program` in finished proofs whose program is only matched against bundles. On AV0055 (625
-  functions): 2.9 GB, where the other was killed at 8 GB. Try it on AV0002, W30263, VE0045, HS0070, SV0022, SV0034 and SB0030. Then decide whether both commands stay.
-- **`minirust_sealed`** on every proof and library module above about 6 GB (`CopyFromSliceZero`, `InsertGrow1`, `InsertGrowD`, `Slice/Eq`, and the
-  largest of `vg-tests/`). On executions of about 490 steps: 16.5 GB down to 3.5 GB in the same time.
-- **`minirust_split` and `as_aux_lemma`** at the calls of long paths (AV0063: over 24 GB down to 7 to 8 GB per path).
-- **Fewer dead allocations in the goal:** the cost of a step grows with them.
+Candidates that are left:
+
+- **The kinds of statement that cost most** (calls, loads, validity checks, addresses) as proved equations instead of `simp` runs. At most 85% of the time of
+  such a step, and weeks of work.
+- **One command for programs:** decide whether `minirust_program` stays beside `minirust_program_defs`. Where the peak is elsewhere (AV0060, AV0063, SV0005) or the
+  program is small, `vg-tests/` keeps it, so that `#eval` can run `impl`.
+- **Mapped Mathlib files** are 2 to 7 GB of the peak of a whole problem: narrower imports in VerificationGym's problem files.
+- **The largest files left** need 13 to 15 GB: `AV0002/Args`, `SB0023/Proof`, `AV0055/Proof`, the path files of `AV0063`. `SV0005` (11 GB) is one file of 1,942
+  lines; the cause of its peak is not known.
 
 ### Features of `minimize`
 

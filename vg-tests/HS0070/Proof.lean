@@ -1,3 +1,4 @@
+import MiniRustTools.Speed.ProgramDefs
 import MiniRustTools.Speed.Stage
 import Problems.HS0070.Problem
 import Problems.HS0070.rust.Impl
@@ -1545,7 +1546,7 @@ namespace MiniRust.VGTest.HS0070
 open MiniRust MiniRust.Library
 
 -- The translation as `minimize` produced it, and the bundles it matches.
-minirust_program program from "program.json"
+minirust_program_defs program from "program.json"
 minirust_generic_library_in program from "program.json" fn 3 is Delete
 minirust_generic_library_in program from "program.json" fn 4 is OptRcAsRef
 minirust_generic_library_in program from "program.json" fn 5 is OptRcUnwrapRef

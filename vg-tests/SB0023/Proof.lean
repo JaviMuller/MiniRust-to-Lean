@@ -13,7 +13,7 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
 /-- The translation as the Rust adapter runs it. -/
-def impl : VG.Impl VG.Rust.adapter problem where
+noncomputable def impl : VG.Impl VG.Rust.adapter problem where
   prog := ⟨program, types⟩
   binding := ⟨binding, problem.sig⟩
 

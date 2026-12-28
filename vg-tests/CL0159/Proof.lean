@@ -207,3 +207,4 @@ theorem correct : impl.Correct := by
   exact spec_ok x.1 x.2
 
 end MiniRust.VGTest.CL0159
+#print axioms MiniRust.VGTest.CL0159.correct

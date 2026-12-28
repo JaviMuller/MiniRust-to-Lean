@@ -1,163 +1,178 @@
 {
  "Examples": {
-  "peak_mb": 807,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 911,
+  "secs": 56,
+  "source": "2026-12-27, servers"
  },
  "Examples.Heap.BstSearch": {
-  "peak_mb": 5868,
-  "secs": 1001,
-  "source": "2026-12-26"
+  "peak_mb": 5458,
+  "secs": 966,
+  "source": "2026-12-27, servers"
  },
  "Examples.Heap.GetNext": {
-  "peak_mb": 1064,
-  "secs": 122,
-  "source": "2026-12-26"
+  "peak_mb": 1434,
+  "secs": 151,
+  "source": "2026-12-27, servers"
  },
  "Examples.Heap.Programs": {
-  "peak_mb": 1427,
-  "secs": 44,
-  "source": "2026-12-26"
+  "peak_mb": 1219,
+  "secs": 102,
+  "source": "2026-12-27, servers"
+ },
+ "Examples.Obtain": {
+  "peak_mb": -512,
+  "secs": 9,
+  "source": "2026-12-27, servers"
  },
  "Examples.Programs": {
-  "peak_mb": 475,
-  "secs": 14,
-  "source": "2026-12-26"
+  "peak_mb": 389,
+  "secs": 74,
+  "source": "2026-12-27, servers"
  },
  "Examples.Slice.Kadane": {
-  "peak_mb": 12635,
-  "secs": 1264,
-  "source": "2026-12-26"
+  "peak_mb": 9923,
+  "secs": 744,
+  "source": "2026-12-27, servers"
  },
  "Examples.Slice.KadaneMax": {
-  "peak_mb": 919,
-  "secs": 114,
-  "source": "2026-12-26"
+  "peak_mb": 1290,
+  "secs": 99,
+  "source": "2026-12-27, servers"
  },
  "Examples.Slice.SumSlice": {
-  "peak_mb": 3541,
-  "secs": 641,
-  "source": "2026-12-26"
+  "peak_mb": 3615,
+  "secs": 363,
+  "source": "2026-12-27, servers"
  },
  "Examples.Slice.SwapSlice": {
-  "peak_mb": 1990,
-  "secs": 206,
-  "source": "2026-12-26"
+  "peak_mb": 2222,
+  "secs": 584,
+  "source": "2026-12-27, servers"
+ },
+ "Examples.Stages.First": {
+  "peak_mb": 860,
+  "secs": 19,
+  "source": "2026-12-27, servers"
+ },
+ "Examples.Stages.Second": {
+  "peak_mb": 850,
+  "secs": 21,
+  "source": "2026-12-27, servers"
  },
  "Examples.Total": {
-  "peak_mb": 376,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 881,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "Examples.Total.Factorial": {
-  "peak_mb": 1009,
-  "secs": 71,
-  "source": "2026-12-26"
+  "peak_mb": 1495,
+  "secs": 54,
+  "source": "2026-12-27, servers"
  },
  "Examples.Total.Heap": {
-  "peak_mb": 611,
-  "secs": 31,
-  "source": "2026-12-26"
+  "peak_mb": 1034,
+  "secs": 56,
+  "source": "2026-12-27, servers"
  },
  "Examples.Total.Max3": {
-  "peak_mb": 855,
-  "secs": 84,
-  "source": "2026-12-26"
+  "peak_mb": 1270,
+  "secs": 62,
+  "source": "2026-12-27, servers"
  },
  "Examples.Total.SumTo": {
-  "peak_mb": 631,
-  "secs": 46,
-  "source": "2026-12-26"
+  "peak_mb": 1096,
+  "secs": 67,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples": {
-  "peak_mb": 529,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.CheckedAdd": {
-  "peak_mb": 417,
-  "secs": 27,
-  "source": "2026-12-26"
+  "peak_mb": 881,
+  "secs": 36,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Count": {
-  "peak_mb": 654,
-  "secs": 36,
-  "source": "2026-12-26"
+  "peak_mb": 1034,
+  "secs": 39,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Factorial": {
-  "peak_mb": 983,
-  "secs": 54,
-  "source": "2026-12-26"
+  "peak_mb": 1464,
+  "secs": 141,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Fibonacci": {
-  "peak_mb": 1447,
-  "secs": 126,
-  "source": "2026-12-26"
+  "peak_mb": 1833,
+  "secs": 198,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.FrozenWrite": {
-  "peak_mb": 482,
-  "secs": 34,
-  "source": "2026-12-26"
+  "peak_mb": 932,
+  "secs": 36,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Heap": {
-  "peak_mb": 557,
-  "secs": 50,
-  "source": "2026-12-26"
+  "peak_mb": 983,
+  "secs": 57,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Int2Ptr": {
-  "peak_mb": 995,
-  "secs": 129,
-  "source": "2026-12-26"
+  "peak_mb": 1372,
+  "secs": 111,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Max": {
-  "peak_mb": 509,
-  "secs": 22,
-  "source": "2026-12-26"
+  "peak_mb": 850,
+  "secs": 53,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Max3": {
-  "peak_mb": 822,
-  "secs": 53,
-  "source": "2026-12-26"
+  "peak_mb": 1229,
+  "secs": 76,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.MaxTwice": {
-  "peak_mb": 546,
-  "secs": 25,
-  "source": "2026-12-26"
+  "peak_mb": 973,
+  "secs": 34,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Option": {
-  "peak_mb": 641,
-  "secs": 53,
-  "source": "2026-12-26"
+  "peak_mb": 963,
+  "secs": 67,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Point": {
-  "peak_mb": 519,
-  "secs": 44,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 50,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Print42": {
-  "peak_mb": 686,
-  "secs": 158,
-  "source": "2026-12-26"
+  "peak_mb": 1075,
+  "secs": 167,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.SumTo": {
-  "peak_mb": 665,
-  "secs": 68,
-  "source": "2026-12-26"
+  "peak_mb": 1096,
+  "secs": 67,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.Swap": {
-  "peak_mb": 713,
-  "secs": 73,
-  "source": "2026-12-26"
+  "peak_mb": 1055,
+  "secs": 84,
+  "source": "2026-12-27, servers"
  },
  "Examples.Triples.UncheckedAdd": {
-  "peak_mb": 416,
-  "secs": 17,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 31,
+  "source": "2026-12-27, servers"
  },
  "Harness.Main": {
-  "peak_mb": 280,
-  "secs": 15,
-  "source": "2026-12-25"
+  "peak_mb": -512,
+  "secs": 41,
+  "source": "2026-12-27, servers"
  },
  "MiniRustCore": {
   "peak_mb": 333,
@@ -329,97 +344,99 @@
   "source": "2026-12-26"
  },
  "MiniRustEntry": {
-  "peak_mb": 339,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 911,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Call": {
-  "peak_mb": 340,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 891,
+  "secs": 96,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.Basic": {
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 799,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.BoxList": {
-  "peak_mb": 354,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 932,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.BoxTree": {
-  "peak_mb": 322,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 758,
+  "secs": 36,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.ListTree": {
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 799,
+  "secs": 23,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.Rc": {
-  "peak_mb": 403,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 819,
+  "secs": 45,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.RcJoined": {
-  "peak_mb": 352,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.RcTree": {
-  "peak_mb": 366,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 829,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Layout.RcUse": {
-  "peak_mb": 375,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 942,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.Box": {
-  "peak_mb": 382,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 983,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.Cells": {
-  "peak_mb": 425,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 1014,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.Layout": {
-  "peak_mb": 366,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 952,
+  "secs": 24,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.OptPtr": {
-  "peak_mb": 2222,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 963,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.Owned": {
-  "peak_mb": 435,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 1024,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.Rc": {
-  "peak_mb": 572,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1044,
+  "secs": 19,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.RcTree": {
-  "peak_mb": 396,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 942,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.Ref": {
-  "peak_mb": 369,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 942,
+  "secs": 23,
+  "source": "2026-12-27, servers"
  },
  "MiniRustEntry.Values.Vec": {
-  "peak_mb": 337,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 932,
+  "secs": 33,
+  "source": "2026-12-27, servers"
  },
  "MiniRustLean": {
   "peak_mb": 4987,
@@ -577,1895 +594,1963 @@
   "source": "2026-12-26"
  },
  "MiniRustStd": {
-  "peak_mb": 805,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 2109,
+  "secs": 114,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles": {
-  "peak_mb": 383,
-  "secs": 14,
-  "source": "2026-12-26"
+  "peak_mb": 1106,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Basic": {
-  "peak_mb": 776,
+  "peak_mb": 1085,
   "secs": 29,
-  "source": "2026-12-26"
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Box": {
-  "peak_mb": 618,
+  "peak_mb": 1034,
   "secs": 75,
-  "source": "2026-12-26"
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Chars": {
-  "peak_mb": 1354,
-  "secs": 48,
-  "source": "2026-12-26"
+  "peak_mb": 2232,
+  "secs": 72,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Concat": {
-  "peak_mb": 594,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1137,
+  "secs": 23,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Contains": {
-  "peak_mb": 715,
-  "secs": 20,
-  "source": "2026-12-26"
+  "peak_mb": 1157,
+  "secs": 25,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Drop": {
-  "peak_mb": 2161,
-  "secs": 14,
-  "source": "2026-12-26"
+  "peak_mb": 850,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Enum": {
-  "peak_mb": 380,
-  "secs": 19,
-  "source": "2026-12-26"
+  "peak_mb": 737,
+  "secs": 27,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Extend": {
-  "peak_mb": 4075,
-  "secs": 244,
-  "source": "2026-12-26"
+  "peak_mb": 8468,
+  "secs": 233,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Filter": {
-  "peak_mb": 490,
-  "secs": 15,
-  "source": "2026-12-26"
+  "peak_mb": 1167,
+  "secs": 21,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Fold": {
-  "peak_mb": 844,
-  "secs": 37,
-  "source": "2026-12-26"
+  "peak_mb": 1290,
+  "secs": 41,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.FoldVec": {
-  "peak_mb": 795,
-  "secs": 61,
-  "source": "2026-12-26"
+  "peak_mb": 1649,
+  "secs": 80,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Int": {
-  "peak_mb": 644,
-  "secs": 23,
-  "source": "2026-12-26"
+  "peak_mb": 1167,
+  "secs": 43,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Iter": {
-  "peak_mb": 1186,
-  "secs": 48,
-  "source": "2026-12-26"
+  "peak_mb": 1464,
+  "secs": 43,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Loops": {
-  "peak_mb": 609,
-  "secs": 14,
-  "source": "2026-12-26"
+  "peak_mb": 1188,
+  "secs": 24,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Memory": {
-  "peak_mb": 1683,
-  "secs": 68,
-  "source": "2026-12-26"
+  "peak_mb": 1720,
+  "secs": 88,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Next": {
-  "peak_mb": 1994,
-  "secs": 100,
-  "source": "2026-12-26"
+  "peak_mb": 2253,
+  "secs": 115,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Option": {
-  "peak_mb": 2068,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 778,
+  "secs": 34,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.OptionMap": {
-  "peak_mb": 348,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 727,
+  "secs": 19,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Rc": {
-  "peak_mb": 4557,
-  "secs": 160,
-  "source": "2026-12-26"
+  "peak_mb": 4884,
+  "secs": 140,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.RcDrop": {
-  "peak_mb": 494,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 860,
+  "secs": 25,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.RcWeak": {
-  "peak_mb": 934,
-  "secs": 43,
-  "source": "2026-12-26"
+  "peak_mb": 1434,
+  "secs": 48,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Slice": {
-  "peak_mb": 889,
-  "secs": 31,
-  "source": "2026-12-26"
+  "peak_mb": 1219,
+  "secs": 42,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.SliceOps": {
-  "peak_mb": 1120,
-  "secs": 37,
-  "source": "2026-12-26"
+  "peak_mb": 1587,
+  "secs": 45,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Step": {
-  "peak_mb": 897,
-  "secs": 27,
-  "source": "2026-12-26"
+  "peak_mb": 1423,
+  "secs": 31,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Str": {
-  "peak_mb": 2099,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.StrWide": {
-  "peak_mb": 1498,
-  "secs": 39,
-  "source": "2026-12-26"
+  "peak_mb": 1802,
+  "secs": 110,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.Vec": {
-  "peak_mb": 748,
-  "secs": 41,
-  "source": "2026-12-26"
+  "peak_mb": 1085,
+  "secs": 49,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.VecGrow": {
-  "peak_mb": 2052,
-  "secs": 105,
-  "source": "2026-12-26"
+  "peak_mb": 2355,
+  "secs": 109,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Bundles.VecOps": {
-  "peak_mb": 3634,
-  "secs": 250,
-  "source": "2026-12-26"
+  "peak_mb": 4413,
+  "secs": 357,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Common": {
-  "peak_mb": 370,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 758,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat": {
-  "peak_mb": 2314,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 1290,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.BorrowSlice": {
-  "peak_mb": 2417,
-  "secs": 34,
-  "source": "2026-12-26"
+  "peak_mb": 1188,
+  "secs": 91,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.BorrowVec": {
-  "peak_mb": 3359,
-  "secs": 226,
-  "source": "2026-12-26"
+  "peak_mb": 1894,
+  "secs": 538,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Concat": {
-  "peak_mb": 2355,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1321,
+  "secs": 20,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Defs": {
-  "peak_mb": 521,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1096,
+  "secs": 23,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Extend": {
-  "peak_mb": 473,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 1239,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Loop": {
-  "peak_mb": 1140,
-  "secs": 165,
-  "source": "2026-12-26"
+  "peak_mb": 1587,
+  "secs": 131,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Nil": {
-  "peak_mb": 1483,
-  "secs": 138,
-  "source": "2026-12-26"
+  "peak_mb": 1597,
+  "secs": 109,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Rest": {
-  "peak_mb": 438,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1178,
+  "secs": 23,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Some": {
-  "peak_mb": 1319,
-  "secs": 153,
-  "source": "2026-12-26"
+  "peak_mb": 1597,
+  "secs": 253,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Sum": {
-  "peak_mb": 2621,
-  "secs": 69,
-  "source": "2026-12-26"
+  "peak_mb": 1423,
+  "secs": 125,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Tail": {
-  "peak_mb": 1196,
-  "secs": 55,
-  "source": "2026-12-26"
+  "peak_mb": 1700,
+  "secs": 65,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Concat.Zero": {
-  "peak_mb": 1149,
-  "secs": 182,
-  "source": "2026-12-26"
+  "peak_mb": 1475,
+  "secs": 234,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop": {
-  "peak_mb": 380,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 983,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.Array": {
-  "peak_mb": 737,
-  "secs": 41,
-  "source": "2026-12-26"
+  "peak_mb": 1239,
+  "secs": 47,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.Box": {
-  "peak_mb": 1248,
-  "secs": 55,
-  "source": "2026-12-26"
+  "peak_mb": 1556,
+  "secs": 107,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.BoxGlue": {
-  "peak_mb": 4897,
-  "secs": 774,
-  "source": "2026-12-26"
+  "peak_mb": 2826,
+  "secs": 919,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.Enum": {
-  "peak_mb": 1292,
-  "secs": 93,
-  "source": "2026-12-26"
+  "peak_mb": 1741,
+  "secs": 71,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.MemDrop": {
-  "peak_mb": 460,
-  "secs": 28,
-  "source": "2026-12-26"
+  "peak_mb": 1085,
+  "secs": 39,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustStd.Drop.Own": {
+  "peak_mb": 1004,
+  "secs": 20,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.Owned": {
-  "peak_mb": 461,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1034,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.SliceGlue": {
-  "peak_mb": 775,
-  "secs": 67,
-  "source": "2026-12-26"
+  "peak_mb": 1198,
+  "secs": 56,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Drop.SliceNop": {
-  "peak_mb": 469,
-  "secs": 31,
-  "source": "2026-12-26"
+  "peak_mb": 1014,
+  "secs": 35,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int": {
-  "peak_mb": 668,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 942,
+  "secs": 23,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int.Arith": {
-  "peak_mb": 2977,
-  "secs": 465,
-  "source": "2026-12-26"
+  "peak_mb": 2632,
+  "secs": 297,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int.Cmp": {
-  "peak_mb": 3484,
-  "secs": 327,
-  "source": "2026-12-26"
+  "peak_mb": 3103,
+  "secs": 193,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int.Conv": {
-  "peak_mb": 1106,
-  "secs": 193,
-  "source": "2026-12-26"
+  "peak_mb": 1505,
+  "secs": 112,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int.Ops": {
-  "peak_mb": 3305,
-  "secs": 237,
-  "source": "2026-12-26"
+  "peak_mb": 2130,
+  "secs": 199,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int.Ops2": {
-  "peak_mb": 3141,
-  "secs": 221,
-  "source": "2026-12-26"
+  "peak_mb": 2632,
+  "secs": 214,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int.Pow": {
-  "peak_mb": 4005,
-  "secs": 374,
-  "source": "2026-12-26"
+  "peak_mb": 2642,
+  "secs": 197,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Int64": {
-  "peak_mb": 391,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1014,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter": {
-  "peak_mb": 1887,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 1444,
+  "secs": 111,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.CollectChars": {
-  "peak_mb": 1554,
-  "secs": 171,
-  "source": "2026-12-26"
+  "peak_mb": 1710,
+  "secs": 186,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.CollectGrow": {
-  "peak_mb": 3031,
-  "secs": 304,
-  "source": "2026-12-26"
+  "peak_mb": 1659,
+  "secs": 145,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.CollectNext": {
-  "peak_mb": 8105,
-  "secs": 902,
-  "source": "2026-12-26"
+  "peak_mb": 3144,
+  "secs": 353,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.CollectRange": {
-  "peak_mb": 384,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1126,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.CollectRevStep": {
-  "peak_mb": 1583,
-  "secs": 4,
-  "source": "2026-12-26"
+  "peak_mb": 1014,
+  "secs": 139,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.CollectSlice": {
-  "peak_mb": 403,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 1137,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.CollectStep": {
-  "peak_mb": 847,
-  "secs": 15,
-  "source": "2026-12-26"
+  "peak_mb": 1188,
+  "secs": 19,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ContainsClosure": {
-  "peak_mb": 403,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 1208,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendChars": {
-  "peak_mb": 473,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1167,
+  "secs": 31,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendCharsEnter": {
-  "peak_mb": 531,
-  "secs": 25,
-  "source": "2026-12-26"
+  "peak_mb": 1075,
+  "secs": 38,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendCharsGrow": {
-  "peak_mb": 4368,
-  "secs": 1053,
-  "source": "2026-12-26"
+  "peak_mb": 2365,
+  "secs": 935,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendCharsInv": {
-  "peak_mb": 392,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1014,
+  "secs": 9,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendCharsNext": {
-  "peak_mb": 1882,
-  "secs": 249,
-  "source": "2026-12-26"
+  "peak_mb": 1823,
+  "secs": 216,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendCharsWrite": {
-  "peak_mb": 2376,
-  "secs": 498,
-  "source": "2026-12-26"
+  "peak_mb": 1915,
+  "secs": 307,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendGrow": {
-  "peak_mb": 2304,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1167,
+  "secs": 34,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendGrowEnter": {
-  "peak_mb": 2396,
-  "secs": 19,
-  "source": "2026-12-26"
+  "peak_mb": 1219,
+  "secs": 48,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendGrowInv": {
-  "peak_mb": 395,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 1157,
+  "secs": 19,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendGrowNext": {
-  "peak_mb": 4516,
-  "secs": 413,
-  "source": "2026-12-26"
+  "peak_mb": 2263,
+  "secs": 279,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendGrowReserve": {
-  "peak_mb": 7137,
-  "secs": 2783,
-  "source": "2026-12-26"
+  "peak_mb": 2867,
+  "secs": 567,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendGrowWrite": {
-  "peak_mb": 4116,
-  "secs": 517,
-  "source": "2026-12-26"
+  "peak_mb": 1987,
+  "secs": 240,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendNext": {
-  "peak_mb": 3429,
-  "secs": 464,
-  "source": "2026-12-26"
+  "peak_mb": 2191,
+  "secs": 268,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.ExtendTrusted": {
-  "peak_mb": 3452,
-  "secs": 721,
-  "source": "2026-12-26"
+  "peak_mb": 2294,
+  "secs": 345,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FilterCollect": {
-  "peak_mb": 2724,
-  "secs": 76,
-  "source": "2026-12-26"
+  "peak_mb": 1587,
+  "secs": 84,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FilterCount": {
-  "peak_mb": 1427,
-  "secs": 199,
-  "source": "2026-12-26"
+  "peak_mb": 2058,
+  "secs": 288,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FilterFold": {
-  "peak_mb": 2673,
-  "secs": 636,
-  "source": "2026-12-26"
+  "peak_mb": 1475,
+  "secs": 66,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FilterFoldDefs": {
-  "peak_mb": 2345,
-  "secs": 5,
-  "source": "2026-12-26"
+  "peak_mb": 1178,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FilterFoldStep": {
-  "peak_mb": 5622,
-  "secs": 791,
-  "source": "2026-12-26"
+  "peak_mb": 3348,
+  "secs": 431,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FilterNext": {
-  "peak_mb": 4127,
-  "secs": 574,
-  "source": "2026-12-26"
+  "peak_mb": 2468,
+  "secs": 209,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FromIterChars": {
-  "peak_mb": 790,
-  "secs": 81,
-  "source": "2026-12-26"
+  "peak_mb": 1341,
+  "secs": 55,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FromIterCharsInv": {
-  "peak_mb": 375,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1004,
+  "secs": 11,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FromIterCharsRest": {
-  "peak_mb": 3154,
-  "secs": 1669,
-  "source": "2026-12-26"
+  "peak_mb": 1905,
+  "secs": 1266,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FromIterCharsStart": {
-  "peak_mb": 6124,
-  "secs": 825,
-  "source": "2026-12-26"
+  "peak_mb": 2570,
+  "secs": 536,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FromIterGrowInv": {
-  "peak_mb": 2284,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1126,
+  "secs": 28,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FromIterGrowRest": {
-  "peak_mb": 4680,
-  "secs": 1049,
-  "source": "2026-12-26"
+  "peak_mb": 1843,
+  "secs": 877,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.FromIterGrowStart": {
-  "peak_mb": 4106,
-  "secs": 280,
-  "source": "2026-12-26"
+  "peak_mb": 1772,
+  "secs": 271,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.GrowRow": {
-  "peak_mb": 388,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1106,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapAdaptor": {
-  "peak_mb": 2836,
-  "secs": 365,
-  "source": "2026-12-26"
+  "peak_mb": 2601,
+  "secs": 253,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapCollect": {
-  "peak_mb": 2480,
-  "secs": 235,
-  "source": "2026-12-26"
+  "peak_mb": 2140,
+  "secs": 116,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapFoldCall": {
-  "peak_mb": 2130,
-  "secs": 324,
-  "source": "2026-12-26"
+  "peak_mb": 1884,
+  "secs": 180,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapFoldVal": {
-  "peak_mb": 2101,
-  "secs": 112,
-  "source": "2026-12-26"
+  "peak_mb": 1659,
+  "secs": 111,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapForEach": {
-  "peak_mb": 413,
-  "secs": 14,
-  "source": "2026-12-26"
+  "peak_mb": 1116,
+  "secs": 19,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapSliceMax": {
-  "peak_mb": 1318,
-  "secs": 274,
-  "source": "2026-12-26"
+  "peak_mb": 1792,
+  "secs": 215,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapSliceNext": {
-  "peak_mb": 985,
-  "secs": 169,
-  "source": "2026-12-26"
+  "peak_mb": 1556,
+  "secs": 297,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MapSum": {
-  "peak_mb": 723,
-  "secs": 50,
-  "source": "2026-12-26"
+  "peak_mb": 1331,
+  "secs": 57,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MaxByValCall": {
-  "peak_mb": 2815,
-  "secs": 419,
-  "source": "2026-12-26"
+  "peak_mb": 3195,
+  "secs": 543,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MaxCall": {
-  "peak_mb": 5516,
-  "secs": 1532,
-  "source": "2026-12-26"
+  "peak_mb": 7045,
+  "secs": 976,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.MinCall": {
-  "peak_mb": 5285,
-  "secs": 1523,
-  "source": "2026-12-26"
+  "peak_mb": 6994,
+  "secs": 988,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.NextRow": {
-  "peak_mb": 383,
-  "secs": 5,
-  "source": "2026-12-26"
+  "peak_mb": 1085,
+  "secs": 30,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.PushNew": {
-  "peak_mb": 439,
-  "secs": 14,
-  "source": "2026-12-26"
+  "peak_mb": 1137,
+  "secs": 36,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.PushNewDefs": {
-  "peak_mb": 385,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1044,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.PushNewFinish": {
-  "peak_mb": 490,
-  "secs": 19,
-  "source": "2026-12-26"
+  "peak_mb": 1085,
+  "secs": 29,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.PushNewGrow": {
-  "peak_mb": 596,
+  "peak_mb": 1188,
   "secs": 30,
-  "source": "2026-12-26"
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.PushNewScan": {
-  "peak_mb": 1488,
-  "secs": 208,
-  "source": "2026-12-26"
+  "peak_mb": 1587,
+  "secs": 200,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.PushNewSpare": {
-  "peak_mb": 518,
+  "peak_mb": 1178,
   "secs": 29,
-  "source": "2026-12-26"
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeFold": {
-  "peak_mb": 1232,
-  "secs": 129,
-  "source": "2026-12-26"
+  "peak_mb": 1372,
+  "secs": 87,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeFoldVal": {
-  "peak_mb": 2556,
-  "secs": 271,
-  "source": "2026-12-26"
+  "peak_mb": 1741,
+  "secs": 182,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeInclusiveNext": {
-  "peak_mb": 6449,
-  "secs": 1593,
-  "source": "2026-12-26"
+  "peak_mb": 4055,
+  "secs": 870,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeIntoIter": {
-  "peak_mb": 766,
-  "secs": 47,
-  "source": "2026-12-26"
+  "peak_mb": 1280,
+  "secs": 90,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeNext": {
-  "peak_mb": 1603,
-  "secs": 259,
-  "source": "2026-12-26"
+  "peak_mb": 1690,
+  "secs": 270,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeNextInt": {
-  "peak_mb": 6429,
-  "secs": 910,
-  "source": "2026-12-26"
+  "peak_mb": 3942,
+  "secs": 664,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeNthI64": {
-  "peak_mb": 8259,
-  "secs": 1367,
-  "source": "2026-12-26"
+  "peak_mb": 7608,
+  "secs": 1560,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeRev": {
-  "peak_mb": 801,
-  "secs": 65,
-  "source": "2026-12-26"
+  "peak_mb": 1270,
+  "secs": 55,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeRevNext": {
-  "peak_mb": 5676,
-  "secs": 1121,
-  "source": "2026-12-26"
+  "peak_mb": 3604,
+  "secs": 577,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeStepByU": {
-  "peak_mb": 5467,
-  "secs": 1110,
-  "source": "2026-12-26"
+  "peak_mb": 6912,
+  "secs": 923,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeStepNext": {
-  "peak_mb": 11029,
-  "secs": 1510,
-  "source": "2026-12-26"
+  "peak_mb": 7526,
+  "secs": 1385,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RangeSum": {
-  "peak_mb": 729,
-  "secs": 44,
-  "source": "2026-12-26"
+  "peak_mb": 1239,
+  "secs": 45,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RevStepNext": {
-  "peak_mb": 600,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1178,
+  "secs": 21,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RevStepNextDefs": {
-  "peak_mb": 374,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 1096,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RevStepNextFirst": {
-  "peak_mb": 5791,
-  "secs": 1218,
-  "source": "2026-12-26"
+  "peak_mb": 4956,
+  "secs": 866,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RevStepNextLast": {
-  "peak_mb": 3062,
-  "secs": 1096,
-  "source": "2026-12-26"
+  "peak_mb": 4157,
+  "secs": 744,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RevStepNextNone": {
-  "peak_mb": 7170,
-  "secs": 2471,
-  "source": "2026-12-26"
+  "peak_mb": 7721,
+  "secs": 1606,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RevStepNextSome": {
-  "peak_mb": 4623,
-  "secs": 1824,
-  "source": "2026-12-26"
+  "peak_mb": 5775,
+  "secs": 1440,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.RevStepSizeHint": {
-  "peak_mb": 7782,
-  "secs": 1620,
-  "source": "2026-12-26"
+  "peak_mb": 8376,
+  "secs": 2037,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFold": {
-  "peak_mb": 7660,
-  "secs": 786,
-  "source": "2026-12-26"
+  "peak_mb": 2949,
+  "secs": 313,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldBool": {
-  "peak_mb": 3864,
-  "secs": 1399,
-  "source": "2026-12-26"
+  "peak_mb": 4055,
+  "secs": 523,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldLoop": {
-  "peak_mb": 5086,
-  "secs": 936,
-  "source": "2026-12-26"
+  "peak_mb": 2580,
+  "secs": 583,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVal": {
-  "peak_mb": 2893,
-  "secs": 312,
-  "source": "2026-12-26"
+  "peak_mb": 2468,
+  "secs": 381,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldValEmpty": {
-  "peak_mb": 6158,
-  "secs": 918,
-  "source": "2026-12-26"
+  "peak_mb": 2243,
+  "secs": 306,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldValEnv": {
-  "peak_mb": 6176,
-  "secs": 790,
-  "source": "2026-12-26"
+  "peak_mb": 2263,
+  "secs": 290,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldValLoop": {
-  "peak_mb": 6708,
-  "secs": 1214,
-  "source": "2026-12-26"
+  "peak_mb": 2673,
+  "secs": 457,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVecEmpty": {
-  "peak_mb": 2755,
-  "secs": 792,
-  "source": "2026-12-26"
+  "peak_mb": 2284,
+  "secs": 435,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVecEnv": {
-  "peak_mb": 2830,
-  "secs": 773,
-  "source": "2026-12-26"
+  "peak_mb": 2273,
+  "secs": 455,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVecFront": {
-  "peak_mb": 2729,
-  "secs": 295,
-  "source": "2026-12-26"
+  "peak_mb": 1628,
+  "secs": 165,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVecLoop": {
-  "peak_mb": 414,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1055,
+  "secs": 12,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVecMem": {
-  "peak_mb": 525,
-  "secs": 15,
-  "source": "2026-12-26"
+  "peak_mb": 1116,
+  "secs": 21,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVecNil": {
-  "peak_mb": 3513,
-  "secs": 683,
-  "source": "2026-12-26"
+  "peak_mb": 2540,
+  "secs": 375,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceFoldVecTail": {
-  "peak_mb": 2154,
-  "secs": 184,
-  "source": "2026-12-26"
+  "peak_mb": 1679,
+  "secs": 127,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceMax": {
-  "peak_mb": 2104,
-  "secs": 339,
-  "source": "2026-12-26"
+  "peak_mb": 2396,
+  "secs": 243,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SliceMaxRow": {
-  "peak_mb": 437,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 1065,
+  "secs": 19,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.StepByFold": {
-  "peak_mb": 3281,
-  "secs": 682,
-  "source": "2026-12-26"
+  "peak_mb": 3000,
+  "secs": 410,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.StepBySizeHint": {
-  "peak_mb": 4158,
-  "secs": 1028,
-  "source": "2026-12-26"
+  "peak_mb": 5018,
+  "secs": 1055,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Iter.SumCall": {
-  "peak_mb": 654,
-  "secs": 36,
-  "source": "2026-12-26"
+  "peak_mb": 1188,
+  "secs": 35,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory": {
-  "peak_mb": 553,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1147,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.Alloc": {
-  "peak_mb": 4490,
-  "secs": 1045,
-  "source": "2026-12-26"
+  "peak_mb": 3400,
+  "secs": 595,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.AllocZeroed": {
-  "peak_mb": 545,
-  "secs": 19,
-  "source": "2026-12-26"
+  "peak_mb": 891,
+  "secs": 29,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.BoxNew": {
-  "peak_mb": 841,
-  "secs": 62,
-  "source": "2026-12-26"
+  "peak_mb": 1280,
+  "secs": 54,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.BoxNewUninit": {
-  "peak_mb": 1613,
-  "secs": 263,
-  "source": "2026-12-26"
+  "peak_mb": 1454,
+  "secs": 208,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.BytesSplit": {
-  "peak_mb": 465,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1065,
+  "secs": 20,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.CopyShim": {
-  "peak_mb": 786,
-  "secs": 68,
-  "source": "2026-12-26"
+  "peak_mb": 1147,
+  "secs": 66,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.CopyShim1": {
-  "peak_mb": 1110,
-  "secs": 58,
-  "source": "2026-12-26"
+  "peak_mb": 1382,
+  "secs": 80,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.GlobalDealloc": {
-  "peak_mb": 1964,
-  "secs": 458,
-  "source": "2026-12-26"
+  "peak_mb": 1731,
+  "secs": 315,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.GrowHelpers": {
-  "peak_mb": 1962,
-  "secs": 199,
-  "source": "2026-12-26"
+  "peak_mb": 1905,
+  "secs": 157,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.GrowImpl": {
-  "peak_mb": 9237,
-  "secs": 1767,
-  "source": "2026-12-26"
+  "peak_mb": 4127,
+  "secs": 847,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.LayoutArray": {
-  "peak_mb": 2480,
-  "secs": 238,
-  "source": "2026-12-26"
+  "peak_mb": 2161,
+  "secs": 217,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.MaybeUninitWrite": {
-  "peak_mb": 1271,
-  "secs": 155,
-  "source": "2026-12-26"
+  "peak_mb": 1495,
+  "secs": 208,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.MemSwap": {
-  "peak_mb": 717,
-  "secs": 114,
-  "source": "2026-12-26"
+  "peak_mb": 1229,
+  "secs": 96,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.MemSwapIn": {
-  "peak_mb": 559,
-  "secs": 50,
-  "source": "2026-12-26"
+  "peak_mb": 1147,
+  "secs": 62,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.MutPtrAddAt": {
-  "peak_mb": 445,
-  "secs": 23,
-  "source": "2026-12-26"
+  "peak_mb": 1055,
+  "secs": 30,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.NonNull": {
-  "peak_mb": 1911,
-  "secs": 208,
-  "source": "2026-12-26"
+  "peak_mb": 1587,
+  "secs": 166,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.NonNullOffsetFrom": {
-  "peak_mb": 2429,
-  "secs": 397,
-  "source": "2026-12-26"
+  "peak_mb": 2028,
+  "secs": 206,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.PtrCopyMem": {
-  "peak_mb": 1182,
-  "secs": 66,
-  "source": "2026-12-26"
+  "peak_mb": 1393,
+  "secs": 202,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.PtrCopyMem1": {
-  "peak_mb": 960,
-  "secs": 53,
-  "source": "2026-12-26"
+  "peak_mb": 1352,
+  "secs": 160,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.Realloc": {
-  "peak_mb": 581,
-  "secs": 29,
-  "source": "2026-12-26"
+  "peak_mb": 952,
+  "secs": 42,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.Replace": {
-  "peak_mb": 2055,
-  "secs": 347,
-  "source": "2026-12-26"
+  "peak_mb": 2017,
+  "secs": 179,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Memory.UncheckedLayout": {
-  "peak_mb": 673,
-  "secs": 32,
-  "source": "2026-12-26"
+  "peak_mb": 1004,
+  "secs": 51,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Option": {
-  "peak_mb": 718,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 993,
+  "secs": 22,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Option.Box": {
-  "peak_mb": 2363,
-  "secs": 227,
-  "source": "2026-12-26"
+  "peak_mb": 2120,
+  "secs": 190,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Option.BoxDeref": {
-  "peak_mb": 2436,
-  "secs": 473,
-  "source": "2026-12-26"
+  "peak_mb": 2109,
+  "secs": 213,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Option.BoxTry": {
-  "peak_mb": 876,
-  "secs": 133,
-  "source": "2026-12-26"
+  "peak_mb": 1352,
+  "secs": 75,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Option.Int": {
-  "peak_mb": 905,
-  "secs": 61,
-  "source": "2026-12-26"
+  "peak_mb": 1341,
+  "secs": 57,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Option.IntEq": {
-  "peak_mb": 2724,
-  "secs": 551,
-  "source": "2026-12-26"
+  "peak_mb": 2314,
+  "secs": 438,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Option.Map": {
-  "peak_mb": 937,
-  "secs": 97,
-  "source": "2026-12-26"
+  "peak_mb": 1423,
+  "secs": 82,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc": {
-  "peak_mb": 702,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1065,
+  "secs": 20,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.Clone": {
-  "peak_mb": 10286,
-  "secs": 2207,
-  "source": "2026-12-26"
+  "peak_mb": 3000,
+  "secs": 755,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.Downgrade": {
-  "peak_mb": 4725,
-  "secs": 951,
-  "source": "2026-12-26"
+  "peak_mb": 2611,
+  "secs": 851,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.Drop": {
-  "peak_mb": 4232,
-  "secs": 323,
-  "source": "2026-12-26"
+  "peak_mb": 2191,
+  "secs": 205,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.DropChain": {
-  "peak_mb": 479,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 932,
+  "secs": 22,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.DropGlue": {
-  "peak_mb": 599,
-  "secs": 23,
-  "source": "2026-12-26"
+  "peak_mb": 963,
+  "secs": 30,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.MemDrop": {
-  "peak_mb": 4439,
-  "secs": 725,
-  "source": "2026-12-26"
+  "peak_mb": 2662,
+  "secs": 358,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.New": {
-  "peak_mb": 5280,
-  "secs": 573,
-  "source": "2026-12-26"
+  "peak_mb": 2877,
+  "secs": 324,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.Option": {
-  "peak_mb": 1685,
-  "secs": 287,
-  "source": "2026-12-26"
+  "peak_mb": 1782,
+  "secs": 143,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.Parts": {
-  "peak_mb": 7643,
-  "secs": 817,
-  "source": "2026-12-26"
+  "peak_mb": 5028,
+  "secs": 880,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.PayloadLayouts": {
-  "peak_mb": 484,
-  "secs": 29,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 56,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.Ref": {
-  "peak_mb": 12880,
-  "secs": 1715,
-  "source": "2026-12-26"
+  "peak_mb": 5100,
+  "secs": 636,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.RefCellNew": {
-  "peak_mb": 1059,
-  "secs": 107,
-  "source": "2026-12-26"
+  "peak_mb": 1024,
+  "secs": 68,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.Upgrade": {
-  "peak_mb": 3643,
-  "secs": 490,
-  "source": "2026-12-26"
+  "peak_mb": 2621,
+  "secs": 335,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.WeakClone": {
-  "peak_mb": 1968,
-  "secs": 206,
-  "source": "2026-12-26"
+  "peak_mb": 1802,
+  "secs": 141,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.WeakCounts": {
-  "peak_mb": 6503,
-  "secs": 851,
-  "source": "2026-12-26"
+  "peak_mb": 3236,
+  "secs": 429,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.WeakDrop": {
-  "peak_mb": 2853,
-  "secs": 613,
-  "source": "2026-12-26"
+  "peak_mb": 1956,
+  "secs": 516,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.WeakDropCount": {
-  "peak_mb": 3902,
-  "secs": 662,
-  "source": "2026-12-26"
+  "peak_mb": 2058,
+  "secs": 266,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Rc.WeakDropOwned": {
-  "peak_mb": 2363,
-  "secs": 394,
-  "source": "2026-12-26"
+  "peak_mb": 1741,
+  "secs": 192,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice": {
-  "peak_mb": 754,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 1321,
+  "secs": 22,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Basic": {
-  "peak_mb": 3111,
-  "secs": 339,
-  "source": "2026-12-26"
+  "peak_mb": 2560,
+  "secs": 417,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.CompareBytes": {
-  "peak_mb": 723,
-  "secs": 57,
-  "source": "2026-12-26"
+  "peak_mb": 1290,
+  "secs": 85,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Contains": {
-  "peak_mb": 2530,
-  "secs": 469,
-  "source": "2026-12-26"
+  "peak_mb": 3052,
+  "secs": 276,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.ContainsAny": {
-  "peak_mb": 2623,
-  "secs": 624,
-  "source": "2026-12-26"
+  "peak_mb": 2345,
+  "secs": 314,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.ContainsChunks": {
-  "peak_mb": 5232,
-  "secs": 765,
-  "source": "2026-12-26"
+  "peak_mb": 4106,
+  "secs": 478,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.ContainsEmpty": {
-  "peak_mb": 3574,
-  "secs": 719,
-  "source": "2026-12-26"
+  "peak_mb": 3471,
+  "secs": 571,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.CopyFromSlice": {
-  "peak_mb": 1668,
-  "secs": 236,
-  "source": "2026-12-26"
+  "peak_mb": 1638,
+  "secs": 148,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.CopyFromSliceZero": {
-  "peak_mb": 12042,
-  "secs": 1228,
-  "source": "2026-12-26"
+  "peak_mb": 4977,
+  "secs": 527,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Eq": {
-  "peak_mb": 9006,
-  "secs": 2075,
-  "source": "2026-12-26"
+  "peak_mb": 5304,
+  "secs": 1303,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.FromRawParts": {
-  "peak_mb": 1416,
-  "secs": 120,
-  "source": "2026-12-26"
+  "peak_mb": 1597,
+  "secs": 123,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Get": {
-  "peak_mb": 1795,
-  "secs": 289,
-  "source": "2026-12-26"
+  "peak_mb": 1853,
+  "secs": 205,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Has": {
-  "peak_mb": 372,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 1004,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.IndexRange": {
-  "peak_mb": 6299,
-  "secs": 1058,
-  "source": "2026-12-26"
+  "peak_mb": 3983,
+  "secs": 605,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.IndexRangeFrom": {
-  "peak_mb": 5312,
-  "secs": 1228,
-  "source": "2026-12-26"
+  "peak_mb": 3400,
+  "secs": 950,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.IndexRangeTo": {
-  "peak_mb": 7367,
-  "secs": 1571,
-  "source": "2026-12-26"
+  "peak_mb": 4188,
+  "secs": 1209,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.IterAsSlice": {
-  "peak_mb": 1572,
+  "peak_mb": 1669,
   "secs": 214,
-  "source": "2026-12-26"
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.IterNext": {
-  "peak_mb": 3194,
-  "secs": 509,
-  "source": "2026-12-26"
+  "peak_mb": 2703,
+  "secs": 321,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Position": {
-  "peak_mb": 5369,
-  "secs": 632,
-  "source": "2026-12-26"
+  "peak_mb": 2458,
+  "secs": 382,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.PositionLoop": {
-  "peak_mb": 2198,
-  "secs": 301,
-  "source": "2026-12-26"
+  "peak_mb": 1618,
+  "secs": 237,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.PositionNil": {
-  "peak_mb": 3146,
-  "secs": 494,
-  "source": "2026-12-26"
+  "peak_mb": 2529,
+  "secs": 303,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.PositionNilZero": {
-  "peak_mb": 3179,
-  "secs": 583,
-  "source": "2026-12-26"
+  "peak_mb": 2529,
+  "secs": 297,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.RevSwap": {
-  "peak_mb": 1714,
-  "secs": 343,
-  "source": "2026-12-26"
+  "peak_mb": 1741,
+  "secs": 296,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.RevSwapLoop": {
-  "peak_mb": 3517,
-  "secs": 1838,
-  "source": "2026-12-26"
+  "peak_mb": 2191,
+  "secs": 442,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Reverse": {
-  "peak_mb": 3713,
-  "secs": 717,
-  "source": "2026-12-26"
+  "peak_mb": 1935,
+  "secs": 520,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.ReverseParts": {
-  "peak_mb": 2730,
-  "secs": 359,
-  "source": "2026-12-26"
+  "peak_mb": 2243,
+  "secs": 264,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.SizeHint": {
-  "peak_mb": 5138,
-  "secs": 681,
-  "source": "2026-12-26"
+  "peak_mb": 2284,
+  "secs": 332,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.SplitAtMut": {
-  "peak_mb": 5421,
-  "secs": 867,
-  "source": "2026-12-26"
+  "peak_mb": 3174,
+  "secs": 635,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.SplitAtMutBundle": {
-  "peak_mb": 305,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 942,
+  "secs": 20,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.SplitAtMutZero": {
-  "peak_mb": 4697,
-  "secs": 854,
-  "source": "2026-12-26"
+  "peak_mb": 2601,
+  "secs": 604,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.SplitFirst": {
-  "peak_mb": 1252,
-  "secs": 135,
-  "source": "2026-12-26"
+  "peak_mb": 1556,
+  "secs": 179,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Slice.Swap": {
-  "peak_mb": 1815,
-  "secs": 432,
-  "source": "2026-12-26"
+  "peak_mb": 1853,
+  "secs": 326,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str": {
-  "peak_mb": 409,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 1044,
+  "secs": 25,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.Chars": {
-  "peak_mb": 840,
-  "secs": 121,
-  "source": "2026-12-26"
+  "peak_mb": 1311,
+  "secs": 127,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.CharsNext": {
-  "peak_mb": 3188,
-  "secs": 510,
-  "source": "2026-12-26"
+  "peak_mb": 2120,
+  "secs": 204,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.CharsSizeHint": {
-  "peak_mb": 6282,
-  "secs": 1233,
-  "source": "2026-12-26"
+  "peak_mb": 2970,
+  "secs": 466,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.Contains": {
-  "peak_mb": 5807,
-  "secs": 1387,
-  "source": "2026-12-26"
+  "peak_mb": 3502,
+  "secs": 1190,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.ContainsWide": {
-  "peak_mb": 2693,
-  "secs": 88,
-  "source": "2026-12-26"
+  "peak_mb": 1413,
+  "secs": 103,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.EncodeUtf8": {
-  "peak_mb": 2314,
-  "secs": 2,
-  "source": "2026-12-26"
+  "peak_mb": 1004,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.EncodeUtf8Four": {
-  "peak_mb": 14797,
-  "secs": 1184,
-  "source": "2026-12-26"
+  "peak_mb": 3482,
+  "secs": 736,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.EncodeUtf8Three": {
-  "peak_mb": 13261,
-  "secs": 1039,
-  "source": "2026-12-26"
+  "peak_mb": 3277,
+  "secs": 689,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.EncodeUtf8Two": {
-  "peak_mb": 8970,
-  "secs": 1237,
-  "source": "2026-12-26"
+  "peak_mb": 3031,
+  "secs": 586,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.Globals": {
-  "peak_mb": 2120,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 850,
+  "secs": 12,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.InStr": {
-  "peak_mb": 3891,
-  "secs": 666,
-  "source": "2026-12-26"
+  "peak_mb": 3031,
+  "secs": 589,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.InStrLong": {
-  "peak_mb": 16271,
-  "secs": 1454,
-  "source": "2026-12-26"
+  "peak_mb": 5263,
+  "secs": 1192,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.SimdContains": {
-  "peak_mb": 2263,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 983,
+  "secs": 103,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.SimdContainsFour": {
-  "peak_mb": 9861,
-  "secs": 8729,
-  "source": "2026-12-26"
+  "peak_mb": 9789,
+  "secs": 7076,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.SimdContainsThree": {
-  "peak_mb": 9871,
-  "secs": 9016,
-  "source": "2026-12-26"
+  "peak_mb": 9789,
+  "secs": 7203,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.SimdContainsTwo": {
-  "peak_mb": 5356,
-  "secs": 2514,
-  "source": "2026-12-26"
+  "peak_mb": 4844,
+  "secs": 2798,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.Utf8": {
-  "peak_mb": 369,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 860,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.Windows": {
-  "peak_mb": 2396,
-  "secs": 39,
-  "source": "2026-12-26"
+  "peak_mb": 1126,
+  "secs": 41,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.WindowsDefs": {
-  "peak_mb": 381,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1014,
+  "secs": 26,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.WindowsLoop": {
-  "peak_mb": 5868,
-  "secs": 2270,
-  "source": "2026-12-26"
+  "peak_mb": 5745,
+  "secs": 1970,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Str.WindowsShort": {
-  "peak_mb": 3584,
-  "secs": 202,
-  "source": "2026-12-26"
+  "peak_mb": 1577,
+  "secs": 153,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec": {
-  "peak_mb": 2462,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1454,
+  "secs": 43,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Append": {
-  "peak_mb": 2397,
-  "secs": 482,
-  "source": "2026-12-26"
+  "peak_mb": 2273,
+  "secs": 165,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.AppendGrow": {
-  "peak_mb": 2901,
-  "secs": 614,
-  "source": "2026-12-26"
+  "peak_mb": 1915,
+  "secs": 193,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.AppendRun": {
-  "peak_mb": 410,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 1208,
+  "secs": 30,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Basic": {
-  "peak_mb": 3091,
-  "secs": 303,
-  "source": "2026-12-26"
+  "peak_mb": 2488,
+  "secs": 541,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.CloneD": {
-  "peak_mb": 3825,
-  "secs": 524,
-  "source": "2026-12-26"
+  "peak_mb": 2796,
+  "secs": 383,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustStd.Vec.CloneRec": {
+  "peak_mb": 1137,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecD": {
-  "peak_mb": 509,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 1157,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDEnter": {
-  "peak_mb": 4360,
-  "secs": 660,
-  "source": "2026-12-26"
+  "peak_mb": 2253,
+  "secs": 515,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDFinish": {
-  "peak_mb": 2619,
-  "secs": 503,
-  "source": "2026-12-26"
+  "peak_mb": 1905,
+  "secs": 378,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDInv": {
-  "peak_mb": 362,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 1034,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDStart": {
-  "peak_mb": 1340,
-  "secs": 101,
-  "source": "2026-12-26"
+  "peak_mb": 1393,
+  "secs": 112,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDStep": {
-  "peak_mb": 2376,
-  "secs": 356,
-  "source": "2026-12-26"
+  "peak_mb": 1976,
+  "secs": 223,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDZero": {
-  "peak_mb": 446,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 1096,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDZeroNone": {
-  "peak_mb": 3456,
-  "secs": 1905,
-  "source": "2026-12-26"
+  "peak_mb": 2908,
+  "secs": 816,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ConvertToVecDZeroSome": {
-  "peak_mb": 3580,
-  "secs": 2235,
-  "source": "2026-12-26"
+  "peak_mb": 3021,
+  "secs": 899,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Copy": {
-  "peak_mb": 702,
-  "secs": 102,
-  "source": "2026-12-26"
+  "peak_mb": 1075,
+  "secs": 77,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.CopyTo": {
-  "peak_mb": 797,
-  "secs": 78,
-  "source": "2026-12-26"
+  "peak_mb": 1106,
+  "secs": 62,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.CurrentMemory": {
-  "peak_mb": 2605,
-  "secs": 447,
-  "source": "2026-12-26"
+  "peak_mb": 2058,
+  "secs": 355,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Deref": {
-  "peak_mb": 1385,
-  "secs": 188,
-  "source": "2026-12-26"
+  "peak_mb": 1577,
+  "secs": 114,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.DerefAt": {
-  "peak_mb": 2392,
-  "secs": 248,
-  "source": "2026-12-26"
+  "peak_mb": 2058,
+  "secs": 242,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.DropAny": {
-  "peak_mb": 2443,
-  "secs": 480,
-  "source": "2026-12-26"
+  "peak_mb": 1710,
+  "secs": 259,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Extend": {
-  "peak_mb": 2570,
-  "secs": 489,
-  "source": "2026-12-26"
+  "peak_mb": 2294,
+  "secs": 386,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ExtendFromSlice": {
-  "peak_mb": 1609,
-  "secs": 118,
-  "source": "2026-12-26"
+  "peak_mb": 1761,
+  "secs": 108,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ExtendGrow": {
-  "peak_mb": 820,
-  "secs": 58,
-  "source": "2026-12-26"
+  "peak_mb": 1260,
+  "secs": 93,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ExtendLoop": {
-  "peak_mb": 2150,
-  "secs": 324,
-  "source": "2026-12-26"
+  "peak_mb": 1792,
+  "secs": 279,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ExtendWith": {
-  "peak_mb": 3844,
-  "secs": 722,
-  "source": "2026-12-26"
+  "peak_mb": 2693,
+  "secs": 379,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.FinishGrow": {
-  "peak_mb": 4444,
-  "secs": 1222,
-  "source": "2026-12-26"
+  "peak_mb": 2632,
+  "secs": 445,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.FromBox": {
-  "peak_mb": 4257,
-  "secs": 672,
-  "source": "2026-12-26"
+  "peak_mb": 3154,
+  "secs": 369,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.FromBoxD": {
-  "peak_mb": 1462,
-  "secs": 183,
-  "source": "2026-12-26"
+  "peak_mb": 1587,
+  "secs": 175,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.FromElem": {
-  "peak_mb": 3157,
-  "secs": 532,
-  "source": "2026-12-26"
+  "peak_mb": 2314,
+  "secs": 402,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.GrowAmortized": {
-  "peak_mb": 8731,
-  "secs": 1655,
-  "source": "2026-12-26"
+  "peak_mb": 4567,
+  "secs": 611,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.GrowOne": {
-  "peak_mb": 1312,
-  "secs": 190,
-  "source": "2026-12-26"
+  "peak_mb": 1597,
+  "secs": 222,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Index": {
-  "peak_mb": 2029,
-  "secs": 361,
-  "source": "2026-12-26"
+  "peak_mb": 1884,
+  "secs": 166,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.IndexRange": {
-  "peak_mb": 1818,
-  "secs": 227,
-  "source": "2026-12-26"
+  "peak_mb": 1833,
+  "secs": 171,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.IndexRangeFrom": {
-  "peak_mb": 1714,
-  "secs": 349,
-  "source": "2026-12-26"
+  "peak_mb": 1833,
+  "secs": 158,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.IndexRangeTo": {
-  "peak_mb": 1788,
-  "secs": 262,
-  "source": "2026-12-26"
+  "peak_mb": 1710,
+  "secs": 123,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Insert": {
-  "peak_mb": 5082,
-  "secs": 860,
-  "source": "2026-12-26"
+  "peak_mb": 2785,
+  "secs": 417,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Insert1": {
-  "peak_mb": 4812,
-  "secs": 893,
-  "source": "2026-12-26"
+  "peak_mb": 2867,
+  "secs": 432,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.InsertD": {
-  "peak_mb": 4533,
-  "secs": 952,
-  "source": "2026-12-26"
+  "peak_mb": 2929,
+  "secs": 451,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.InsertGrow": {
-  "peak_mb": 9660,
-  "secs": 1816,
-  "source": "2026-12-26"
+  "peak_mb": 3072,
+  "secs": 777,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.InsertGrow1": {
-  "peak_mb": 9765,
-  "secs": 2581,
-  "source": "2026-12-26"
+  "peak_mb": 3185,
+  "secs": 1084,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.InsertGrowD": {
-  "peak_mb": 10285,
-  "secs": 2040,
-  "source": "2026-12-26"
+  "peak_mb": 3144,
+  "secs": 946,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.IntoIterForget": {
-  "peak_mb": 5755,
-  "secs": 1203,
-  "source": "2026-12-26"
+  "peak_mb": 3482,
+  "secs": 697,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.IntoIterOwned": {
-  "peak_mb": 9575,
-  "secs": 2064,
-  "source": "2026-12-26"
+  "peak_mb": 5059,
+  "secs": 597,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.IntoIterParts": {
-  "peak_mb": 2473,
-  "secs": 564,
-  "source": "2026-12-26"
+  "peak_mb": 2335,
+  "secs": 280,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.IntoIterSlice": {
-  "peak_mb": 4058,
-  "secs": 829,
-  "source": "2026-12-26"
+  "peak_mb": 3072,
+  "secs": 491,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Iter": {
-  "peak_mb": 3124,
-  "secs": 853,
-  "source": "2026-12-26"
+  "peak_mb": 2550,
+  "secs": 433,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.OptionTy": {
-  "peak_mb": 284,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 778,
+  "secs": 36,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Own": {
-  "peak_mb": 402,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 1065,
+  "secs": 22,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustStd.Vec.OwnedCalls": {
+  "peak_mb": 1311,
+  "secs": 30,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Pop": {
-  "peak_mb": 10295,
-  "secs": 995,
-  "source": "2026-12-26"
+  "peak_mb": 2591,
+  "secs": 533,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Push": {
-  "peak_mb": 3602,
-  "secs": 480,
-  "source": "2026-12-26"
+  "peak_mb": 2458,
+  "secs": 269,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.PushD": {
-  "peak_mb": 3222,
-  "secs": 640,
-  "source": "2026-12-26"
+  "peak_mb": 2304,
+  "secs": 200,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.RawVecDealloc": {
-  "peak_mb": 1105,
-  "secs": 131,
-  "source": "2026-12-26"
+  "peak_mb": 1341,
+  "secs": 111,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Remove": {
-  "peak_mb": 674,
-  "secs": 55,
-  "source": "2026-12-26"
+  "peak_mb": 1311,
+  "secs": 46,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Remove1": {
-  "peak_mb": 802,
-  "secs": 53,
-  "source": "2026-12-26"
+  "peak_mb": 1331,
+  "secs": 41,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.RemoveD": {
-  "peak_mb": 757,
-  "secs": 45,
-  "source": "2026-12-26"
+  "peak_mb": 1321,
+  "secs": 52,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Reserve": {
-  "peak_mb": 1862,
-  "secs": 304,
-  "source": "2026-12-26"
+  "peak_mb": 1843,
+  "secs": 244,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ReserveGrow": {
-  "peak_mb": 4072,
-  "secs": 547,
-  "source": "2026-12-26"
+  "peak_mb": 2427,
+  "secs": 762,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Resize": {
-  "peak_mb": 1896,
-  "secs": 157,
-  "source": "2026-12-26"
+  "peak_mb": 1751,
+  "secs": 212,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ScalarFns": {
-  "peak_mb": 2192,
-  "secs": 175,
-  "source": "2026-12-26"
+  "peak_mb": 2202,
+  "secs": 141,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.SpareCapacity": {
-  "peak_mb": 3042,
-  "secs": 548,
-  "source": "2026-12-26"
+  "peak_mb": 2335,
+  "secs": 300,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.TakeEnumNext": {
-  "peak_mb": 1399,
-  "secs": 347,
-  "source": "2026-12-26"
+  "peak_mb": 1608,
+  "secs": 254,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ToVec": {
-  "peak_mb": 6031,
-  "secs": 442,
-  "source": "2026-12-26"
+  "peak_mb": 3604,
+  "secs": 324,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ToVec1": {
-  "peak_mb": 6135,
-  "secs": 1066,
-  "source": "2026-12-26"
+  "peak_mb": 3707,
+  "secs": 353,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.ToVecZero": {
-  "peak_mb": 2070,
-  "secs": 316,
-  "source": "2026-12-26"
+  "peak_mb": 1905,
+  "secs": 216,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Truncate": {
-  "peak_mb": 5967,
-  "secs": 762,
-  "source": "2026-12-26"
+  "peak_mb": 2888,
+  "secs": 517,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.TryRemove": {
-  "peak_mb": 3162,
-  "secs": 419,
-  "source": "2026-12-26"
+  "peak_mb": 1935,
+  "secs": 220,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.TryRemove1": {
-  "peak_mb": 3319,
-  "secs": 502,
-  "source": "2026-12-26"
+  "peak_mb": 2007,
+  "secs": 235,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.TryRemoveD": {
-  "peak_mb": 3453,
-  "secs": 342,
-  "source": "2026-12-26"
+  "peak_mb": 1966,
+  "secs": 219,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.WithCapacity": {
-  "peak_mb": 8906,
-  "secs": 1570,
-  "source": "2026-12-26"
+  "peak_mb": 5140,
+  "secs": 687,
+  "source": "2026-12-27, servers"
  },
  "MiniRustStd.Vec.Zeroed": {
-  "peak_mb": 4836,
-  "secs": 732,
-  "source": "2026-12-26"
+  "peak_mb": 3328,
+  "secs": 548,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools": {
-  "peak_mb": 2202,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 942,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Bundles.Command": {
-  "secs": 16,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 29,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Bundles.Find": {
-  "peak_mb": 2079,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Bundles.Open": {
-  "peak_mb": 2068,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 768,
+  "secs": 22,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Apply": {
-  "peak_mb": 2058,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 778,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Basic": {
-  "peak_mb": 1976,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 758,
+  "secs": 12,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Facts": {
-  "peak_mb": 2079,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Frames": {
-  "peak_mb": 1987,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 758,
+  "secs": 20,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Heap": {
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 778,
+  "secs": 21,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.HeapRun": {
-  "peak_mb": 351,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 922,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.HeapSplit": {
-  "peak_mb": 295,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 707,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.IntVar": {
-  "peak_mb": 308,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 727,
+  "secs": 73,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.KillAll": {
-  "peak_mb": 2048,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 768,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Lookup": {
-  "peak_mb": 295,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 727,
+  "secs": 25,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Memory": {
-  "peak_mb": 303,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 809,
+  "secs": 14,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustTools.Calls.Own": {
+  "peak_mb": 993,
+  "secs": 16,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustTools.Calls.OwnTactic": {
+  "peak_mb": 993,
+  "secs": 22,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Pack": {
-  "peak_mb": 2109,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 748,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Return": {
-  "peak_mb": 414,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 748,
+  "secs": 276,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Room": {
-  "peak_mb": 359,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Side": {
-  "peak_mb": 2028,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 768,
+  "secs": 23,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Steps": {
-  "peak_mb": 2048,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Calls.Walk": {
-  "peak_mb": 333,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 819,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Closures.Closure": {
-  "peak_mb": 417,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 963,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Closures.ClosureHeap": {
-  "peak_mb": 303,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 932,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Closures.HeapCall": {
-  "peak_mb": 2232,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 952,
+  "secs": 13,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustTools.Closures.OwnedCall": {
+  "peak_mb": 942,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Closures.Predicate": {
-  "peak_mb": 330,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 911,
+  "secs": 13,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Closures.RefCall": {
-  "peak_mb": 320,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 922,
+  "secs": 39,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Closures.RefCallIn": {
-  "peak_mb": 359,
-  "secs": 13,
-  "source": "2026-12-26"
+  "peak_mb": 963,
+  "secs": 9,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Closures.RefClone": {
-  "peak_mb": 389,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 963,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Drop.Glue": {
-  "peak_mb": 315,
-  "secs": 9,
-  "source": "2026-12-26"
+  "peak_mb": 717,
+  "secs": 17,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Drop.Slice": {
-  "peak_mb": 287,
+  "peak_mb": 778,
+  "secs": 26,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustTools.Speed.Assumption": {
+  "peak_mb": 900,
   "secs": 6,
-  "source": "2026-12-26"
+  "source": "2026-12-27, estimate"
  },
  "MiniRustTools.Speed.Engine": {
-  "peak_mb": 1536,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 748,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Speed.Lazy": {
   "peak_mb": 1556,
   "secs": 6,
   "source": "2026-12-26"
  },
+ "MiniRustTools.Speed.ListIndex": {
+  "peak_mb": 900,
+  "secs": 6,
+  "source": "2026-12-27, estimate"
+ },
+ "MiniRustTools.Speed.Obtain": {
+  "peak_mb": 900,
+  "secs": 6,
+  "source": "2026-12-27, estimate"
+ },
  "MiniRustTools.Speed.OmegaMemo": {
   "peak_mb": 1556,
   "secs": 9,
   "source": "2026-12-26"
  },
+ "MiniRustTools.Speed.OmegaNear": {
+  "peak_mb": 900,
+  "secs": 6,
+  "source": "2026-12-27, estimate"
+ },
  "MiniRustTools.Speed.ProgramDefs": {
-  "peak_mb": 346,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 33,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Speed.Seal": {
-  "peak_mb": 281,
-  "secs": 4,
-  "source": "2026-12-26"
+  "peak_mb": 758,
+  "secs": 24,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustTools.Speed.Segment": {
+  "peak_mb": 758,
+  "secs": 290,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Speed.Stage": {
-  "peak_mb": 2058,
-  "secs": 7,
-  "source": "2026-12-26"
+  "peak_mb": 809,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Speed.Step": {
   "peak_mb": 331,
   "secs": 3,
   "source": "2026-12-26"
  },
+ "MiniRustTools.Speed.Tidy": {
+  "peak_mb": 768,
+  "secs": 21,
+  "source": "2026-12-27, servers"
+ },
  "MiniRustTools.Types.Append": {
-  "peak_mb": 304,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 942,
+  "secs": 14,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.BoxSide": {
-  "peak_mb": 356,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.DecodeFields": {
-  "peak_mb": 304,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 799,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.ElemAlign": {
-  "peak_mb": 608,
-  "secs": 307,
-  "source": "2026-12-26"
+  "peak_mb": 1075,
+  "secs": 287,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.Field": {
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 778,
+  "secs": 22,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.Literals": {
-  "peak_mb": 2181,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 829,
+  "secs": 26,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.SliceI32": {
-  "peak_mb": 592,
-  "secs": 6,
-  "source": "2026-12-26"
+  "peak_mb": 737,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.SliceRef": {
-  "peak_mb": 289,
-  "secs": 11,
-  "source": "2026-12-26"
+  "peak_mb": 778,
+  "secs": 27,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.Tuple": {
-  "peak_mb": 356,
-  "secs": 8,
-  "source": "2026-12-26"
+  "peak_mb": 901,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.TypedAt": {
-  "peak_mb": 462,
-  "secs": 12,
-  "source": "2026-12-26"
+  "peak_mb": 1004,
+  "secs": 18,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.TypedBytes": {
-  "peak_mb": 303,
-  "secs": 5,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 18,
+  "source": "2026-12-27, servers"
+ },
+ "MiniRustTools.Types.TypedHeap": {
+  "peak_mb": 942,
+  "secs": 21,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.VecGrowth": {
-  "peak_mb": 286,
-  "secs": 3,
-  "source": "2026-12-26"
+  "peak_mb": 799,
+  "secs": 15,
+  "source": "2026-12-27, servers"
  },
  "MiniRustTools.Types.VecLayout": {
-  "peak_mb": 314,
-  "secs": 10,
-  "source": "2026-12-26"
+  "peak_mb": 788,
+  "secs": 16,
+  "source": "2026-12-27, servers"
  }
 }

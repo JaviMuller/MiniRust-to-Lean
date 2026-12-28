@@ -217,7 +217,7 @@ tests and 76% of the standard-library tests. That share measures how much of Rus
 
 ### Cost
 
-- **Ours:** checking one program proof takes from a minute to four hours, in one case 12 hours, and up to 27 GB of memory. Running
+- **Ours:** checking one program proof takes from a minute to three hours, and up to 15 GB of memory. Running
   tests is fast: the interpreter needs less total time than `minirun` on all five Rust test suites.
 - **Anneal:** we found no comparable figures. Its design aims at cheap proofs, but it carries more than
   500,000 lines of proof libraries.

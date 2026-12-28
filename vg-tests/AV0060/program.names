@@ -1,0 +1,89 @@
+0	main
+1	entry
+2	std::hint::black_box::<fn(translation::Node, i64, i64)>
+3	translation::modify
+4	std::ptr::drop_in_place::<translation::Node> - shim(Some(translation::Node))
+5	translation::leaf
+6	<i64 as std::cmp::Ord>::max
+7	translation::node
+8	<std::boxed::Box<translation::Node> as std::ops::Drop>::drop
+9	std::ptr::drop_in_place::<std::boxed::Box<translation::Node>> - shim(Some(std::boxed::Box<translation::Node>))
+10	std::ptr::drop_in_place::<std::option::Option<std::boxed::Box<translation::Node>>> - shim(Some(std::option::Option<std::boxed::Box<translation::Node>>))
+11	std::cmp::impls::<impl std::cmp::PartialOrd for i64>::lt
+12	std::boxed::Box::<translation::Node>::new
+13	std::ptr::Unique::<translation::Node>::as_ptr
+14	std::alloc::Layout::for_value_raw::<translation::Node>
+15	std::alloc::Layout::size
+16	std::ptr::Unique::<translation::Node>::cast::<u8>
+17	<std::ptr::NonNull<u8> as std::convert::From<std::ptr::Unique<u8>>>::from
+18	<std::alloc::Global as std::alloc::Allocator>::deallocate
+19	std::boxed::box_new_uninit
+20	std::ptr::NonNull::<translation::Node>::as_ptr
+21	std::mem::size_of_val_raw::<translation::Node>
+22	std::mem::Alignment::of_val_raw::<translation::Node>
+23	std::alloc::Layout::from_size_alignment_unchecked
+24	std::ptr::NonNull::<translation::Node>::cast::<u8>
+25	std::ptr::Unique::<u8>::as_non_null_ptr
+26	std::alloc::Global::deallocate_impl
+27	<std::alloc::Global as std::alloc::Allocator>::allocate
+28	std::alloc::handle_alloc_error
+29	std::ptr::NonNull::<[u8]>::as_mut_ptr
+30	std::mem::align_of_val_raw::<translation::Node>
+31	std::mem::Alignment::new_unchecked
+32	std::alloc::Layout::from_size_alignment_unchecked::precondition_check
+33	std::alloc::Global::deallocate_impl_runtime
+34	std::alloc::Global::alloc_impl
+35	std::alloc::handle_alloc_error::rt_error
+36	std::ptr::NonNull::<[u8]>::as_non_null_ptr
+37	std::ptr::NonNull::<u8>::as_ptr
+38	core::ub_checks::check_language_ub
+39	std::mem::Alignment::new_unchecked::precondition_check
+40	std::alloc::Layout::is_size_alignment_valid
+41	std::fmt::Arguments::<'_>::from_str
+42	alloc::alloc::dealloc_nonnull
+43	std::alloc::Global::alloc_impl_runtime
+44	std::alloc::Layout::align
+45	std::ptr::NonNull::<[u8]>::cast::<u8>
+46	core::ub_checks::check_language_ub::runtime
+47	core::num::<impl usize>::is_power_of_two
+48	std::alloc::Layout::max_size_for_alignment
+49	core::str::<impl str>::as_ptr
+50	core::str::<impl str>::len
+51	std::alloc::Layout::alignment
+52	alloc::alloc::__rust_dealloc
+53	std::alloc::Layout::dangling_ptr
+54	std::ptr::NonNull::<[u8]>::slice_from_raw_parts
+55	std::alloc::alloc_zeroed
+56	std::alloc::alloc
+57	std::ptr::NonNull::<u8>::new
+58	std::option::Option::<std::ptr::NonNull<u8>>::ok_or::<std::alloc::AllocError>
+59	<std::result::Result<std::ptr::NonNull<u8>, std::alloc::AllocError> as std::ops::Try>::branch
+60	<std::result::Result<std::ptr::NonNull<[u8]>, std::alloc::AllocError> as std::ops::FromResidual<std::result::Result<std::convert::Infallible, std::alloc::AllocError>>>::from_residual
+61	std::mem::Alignment::as_usize
+62	std::ptr::NonNull::<[u8]>::as_ptr
+63	core::num::<impl usize>::count_ones
+64	core::str::<impl str>::as_bytes
+65	core::slice::<impl [u8]>::len
+66	std::mem::Alignment::as_nonzero_usize
+67	std::ptr::NonNull::<u8>::without_provenance
+68	std::ptr::slice_from_raw_parts_mut::<u8>
+69	std::ptr::NonNull::<[u8]>::new_unchecked
+70	alloc::alloc::__rust_no_alloc_shim_is_unstable_v2
+71	alloc::alloc::__rust_alloc_zeroed
+72	alloc::alloc::__rust_alloc
+73	std::ptr::mut_ptr::<impl *mut u8>::is_null
+74	std::ptr::NonNull::<u8>::new_unchecked
+75	<std::alloc::AllocError as std::convert::From<std::alloc::AllocError>>::from
+76	std::num::NonZero::<usize>::get
+77	std::ptr::metadata::<[u8]>
+78	std::ptr::from_raw_parts_mut::<[u8], u8>
+79	std::ptr::NonNull::<T>::new_unchecked::precondition_check
+80	std::ptr::mut_ptr::<impl *mut u8>::cast_const
+81	std::ptr::const_ptr::<impl *const u8>::is_null
+82	std::ptr::mut_ptr::<impl *mut ()>::is_null
+83	std::ptr::const_ptr::<impl *const T>::is_null::runtime
+84	std::ptr::mut_ptr::<impl *mut ()>::cast_const
+85	std::ptr::const_ptr::<impl *const ()>::is_null
+86	std::ptr::const_ptr::<impl *const u8>::addr
+87	std::ptr::const_ptr::<impl *const u8>::cast::<()>
+88	start

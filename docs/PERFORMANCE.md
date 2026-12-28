@@ -21,7 +21,8 @@ interpreter do today and what did not help, and how to measure and to build ever
 6. **Give missing arithmetic facts as hypotheses**: the `omega` simprocs use them. Drop hypotheses that the proof never uses: they slow
    down every step. A `simp` lemma that is missing belongs in the shared set (`MiniRustCore/Equations/SimpSet.lean`), not in one proof.
 7. **Do not turn a large program into a Lean term with its field equations** when it is only matched against bundles:
-   `minirust_program_defs` instead of `minirust_program` (`MiniRustTools/Speed/ProgramDefs.lean`).
+   `minirust_program_defs` instead of `minirust_program` (`MiniRustTools/Speed/ProgramDefs.lean`). The import is often the peak of the whole proof: SB-0023's went
+   from 17.7 to 2.9 GB, HS-0070's proof from 20.0 to 12.5 GB. `impl` is then noncomputable, so `#eval` cannot run it.
 
 ## Rules for a change
 
@@ -152,7 +153,7 @@ and a half hours each. Step 1 alone also shows quickly what a change of a shared
 
 ## Open
 
-- **Proof time and memory of whole problems.** The largest proofs of [`vg-tests/`](../vg-tests/README.md) need up to 27 GB. `docs/PROGRESS.md`, "Second delivery", has the
-  sample to measure on and the candidates.
+- **Proof time and memory of whole problems.** The largest proofs of [`vg-tests/`](../vg-tests/README.md) take two to three hours of compute, and one module needs up
+  to 15 GB. `docs/PROGRESS.md`, "Second delivery", has the candidates that are left.
 - **Cost per step on a large machine:** the same rewrites cost more on a larger term. Shorter lists of dead allocations are the lever.
 - **Stacks and locals** are association lists, which bounds the interpreter's speed. Another structure is a refinement (rule 1).
