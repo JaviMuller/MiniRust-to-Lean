@@ -56,5 +56,5 @@ An agent is held to a setup by the `.olean` files and sources it can see: leave 
 | Setup | Documents |
 | --- | --- |
 | bare, bare + speed | this file, [`PROOF-TACTICS.md`](PROOF-TACTICS.md) up to "Tools", [`PERFORMANCE.md`](PERFORMANCE.md) |
-| + tools | all of `PROOF-TACTICS.md` |
+| + tools | all of `PROOF-TACTICS.md`, [`TOOL-TACTICS.md`](TOOL-TACTICS.md), [`TOOL-LEMMAS.md`](TOOL-LEMMAS.md) |
 | + std | also [`LIBRARY.md`](LIBRARY.md) |

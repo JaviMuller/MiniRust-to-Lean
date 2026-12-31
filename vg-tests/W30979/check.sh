@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check.sh OUT [MODULE...]: check the modules of this proof in order and write their .olean files to OUT/W30979/ (default: all; Proof prints the axioms).
-# Run it from the Rust adapter's folder of a VerificationGym checkout next to this repository, each module under scripts/capped.sh (MEM, default 6G).
+# Run it from the root of a VerificationGym checkout (`../README.md`), each module under scripts/capped.sh (MEM, default 6G).
 H=$(dirname "$(realpath "$0")"); O=$(realpath -m "$1"); shift; mkdir -p "$O/W30979"
 [ $# -gt 0 ] || set -- Bundle Range Even Program Proof
 for m in "$@"; do

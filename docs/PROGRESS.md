@@ -16,8 +16,9 @@ as they are, in [`DECISIONS.md`](DECISIONS.md)._
   `src/MiniRustCore/Start/`, `src/MiniRustEntry/`), the other half is VerificationGym's `adapters/rust/minirust/`. How a proof uses it: its
   `docs/PROVING-RUST.md`.
 - **Whole problems proved:** 22 ([`vg-tests/README.md`](../vg-tests/README.md)), among them the whole optimisation sample.
-- **First delivery:** one commit in VerificationGym, on its branch `rust-delivery`: the code, the libraries, the test suites and the Rust adapter.
-  Javier pushes and merges it.
+- **First delivery:** VerificationGym's branch `rust-delivery`: the code, the libraries with the optimisations, the test suites, the Rust adapter and the
+  generated statements of all 307 translations; before it, a commit that fixes the grader's memory use. The grader accepts a Rust proof (CL0159: 43 s,
+  7.5 GB). Javier pushes and merges it. Left there: task generation, and the setup that an agent gets.
 
 ## Second delivery
 

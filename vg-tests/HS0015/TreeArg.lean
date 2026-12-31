@@ -4,10 +4,9 @@ import MiniRustLean.Frontend.TypesElab
 /-! Test of the layout class `optBox/value` (an `Option<Box<N>>` tree passed by value) on HS-0015's
 type table (`types.json`, a copy of `Problems/HS0015/rust/types.json`): the specification
 `treeArg` of a tree argument matches HS-0015's parameter and fits, so `encodeAll_slices` places it
-(its nodes as heap cells in pre-order) and `tree_placed` gives its `Rep.otree` on the entry machine. Check it from the Rust adapter's folder:
+(its nodes as heap cells in pre-order) and `tree_placed` gives its `Rep.otree` on the entry machine. Check it from the root of a VerificationGym checkout:
 
-    cd ~/GitHub/c6/verification-gym/adapters/rust/minirust && MEM=6G SECS=1200 \
-      ~/GitHub/c6/MiniRust-to-Lean/scripts/capped.sh lake env lean ~/GitHub/c6/MiniRust-to-Lean/vg-tests/HS0015/TreeArg.lean
+    cd <verification-gym> && MEM=6G SECS=1200 <this repository>/scripts/capped.sh lake env lean <this repository>/vg-tests/HS0015/TreeArg.lean
 -/
 
 namespace HS0015TreeArg

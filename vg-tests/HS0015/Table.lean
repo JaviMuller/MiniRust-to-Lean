@@ -3,11 +3,9 @@ import MiniRustLean.Frontend.TypesElab
 
 /-! Test of the `optBox` layout class on HS-0015's type table (a copy of
 `Problems/HS0015/rust/types.json`, `check_rust.py --write`): `Option<Box<Node>>` is `optBoxTy 32 8`,
-with the table facts `optionOf_none/_some` and `dec_optBox_some` take. Check it from the Rust
-adapter's folder:
+with the table facts `optionOf_none/_some` and `dec_optBox_some` take. Check it from the root of a VerificationGym checkout:
 
-    cd ~/GitHub/c6/verification-gym/adapters/rust/minirust && MEM=6G SECS=1200 \
-      ~/GitHub/c6/MiniRust-to-Lean/scripts/capped.sh lake env lean ~/GitHub/c6/MiniRust-to-Lean/vg-tests/HS0015/Table.lean
+    cd <verification-gym> && MEM=6G SECS=1200 <this repository>/scripts/capped.sh lake env lean <this repository>/vg-tests/HS0015/Table.lean
 -/
 
 namespace HS0015Test

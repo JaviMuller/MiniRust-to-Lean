@@ -45,6 +45,7 @@ Documents:
 | [`docs/UPSTREAM-AND-OURS.md`](docs/UPSTREAM-AND-OURS.md) | what comes from MiniRust and what is ours, what each tool supports, the patches and their upstream status |
 | [`docs/SETUPS.md`](docs/SETUPS.md) | which libraries a proof needs and which only help; the setups to compare in VerificationGym |
 | [`docs/PROOF-TACTICS.md`](docs/PROOF-TACTICS.md) | how to write a proof: which tactic when |
+| [`docs/TOOL-TACTICS.md`](docs/TOOL-TACTICS.md), [`docs/TOOL-LEMMAS.md`](docs/TOOL-LEMMAS.md) | every tactic and every auxiliary lemma of the optional tools, by what it does |
 | [`docs/LIBRARY.md`](docs/LIBRARY.md) | the functions of `std` with a proved summary |
 | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | how to write proofs that check fast, what was measured, how to measure and to rebuild quickly (`docs/perf/`: the data the scripts use) |
 | [`docs/COVERAGE.md`](docs/COVERAGE.md), [`docs/FEATURES.md`](docs/FEATURES.md) | generated: results per suite, Rust features and the tests they block |

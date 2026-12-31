@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check.sh OUT [MODULE...]: check the modules of this proof in order and write their .olean files to OUT/AV0055/ (default: all; Proof prints the axioms).
-# Run it from the Rust adapter's folder of a VerificationGym checkout next to this repository, each module under scripts/capped.sh (MEM, default 6G, 16G for Proof).
+# Run it from the root of a VerificationGym checkout (`../README.md`), each module under scripts/capped.sh (MEM, default 6G, 16G for Proof).
 # Measured: 6300 s in all (Dequeue 2832 s, the others under 500 s); peak 14.0 GB for Proof, under 5 GB for the others.
 H=$(dirname "$(realpath "$0")"); O=$(realpath -m "$1"); shift; mkdir -p "$O/AV0055"
 [ $# -gt 0 ] || set -- Defs Collect FromRing ToRing DequeueRing Bundle EqNe EqZero GrowNe GrowZero Dequeue Program Proof

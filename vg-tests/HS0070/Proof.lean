@@ -21,8 +21,8 @@ import MiniRustCore.Start.Program
 /-! A test of the VerificationGym entry lemma and of the `Rc` library summaries, not part of VerificationGym: HS-0070's
 `Impl.Correct` for `rust/delete.rs` (node `a` of a doubly linked list of `Rc<RefCell<Node2>>` with `Weak` back links is
 taken out), from a summary of its entry function. The program, its function names and its type table are copies of
-VerificationGym's committed `Problems/HS0070/rust/{program.json,program.names,types.json}`. Check it from the Rust
-adapter's folder of a VerificationGym checkout next to this repository:
+VerificationGym's committed `Problems/HS0070/rust/{program.json,program.names,types.json}`. Check it from the root of a
+VerificationGym checkout:
 `MEM=18G SECS=8000 scripts/capped.sh lake env lean <this repository>/vg-tests/HS0070/Proof.lean` (68 min; the cap of
 10G does not suffice).
 

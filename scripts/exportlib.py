@@ -54,6 +54,12 @@ APPLIED = SRC / ".patches-applied"
 SPECR_VERSION = "0.1.41"  # keep in sync with upstream/minirust/mini and PINS.toml
 
 
+def without_local_paths(text: str) -> str:
+    """`text` with paths of this repository relative to it, and other paths of the user's folder with `~`:
+    compilers print absolute paths, and the committed files must not depend on the machine."""
+    return text.replace(f"{REPO}/", "").replace(f"{Path.home()}/", "~/")
+
+
 # ------------------------------------------------------------------- build ---
 
 def toolchain() -> str:
@@ -514,7 +520,7 @@ def manifest_head(corpus: str, reference_jobs: int, patches: bool = True) -> dic
 def write_manifest(out: Path, manifest: dict) -> None:
     """`manifest.json`, or `manifest.filtered.json` for a run with `--filter`."""
     path = out / ("manifest.filtered.json" if manifest.get("filter") else "manifest.json")
-    path.write_text(json.dumps(manifest, indent=2) + "\n")
+    path.write_text(without_local_paths(json.dumps(manifest, indent=2)) + "\n")
     print(f"wrote {path}", file=sys.stderr)
 
 
@@ -608,7 +614,7 @@ def rerun_references(suite: Suite, args: argparse.Namespace, minirun: Path, env:
                    suite.compare, suite.mismatch_class)
     manifest["reference_generated_at"] = now()
     manifest["reference_jobs"] = args.jobs
-    path.write_text(json.dumps(manifest, indent=2) + "\n")
+    path.write_text(without_local_paths(json.dumps(manifest, indent=2)) + "\n")
     summary(manifest["tests"], suite.oracle)
 
 

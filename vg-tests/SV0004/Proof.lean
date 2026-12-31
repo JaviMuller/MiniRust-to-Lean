@@ -24,7 +24,7 @@ import SV0004.Mid13
   `correct`.
 
 The proof is a chain of modules, so that no part needs more than 8 GB, but for this file (20 GB: the program as a term): `Base`, `Stage`, `Empty`,
-`Head1` to `Head4`, `Mid1` to `Mid13`; this file. They are named `SV0004.<file>`: from the Rust adapter's folder of a VerificationGym checkout, with
+`Head1` to `Head4`, `Mid1` to `Mid13`; this file. They are named `SV0004.<file>`: from the root of a VerificationGym checkout, with
 `vg-tests` in `LEAN_SRC_PATH` and a folder `out` in `LEAN_PATH`, check them in this order with `lean -o out/SV0004/<file>.olean`. -/
 
 namespace MiniRust.VGTest.SV0004

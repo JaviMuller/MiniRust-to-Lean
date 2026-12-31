@@ -48,10 +48,11 @@ own disk, CL0159 takes 40 s, AV0029 15 min and AV0060 37 min. The peak is that o
 
 ## Checking a proof
 
-From the Rust adapter's folder of a VerificationGym checkout, with this repository built:
+From the root of a VerificationGym checkout. It uses the checkout's own copy of this repository's libraries (`interpreters/rust`), which has to be
+as new as the proof, and the modules that the proof imports have to be built there (for example `lake build VGRustAdapterEntry MiniRustTools MiniRustStd`):
 
 ```bash
-cd <verification-gym>/adapters/rust/minirust
+cd <verification-gym>
 MEM=6G SECS=3600 <this repository>/scripts/capped.sh lake env lean <this repository>/vg-tests/CL0159/Proof.lean
 ```
 

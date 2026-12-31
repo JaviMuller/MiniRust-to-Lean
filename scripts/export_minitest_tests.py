@@ -262,7 +262,7 @@ def main() -> None:
         mismatches = add_references(entries, out_dir, args.jobs, args.timeout)
         manifest["reference_generated_at"] = xl.now()
         manifest["reference_jobs"] = args.jobs
-        path.write_text(json.dumps(manifest, indent=2) + "\n")
+        path.write_text(xl.without_local_paths(json.dumps(manifest, indent=2)) + "\n")
         sys.exit(1 if (args.verify and mismatches) else 0)
 
     results = build_and_run(args.jobs, args.filter)

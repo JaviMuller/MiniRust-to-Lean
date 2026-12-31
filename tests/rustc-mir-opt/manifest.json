@@ -164,7 +164,7 @@
       "translation_ms": 209,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:36 ~ async_closure_shims[a006]::main::{closure#0}), [(), std::future::ResumeTy, (), (), ()])\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/async_closure_shims.rs:51:14\n   |\n51 |       block_on(async {\n   |  ______________^\n52 | |         let b = 2i32;\n53 | |         let mut async_closure = async move |a: i32| {\n54 | |             let a = &a;\n...  |\n68 | |         call_once(async_closure).await;\n69 | |     });\n   | |_____^\n\n\nthread 'rustc' (3691745) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/async_closure_shims.rs:50:1: 50:14 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:36 ~ async_closure_shims[a006]::main::{closure#0}), [(), std::future::ResumeTy, (), (), ()])\n  --> tests/rustc-mir-opt/upstream/async_closure_shims.rs:51:14\n   |\n51 |       block_on(async {\n   |  ______________^\n52 | |         let b = 2i32;\n53 | |         let mut async_closure = async move |a: i32| {\n54 | |             let a = &a;\n...  |\n68 | |         call_once(async_closure).await;\n69 | |     });\n   | |_____^\n\n\nthread 'rustc' (3691745) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/async_closure_shims.rs:50:1: 50:14 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: Coroutine"
     },
     {
@@ -371,7 +371,7 @@
       "translation_ms": 169,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:9 ~ coroutine[41c8]::main::{closure#0}), [(), std::string::String, (&'{erased} str, std::string::String, &'{erased} std::panic::Location<'{erased}>), (), ()])\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/coroutine.rs:17:9\n   |\n17 |     let simple = #[coroutine]\n   |         ^^^^^^\n\n\nthread 'rustc' (3692328) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/coroutine.rs:16:1: 16:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:9 ~ coroutine[41c8]::main::{closure#0}), [(), std::string::String, (&'{erased} str, std::string::String, &'{erased} std::panic::Location<'{erased}>), (), ()])\n  --> tests/rustc-mir-opt/upstream/building/coroutine.rs:17:9\n   |\n17 |     let simple = #[coroutine]\n   |         ^^^^^^\n\n\nthread 'rustc' (3692328) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/building/coroutine.rs:16:1: 16:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: Coroutine"
     },
     {
@@ -395,7 +395,7 @@
       "translation_ms": 163,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/custom/aggregate_exprs.rs:71:25\n   |\n71 |     assert_eq!(unsafe { adt().neon }, 1);\n   |                         ^^^^^\n\n\nthread 'rustc' (3692529) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/custom/aggregate_exprs.rs:68:1: 68:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> tests/rustc-mir-opt/upstream/building/custom/aggregate_exprs.rs:71:25\n   |\n71 |     assert_eq!(unsafe { adt().neon }, 1);\n   |                         ^^^^^\n\n\nthread 'rustc' (3692529) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/building/custom/aggregate_exprs.rs:68:1: 68:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -481,7 +481,7 @@
       "translation_ms": 196,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/custom/as_cast.rs:42:29\n   |\n42 |     assert_eq!(float_to_int(5.), 5);\n   |                             ^^\n\n\nthread 'rustc' (3692815) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/custom/as_cast.rs:40:1: 40:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> tests/rustc-mir-opt/upstream/building/custom/as_cast.rs:42:29\n   |\n42 |     assert_eq!(float_to_int(5.), 5);\n   |                             ^^\n\n\nthread 'rustc' (3692815) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/building/custom/as_cast.rs:40:1: 40:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -598,7 +598,7 @@
       "translation_ms": 164,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/custom/debuginfo.rs:94:16\n   |\n94 |     structured(S { x: 5. });\n   |                ^^^^^^^^^^^\n\n\nthread 'rustc' (3693223) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/building/custom/debuginfo.rs:92:1: 92:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> tests/rustc-mir-opt/upstream/building/custom/debuginfo.rs:94:16\n   |\n94 |     structured(S { x: 5. });\n   |                ^^^^^^^^^^^\n\n\nthread 'rustc' (3693223) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/building/custom/debuginfo.rs:92:1: 92:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -1537,7 +1537,7 @@
       "translation_ms": 146,
       "json": null,
       "translation": "failed",
-      "translation_error": "\nthread 'rustc' (3696478) panicked at minimize/src/constant.rs:148:18:\nunsupported!\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/const_allocation3.rs:6:1: 6:10 (#0))\n",
+      "translation_error": "\nthread 'rustc' (3696478) panicked at minimize/src/constant.rs:148:18:\nunsupported!\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/const_allocation3.rs:6:1: 6:10 (#0))\n",
       "translation_cause": "minimize panic in constant.rs: unsupported!"
     },
     {
@@ -1693,7 +1693,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3696840) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/const_prop/bad_op_div_by_zero.rs:14:14:\nattempt to divide by zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3696840) panicked at tests/rustc-mir-opt/upstream/const_prop/bad_op_div_by_zero.rs:14:14:\nattempt to divide by zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 178,
@@ -1724,7 +1724,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3696929) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/const_prop/bad_op_mod_by_zero.rs:15:14:\nattempt to calculate the remainder with a divisor of zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3696929) panicked at tests/rustc-mir-opt/upstream/const_prop/bad_op_mod_by_zero.rs:15:14:\nattempt to calculate the remainder with a divisor of zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 147,
@@ -1755,7 +1755,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3697016) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/const_prop/bad_op_unsafe_oob_for_slices.rs:14:18:\nindex out of bounds: the len is 3 but the index is 3\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3697016) panicked at tests/rustc-mir-opt/upstream/const_prop/bad_op_unsafe_oob_for_slices.rs:14:18:\nindex out of bounds: the len is 3 but the index is 3\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 139,
@@ -1999,7 +1999,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3697650) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/const_prop/inherit_overflow.rs:13:13:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3697650) panicked at tests/rustc-mir-opt/upstream/const_prop/inherit_overflow.rs:13:13:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 210,
@@ -2280,7 +2280,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3698550) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/const_prop/mutable_variable_aggregate_partial_read.rs:21:5:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3698550) panicked at tests/rustc-mir-opt/upstream/const_prop/mutable_variable_aggregate_partial_read.rs:21:5:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 207,
@@ -2343,7 +2343,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3698713) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/const_prop/mutable_variable_unprop_assign.rs:26:5:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3698713) panicked at tests/rustc-mir-opt/upstream/const_prop/mutable_variable_unprop_assign.rs:26:5:\nnot implemented\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 157,
@@ -2844,7 +2844,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3700165) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/copy-prop/borrowed_local.rs:130:5:\nassertion failed: !compare_address()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3700165) panicked at tests/rustc-mir-opt/upstream/copy-prop/borrowed_local.rs:130:5:\nassertion failed: !compare_address()\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 151,
@@ -3273,7 +3273,7 @@
       "translation_ms": 153,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:4 ~ coroutine_drop_cleanup[de36]::main::{closure#0}), [(), (), (), (), ()])\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/coroutine_drop_cleanup.rs:11:9\n   |\n11 |     let gen_ = #[coroutine]\n   |         ^^^^\n\n\nthread 'rustc' (3701503) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/coroutine_drop_cleanup.rs:10:1: 10:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:4 ~ coroutine_drop_cleanup[de36]::main::{closure#0}), [(), (), (), (), ()])\n  --> tests/rustc-mir-opt/upstream/coroutine_drop_cleanup.rs:11:9\n   |\n11 |     let gen_ = #[coroutine]\n   |         ^^^^\n\n\nthread 'rustc' (3701503) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/coroutine_drop_cleanup.rs:10:1: 10:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: Coroutine"
     },
     {
@@ -3296,7 +3296,7 @@
       "translation_ms": 158,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:14 ~ coroutine_storage_dead_unwind[d0d3]::main::{closure#0}), [(), (), (), (), ()])\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/coroutine_storage_dead_unwind.rs:23:9\n   |\n23 |     let _gen = #[coroutine]\n   |         ^^^^\n\n\nthread 'rustc' (3701572) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/coroutine_storage_dead_unwind.rs:22:1: 22:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:14 ~ coroutine_storage_dead_unwind[d0d3]::main::{closure#0}), [(), (), (), (), ()])\n  --> tests/rustc-mir-opt/upstream/coroutine_storage_dead_unwind.rs:23:9\n   |\n23 |     let _gen = #[coroutine]\n   |         ^^^^\n\n\nthread 'rustc' (3701572) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/coroutine_storage_dead_unwind.rs:22:1: 22:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: Coroutine"
     },
     {
@@ -3321,7 +3321,7 @@
       "translation_ms": 140,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:9 ~ coroutine_tiny[6561]::main::{closure#0}), [(), u8, (), (), ()])\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/coroutine_tiny.rs:20:9\n   |\n20 |     let _gen = #[coroutine]\n   |         ^^^^\n\n\nthread 'rustc' (3701720) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/coroutine_tiny.rs:19:1: 19:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: Coroutine(DefId(0:9 ~ coroutine_tiny[6561]::main::{closure#0}), [(), u8, (), (), ()])\n  --> tests/rustc-mir-opt/upstream/coroutine_tiny.rs:20:9\n   |\n20 |     let _gen = #[coroutine]\n   |         ^^^^\n\n\nthread 'rustc' (3701720) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/coroutine_tiny.rs:19:1: 19:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: Coroutine"
     },
     {
@@ -3566,7 +3566,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3702498) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dataflow-const-prop/checked.rs:31:13:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3702498) panicked at tests/rustc-mir-opt/upstream/dataflow-const-prop/checked.rs:31:13:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 111,
@@ -3688,7 +3688,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3702944) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dataflow-const-prop/inherit_overflow.rs:13:13:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3702944) panicked at tests/rustc-mir-opt/upstream/dataflow-const-prop/inherit_overflow.rs:13:13:\nattempt to add with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 185,
@@ -4028,7 +4028,7 @@
       "translation_ms": 132,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dataflow-const-prop/struct.rs:51:21\n   |\n51 |     let SmallStruct(a1, b1, c1) = SMALL_VAL;\n   |                     ^^\n\n\nthread 'rustc' (3704354) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dataflow-const-prop/struct.rs:17:1: 17:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> tests/rustc-mir-opt/upstream/dataflow-const-prop/struct.rs:51:21\n   |\n51 |     let SmallStruct(a1, b1, c1) = SMALL_VAL;\n   |                     ^^\n\n\nthread 'rustc' (3704354) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/dataflow-const-prop/struct.rs:17:1: 17:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -4576,7 +4576,7 @@
       "translation_ms": 156,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:387:27: cast not supported: PointerCoercion(ClosureFnPointer(Safe))\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dest-prop/nrvo_borrowed.rs:13:18\n   |\n13 |       let _ = nrvo(|buf| {\n   |  __________________^\n14 | |         buf[4] = 4;\n15 | |     });\n   | |_____^\n\n\nthread 'rustc' (3705846) panicked at minimize/src/rvalue.rs:387:27:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dest-prop/nrvo_borrowed.rs:12:1: 12:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:387:27: cast not supported: PointerCoercion(ClosureFnPointer(Safe))\n  --> tests/rustc-mir-opt/upstream/dest-prop/nrvo_borrowed.rs:13:18\n   |\n13 |       let _ = nrvo(|buf| {\n   |  __________________^\n14 | |         buf[4] = 4;\n15 | |     });\n   | |_____^\n\n\nthread 'rustc' (3705846) panicked at minimize/src/rvalue.rs:387:27:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/dest-prop/nrvo_borrowed.rs:12:1: 12:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "cast not supported: PointerCoercion(ClosureFnPointer(Safe))"
     },
     {
@@ -4630,7 +4630,7 @@
       "translation_ms": 141,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:387:27: cast not supported: PointerCoercion(ClosureFnPointer(Safe))\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dest-prop/simple.rs:19:18\n   |\n19 |       let _ = nrvo(|buf| {\n   |  __________________^\n20 | |         buf[4] = 4;\n21 | |     });\n   | |_____^\n\n\nthread 'rustc' (3706108) panicked at minimize/src/rvalue.rs:387:27:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/dest-prop/simple.rs:18:1: 18:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:387:27: cast not supported: PointerCoercion(ClosureFnPointer(Safe))\n  --> tests/rustc-mir-opt/upstream/dest-prop/simple.rs:19:18\n   |\n19 |       let _ = nrvo(|buf| {\n   |  __________________^\n20 | |         buf[4] = 4;\n21 | |     });\n   | |_____^\n\n\nthread 'rustc' (3706108) panicked at minimize/src/rvalue.rs:387:27:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/dest-prop/simple.rs:18:1: 18:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "cast not supported: PointerCoercion(ClosureFnPointer(Safe))"
     },
     {
@@ -4717,7 +4717,7 @@
       "translation_ms": 123,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/early_otherwise_branch_68867.rs:40:5\n   |\n40 |     try_sum(&ViewportPercentageLength::Vw(1.0), &ViewportPercentageLength::Vw(2.0));\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3706935) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/early_otherwise_branch_68867.rs:39:1: 39:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> tests/rustc-mir-opt/upstream/early_otherwise_branch_68867.rs:40:5\n   |\n40 |     try_sum(&ViewportPercentageLength::Vw(1.0), &ViewportPercentageLength::Vw(2.0));\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3706935) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/early_otherwise_branch_68867.rs:39:1: 39:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -4945,13 +4945,13 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3707586) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/gvn.rs:32:12:\nattempt to subtract with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3707586) panicked at tests/rustc-mir-opt/upstream/gvn.rs:32:12:\nattempt to subtract with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 181,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:213:18: cells_in_sized_ty: TyKind not supported: f32\n    --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/gvn.rs:1177:5\n     |\n1177 |     slice_from_raw_parts_as_ptr(&123, 456);\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3707623) panicked at minimize/src/ty.rs:213:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/gvn.rs:1151:1: 1151:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:213:18: cells_in_sized_ty: TyKind not supported: f32\n    --> tests/rustc-mir-opt/upstream/gvn.rs:1177:5\n     |\n1177 |     slice_from_raw_parts_as_ptr(&123, 456);\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3707623) panicked at minimize/src/ty.rs:213:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/gvn.rs:1151:1: 1151:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -5164,7 +5164,7 @@
       "translation_ms": 139,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n   --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/if_condition_int.rs:226:21\n    |\n226 |     dont_opt_floats(1.0);\n    |                     ^^^\n\n\nthread 'rustc' (3708405) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/if_condition_int.rs:218:1: 218:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n   --> tests/rustc-mir-opt/upstream/if_condition_int.rs:226:21\n    |\n226 |     dont_opt_floats(1.0);\n    |                     ^^^\n\n\nthread 'rustc' (3708405) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/if_condition_int.rs:218:1: 218:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -5443,7 +5443,7 @@
       "translation_ms": 137,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:213:18: cells_in_sized_ty: TyKind not supported: Coroutine(DefId(0:8 ~ inline_coroutine[8daf]::g::{closure#0}), [(), bool, i32, bool, ()])\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/inline/inline_coroutine.rs:13:14\n   |\n13 |     let _r = Pin::new(&mut g()).resume(false);\n   |              ^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3709263) panicked at minimize/src/ty.rs:213:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/inline/inline_coroutine.rs:9:1: 9:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:213:18: cells_in_sized_ty: TyKind not supported: Coroutine(DefId(0:8 ~ inline_coroutine[8daf]::g::{closure#0}), [(), bool, i32, bool, ()])\n  --> tests/rustc-mir-opt/upstream/inline/inline_coroutine.rs:13:14\n   |\n13 |     let _r = Pin::new(&mut g()).resume(false);\n   |              ^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3709263) panicked at minimize/src/ty.rs:213:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/inline/inline_coroutine.rs:9:1: 9:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: Coroutine"
     },
     {
@@ -5875,7 +5875,7 @@
       "translation_ms": 323,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:213:18: cells_in_sized_ty: TyKind not supported: f32\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/instsimplify/combine_array_len.rs:23:5\n   |\n23 |     assert_eq!(norm2([3.0, 4.0]), 5.0 * 5.0);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3722956) panicked at minimize/src/ty.rs:213:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/instsimplify/combine_array_len.rs:22:1: 22:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:213:18: cells_in_sized_ty: TyKind not supported: f32\n  --> tests/rustc-mir-opt/upstream/instsimplify/combine_array_len.rs:23:5\n   |\n23 |     assert_eq!(norm2([3.0, 4.0]), 5.0 * 5.0);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n\nthread 'rustc' (3722956) panicked at minimize/src/ty.rs:213:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/instsimplify/combine_array_len.rs:22:1: 22:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -5898,7 +5898,7 @@
       "translation_ms": 531,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/instsimplify/combine_clone_of_primitives.rs:18:9\n   |\n18 |     let x = MyThing::<i16> { v: 2, i: 3, a: [0.0; 3] };\n   |         ^\n\n\nthread 'rustc' (3723195) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/instsimplify/combine_clone_of_primitives.rs:17:1: 17:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n  --> tests/rustc-mir-opt/upstream/instsimplify/combine_clone_of_primitives.rs:18:9\n   |\n18 |     let x = MyThing::<i16> { v: 2, i: 3, a: [0.0; 3] };\n   |         ^\n\n\nthread 'rustc' (3723195) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/instsimplify/combine_clone_of_primitives.rs:17:1: 17:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -5920,7 +5920,7 @@
         "outcome": "abort",
         "native": "signal 6",
         "stdout": "",
-        "stderr": "\nthread 'main' (3723301) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/instsimplify/ub_check.rs:10:16:\nunsafe precondition(s) violated: hint::unreachable_unchecked must never be reached\n\nThis indicates a bug in the program. This Undefined Behavior check is optional, and cannot be relied on for safety.\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nthread caused non-unwinding panic. aborting.\n",
+        "stderr": "\nthread 'main' (3723301) panicked at tests/rustc-mir-opt/upstream/instsimplify/ub_check.rs:10:16:\nunsafe precondition(s) violated: hint::unreachable_unchecked must never be reached\n\nThis indicates a bug in the program. This Undefined Behavior check is optional, and cannot be relied on for safety.\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nthread caused non-unwinding panic. aborting.\n",
         "exit_code": -6
       },
       "translation_ms": 317,
@@ -5987,7 +5987,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (3724428) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/issue_104451_unwindable_intrinsics.rs:12:5:\nexplicit panic\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (3724428) panicked at tests/rustc-mir-opt/upstream/issue_104451_unwindable_intrinsics.rs:12:5:\nexplicit panic\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 392,
@@ -6016,7 +6016,7 @@
       "translation_ms": 196,
       "json": null,
       "translation": "failed",
-      "translation_error": "\nthread 'rustc' (3724703) panicked at minimize/src/constant.rs:148:18:\nunsupported!\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/issue_120925_unsafefncast.rs:7:1: 7:10 (#0))\n",
+      "translation_error": "\nthread 'rustc' (3724703) panicked at minimize/src/constant.rs:148:18:\nunsupported!\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/issue_120925_unsafefncast.rs:7:1: 7:10 (#0))\n",
       "translation_cause": "minimize panic in constant.rs: unsupported!"
     },
     {
@@ -6099,7 +6099,7 @@
       "translation_ms": 308,
       "json": null,
       "translation": "failed",
-      "translation_error": "\nthread 'rustc' (3725255) panicked at minimize/src/rvalue.rs:288:86:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/issue_41697.rs:34:1: 34:10 (#0))\n",
+      "translation_error": "\nthread 'rustc' (3725255) panicked at minimize/src/rvalue.rs:288:86:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/issue_41697.rs:34:1: 34:10 (#0))\n",
       "translation_cause": "minimize panic in rvalue.rs: called `Option::unwrap()` on a `None` value"
     },
     {
@@ -6211,7 +6211,7 @@
         "outcome": "abort",
         "native": "signal 6",
         "stdout": "",
-        "stderr": "\nthread 'main' (3725707) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/issue_72181_1.rs:17:28:\ntrying to construct an enum from an invalid value 0x0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nthread caused non-unwinding panic. aborting.\n",
+        "stderr": "\nthread 'main' (3725707) panicked at tests/rustc-mir-opt/upstream/issue_72181_1.rs:17:28:\ntrying to construct an enum from an invalid value 0x0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nthread caused non-unwinding panic. aborting.\n",
         "exit_code": -6
       },
       "translation_ms": 129,
@@ -6441,7 +6441,7 @@
       "translation_ms": 162,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f64\n   --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/jump_threading.rs:594:9\n    |\n594 |     let x = if true { -0.0 } else { 1.0 };\n    |         ^\n\n\nthread 'rustc' (3726673) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating floats (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/jump_threading.rs:588:1: 588:19 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f64\n   --> tests/rustc-mir-opt/upstream/jump_threading.rs:594:9\n    |\n594 |     let x = if true { -0.0 } else { 1.0 };\n    |         ^\n\n\nthread 'rustc' (3726673) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating floats (tests/rustc-mir-opt/upstream/jump_threading.rs:588:1: 588:19 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f64"
     },
     {
@@ -7014,7 +7014,7 @@
         "outcome": "abort",
         "native": "panic",
         "stdout": "",
-        "stderr": "\nthread 'main' (2333996) panicked at ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/pre-codegen/issue_117368_print_invalid_constant.rs:14:31:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "stderr": "\nthread 'main' (2333996) panicked at tests/rustc-mir-opt/upstream/pre-codegen/issue_117368_print_invalid_constant.rs:14:31:\ncalled `Option::unwrap()` on a `None` value\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
         "exit_code": 101
       },
       "translation_ms": 1121,
@@ -7408,7 +7408,7 @@
       "translation_ms": 429,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:387:27: cast not supported: PointerCoercion(ClosureFnPointer(Safe))\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/retag.rs:42:31\n   |\n42 |       let c: fn(&i32) -> &i32 = |x: &i32| -> &i32 {\n   |  _______________________________^\n43 | |         let _y = x;\n44 | |         x\n45 | |     };\n   | |_____^\n\n\nthread 'rustc' (3731180) panicked at minimize/src/rvalue.rs:387:27:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/retag.rs:31:1: 31:14 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:387:27: cast not supported: PointerCoercion(ClosureFnPointer(Safe))\n  --> tests/rustc-mir-opt/upstream/retag.rs:42:31\n   |\n42 |       let c: fn(&i32) -> &i32 = |x: &i32| -> &i32 {\n   |  _______________________________^\n43 | |         let _y = x;\n44 | |         x\n45 | |     };\n   | |_____^\n\n\nthread 'rustc' (3731180) panicked at minimize/src/rvalue.rs:387:27:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/retag.rs:31:1: 31:14 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "cast not supported: PointerCoercion(ClosureFnPointer(Safe))"
     },
     {
@@ -7586,7 +7586,7 @@
       "translation_ms": 470,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:390:49: rvalue not supported: ThreadLocalRef(CrateItem(DefId { id: 2, name: \"simplify_locals::X\" }))\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/simplify_locals.rs:45:14\n   |\n45 |     unsafe { X };\n   |              ^\n\n\nthread 'rustc' (3732328) panicked at minimize/src/rvalue.rs:390:49:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating t1 (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/simplify_locals.rs:43:1: 43:8 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:390:49: rvalue not supported: ThreadLocalRef(CrateItem(DefId { id: 2, name: \"simplify_locals::X\" }))\n  --> tests/rustc-mir-opt/upstream/simplify_locals.rs:45:14\n   |\n45 |     unsafe { X };\n   |              ^\n\n\nthread 'rustc' (3732328) panicked at minimize/src/rvalue.rs:390:49:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating t1 (tests/rustc-mir-opt/upstream/simplify_locals.rs:43:1: 43:8 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "rvalue not supported: ThreadLocalRef"
     },
     {
@@ -7794,7 +7794,7 @@
       "translation_ms": 320,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n   --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/sroa/structs.rs:219:5\n    |\n219 |     structs(5.);\n    |     ^^^^^^^^^^^\n\n\nthread 'rustc' (3733348) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/sroa/structs.rs:215:1: 215:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/ty.rs:321:18: TyKind not supported: f32\n   --> tests/rustc-mir-opt/upstream/sroa/structs.rs:219:5\n    |\n219 |     structs(5.);\n    |     ^^^^^^^^^^^\n\n\nthread 'rustc' (3733348) panicked at minimize/src/ty.rs:321:18:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/sroa/structs.rs:215:1: 215:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "type not supported: f32"
     },
     {
@@ -8015,7 +8015,7 @@
       "translation_ms": 414,
       "json": null,
       "translation": "failed",
-      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:390:49: rvalue not supported: ThreadLocalRef(CrateItem(DefId { id: 0, name: \"tls_access::FOO\" }))\n  --> ~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/tls_access.rs:12:18\n   |\n12 |         let a = &FOO;\n   |                  ^^^\n\n\nthread 'rustc' (3734440) panicked at minimize/src/rvalue.rs:390:49:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (~/GitHub/suites/MiniRust-to-Lean/tests/rustc-mir-opt/upstream/tls_access.rs:10:1: 10:10 (#0))\nerror: aborting due to 1 previous error\n\n",
+      "translation_error": "error: internal compiler error: minimize/src/rvalue.rs:390:49: rvalue not supported: ThreadLocalRef(CrateItem(DefId { id: 0, name: \"tls_access::FOO\" }))\n  --> tests/rustc-mir-opt/upstream/tls_access.rs:12:18\n   |\n12 |         let a = &FOO;\n   |                  ^^^\n\n\nthread 'rustc' (3734440) panicked at minimize/src/rvalue.rs:390:49:\nBox<dyn Any>\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nThis error occurred while translating main (tests/rustc-mir-opt/upstream/tls_access.rs:10:1: 10:10 (#0))\nerror: aborting due to 1 previous error\n\n",
       "translation_cause": "rvalue not supported: ThreadLocalRef"
     },
     {

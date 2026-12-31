@@ -5,7 +5,7 @@ import MiniRustStd.Iter.CollectSlice
 slice of adjacency lists, with the distances in a `Vec<i64>`. That no sum overflows is the binding's restriction (`fit_of_bound`).
 
 The proof is a chain of modules: `Bundle`, `Base`, `Rounds` and `Exit`, `Run`; `Program`; `Args`; this file. They are named `AV0002.<file>`:
-from the Rust adapter's folder of a VerificationGym checkout, with `vg-tests` in `LEAN_SRC_PATH` and a folder `out` in `LEAN_PATH`, check them in this
+from the root of a VerificationGym checkout, with `vg-tests` in `LEAN_SRC_PATH` and a folder `out` in `LEAN_PATH`, check them in this
 order with `lean -o out/AV0002/<file>.olean`. -/
 
 namespace MiniRust.VGTest.AV0002

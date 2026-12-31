@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check.sh OUT [MODULE...]: check the modules of this proof in order and write their .olean files to OUT/SB0023/ (default: all; Proof prints the axioms).
-# Run it from the Rust adapter's folder of a VerificationGym checkout next to this repository, each module under scripts/capped.sh (MEM, default 28G).
+# Run it from the root of a VerificationGym checkout (`../README.md`), each module under scripts/capped.sh (MEM, default 28G).
 H=$(dirname "$(realpath "$0")"); O=$(realpath -m "$1"); shift; mkdir -p "$O/SB0023"
 [ $# -gt 0 ] || set -- Tree Program Model Spec Base Tactic CloneNode Clone CloneProgram DropProgram VecProgram Link Ins InsNil InsLt InsGe Rev Mer MerLt MerGt MerEq Min MinOne MinLe MinGt Del Lib Funs Layout Proof
 for m in "$@"; do

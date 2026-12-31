@@ -20,6 +20,7 @@ docs/UPSTREAM-AND-OURS.md what comes from MiniRust and what is ours; the patches
 docs/UPSTREAM-BUGS.md     bugs found in upstream's tools, with evidence and fix
 docs/SETUPS.md            the five Lean libraries: what a proof needs and what only helps
 docs/PROOF-TACTICS.md     how to write a proof: which tactic when
+docs/TOOL-TACTICS.md, TOOL-LEMMAS.md   every tactic and auxiliary lemma of MiniRustTools, by what it does
 docs/LIBRARY.md           the functions of std with a proved summary, and what is missing
 docs/PERFORMANCE.md       proofs that check fast, rules for optimisations, measuring, quick rebuilds
 docs/COMPARISON.md        this project beside Anneal and lean-miri

@@ -18,10 +18,9 @@ For the first two, `Impl.Total` from a statement about the entry function in ter
 only, for every program whose entry function has the problem's signature (`EntryFacts`): the whole
 interface (the placement, what the argument is on the entry machine, its final value, the result
 lemma). For the others, the placement. `<ID>.json` is a copy of `Problems/<ID>/rust/types.json`.
-Check it from the Rust adapter's folder:
+Check it from the root of a VerificationGym checkout:
 
-    cd ~/GitHub/c6/verification-gym/adapters/rust/minirust && MEM=6G SECS=1200 \
-      ~/GitHub/c6/MiniRust-to-Lean/scripts/capped.sh lake env lean ~/GitHub/c6/MiniRust-to-Lean/vg-tests/BoxArgs/BoxArgs.lean
+    cd <verification-gym> && MEM=6G SECS=1200 <this repository>/scripts/capped.sh lake env lean <this repository>/vg-tests/BoxArgs/BoxArgs.lean
 -/
 
 namespace BoxArgs

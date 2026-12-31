@@ -193,7 +193,7 @@ def reference_only(args) -> None:
                                 args.jobs, args.timeout)
     manifest["reference_generated_at"] = xl.now()
     manifest["reference_jobs"] = args.jobs
-    path.write_text(json.dumps(manifest, indent=2) + "\n")
+    path.write_text(xl.without_local_paths(json.dumps(manifest, indent=2)) + "\n")
     print(f"wrote {path}", file=sys.stderr)
     sys.exit(1 if (args.verify and mismatches) else 0)
 

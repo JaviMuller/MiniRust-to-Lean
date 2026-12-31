@@ -220,7 +220,7 @@ def write_census(path: Path, tests: dict[str, dict]) -> None:
     head = json.dumps({"generated_at": xl.now(), "tool": "tools/mir-census",
                        "note": "census facts per test; classified with docs/features.toml by "
                                "scripts/feature_filter.py"})[:-1]
-    body = ",\n".join(f" {json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}"
+    body = ",\n".join(f" {json.dumps(k)}: {xl.without_local_paths(json.dumps(v, separators=(',', ':')))}"
                       for k, v in sorted(tests.items()))
     path.write_text(f'{head}, "tests": {{\n{body}\n}}}}\n')
 

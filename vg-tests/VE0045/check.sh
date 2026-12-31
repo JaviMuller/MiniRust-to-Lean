@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check.sh OUT [MODULE...]: check the modules of this proof in order and write their .olean files to OUT/VE0045/ (default: all; Proof prints the axioms).
-# Run it from the Rust adapter's folder of a VerificationGym checkout next to this repository, each module under scripts/capped.sh (MEM, default 13G, 34G for Proof;
+# Run it from the root of a VerificationGym checkout (`../README.md`), each module under scripts/capped.sh (MEM, default 13G, 34G for Proof;
 # measured: ConsCons, ConsNil, NilCons 9 to 10 GB and 1900 to 2300 s each, Proof 27 GB and 230 s, the others under 5 GB).
 H=$(dirname "$(realpath "$0")"); O=$(realpath -m "$1"); shift; mkdir -p "$O/VE0045"
 [ $# -gt 0 ] || set -- Defs Nil Digits ConsCons ConsNil NilCons Add Proof

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check.sh OUT [MODULE...]: check the modules of this proof in order and write their .olean files to OUT/AV0063/ (default: all; Proof prints the axioms).
-# Run it from the Rust adapter's folder of a VerificationGym checkout next to this repository, each module under scripts/capped.sh (MEM, default 16G).
+# Run it from the root of a VerificationGym checkout (`../README.md`), each module under scripts/capped.sh (MEM, default 16G).
 H=$(dirname "$(realpath "$0")"); O=$(realpath -m "$1"); shift; mkdir -p "$O/AV0063"
 [ $# -gt 0 ] || set -- Defs Rotations PathEnds PathChild PathLL PathLR PathRR PathRL Proof
 for m in "$@"; do
